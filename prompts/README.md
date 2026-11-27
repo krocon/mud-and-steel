@@ -554,6 +554,12 @@ danach **242** für Skizzenkarte, deterministische Massen-Schlacht und 9:16-Vide
 |-----|--------|------|--------|
 | 245 | [Release-Workflow: Actions auf Node 24](done/245-release-workflow-actions-auf-node24.md) | Reine CI-Pflege: `actions/upload-artifact`, `actions/download-artifact` und `actions/cache` in `.github/workflows/release.yml` von den `v4`-Reihen (Node 20) auf die neuesten Node-24-Versionen heben, Verhalten der Artefakte unverändert; Warnung „Node.js 20 is deprecated“ in allen Jobs weg, geprüft an einem von Hand gestarteten Release-Lauf (Push und Lauf nur nach Zustimmung) | erledigt (27.11.2026: `upload-artifact@v7`, `download-artifact@v8`, `cache@v6`; Release-Lauf 45981849194 grün im zweiten Versuch, alle sechs Artefakte wie zuvor, keine Node-Anmerkung in Release und CI; erster Versuch: Godot-Import auf dem Runner mit `Bus error: 10` abgestürzt, nach den fehlerfrei gelaufenen Actions, Ursache offen) |
 
+### Außer der Reihe: Kamera (246)
+
+| Nr. | Prompt | Ziel | Status |
+|-----|--------|------|--------|
+| 246 | [Kamera flach neigen, bis der Himmel zu sehen ist](246-kamera-flach-neigen-bis-himmel.md) | Reine Darstellung: flachste Neigung je Perspektive so weit senken, dass der Horizont im oberen Bildteil liegt und darüber Himmel steht (Richtwert höchstens ~20 % Himmel: `wide` ~16°, `classic` ~9°); Standardansicht unverändert; Far-Plane, Schatten und Dunst mit festen Obergrenzen statt `ground_reach()`; Himmel mit Wolken nach Wetter, im Takt der Wolkenschatten; sauberer Horizont über dem Umland (222), Lösung für Qualität `low`; Bodenauswahl, Minimap-Trapez, Gizmo und Marker mit Himmel im Bild; Bildrate gemessen; Selftests und Vorher/Nachher-Bilder | offen |
+
 ## Festgelegte Grundsätze
 
 - **Größen 1:1** in echten Metern, auch Infanterie (1,80 m).
