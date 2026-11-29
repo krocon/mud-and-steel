@@ -2,7 +2,10 @@ extends RefCounted
 ## Tools, object presets and choices of the map editor (prompt 028), shared
 ## by `map_editor.gd` and `editor_panel.gd`.
 
-const SIZES: Array[int] = [256, 500, 1000, 2000, 4000]
+const SIZES: Array[int] = [256, 500, 1000, 2000, 4000, 6000]
+## Depth of the sizes (prompt 143: the largest map is 6 km × 4 km); square
+## for the others.
+const DEPTHS: Dictionary[int, int] = {6000: 4000}
 const BIOMES: Array[String] = ["forest", "desert", "winter", "mediterranean"]
 
 ## Tools: id → label (translation key).
@@ -15,9 +18,12 @@ const TOOLS: Dictionary[String, String] = {
 	"paint": "EDITOR_TOOL_PAINT", "river": "EDITOR_TOOL_RIVER", "scatter": "EDITOR_TOOL_SCATTER",
 	"place": "EDITOR_TOOL_PLACE", "erase": "EDITOR_TOOL_ERASE", "start0": "EDITOR_TOOL_START0",
 	"start1": "EDITOR_TOOL_START1",
-	# Prompt 037: up to six players in teams.
+	# Prompt 037: up to six players in teams; prompt 143: twelve.
 	"start2": "EDITOR_TOOL_START2", "start3": "EDITOR_TOOL_START3",
 	"start4": "EDITOR_TOOL_START4", "start5": "EDITOR_TOOL_START5",
+	"start6": "EDITOR_TOOL_START6", "start7": "EDITOR_TOOL_START7",
+	"start8": "EDITOR_TOOL_START8", "start9": "EDITOR_TOOL_START9",
+	"start10": "EDITOR_TOOL_START10", "start11": "EDITOR_TOOL_START11",
 	# Prompt 052: neutral trench strongpoints (map markers).
 	"strongpoint": "EDITOR_TOOL_STRONGPOINT",
 	# Prompt 059: compounds (house, walled yard, props) and the village brush.
@@ -36,9 +42,20 @@ const STRONGPOINT_PICK_M := 20.0
 ## Mountain tools (prompt 060).
 const MOUNTAIN_TOOLS: Array[String] = ["ridge", "valley", "terrace", "road"]
 ## Start tools (prompt 037).
-const START_TOOLS: Array[String] = ["start0", "start1", "start2", "start3", "start4", "start5"]
+const START_TOOLS: Array[String] = [
+	"start0", "start1", "start2", "start3", "start4", "start5",
+	"start6", "start7", "start8", "start9", "start10", "start11",
+]
 ## Team choices of a start (translation keys): -1 none, then teams 1 to 3.
-const START_TEAMS: Array[String] = ["EDITOR_START_NO_TEAM", "EDITOR_START_TEAM_1", "EDITOR_START_TEAM_2", "EDITOR_START_TEAM_3"]
+const START_TEAMS: Array[String] = [
+	"EDITOR_START_NO_TEAM", "EDITOR_START_TEAM_1", "EDITOR_START_TEAM_2", "EDITOR_START_TEAM_3",
+	"EDITOR_START_TEAM_4", "EDITOR_START_TEAM_5", "EDITOR_START_TEAM_6",
+]
+
+
+## The player of a start tool ("start7" -> 7; prompt 143: two digits).
+static func start_player(tool: String) -> int:
+	return int(tool.trim_prefix("start"))
 ## Object brush presets: kinds ("id:variant") and spacing in meters. The
 ## names are ids (`map_editor.gd` scatter_preset); SCATTER_LABELS shows them.
 ## Optional (prompt 074): `density` scales the panel's density for the

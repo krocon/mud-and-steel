@@ -12,8 +12,9 @@ use sim::{Catalog, Command, Map, PlayerCommand, PlayerId, Scale, SimConfig, Terr
 use std::path::Path;
 use std::sync::Arc;
 
-/// Most slots a lobby offers (the largest maps have six starts).
-pub(crate) const MAX_SLOTS: usize = 6;
+/// Most slots a lobby offers (prompt 143: twelve players; slot *i* is
+/// player *i*, the map's starts decide how many a match has).
+pub(crate) const MAX_SLOTS: usize = 12;
 
 /// Relation of a player to the local one, for colors.
 const OWN: u8 = 0;
@@ -477,7 +478,10 @@ impl SimHost {
     }
 
     /// Players of the match: dictionaries with `id`, `team` (-1: on a team
-    /// of their own), `relation` and `defeated`.
+    /// of their own), `relation`, `defeated`, `units` (alive), `faction`
+    /// ("" if unknown) and, for the local player and its allies (prompt
+    /// 143), `account` (`[fuel, ammo, manpower]`, empty for enemies and in
+    /// matches without resources).
     #[func]
     fn match_players(&self) -> Array<VarDictionary> {
         let Some(game) = &self.game else {
@@ -494,12 +498,54 @@ impl SimHost {
                     .iter()
                     .find(|(p, _)| *p == s.player)
                     .map_or(-1, |&(_, t)| i64::from(t));
+                let relation = relation(game, local, s.player);
+                let account: PackedInt64Array = if relation == ENEMY {
+                    PackedInt64Array::new()
+                } else {
+                    game.sim
+                        .account(s.player)
+                        .map(|a| a.iter().map(|&v| i64::from(v)).collect())
+                        .unwrap_or_default()
+                };
                 vdict! {
                     "id" => i64::from(s.player.0),
                     "team" => team,
-                    "relation" => i64::from(relation(game, local, s.player)),
+                    "relation" => i64::from(relation),
                     "defeated" => s.defeat.is_some(),
+                    "units" => i64::try_from(game.sim.alive_units(s.player)).unwrap_or(0),
+                    "faction" => game.sim.faction(s.player).unwrap_or(""),
+                    "account" => &account,
                 }
+            })
+            .collect()
+    }
+
+    /// Where the players of the match started (prompt 143: the minimap
+    /// shows each player's number there): dictionaries with `id` and
+    /// `position` (Vector3 on the ground), from the map's starts of the
+    /// match's start layout; players without a start are left out.
+    #[func]
+    fn player_starts(&self) -> Array<VarDictionary> {
+        let Some(game) = &self.game else {
+            return Array::new();
+        };
+        let map = game.sim.map();
+        let starts = game
+            .config
+            .variant
+            .as_ref()
+            .and_then(|v| map.variants().iter().find(|m| m.name == v.name))
+            .map_or(map.starts(), |v| v.starts.as_slice());
+        game.config
+            .players()
+            .into_iter()
+            .filter_map(|p| {
+                let start = starts.iter().find(|s| s.player == p.0)?;
+                let height = map.height_at(start.position);
+                Some(vdict! {
+                    "id" => i64::from(p.0),
+                    "position" => ground_to_godot(start.position, height),
+                })
             })
             .collect()
     }

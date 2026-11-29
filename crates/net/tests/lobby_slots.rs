@@ -106,3 +106,61 @@ fn a_leaving_human_frees_the_slot_and_closed_slots_take_nobody() {
     assert_eq!(host.setup().slots[2].kind, SlotKind::Open);
     assert_eq!(host.setup().participants(), vec![PlayerId(0)]);
 }
+
+/// Prompt 143: twelve slots, three humans and nine computers in four teams
+/// of three; slot i stays player i.
+#[test]
+fn twelve_slots_in_four_teams() {
+    let network = MemoryNetwork::new();
+    let mut host = LobbyNode::new_host(network.endpoint(HOST), "host", 12);
+    host.edit_setup(|s| {
+        for (i, slot) in s.slots.iter_mut().enumerate() {
+            if i >= 3 {
+                slot.kind = SlotKind::Computer("normal".into());
+            }
+            slot.team = u8::try_from(i % 4).unwrap();
+        }
+    });
+    let mut guests: Vec<Node> = (1..=2)
+        .map(|k| client(&network, k, &format!("guest{k}")))
+        .collect();
+    {
+        let mut nodes: Vec<&mut Node> = std::iter::once(&mut host)
+            .chain(guests.iter_mut())
+            .collect();
+        poll_until(&mut nodes, |n| {
+            n[1..]
+                .iter()
+                .all(|g| g.local_player().is_some() && g.setup().slots.len() == 12)
+        });
+    }
+    assert_eq!(guests[0].local_player(), Some(PlayerId(1)));
+    assert_eq!(guests[1].local_player(), Some(PlayerId(2)));
+    // A guest moves to team 6 (index 5).
+    guests[1].choose(5, "uk");
+    for g in &mut guests {
+        g.set_ready(true);
+    }
+    {
+        let mut nodes: Vec<&mut Node> = std::iter::once(&mut host)
+            .chain(guests.iter_mut())
+            .collect();
+        poll_until(&mut nodes, |n| {
+            n[0].players().len() == 3
+                && n[0].players().iter().all(|p| p.ready)
+                && n[0].setup().slots[2].team == 5
+        });
+    }
+    assert_eq!(host.setup().participants().len(), 12);
+    assert_eq!(host.setup().team_count(), 5);
+    assert_eq!(host.setup().computers().len(), 9);
+    assert!(host.can_start());
+    let info = host.start(SEED, demo_config(), 3, 10).unwrap();
+    assert_eq!(info.players, (0..12).map(PlayerId).collect::<Vec<_>>());
+    let mut nodes: Vec<&mut Node> = std::iter::once(&mut host)
+        .chain(guests.iter_mut())
+        .collect();
+    poll_until(&mut nodes, |n| {
+        n[1..].iter().all(|g| *g.state() == LobbyState::Started)
+    });
+}

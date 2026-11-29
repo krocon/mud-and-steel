@@ -192,7 +192,7 @@ func select_tool(id: String) -> void:
 	for key in _settings:
 		_settings[key].visible = id in uses[key]
 	if id in EditorData.START_TOOLS:
-		start_team_option.select(main.start_team_of(int(id.right(1))) + 1)
+		start_team_option.select(main.start_team_of(EditorData.start_player(id)) + 1)
 
 
 ## Fills the start layout list from the map (prompt 182).
@@ -253,7 +253,8 @@ func _build_dialogs() -> void:
 	box.add_child(_row("EDITOR_NAME", new_name))
 	new_size = OptionButton.new()
 	for size in EditorData.SIZES:
-		new_size.add_item("%d m" % size)
+		var depth: int = EditorData.DEPTHS.get(size, size)
+		new_size.add_item("%d m" % size if depth == size else "%d m × %d m" % [size, depth])
 	new_size.select(1)
 	box.add_child(_row("EDITOR_SIZE", new_size))
 	new_biome = OptionButton.new()

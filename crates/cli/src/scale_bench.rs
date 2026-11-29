@@ -137,7 +137,7 @@ pub fn run(dir: &Path, options: &Options) -> Result<String, String> {
         out,
         "  memory: rasters {:.1} MB (heights i32 + terrain u8), objects {:.1} MB, process {rss_start} before loading, {} after",
         mb(samples * 5),
-        mb(map.objects().len() * std::mem::size_of::<sim::MapObject>()),
+        mb(std::mem::size_of_val(map.objects())),
         rss_text()
     );
     let map = Arc::new(map);

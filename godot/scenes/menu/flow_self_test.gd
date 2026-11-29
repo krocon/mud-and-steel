@@ -68,6 +68,7 @@ extends Node
 signal match_tested
 
 const MatchSetup := preload("res://scenes/menu/match_setup.gd")
+const RelationColors := preload("res://scenes/hud/relation_colors.gd")
 const Settings := preload("res://scenes/menu/settings.gd")
 const GameFiles := preload("res://scenes/menu/game_files.gd")
 const MusicSelfTest := preload("res://scenes/tools/music_self_test.gd")
@@ -390,6 +391,26 @@ func _start_match(menu: Control, biome: int, own: int, enemy: int, map_name: Str
 func _team_test(menu: Control) -> Node3D:
 	menu.single_player_button.pressed.emit()
 	await _frames(1)
+	# Prompt 143: the 6 km map of twelve starts offers up to 6 vs 6, twelve
+	# slots with a color and number each and six teams to choose from.
+	_check(menu.select_map("test_huge"), "map test_huge not offered")
+	await _frames(1)
+	_check(menu.players_option.item_count == 6, "test_huge offers %d team sizes" % menu.players_option.item_count)
+	menu.players_option.select(5)
+	menu.players_option.item_selected.emit(5)
+	var twelve: Array = menu.slot_list.slots()
+	_check(twelve.size() == 12, "6 vs 6 shows %d slots" % twelve.size())
+	var rows: Array = menu.slot_list.get_children()
+	if rows.size() == 12:
+		var last: HBoxContainer = rows[11]
+		var swatch: ColorRect = last.get_child(0)
+		_check(swatch.color == RelationColors.player_color(11) and (swatch.get_child(0) as Label).text == "12",
+			"slot 12 shows %s %s" % [swatch.color, (swatch.get_child(0) as Label).text])
+		var team: OptionButton = last.get_child(3)
+		_check(team.item_count == MatchSetup.MAX_TEAMS, "%d teams to choose" % team.item_count)
+	print("flow self-test: 6 vs 6 setup ok (12 slots, %d teams)" % MatchSetup.MAX_TEAMS)
+	menu.players_option.select(0)
+	menu.players_option.item_selected.emit(0)
 	_check(menu.select_map("twin_meadow"), "map twin_meadow not offered")
 	menu.biome_option.select(0)
 	menu.faction_option.select(0)
@@ -430,6 +451,14 @@ func _team_test(menu: Control) -> Node3D:
 	host.ping(0.0, 0.0)
 	await _frames(40)
 	_check(main.hud.minimap.ping_count > pings_before, "the ping did not reach the minimap")
+	# Prompt 143: the minimap numbers the four starts; the pause menu lists
+	# the players.
+	_check(main.hud.minimap.start_marks == 4, "the minimap shows %d start numbers" % main.hud.minimap.start_marks)
+	main.game_menu.open_pause()
+	await _frames(2)
+	_check(main.game_menu.pause_players.rows.size() == 4, "the pause menu lists %d players" % main.game_menu.pause_players.rows.size())
+	main.game_menu.close_pause()
+	await _frames(2)
 	# Surrender: the passive ally still stands, so the match goes on.
 	host.surrender()
 	await _frames(30)

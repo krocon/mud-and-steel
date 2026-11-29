@@ -74,6 +74,11 @@ var scale_px := 1.0
 var dot_count := 0
 ## Pings so far (self-test).
 var ping_count := 0
+## Player numbers drawn at the starts in the last frame (prompt 143, self-test).
+var start_marks := 0
+## The match's starts (`SimHost.player_starts`), read once.
+var _starts: Array = []
+var _starts_read := false
 ## Supply point marks drawn in the last frame (self-test): `at` (pixels),
 ## `relation`, `color`, `contested`.
 var point_marks: Array[Dictionary] = []
@@ -328,7 +333,7 @@ func _process(delta: float) -> void:
 ## blue (prompt 037), enemies red (cached, prompt 208).
 func _colors() -> PackedColorArray:
 	var me := sim_host.local_player()
-	var key := [me, RelationColors.palette]
+	var key := [me, RelationColors.palette, RelationColors.by_player]
 	if not _cached_colors.is_empty() and key == _colors_key:
 		return _cached_colors
 	_colors_key = key
@@ -337,6 +342,10 @@ func _colors() -> PackedColorArray:
 	for p: Dictionary in sim_host.match_players():
 		last = maxi(last, int(p["id"]) + 1)
 	for player in last:
+		if RelationColors.by_player:
+			# Prompt 143: every player in its own color.
+			colors.append(RelationColors.player_color(player))
+			continue
 		match sim_host.relation(player):
 			0:
 				colors.append(RelationColors.own_or(OWN_COLOR))
@@ -400,6 +409,7 @@ func _draw_overlay(overlay: Control) -> void:
 	var began := Time.get_ticks_usec()
 	_draw_tunnels(overlay)
 	_draw_objectives(overlay)
+	_draw_starts(overlay)
 	_draw_points(overlay)
 	if _view_polygon.size() > 1:
 		overlay.draw_polyline(_view_polygon, VIEW_COLOR, 1.5)
@@ -443,6 +453,33 @@ func _draw_tunnels(overlay: Control) -> void:
 				var p1 := a.lerp(b, minf(t + 4.0, total) / total)
 				overlay.draw_line(p0, p1, col, 1.5)
 				t += 7.0
+
+
+## Prompt 143: in matches of more than two players, every player's number
+## at its start, on a disc in the player's color (by player) or the
+## relation's color, so colors and numbers pair up for color vision
+## deficiencies too. Cached per match.
+func _draw_starts(overlay: Control) -> void:
+	if _starts.is_empty() and not _starts_read:
+		_starts_read = true
+		_starts = sim_host.player_starts()
+	if _starts.size() <= 2:
+		return
+	start_marks = 0
+	var colors := _colors()
+	var font := ThemeDB.fallback_font
+	var r := 6.0 * minf(HudTheme.scale, 1.0) + 1.0
+	var size := int(round(9.0 * minf(HudTheme.scale, 1.0))) + 1
+	for s: Dictionary in _starts:
+		var id: int = s["id"]
+		var at := to_minimap(s["position"]).round()
+		var color: Color = colors[id] if id < colors.size() else RelationColors.player_color(id)
+		overlay.draw_circle(at, r, Color(color, 0.85))
+		overlay.draw_arc(at, r, 0.0, TAU, 16, OUTLINE, 1.0)
+		var text := str(id + 1)
+		overlay.draw_string(font, at + Vector2(-r, size * 0.36), text, HORIZONTAL_ALIGNMENT_CENTER, 2.0 * r, size,
+				RelationColors.text_on(color))
+		start_marks += 1
 
 
 ## Supply points as marks (prompt 107).

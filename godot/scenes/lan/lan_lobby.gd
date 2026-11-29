@@ -452,6 +452,7 @@ func _update_lobby() -> void:
 func _enter_match() -> void:
 	set_process(false)
 	LanMatch.lobby = _lobby
+	LanMatch.started_msec = Time.get_ticks_msec()
 	get_tree().change_scene_to_file(MAIN_SCENE)
 
 

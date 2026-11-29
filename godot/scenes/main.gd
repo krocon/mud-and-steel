@@ -205,6 +205,8 @@ var draw_usec := 0
 var _marker_time_left := 0.0
 var _enemy_material: StandardMaterial3D
 var _ally_material: StandardMaterial3D
+## Prompt 143: tints by player id (`_player_material`).
+var _player_materials: Dictionary[int, StandardMaterial3D] = {}
 ## Lighting, haze and biome look (prompt 015).
 var atmosphere: Atmosphere
 ## Rain, wet ground, weather sounds (prompt 040).
@@ -271,9 +273,16 @@ var close_view: CloseView
 var photo_mode: PhotoMode
 var _loading: CanvasLayer
 var _loaded := false
+## Prompt 143: when `_ready` began and the time of the loading parts, for
+## the line printed once the match is loaded.
+var _load_began := 0
+var _load_last := 0
+var _load_parts: PackedStringArray = []
 
 
 func _ready() -> void:
+	_load_began = Time.get_ticks_msec()
+	_load_last = _load_began
 	_enemy_material = StandardMaterial3D.new()
 	_enemy_material.albedo_color = RelationColors.enemy_or(ENEMY_TINT)
 	_enemy_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -295,6 +304,7 @@ func _ready() -> void:
 		push_error("SimHost failed to start")
 		get_tree().quit(1)
 		return
+	_load_mark("simulation")
 	print("Mud and Steel: map '%s' (%s m), simulation running at %d Hz, input delay %d tick(s)" % [
 		sim_host.map_name(), sim_host.map_size(), sim_host.tick_rate(), sim_host.input_delay
 	])
@@ -307,6 +317,7 @@ func _ready() -> void:
 	camera_rig.snap_to(Vector3(0, 0, 40), 140.0 * camera_rig.zoom_scale)
 	await _loading_step("LOADING_TERRAIN", 0.35)
 	terrain.build(sim_host)
+	_load_mark("terrain")
 	await _loading_step("LOADING_WEATHER", 0.6)
 	atmosphere = Atmosphere.new()
 	atmosphere.name = "Atmosphere"
@@ -338,6 +349,7 @@ func _ready() -> void:
 	map_objects.atmosphere = atmosphere
 	map_objects.terrain = terrain
 	map_objects.build(sim_host, camera)
+	_load_mark("objects")
 	water = Water.new()
 	water.name = "Water"
 	add_child(water)
@@ -533,6 +545,8 @@ func _ready() -> void:
 		sim_host.set_process(true)
 		$Hud.process_mode = Node.PROCESS_MODE_INHERIT
 	_loaded = true
+	_load_mark("rest")
+	print("Mud and Steel: loaded in %d ms (%s)" % [Time.get_ticks_msec() - _load_began, ", ".join(_load_parts)])
 
 	var args := OS.get_cmdline_user_args()
 	if "--self-test" in args and _wants_match_test():
@@ -609,6 +623,13 @@ func _exit_tree() -> void:
 
 ## Shows a loading step and lets a frame be drawn (only behind the loading
 ## screen).
+## Prompt 143: notes the time since the last mark under `what`.
+func _load_mark(what: String) -> void:
+	var now := Time.get_ticks_msec()
+	_load_parts.append("%s %d ms" % [what, now - _load_last])
+	_load_last = now
+
+
 func _loading_step(text: String, fraction: float) -> void:
 	if _loading == null:
 		return
@@ -855,8 +876,21 @@ func _unit_node(id: int, index: int) -> Node3D:
 		ring.scale = Vector3(radius, 0.3, radius)
 		if owners[index] != sim_host.local_player():
 			var ally: bool = sim_host.relation(owners[index]) == 1
-			_tint(node, _ally_material if ally else _enemy_material)
+			if RelationColors.by_player:
+				_tint(node, _player_material(owners[index]))
+			else:
+				_tint(node, _ally_material if ally else _enemy_material)
 	return _unit_nodes[id]
+
+
+## Prompt 143: the tint of another player's units in its player color
+## (setting `unit_colors` = `player`), one shared material per player.
+func _player_material(owner: int) -> StandardMaterial3D:
+	if not _player_materials.has(owner):
+		var material: StandardMaterial3D = _enemy_material.duplicate()
+		material.albedo_color = RelationColors.player_color(owner, ENEMY_TINT.a)
+		_player_materials[owner] = material
+	return _player_materials[owner]
 
 
 ## Replaces the placeholder with the unit's model from

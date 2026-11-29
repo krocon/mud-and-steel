@@ -25,6 +25,8 @@ extends Node
 ## the host and the match must go on; then the host gives up and both see
 ## the computer win.
 
+const LanMatch := preload("res://scenes/lan/lan_match.gd")
+
 const TICKS := 400
 const ORDER_INTERVAL := 40
 ## Wall-clock limits in milliseconds (`--fixed-fps` decouples frame time).
@@ -47,6 +49,8 @@ var _surrendered := false
 var _host_surrendered := false
 ## Prompt 190: the host's units before the client gave up.
 var _own_before := -1
+## Prompt 143: the first tick of the match was reported.
+var _first_tick_seen := false
 
 
 ## A cooperative mission (prompt 190).
@@ -81,6 +85,11 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var tick := sim_host.current_tick()
 	var status := sim_host.net_status()
+	if tick > 0 and not _first_tick_seen:
+		_first_tick_seen = true
+		print("LAN self-test: player %d at tick 1, %d ms after the start in the lobby (%d players)" % [
+			sim_host.local_player(), Time.get_ticks_msec() - LanMatch.started_msec, sim_host.match_players().size(),
+		])
 	if _passed_ms >= 0:
 		if Time.get_ticks_msec() - _passed_ms >= LINGER_MS:
 			get_tree().quit(0)
@@ -97,19 +106,23 @@ func _process(_delta: float) -> void:
 			sim_host.all_mines_count(), sim_host.known_mines().size(), sim_host.tracks_off().size(),
 		])
 		_own_before = _own_units().size()
-		if sim_host.local_player() == (2 if _mission() else 1):
+		# Every client surrenders (prompt 143: up to eleven of them); in a
+		# mission only the seat (player 2).
+		var me := sim_host.local_player()
+		if (me == 2) if _mission() else (me != 0):
 			sim_host.surrender()
 	var result := sim_host.match_result()
 	if _mission():
 		_mission_step(result, status)
 		return
+	var allies_out := _allies_defeated_at(result)
 	if _teams() and _surrendered and not _host_surrendered and sim_host.local_player() == 0 \
-			and result["players"][1]["defeated"] and status["verified_tick"] >= int(result["players"][1]["defeat_tick"]):
+			and allies_out >= 0 and status["verified_tick"] >= allies_out:
 		if result["decided"]:
 			_fail("the match ended with the first surrender: %s" % result)
 			return
 		_host_surrendered = true
-		print("LAN self-test: player 1 surrendered, the match goes on; the host surrenders too")
+		print("LAN self-test: %d allied player(s) surrendered, the match goes on; the host surrenders too" % (_humans() - 1))
 		sim_host.surrender()
 	if _surrendered and result["decided"] and status["verified_tick"] >= int(result["tick"]):
 		_check_result(result)
@@ -171,10 +184,11 @@ func _standing(result: Dictionary, id: int) -> Dictionary:
 
 
 ## Both peers must agree: player 0 wins because player 1 surrendered, and
-## the result screen says so.
+## the result screen says so. With teams the humans (players 0 to n - 1, one
+## team) all surrendered and the first computer (player n) is the winner.
 func _check_result(result: Dictionary) -> void:
 	var expected := "VICTORY" if sim_host.local_player() == 0 and not _teams() else "DEFEAT"
-	var winner := 2 if _teams() else 0
+	var winner := _humans() if _teams() else 0
 	if not main.game_menu.result_panel.visible:
 		return  # shown in the game menu's next _process
 	var shown: String = main.game_menu.result_title.text
@@ -182,6 +196,9 @@ func _check_result(result: Dictionary) -> void:
 		_fail("unexpected result %s" % result)
 	elif _teams() and (result["players"][0]["reason"] != "surrendered" or sim_host.match_players().size() < 4):
 		_fail("unexpected team result %s" % result)
+	elif _teams() and main.game_menu.result_players.rows.size() != sim_host.match_players().size():
+		# Prompt 143: the result screen lists every player.
+		_fail("the result screen lists %d of %d players" % [main.game_menu.result_players.rows.size(), sim_host.match_players().size()])
 	elif shown != expected:
 		_fail("result screen shows '%s', expected %s" % [shown, expected])
 	else:
@@ -195,6 +212,26 @@ func _check_result(result: Dictionary) -> void:
 ## A team match (more than two players).
 func _teams() -> bool:
 	return sim_host.match_players().size() > 2
+
+
+## The humans of the team test: the local player and its allies (the
+## computers are the other team).
+func _humans() -> int:
+	return sim_host.match_players().filter(func(p: Dictionary) -> bool: return int(p["relation"]) != 2).size()
+
+
+## The tick at which the last ally of the local player was defeated, or -1
+## while one still plays (prompt 143: several clients).
+func _allies_defeated_at(result: Dictionary) -> int:
+	var last := 0
+	for p: Dictionary in sim_host.match_players():
+		if int(p["relation"]) != 1:
+			continue
+		var standing := _standing(result, int(p["id"]))
+		if not standing.get("defeated", false):
+			return -1
+		last = maxi(last, int(standing.get("defeat_tick", 0)))
+	return last
 
 
 func _own_units() -> PackedInt64Array:

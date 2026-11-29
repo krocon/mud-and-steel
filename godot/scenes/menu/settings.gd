@@ -265,6 +265,8 @@ const DEFAULTS := {
 	# chose with the button or the key, taken over by the next match.
 	"camera_follow_active": false,
 	"color_palette": "standard",
+	# Prompt 143: units and minimap dots by relation or by player color.
+	"unit_colors": "relation",
 	"subtitles": false,
 	"screen_shake": true,
 	# Display (prompt 043); "" resolution = leave the window as it is.
@@ -337,9 +339,10 @@ static func load_file() -> void:
 	values["depth_of_field"] = values["depth_of_field"] if values["depth_of_field"] in DOF_MODES else "off"
 	if not values["camera_perspective"] in CAMERA_PERSPECTIVES:
 		values["camera_perspective"] = "classic"
-	for key: String in ["language", "color_palette", "window_mode", "upscaler", "resolution"]:
+	for key: String in ["language", "color_palette", "unit_colors", "window_mode", "upscaler", "resolution"]:
 		var allowed: Array = {
 			"language": ["auto"] + Language.LANGUAGES.keys(), "color_palette": RelationColors.PALETTES,
+			"unit_colors": ["relation", "player"],
 			"window_mode": WINDOW_MODES, "upscaler": UPSCALERS, "resolution": [""] + RESOLUTIONS,
 		}[key]
 		if not values[key] in allowed:
@@ -438,6 +441,7 @@ static func apply() -> void:
 	UiSound.install()
 	Language.apply(values["language"])
 	RelationColors.palette = values["color_palette"]
+	RelationColors.by_player = values["unit_colors"] == "player"
 	MenuTheme.set_font_scale(values["font_size"])
 	_apply_display()
 

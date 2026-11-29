@@ -41,4 +41,10 @@ pub trait Link {
 
     /// Round trip time to `peer` and its variance in milliseconds, if known.
     fn round_trip_ms(&self, peer: Self::Peer) -> Option<(u32, u32)>;
+
+    /// While `loading` is set, `peer` (or this side) is loading the match
+    /// and may stay silent much longer than usual before the connection
+    /// counts as lost (prompt 143: a large map blocks a peer for many
+    /// seconds). Links without short timeouts of their own ignore it.
+    fn set_loading(&mut self, _peer: Self::Peer, _loading: bool) {}
 }

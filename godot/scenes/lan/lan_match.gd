@@ -12,3 +12,6 @@ static var lobby: RefCounted = null
 static var kind := "LAN"
 ## `--lan-self-test` / `--steam-self-test`: play automatically and quit with exit code 0 or 1.
 static var self_test := false
+## `Time.get_ticks_msec()` when the match started in the lobby (prompt 143:
+## the self-tests report how long loading took until the first tick).
+static var started_msec := 0

@@ -23,6 +23,7 @@ const GameFiles := preload("res://scenes/menu/game_files.gd")
 const Language := preload("res://scenes/menu/language.gd")
 const StatsChart := preload("res://scenes/menu/stats_chart.gd")
 const ReportView := preload("res://scenes/menu/report_view.gd")
+const PlayerList := preload("res://scenes/menu/player_list.gd")
 
 var main: Node3D
 
@@ -51,6 +52,10 @@ var save_button: Button
 var save_label: Label
 ## Absolute path of the last saved game of this match ("" if none).
 var last_saved_path := ""
+## Prompt 143: the players of a match of more than two, on the pause menu
+## (with the resources of the own team) and on the result screen.
+var pause_players: PlayerList
+var result_players: PlayerList
 
 var _root: Control
 var _shade: ColorRect
@@ -98,6 +103,10 @@ func open_pause() -> void:
 	pause_panel.visible = true
 	confirm_box.visible = false
 	_shade.visible = true
+	var many: bool = main.sim_host.match_players().size() > 2
+	pause_players.get_parent().visible = many
+	if many:
+		pause_players.show_players(main.sim_host)
 	if not is_networked():
 		get_tree().paused = true
 		_tactical("menu_opened")
@@ -201,6 +210,19 @@ func _build_pause() -> void:
 	confirm_surrender_button = _button(confirm_box, "MENU_SURRENDER_YES", surrender)
 	box.add_child(confirm_box)
 	leave_button = _button(box, "MENU_LEAVE_MATCH" if is_networked() else "MENU_QUIT_TO_MENU", back_to_menu)
+	# Prompt 143: who plays, in which team, with how many units; beside the
+	# buttons, so twelve rows fit a low window too.
+	var players := VBoxContainer.new()
+	players.visible = false
+	players.add_child(MenuTheme.title("PLAYERS_TITLE", MenuTheme.HEADING_SIZE))
+	pause_players = PlayerList.new()
+	players.add_child(pause_players)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	pause_panel.remove_child(box)
+	row.add_child(box)
+	row.add_child(players)
+	pause_panel.add_child(row)
 
 
 func _build_result() -> void:
@@ -217,6 +239,12 @@ func _build_result() -> void:
 	# Prompt 179: the numbers and the battle report on two tabs.
 	result_tabs = TabContainer.new()
 	box.add_child(result_tabs)
+	# Prompt 143: with more than two players a first tab lists them all
+	# (a tab, so twelve rows fit a low window).
+	result_players = PlayerList.new()
+	result_players.name = tr("PLAYERS_TITLE")
+	result_tabs.add_child(result_players)
+	result_tabs.set_tab_hidden(0, true)
 	var summary := VBoxContainer.new()
 	summary.name = tr("RESULT_TAB_SUMMARY")
 	result_tabs.add_child(summary)
@@ -295,7 +323,14 @@ func _show_result(result: Dictionary) -> void:
 	result_reason.text = _reason(winner, me, own, players, won)
 	var seconds: int = result["tick"] / maxi(main.sim_host.tick_rate(), 1)
 	var lines: PackedStringArray = [tr("RESULT_MATCH_TIME") % [seconds / 60, seconds % 60]]
-	for player: Dictionary in players:
+	# Prompt 143: more than two players as a table with colors, numbers
+	# and teams instead of a line each.
+	var many := players.size() > 2
+	result_tabs.set_tab_hidden(0, not many)
+	result_tabs.current_tab = 0 if many else 1
+	if many:
+		result_players.show_players(main.sim_host, true)
+	for player: Dictionary in ([] if many else players):
 		var id: int = player["id"]
 		var relation: int = main.sim_host.relation(id)
 		var faction: String = _factions.get(id, "")
@@ -312,7 +347,7 @@ func _show_result(result: Dictionary) -> void:
 	if not rating.is_empty():
 		lines.insert(0, rating_line(rating))
 	result_details.text = "\n".join(lines)
-	_show_stats(me)
+	_show_stats(me, many)
 	result_panel.visible = true
 	_shade.visible = true
 	menu_button.grab_focus()
@@ -321,12 +356,14 @@ func _show_result(result: Dictionary) -> void:
 
 ## Prompt 045: statistics of every player, the best unit types of the
 ## local player and its resource curves; writes them as JSON as well.
-func _show_stats(me: int) -> void:
+func _show_stats(me: int, many := false) -> void:
 	var lines: PackedStringArray = []
 	for player: Dictionary in main.sim_host.match_stats():
 		var id: int = player["id"]
 		var faction: String = _factions.get(id, player["faction"])
-		lines.append(tr("RESULT_STATS_PLAYER").format({
+		# Prompt 143: with more than two players the table has the numbers.
+		if not many or id == me:
+			lines.append(tr("RESULT_STATS_PLAYER").format({
 			"player": tr(MatchSetup.FACTIONS[faction]) if MatchSetup.FACTIONS.has(faction) else tr("COMMON_PLAYER_N") % id,
 			"lost": player["lost"],
 			"kills": player["kills"],

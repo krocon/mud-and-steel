@@ -8,6 +8,10 @@ use std::net::{Ipv4Addr, SocketAddr, UdpSocket};
 /// ENet disconnects a peer that has not answered for this long (ms).
 const TIMEOUT_MAX_MS: u32 = 10_000;
 const TIMEOUT_MIN_MS: u32 = 3_000;
+/// While a match loads (prompt 143) the peers do not answer: loading a
+/// large map blocks a peer for many seconds, longer on a slow machine. Until
+/// the first lockstep packet of a peer arrives, it may be silent this long.
+const LOADING_TIMEOUT_MS: u32 = 180_000;
 /// Pings measure the round trip time; ENet's default is 500 ms.
 const PING_INTERVAL_MS: u32 = 250;
 
@@ -105,6 +109,16 @@ impl Link for EnetLink {
                 peer.disconnect_now(0);
             } else {
                 peer.disconnect_later(0);
+            }
+        }
+    }
+
+    fn set_loading(&mut self, peer: PeerID, loading: bool) {
+        if let Some(peer) = self.host.get_peer_mut(peer) {
+            if loading {
+                peer.set_timeout(0, LOADING_TIMEOUT_MS, LOADING_TIMEOUT_MS);
+            } else {
+                peer.set_timeout(0, TIMEOUT_MIN_MS, TIMEOUT_MAX_MS);
             }
         }
     }

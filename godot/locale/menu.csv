@@ -240,3 +240,11 @@ REPORT_HINT_OTHER,Keep units away from burning woods and houses.,Einheiten von b
 REPORT_DROPS,Biggest losses (click: watch the replay there):,Größte Einbrüche (Klick: Wiederholung dort ansehen):
 REPORT_DROP,%d:%02d  −%d,%d:%02d  −%d
 REPORT_DROP_TIP,Saves the match as a replay and opens it at this moment.,Speichert das Gefecht als Wiederholung und öffnet sie an dieser Stelle.
+PLAYERS_TITLE,Players,Spieler
+PLAYERS_PLAYER,Player,Spieler
+PLAYERS_TEAM,Team,Team
+PLAYERS_UNITS,Units,Einheiten
+PLAYERS_RESOURCES,Fuel / ammo / men,Treibstoff / Munition / Personal
+PLAYERS_LOST_KILLS,Lost / destroyed,Verloren / vernichtet
+PLAYERS_ACCOUNT,%d / %d / %d,%d / %d / %d
+PLAYERS_LOSSES,%d / %d,%d / %d

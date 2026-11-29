@@ -109,7 +109,7 @@ func _ready() -> void:
 		ok = editor.load_map(GamePaths.map_dir(request["load"]))
 	elif request.has("new"):
 		var spec: Array = request["new"]
-		ok = editor.new_map(spec[0], spec[1], spec[1], spec[2])
+		ok = editor.new_map(spec[0], spec[1], EditorData.DEPTHS.get(spec[1], spec[1]), spec[2])
 	if not ok:
 		var error := editor.last_error()
 		editor.new_map("new_map", 500, 500, "forest")
@@ -197,8 +197,8 @@ func stroke_begin(point: Vector3) -> void:
 				set_status(editor.last_error(), true)
 			else:
 				set_status(tr("EDITOR_COMPOUNDS_PLACED") % n)
-		"start0", "start1", "start2", "start3", "start4", "start5":
-			var player := int(tool.right(1))
+		_ when tool in EditorData.START_TOOLS:
+			var player := EditorData.start_player(tool)
 			var new_start: bool = not editor.start_positions().has(player)
 			editor.set_start(player, point.x, point.z)
 			# A new start gets the usual team: even players against odd
@@ -525,7 +525,7 @@ func start_team_of(player: int) -> int:
 ## Sets the team of the start the current start tool places (-1: none).
 func set_start_team(team: int) -> void:
 	if tool in EditorData.START_TOOLS:
-		editor.set_start_team(int(tool.right(1)), team)
+		editor.set_start_team(EditorData.start_player(tool), team)
 		_update_starts()
 
 
@@ -537,7 +537,10 @@ func _update_starts() -> void:
 	_start_markers.clear()
 	var starts := editor.start_positions()
 	var teams := editor.start_teams()
-	var team_colors: Array[Color] = [Color(0.3, 0.55, 1.0), Color(1.0, 0.35, 0.25), Color(0.35, 0.9, 0.4)]
+	var team_colors: Array[Color] = [
+		Color(0.3, 0.55, 1.0), Color(1.0, 0.35, 0.25), Color(0.35, 0.9, 0.4),
+		Color(1.0, 0.85, 0.2), Color(0.75, 0.35, 0.9), Color(0.25, 0.85, 0.9),
+	]
 	for player: int in starts:
 		var marker := MeshInstance3D.new()
 		var mesh := CylinderMesh.new()

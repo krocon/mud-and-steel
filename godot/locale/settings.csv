@@ -59,6 +59,10 @@ SET_PALETTE_STANDARD,Standard (green / blue / red),Standard (grün / blau / rot)
 SET_PALETTE_RED_GREEN,Red-green weakness (blue / yellow / orange),Rot-Grün-Schwäche (blau / gelb / orange)
 SET_PALETTE_BLUE_YELLOW,Blue-yellow weakness (teal / purple / vermilion),Blau-Gelb-Schwäche (türkis / violett / zinnober)
 SET_PALETTE_HINT,"Colors of own, allied and enemy units on the minimap, health bars, markers and mines.","Farben eigener, verbündeter und feindlicher Einheiten auf Minikarte, Lebensbalken, Markierungen und Minen."
+SET_UNIT_COLORS,Unit colors,Einheitenfarben
+SET_UNIT_COLORS_RELATION,"By side (own, allies, enemies)","Nach Seite (eigene, Verbündete, Feinde)"
+SET_UNIT_COLORS_PLAYER,By player (12 colors with numbers),Nach Spieler (12 Farben mit Nummern)
+SET_UNIT_COLORS_HINT,"By player: every player has a color of their own on the units, the minimap and the health bars; the player list shows colors, numbers and teams. Takes effect in the next match.","Nach Spieler: jeder Spieler hat eine eigene Farbe auf Einheiten, Minikarte und Lebensbalken; die Spielerliste zeigt Farben, Nummern und Teams. Gilt ab der nächsten Partie."
 SET_SUBTITLES,Subtitles for warnings and callouts,Untertitel für Warnungen und Zurufe
 SET_SCREEN_SHAKE,Screen shake,Bildschirmwackeln
 SET_HEALTH_BARS,Health bars,Lebensbalken

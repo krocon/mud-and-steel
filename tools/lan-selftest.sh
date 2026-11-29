@@ -6,9 +6,13 @@
 # computer players that the host runs (LAN_COMPUTERS=0: the old 1 against 1;
 # LAN_MAP picks another map, e.g. LAN_MAP=alpine_city LAN_COMPUTERS=4 for six
 # slots, prompt 142).
-# Since prompt 190 a second pair plays a cooperative mission (LAN_MISSION,
-# default two_bridges; empty: skipped). Exit code 0 only if every instance
-# passes. Logs: build/lan-selftest/.
+# Prompt 143: LAN_CLIENTS=<n> lets n clients join (default 1), so n + 1
+# humans play together against the computers, e.g. LAN_MAP=test_huge
+# LAN_CLIENTS=3 LAN_COMPUTERS=8: four instances, twelve players; every client
+# surrenders, then the host. Since prompt 190 a second pair plays a
+# cooperative mission (LAN_MISSION, default two_bridges; LAN_MISSION= or
+# none: skipped). Exit code 0 only if every instance passes. Logs:
+# build/lan-selftest/.
 #
 # Ports can be changed with LAN_PORT and LAN_DISCOVERY_PORT. Needs bash
 # (Git Bash on Windows).
@@ -31,26 +35,39 @@ TEAM_ARGS=()
 if [[ "$COMPUTERS" -gt 0 ]]; then
     TEAM_ARGS=(--map="${LAN_MAP:-twin_meadow}" --lan-computers="$COMPUTERS")
 fi
+CLIENTS="${LAN_CLIENTS:-1}"
+rm -f "$LOGS"/client*.log
 run --lan-host --lan-name=host ${TEAM_ARGS[@]+"${TEAM_ARGS[@]}"} > "$LOGS/host.log" 2>&1 &
 HOST=$!
-sleep 1
-run --lan-join --lan-name=client > "$LOGS/client.log" 2>&1 &
-CLIENT=$!
+CLIENT_PIDS=()
+CLIENT_LOGS=()
+for k in $(seq 1 "$CLIENTS"); do
+    sleep 1
+    log="$LOGS/client.log"
+    [[ "$k" -gt 1 ]] && log="$LOGS/client$k.log"
+    run --lan-join --lan-name="client$k" > "$log" 2>&1 &
+    CLIENT_PIDS+=($!)
+    CLIENT_LOGS+=("$log")
+done
 
 # Watchdog: a hanging instance (e.g. a script error) must not block forever.
-( for _ in $(seq "${LAN_TIMEOUT:-180}"); do sleep 1; done; kill "$HOST" "$CLIENT" 2>/dev/null ) &
+( for _ in $(seq "${LAN_TIMEOUT:-180}"); do sleep 1; done; kill "$HOST" "${CLIENT_PIDS[@]}" 2>/dev/null ) &
 WATCHDOG=$!
 
 wait "$HOST"; HOST_CODE=$?
-wait "$CLIENT"; CLIENT_CODE=$?
+CLIENT_CODE=0
+for pid in "${CLIENT_PIDS[@]}"; do
+    wait "$pid" || CLIENT_CODE=1
+done
 { kill "$WATCHDOG" && wait "$WATCHDOG"; } 2>/dev/null
 
-grep -h "LAN self-test\|ERROR" "$LOGS/host.log" "$LOGS/client.log"
-echo "host exit code $HOST_CODE, client exit code $CLIENT_CODE (logs in $LOGS)"
+grep -h "LAN self-test\|ERROR" "$LOGS/host.log" "${CLIENT_LOGS[@]}"
+echo "host exit code $HOST_CODE, client exit code $CLIENT_CODE ($CLIENTS client(s), logs in $LOGS)"
 
 # Prompt 190: a cooperative mission, the client in the second seat.
 MISSION_CODE=0
-if [[ -n "${LAN_MISSION:-two_bridges}" ]]; then
+MISSION="${LAN_MISSION-two_bridges}"
+if [[ -n "$MISSION" && "$MISSION" != "none" ]]; then
     run --lan-host --lan-name=host --lan-mission="${LAN_MISSION:-two_bridges}" > "$LOGS/mission-host.log" 2>&1 &
     HOST=$!
     sleep 1

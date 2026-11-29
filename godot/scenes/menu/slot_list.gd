@@ -9,6 +9,7 @@ extends VBoxContainer
 ## `name`, `ready`, `local`.
 
 const MatchSetup := preload("res://scenes/menu/match_setup.gd")
+const RelationColors := preload("res://scenes/hud/relation_colors.gd")
 
 ## The kind (and difficulty) of slot `index` was changed by the user.
 signal kind_changed(index: int, kind: String, level: String)
@@ -69,6 +70,18 @@ func _kind_items() -> Array[Array]:
 func _make_row(index: int) -> Dictionary:
 	var row := HBoxContainer.new()
 	add_child(row)
+	# Prompt 143: the player's color with its number (slot i is player i).
+	var swatch := ColorRect.new()
+	swatch.custom_minimum_size = Vector2(26, 0)
+	swatch.color = RelationColors.player_color(index)
+	var number := Label.new()
+	number.text = str(index + 1)
+	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	number.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	number.add_theme_color_override("font_color", RelationColors.text_on(swatch.color))
+	swatch.add_child(number)
+	row.add_child(swatch)
 	var label := Label.new()
 	label.custom_minimum_size = Vector2(150, 0)
 	label.clip_text = true
@@ -83,7 +96,7 @@ func _make_row(index: int) -> Dictionary:
 			kind_changed.emit(index, item[0], item[1]))
 	row.add_child(kind)
 	var team := OptionButton.new()
-	for t in MatchSetup.MAX_PLAYERS:
+	for t in MatchSetup.MAX_TEAMS:
 		team.add_item(tr("COMMON_TEAM_N") % (t + 1))
 	team.item_selected.connect(func(_selected: int) -> void: _emit_side(index))
 	row.add_child(team)
@@ -93,7 +106,7 @@ func _make_row(index: int) -> Dictionary:
 		faction.add_item(MatchSetup.FACTIONS[id])
 	faction.item_selected.connect(func(_selected: int) -> void: _emit_side(index))
 	row.add_child(faction)
-	return {"label": label, "kind": kind, "team": team, "faction": faction}
+	return {"label": label, "kind": kind, "team": team, "faction": faction, "swatch": swatch}
 
 
 func _emit_side(index: int) -> void:

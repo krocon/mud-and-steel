@@ -27,8 +27,27 @@ const COLORS := {
 
 const NEUTRAL := Color(0.85, 0.85, 0.8)
 
+## Prompt 143 [provisional]: one color per player for twelve players, by
+## player id (player 1 red, player 2 blue, ...): the even players (team 1 of
+## the maps) get red, yellow, purple, magenta, pink and white, the odd ones
+## blue, orange, cyan, lime, turquoise and maroon. Picked from Sasha
+## Trubetskoy's 20 distinct colors for the largest least distance (CIELAB
+## ΔE ≥ 29) with every color at least ΔE 30 from grass, dirt, road, sand and
+## mud and none too dark for the fog (`tools/player_colors.py`, the
+## proposal sheet). Colors alone do not survive the common color vision
+## deficiencies (several pairs fall below ΔE 6), so every place that shows
+## a player color shows the player's number with it (1 to 12).
+const PLAYER_COLORS: Array[Color] = [
+	Color("#e6194b"), Color("#4363d8"), Color("#ffe119"), Color("#f58231"),
+	Color("#911eb4"), Color("#42d4f4"), Color("#f032e6"), Color("#bfef45"),
+	Color("#fabed4"), Color("#00e5c0"), Color("#ffffff"), Color("#800000"),
+]
+
 ## Palette in use; set by `settings.gd` when settings apply.
 static var palette := "standard"
+## Prompt 143: `player` colors units and minimap dots by player
+## (`PLAYER_COLORS`) instead of by relation (setting `unit_colors`).
+static var by_player := false
 
 
 static func own(alpha := 1.0) -> Color:
@@ -49,11 +68,25 @@ static func neutral(alpha := 1.0) -> Color:
 	return Color(NEUTRAL, alpha)
 
 
-## Color of `player` seen by `me` (`relation`: 1 = ally, as `SimHost.relation`).
+## Color of `player` seen by `me` (`relation`: 1 = ally, as `SimHost.relation`);
+## the player's own color with `by_player` (prompt 143).
 static func of(player: int, me: int, relation: int, alpha := 1.0) -> Color:
+	if by_player:
+		return player_color(player, alpha)
 	if player == me:
 		return own(alpha)
 	return ally(alpha) if relation == 1 else enemy(alpha)
+
+
+## The color of player `id` (prompt 143), whatever the setting: lobby slots,
+## the player list, the result screen and the minimap's start numbers.
+static func player_color(id: int, alpha := 1.0) -> Color:
+	return Color(PLAYER_COLORS[posmod(id, PLAYER_COLORS.size())], alpha)
+
+
+## Dark or light text that reads on `color` (the number on a player mark).
+static func text_on(color: Color) -> Color:
+	return Color(0.05, 0.05, 0.05) if color.get_luminance() > 0.45 else Color(0.97, 0.97, 0.95)
 
 
 ## `standard` in the standard palette (each view keeps its tuned shade),

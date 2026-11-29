@@ -30,6 +30,7 @@ const OPTIONS := {
 	"upscaler": [["bilinear", "fsr1", "fsr2"], ["SET_UPSCALER_BILINEAR", "SET_UPSCALER_FSR1", "SET_UPSCALER_FSR2"]],
 	"color_palette": [["standard", "red_green", "blue_yellow"],
 		["SET_PALETTE_STANDARD", "SET_PALETTE_RED_GREEN", "SET_PALETTE_BLUE_YELLOW"]],
+	"unit_colors": [["relation", "player"], ["SET_UNIT_COLORS_RELATION", "SET_UNIT_COLORS_PLAYER"]],
 	"font_size": [[0.85, 1.0, 1.15, 1.3], ["SET_FONT_SMALL", "SET_FONT_NORMAL", "SET_FONT_LARGE", "SET_FONT_HUGE"]],
 	"camera_perspective": [["classic", "wide"], ["SET_CAMERA_PERSPECTIVE_CLASSIC", "SET_CAMERA_PERSPECTIVE_WIDE"]],
 }
@@ -269,6 +270,8 @@ func _interface_tab() -> Control:
 	tab.add_child(_row("SET_FONT_SIZE", _option("font_size")))
 	tab.add_child(_row("SET_PALETTE", _option("color_palette")))
 	tab.add_child(MenuTheme.hint("SET_PALETTE_HINT"))
+	tab.add_child(_row("SET_UNIT_COLORS", _option("unit_colors")))
+	tab.add_child(MenuTheme.hint("SET_UNIT_COLORS_HINT"))
 	subtitles_box = CheckBox.new()
 	subtitles_box.text = "SET_SUBTITLES"
 	subtitles_box.toggled.connect(func(on: bool) -> void: _change("subtitles", on))

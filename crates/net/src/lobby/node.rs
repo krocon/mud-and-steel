@@ -50,6 +50,9 @@ pub struct LobbyNode<L: Link> {
     state: LobbyState,
     /// Received lockstep packets, in arrival order.
     inbox: VecDeque<Vec<u8>>,
+    /// Peers loading the match: no lockstep packet from them yet (prompt
+    /// 143, [`Link::set_loading`]).
+    loading: Vec<L::Peer>,
 }
 
 impl<L: Link> LobbyNode<L> {
@@ -74,6 +77,7 @@ impl<L: Link> LobbyNode<L> {
             start: None,
             state: LobbyState::Lobby,
             inbox: VecDeque::new(),
+            loading: Vec::new(),
         }
     }
 
@@ -90,6 +94,7 @@ impl<L: Link> LobbyNode<L> {
             start: None,
             state: LobbyState::Connecting,
             inbox: VecDeque::new(),
+            loading: Vec::new(),
         }
     }
 
@@ -248,6 +253,9 @@ impl<L: Link> LobbyNode<L> {
         self.link.flush();
         self.start = Some(info.clone());
         self.state = LobbyState::Started;
+        for peer in self.game_peers() {
+            self.begin_loading(peer);
+        }
         Ok(info)
     }
 
@@ -343,7 +351,20 @@ impl<L: Link> LobbyNode<L> {
         }
     }
 
+    /// `peer` loads the match now: it may be silent for long (prompt 143).
+    fn begin_loading(&mut self, peer: L::Peer) {
+        if !self.loading.contains(&peer) {
+            self.loading.push(peer);
+        }
+        self.link.set_loading(peer, true);
+    }
+
     fn on_game_packet(&mut self, from: L::Peer, data: Vec<u8>) {
+        // The first lockstep packet of a peer: it has loaded the match.
+        if let Some(k) = self.loading.iter().position(|&p| p == from) {
+            self.loading.swap_remove(k);
+            self.link.set_loading(from, false);
+        }
         match &self.role {
             Role::Host { peers, .. } => {
                 if self.state != LobbyState::Started {
@@ -425,6 +446,7 @@ impl<L: Link> LobbyNode<L> {
                 {
                     self.start = Some(*info);
                     self.state = LobbyState::Started;
+                    self.begin_loading(from);
                 } else {
                     self.close_state("the match started without us".into());
                 }

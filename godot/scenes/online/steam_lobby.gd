@@ -29,9 +29,9 @@ const MapButton := preload("res://scenes/menu/map_button.gd")
 const MapPreview := preload("res://scenes/menu/map_preview.gd")
 const MAIN_SCENE := "res://scenes/main.tscn"
 const SEED := 42
-## Members of the Steam lobby: the largest maps have six starts (prompt
-## 037); the slots follow the map.
-const MAX_PLAYERS := 6
+## Members of the Steam lobby: twelve (prompt 143; prompt 037: the slots
+## follow the map's starts).
+const MAX_PLAYERS := MatchSetup.MAX_PLAYERS
 ## Milliseconds between automatic refreshes of the lobby list.
 const REFRESH_INTERVAL_MS := 5000
 ## Automatic modes give up after this many milliseconds (wall clock).
@@ -455,6 +455,7 @@ func _update_lobby(state: String) -> void:
 func _enter_match() -> void:
 	set_process(false)
 	LanMatch.lobby = _lobby
+	LanMatch.started_msec = Time.get_ticks_msec()
 	get_tree().change_scene_to_file(MAIN_SCENE)
 
 

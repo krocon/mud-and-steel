@@ -465,7 +465,7 @@ class HealthBars:
 		var key := [
 			view.sim_host.current_tick(),
 			view.main.camera.global_transform,
-			sel_hash, hovered, show_all, mode, RelationColors.palette, HudTheme.scale,
+			sel_hash, hovered, show_all, mode, RelationColors.palette, RelationColors.by_player, HudTheme.scale,
 		]
 		# Prompt 208: skip redraw while bars are settled and view/state did not change.
 		if not _fading and key == _draw_key:
@@ -512,7 +512,10 @@ class HealthBars:
 			var alpha: float = _alpha.get(id, 0.0)
 			if want:
 				alpha = minf(alpha + _delta / FADE_IN_S, 1.0)
-				if not own:
+				if not own and RelationColors.by_player:
+					# Prompt 143: the owner's player color.
+					_color[id] = RelationColors.player_color(owners[i])
+				elif not own:
 					_color[id] = RelationColors.ally_or(Color(0.35, 0.6, 1.0)) if sim_host.relation(owners[i]) == 1 \
 							else RelationColors.enemy_or(Color(0.95, 0.3, 0.2))
 				elif selected:

@@ -18,6 +18,12 @@ EDITOR_TOOL_START2,Start player 3,Start Spieler 3
 EDITOR_TOOL_START3,Start player 4,Start Spieler 4
 EDITOR_TOOL_START4,Start player 5,Start Spieler 5
 EDITOR_TOOL_START5,Start player 6,Start Spieler 6
+EDITOR_TOOL_START6,Start player 7,Start Spieler 7
+EDITOR_TOOL_START7,Start player 8,Start Spieler 8
+EDITOR_TOOL_START8,Start player 9,Start Spieler 9
+EDITOR_TOOL_START9,Start player 10,Start Spieler 10
+EDITOR_TOOL_START10,Start player 11,Start Spieler 11
+EDITOR_TOOL_START11,Start player 12,Start Spieler 12
 EDITOR_TOOL_STRONGPOINT,Strongpoint,Stützpunkt
 EDITOR_TOOL_COMPOUND,Place compound,Gehöft setzen
 EDITOR_TOOL_VILLAGE,Village (desert),Dorf (Wüste)
@@ -28,6 +34,9 @@ EDITOR_START_NO_TEAM,No team,Kein Team
 EDITOR_START_TEAM_1,Team 1,Team 1
 EDITOR_START_TEAM_2,Team 2,Team 2
 EDITOR_START_TEAM_3,Team 3,Team 3
+EDITOR_START_TEAM_4,Team 4,Team 4
+EDITOR_START_TEAM_5,Team 5,Team 5
+EDITOR_START_TEAM_6,Team 6,Team 6
 EDITOR_PRESET_DECIDUOUS,Deciduous wood,Laubwald
 EDITOR_PRESET_CONIFER,Conifer wood,Nadelwald
 EDITOR_PRESET_BIRCH,Birch grove,Birkenhain

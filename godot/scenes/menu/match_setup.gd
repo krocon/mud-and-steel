@@ -34,8 +34,11 @@ const LEVEL_NAMES: Dictionary[String, String] = {
 	"passive": "MATCH_LEVEL_PASSIVE", "easy": "COMMON_DIFFICULTY_EASY",
 	"normal": "COMMON_DIFFICULTY_NORMAL", "hard": "COMMON_DIFFICULTY_HARD",
 }
-## Most players of a match (the largest maps have six starts).
-const MAX_PLAYERS := 6
+## Most players of a match (prompt 143: twelve; a map offers as many as it
+## has starts).
+const MAX_PLAYERS := 12
+## Teams a slot can choose (prompt 143: up to six, e.g. 4 × 3 or 3 × 4).
+const MAX_TEAMS := 6
 
 ## Game modes (prompt 023, `SimHost.mode`): base building with resources
 ## and production, or the fixed armies of the demo scenario (keys of the
