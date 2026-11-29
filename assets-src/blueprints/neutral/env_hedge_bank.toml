@@ -1,0 +1,47 @@
+# Normandy hedgerow bank (prompt 147): an earth bank 1.2 m high and 2 m wide
+# at its foot, grown over with grass and ferns, a dark hedge of hawthorn and
+# hazel on its crest; 8 m pieces end to end (segments run along Y). `Tree`:
+# an oak growing from the bank; `Thin`: a gap in the growth (low shrubs on
+# the bank); `Short`: a 4 m piece for short runs.
+unit = "env_hedge_bank"
+assembly = "env"
+
+[[variant]]
+name = "Segment"
+part = "hedge_bank"
+dims_m = [8.0, 2.0, 3.8]
+role = "segment"
+seed = 21
+lobes = 9
+cards = 76
+
+[[variant]]
+name = "Tree"
+part = "hedge_bank"
+dims_m = [8.0, 6.4, 9.06]
+fit = false
+role = "segment"
+seed = 22
+lobes = 9
+cards = 70
+tree_m = 9.0
+hedge_m = 3.8
+
+[[variant]]
+name = "Thin"
+part = "hedge_bank"
+dims_m = [8.0, 2.0, 2.4]
+role = "segment"
+seed = 23
+lobes = 5
+cards = 34
+growth = 0.45
+
+[[variant]]
+name = "Short"
+part = "hedge_bank"
+dims_m = [4.0, 2.0, 3.8]
+role = "segment"
+seed = 24
+lobes = 5
+cards = 40
