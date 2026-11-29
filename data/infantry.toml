@@ -934,6 +934,73 @@ capacity = 6
 exposure_pct = 15
 heavy_exposure_pct = 40
 
+# Prompt 144: the tenements of the southern city like the houses of 134 and 141 by floor
+# area; the palazzina (three to four storeys of 200 m^2) 16; the palazzo wing like the
+# palace wing of 134, thick walls (its corner 20); the concrete hall a large room with
+# thin walls of concrete and wide windows (more exposure than a house). Not occupied:
+# the stands, the gate building (scenery on top, walls of the field), the kiosk.
+# [provisional]
+
+[[building.kind]]
+id = "env_block_south"
+capacity = 30
+exposure_pct = 10
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_block_south_b"
+capacity = 30
+exposure_pct = 10
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_block_south_c"
+capacity = 16
+exposure_pct = 10
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_block_south_corner"
+capacity = 24
+exposure_pct = 10
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_block_south_wedge"
+capacity = 24
+exposure_pct = 10
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_block_south_gate"
+capacity = 12
+exposure_pct = 10
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_palazzina"
+capacity = 16
+exposure_pct = 10
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_palazzo_wing"
+capacity = 40
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_palazzo_corner"
+capacity = 20
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_hall_concrete"
+capacity = 40
+exposure_pct = 15
+heavy_exposure_pct = 40
+
 [grenades]
 # Prompt 232: infantry fragmentation and smoke hand grenades.
 # Historical models per faction (docs/SOURCES.md): DE Stielhandgranate 24 /

@@ -1180,3 +1180,125 @@ ruin_variant = "Ruin"
 min_caliber_mm = 100
 shelled = true
 ruin_outline = true
+
+# --- Prompt 144: buildings of a southern city ------------------------------------------
+# The stands of the open stadium are massive reinforced concrete: tough like the
+# fortress masonry of 141 (rounds below 7.5 cm do nothing), a straight piece or a curve
+# 12 000 like a palace wing, the gate building 9 000; destroyed, a bank of rubble 30 %
+# of the height that stops vehicles and lets infantry through (a breach onto the
+# field). The tenements by mass like the houses of 134 and 141: six storeys 9 000,
+# five 7 500, four 6 000, the gate house 5 000; the palazzina like a stone house with
+# more hit points (4 500: three to four storeys of masonry); the palazzo wing more than
+# a city house (12 000: thick walls, an ashlar ground floor), its corner 9 000; the
+# concrete hall weak (4 000, a thin vault over a large room; it burns, data/fire.toml);
+# the kiosk like a fence (heavy vehicles push it over). The fountain and the line
+# markings cannot be destroyed. `BankDamaged`, `CRuin`, `GateRuin`, ... are the stages
+# of the variant before them (the game shows them). [provisional]
+[[class]]
+ids = ["env_stadium_stand", "env_stadium_curve"]
+hp = 12000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+min_caliber_mm = 75
+
+[[class]]
+ids = ["env_stadium_gate"]
+hp = 9000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+min_caliber_mm = 75
+
+[[class]]
+ids = ["env_block_south_b"]
+hp = 9000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_block_south", "env_block_south_corner", "env_block_south_wedge"]
+hp = 7500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_block_south_c"]
+hp = 6000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_block_south_gate"]
+hp = 5000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_palazzina"]
+hp = 4500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_palazzo_wing"]
+hp = 12000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_palazzo_corner"]
+hp = 9000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_hall_concrete"]
+hp = 4000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_kiosk"]
+hp = 800
+damaged_pct = 0
+remains = "gone"
+crush_min_mass_kg = 18000

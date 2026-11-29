@@ -1455,3 +1455,145 @@ height_mm = 25000
 
 [object.variant.H25Ruin]
 height_mm = 25000
+
+# Prompt 144: the buildings of a southern city; boxes from the catalog. [provisional]
+# The stands of the open stadium are walls with a height: they block everybody, hide
+# what is behind them up to their height and give cover; nobody stands on them
+# (soldiers on the terraces would be a new kind of rule). The field is open ground,
+# reached through the gate building and through destroyed stands (their ruin, a bank
+# of rubble, blocks vehicles only). The low bank of a small ground (`Bank`) stops
+# vehicles; infantry climbs over it.
+[[object]]
+id = "env_stadium_stand"
+variants = ["Intact", "Damaged", "Ruin", "Bank", "BankDamaged", "BankRuin"]
+blocks = "all"
+
+[object.variant.Bank]
+width_mm = 10000
+height_mm = 3100
+blocks = "large"
+
+[object.variant.BankDamaged]
+width_mm = 10000
+height_mm = 3100
+blocks = "large"
+
+[object.variant.BankRuin]
+width_mm = 10000
+height_mm = 3100
+
+[[object]]
+id = "env_stadium_curve"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+# The gate building stands on its two pylons (feet 10 m along the stand, 10 m across
+# each, at the corners of the 30 x 20 m box): the passage between them is 10 m wide
+# and open for everybody onto the field.
+[[object]]
+id = "env_stadium_gate"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+feet_mm = 10000
+feet_width_mm = 10000
+
+# The tenements of the facade family "south" have the plans of the limestone houses
+# of 134 (the wedge's box like theirs, the gate house's passage for infantry only).
+[[object]]
+id = "env_block_south"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_south_b"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_south_c"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_south_corner"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_south_wedge"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+length_mm = 10000
+width_mm = 21000
+
+[[object]]
+id = "env_block_south_gate"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "large"
+
+# The palazzina in three designs (`B` three storeys, lower), each with its stages.
+[[object]]
+id = "env_palazzina"
+variants = ["Intact", "Damaged", "Ruin", "B", "BDamaged", "BRuin", "C", "CDamaged", "CRuin"]
+blocks = "all"
+
+[object.variant.B]
+height_mm = 13500
+
+[object.variant.BDamaged]
+height_mm = 13500
+
+[object.variant.BRuin]
+height_mm = 13500
+
+# The palazzo: wings and corner pieces round a court; the `Gate` wing has a carriage
+# passage for infantry into the court (vehicles do not get in, like the gate houses).
+[[object]]
+id = "env_palazzo_wing"
+variants = ["Intact", "Damaged", "Ruin", "Gate", "GateDamaged", "GateRuin"]
+blocks = "all"
+
+[object.variant.Gate]
+blocks = "large"
+
+[object.variant.GateDamaged]
+blocks = "large"
+
+[[object]]
+id = "env_palazzo_corner"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_hall_concrete"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+# Street furniture: the kiosk stops vehicles (heavy ones push it over, data/
+# destruction.toml); the fountain basin stops vehicles, infantry wades through it.
+[[object]]
+id = "env_kiosk"
+variants = ["Intact"]
+blocks = "large"
+
+[[object]]
+id = "env_fountain"
+variants = ["Intact"]
+blocks = "large"
+radius_mm = 5000
+
+# The line markings of sports grounds are paint: they stop nobody.
+[[object]]
+id = "env_pitch_lines"
+variants = ["Football", "Tennis", "Track"]
+blocks = "none"
+
+[object.variant.Tennis]
+length_mm = 23870
+width_mm = 12850
+height_mm = 1070
+
+[object.variant.Track]
+length_mm = 172030
+width_mm = 87640
+height_mm = 100

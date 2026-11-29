@@ -181,6 +181,22 @@ solid = [
     "env_engine_shed",
     "env_signal_box",
     "env_viaduct_arch",
+    # Prompt 144: the southern city: stands and the gate building (by its pylons),
+    # tenements, palazzina, palazzo, the concrete hall; not the kiosk, the fountain or
+    # the line markings.
+    "env_stadium_stand",
+    "env_stadium_curve",
+    "env_stadium_gate",
+    "env_block_south",
+    "env_block_south_b",
+    "env_block_south_c",
+    "env_block_south_corner",
+    "env_block_south_wedge",
+    "env_block_south_gate",
+    "env_palazzina",
+    "env_palazzo_wing",
+    "env_palazzo_corner",
+    "env_hall_concrete",
     "env_hedge",
     "env_wall_stone",
     # Prompt 074: rock groups and ridge pieces (slabs are flat).

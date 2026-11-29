@@ -142,7 +142,9 @@ smoke_radius_mm = 12000
 [[class]]
 ids = ["env_house_farm", "env_house_log", "env_barracks", "env_house_thatch", "env_shed_wood",
        # Prompt 141: the signal box (timber operating room on a brick ground floor).
-       "env_signal_box"]
+       "env_signal_box",
+       # Prompt 144: the wooden kiosk.
+       "env_kiosk"]
 hit_pct = 20
 catch_pct = 35
 reach_mm = 8000
@@ -151,7 +153,9 @@ burn_hp_pct = 100
 smoke_radius_mm = 10000
 
 [[class]]
-ids = ["env_house_town", "env_town_house_arcade", "env_warehouse", "env_mine_hall"]
+ids = ["env_house_town", "env_town_house_arcade", "env_warehouse", "env_mine_hall",
+       # Prompt 144: the concrete hall burns out like a warehouse (its stores).
+       "env_hall_concrete"]
 hit_pct = 12
 catch_pct = 20
 reach_mm = 8000
@@ -190,7 +194,11 @@ ids = ["env_house_farm_brick", "env_house_stone", "env_town_hall",
        # the station building and the engine shed.
        "env_block_alpine", "env_block_alpine_b", "env_block_alpine_c", "env_block_alpine_corner",
        "env_block_alpine_wedge", "env_block_alpine_gate", "env_house_arcade", "env_fortress_hall",
-       "env_airfield_tower", "env_station_building", "env_engine_shed"]
+       "env_airfield_tower", "env_station_building", "env_engine_shed",
+       # Prompt 144: the southern city houses, the palazzina and the palazzo.
+       "env_block_south", "env_block_south_b", "env_block_south_c", "env_block_south_corner",
+       "env_block_south_wedge", "env_block_south_gate", "env_palazzina", "env_palazzo_wing",
+       "env_palazzo_corner"]
 hit_pct = 8
 catch_pct = 10
 reach_mm = 6000
