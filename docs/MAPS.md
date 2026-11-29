@@ -2280,7 +2280,7 @@ origin in the map center):
 | `[[field]]` | `grain`, `green` or `ploughed` polygons, with a 2.5 m strip of grass inside the outline |
 | `[[patchwork]]` | a patchwork of fields: plots of about `size_m` (each side varied by up to a third) in a grid turned along `axis`, 6 m of grass between them, kinds drawn from `kinds`, a share `meadow` left as grass; plots whose middle lies outside the polygon are left out (own random stream) |
 | `[[row]]`, `[[ring]]`, `[[farm]]`, `[[building]]` | rows of huts or barracks across a line, rings of huts on an ellipse (walls, fences and hedges as touching segments: a walled height), farmsteads (`gen_land`), single buildings (catalog kinds and variants; prompt 135: an object with feet, the iron tower, stands over roads and keeps its whole square free of later objects; prompt 136: also over a supply point between its feet) |
-| `[[hill]]` | bumps added to the ground noise; `kind = "peak"` (prompt 122): a rock mountain, height × ((1 − d)^1.75 · 0.96 + 0.07 · (1 − d)^0.75 · ridge²), d = distance / radius, ridge from a 70 m ridged noise: pointed top, steep upper flanks over 60 % with crags, gentle foot. Relief over 60 m is stored with coarser height steps (`height_step_mm` = relief / 65 535, 3 mm on `archipelago`); maps under 60 m keep 1 mm |
+| `[[hill]]` | bumps added to the ground noise; `kind = "peak"` (prompt 122): a rock mountain, height × ((1 − d)^1.75 · 0.96 + 0.07 · (1 − d)^0.75 · ridge²), d = distance / radius, ridge from a 70 m ridged noise: pointed top, steep upper flanks over 60 % with crags, gentle foot. Relief over 60 m is stored with coarser height steps (`height_step_mm` = relief / 65 535, 3 mm on `archipelago`); maps under 60 m keep 1 mm. A sketch map's relief is at most 300 m (250 m before prompt 142; `alpine_city`: 293 m, 5 mm steps) |
 | `[[rail]]` | a railway line: a 7 m ballast bed (terrain `dirt_track`, open to everybody) on an embankment (`embankment_m`, default 0.8 m) with telegraph poles beside it; only presentation, no rails or trains yet. A railway bridge is a `stone` crossing on the line |
 | `[[paint]]` | any terrain of `terrain.toml` inside a polygon; with `noise_m` and `cover` only in blotches (two octaves of noise, denser along ways, thinning out towards the outline): trampled sand between ruins |
 | `sea`, `[[land]]` | `sea = true`: everything outside the land polygons is sea, its depth growing with the distance to the coast (shallow within 10 m); land falls to one coast height within 60 m of the coast (a flat sea level) with a sand strip |
@@ -2363,6 +2363,7 @@ sketch map twice and compares the files.
 | `spa_town_test` (prompt 139) | a viewing map of the buildings of a small spa town in the low mountains after the building types of `docs/.vorlagen/taunusfieber/`: the castle ruin on a wooded dome in the west (`[[castle_ruin]]`: five bastions, wall pieces with old breaches, gate to the town, keep, great hall), the old town below it with a market square, a church and closed rows of half-timbered houses along narrow lanes (`[[town]] terrace = true`), the villa slope in the north-east (`[[villas]]`), the spa house in its park in the south-east, the lookout tower on the highest summit in the north-west, a few villas and stone houses on the southern edge. Used by `just spa-town-shots` and `just block-fight build/... spa_town_test` (the storm on the castle ruin: a squad holds the great hall, tanks drive in through the gate and shell it); the test `spa_town_test_has_its_buildings` checks the compositions and the way through the gate | 0.8 × 0.6 km | forest, clear | player 0 south-east, player 1 south-west | none (markers `castle`, `old_town` and `village` (the same place, for `--roofs-bench`), `villas`, `spa_house`, `lookout_tower`) |
 | `alpine_town_test` (prompt 141) | a viewing map of the buildings of a town in an alpine valley after the building types of `docs/.vorlagen/alpenstadt/`: the cathedral square in the middle with the baroque twin-tower church (`[[cathedral]]`) and four blocks of the alpine family with arcade walks on the square and the main street (`[[city_block]] family = "alpine"`, `arcade_edges`), a closed row of narrow old town houses west of the church (`[[town]] terrace = true`, `env_house_arcade`), the intact fortress on a 34 m knoll in the north-west (`[[castle_ruin]] intact = true`: five round towers, gate, hall, chapel, a tower as keep), a piece of an airfield in the south-west (`[[airfield]]`: runway, apron, two hangars, control building, barracks, fuel dump, fence), a small station in the south-east (`[[rail_yard]]`: five tracks, an island platform, station building, engine shed, signal box, goods shed) and the railway on an arch viaduct over a 17 m hollow in the south (`[[rail]] viaduct_m`, seven spans of 10–19 m) with a road under it, a villa quarter in the north-east. Used by `just alpine-town-shots`, `just block-shots` / `just block-fight build/... alpine_town_test` (every alpine house in its damage levels; a squad holds the arcaded house on the main street, two tanks shell it to a ruin) and the camera pictures at the cathedral (`--tower-shots --tower-id=env_cathedral_tower`); the test `alpine_town_test_has_its_buildings` checks the compositions, the straight track on the viaduct and the ways into the fortress, along the runway, across the rail yard and under the viaduct | 1.0 × 0.8 km | forest, clear | player 0 north-east, player 1 west | none (markers `cathedral`, `old_town` and `village` (the same place, for `--roofs-bench`), `blocks` (the arcaded house of `just block-fight`), `fortress`, `airfield`, `station`, `viaduct`) |
 | `taunus_fever` ("Taunusfieber", prompt 140) | a small spa town in wooded low mountains after a template picture (below), deliberately not symmetric: a castle ruin (`[[castle_ruin]]`) on a 48 m rock hill west of the old town (rock walls south and west, a drive in one hairpin up the east flank, a ring road at the foot, a path of log steps up the north slope to a breach), the north-west mountain (120 m over its foot, two rock bands on the south flank, a serpentine of four hairpins over the west and north side and a second road down the east flank, a stone lookout tower on the summit), a rock ridge in the north-east (74 m, rock wall north-west, a track to its shoulder, the summit with wall remains only for infantry); the old town of half-timbered rows round the market with church, town hall and fountain, the spa house in its park, a branch line station with goods shed, a sawmill, four villa quarters (about 480 villas), a meadow valley with fields, orchards, hedges, a brook (hedges on both banks; two bridges, a ford) and two farms in the west, wooded ridges south-west and south-east, dense mixed woods all round, four camps on forest clearings. Look `rock` | 3.6 × 2.4 km | forest (rock), clear | team 0 west (players 0 north-west, 2 south-west), team 1 east (1 north-east, 3 south-east); 1v1 player 0 against 1 | castle ruin, market, foot of the mountain, summit, ridge shoulder, station, south quarter, farm in the valley, east quarter |
+| `alpine_city` ("Alpenstadt", prompt 142) | a town in an alpine valley after a template picture (below), for six players, deliberately not symmetric: a 100 m mountain river from the west in the south half, slanting north-east through the middle and out east along the north edge (quay walls in the town, banks and floodplain wood outside, white water; no ford), seven long stone bridges; the intact fortress (`[[castle_ruin]] intact`) on an 80 m terraced hill in the north middle (rock walls south and east, a serpentine of four legs up the west side, a drive of three legs down the north side, log steps from the south for infantry); snow summits in the north-west and wooded mountains with rock along the south edge, closed from a rock wall at their foot; the airfield in the west, the old town of arcaded alpine blocks round the cathedral square, a monastery court, the bend quarter round a round park, the station with ten tracks, three platforms and a goods yard, the main line on a viaduct over the mountain road's valley, the branch east on arches; quarters of blocks and villas on both banks, a trade quarter, a settlement with fields on the north strip, six camps on clearings | 4.0 × 2.664 km | forest, clear | team 0 west (players 0 west, 2 south-west, 4 north-west), team 1 east (1 east, 3 south-east, 5 north-east); 1v1 player 0 against 1, 2v2 0, 2 against 1, 3 | fortress, west park, airfield, middle bridge, cathedral square, bend park, station, south-west quarter, south park |
 | `city_quarter` (prompt 134) | a viewing map of the city houses after the house types of `docs/.vorlagen/eisenturm/`: about 740 m of town inside a ring boulevard, fifteen perimeter blocks from `[[city_quarter]]` between a street grid of 120 × 240 m, a diagonal avenue from the palace terrace over the paved square to the quadrangle and a slanted street (acute corners with wedge houses), a curved palace (`[[palace]]`, two pieces per wing) in the north-west, a quadrangle (`[[quad]]` 110 × 170 m) in the south-east; 12 % of the houses damaged, 6 % ruins. Tests and benchmarks do not depend on it | 0.9 × 0.9 km | forest, clear | player 0 south, player 1 north | square, palace terrace, quadrangle |
 
 #### Mirror-symmetric maps (prompt 123)
@@ -3892,6 +3893,214 @@ into the court (before it went round to an old breach); one half-timbered
 house set on fire by the market burns down and 22 more objects catch.
 Path search on a copy with 274 houses of the old town and the castle in
 ruins: docs/PERFORMANCE.md.
+
+#### `alpine_city` ("Alpenstadt", prompt 142)
+
+A town in an alpine valley after the template `docs/.vorlagen/alpenstadt/`
+(an AI picture, not true to any place; an invented town, no place names in
+map, markers or menus), 4.0 km × 2.664 km (the picture's aspect at the
+largest width; its title box and scale bar are ignored), forest without a
+look, clear, for **six players, 3 against 3** (also 2 against 2 and 1
+against 1). **Deliberately not symmetric**: the balance comes from what
+each side holds (below). 1944 instead of the picture's present: a goods
+yard with warehouses instead of the stadium, the mountain road and the
+railway on arch viaducts instead of the motorway, the 1930s control
+building of prompt 141. The sketch was written by a design script (the
+river as straights and arcs, quay roads and quarters as offsets of it,
+serpentines along the contour lines of the fortress hill, a tree line from
+the mountains' heights) and is edited like any other.
+
+**Relief** (over the valley floor and the cathedral square at about 20 m;
+a broad lift keeps everything above 0 m): the valley floor nearly flat;
+the fortress hill 80 m; the **north-west mountains** in an L along the
+north and west edges up to about 280 m (summits 300 m over the map's
+base): a 40 m rock wall at the foot (a `[[mesa]]` without slope: scree and
+a 180 % cliff, closed to everybody), above it broad domes (`[[hill]]`) and
+rock summits (`kind = "peak"`), conifers up to a tree line at about 205 m,
+rock and snow above (no look: the mountain look of prompt 060 puts snow
+above 80 % of the relief, here 242 m, so only the north-west summits are
+white); the **south mountains** west and east of a pass, about 200 m over
+the valley at the edge, the same build with a 35 m wall, wooded, below the
+snow line; wooded foothills of 20–40 m round the two south camps, at the
+east edge (the branch line climbs onto them) and below the north-west
+mountains. The relief of 293 m needed the sketch generator's limit raised
+from 250 to 300 m (5 mm height steps); every other sketch map is
+unchanged.
+
+**River.** 100 m wide, fast, nowhere to be waded (deep water to the quay
+walls in the town, a deep channel between shallow margins outside): from
+the west edge (−2 040, 150) east to the airfield bridge, then slanting
+north-east through the middle to the bend at (720, −940) and east along
+the north edge out at (2 040, −680). The corners are arcs of 90 m; at each
+bridge the river runs straight for about 130 m across the bridge's axis
+(the slanting middle reach therefore steps). Three `[[river]]` pieces: the
+town reach (x −1 470 … 1 480) with `quay = true`, the west and east reaches
+with banks, sand, willows and birch floodplain wood; rapids (stones,
+foam) on six reaches. **Seven long stone bridges** (`stone_long`, prompt
+115: chains of six high arches over the whole water, not narrowed): the
+west bridge (−1 600, 250) and the airfield bridge (−700, 300) north–south,
+the middle, cathedral and fortress bridges (−230, 61), (80, −219),
+(340, −559) west–east, the bend bridge (721, −940) and the station bridge
+(1 229, −812) north–south. In the town the deck lies 0.5 m over the quay
+(6 m over the banks at the west bridge); the **quay roads** (14 m, a row
+of trees on the promenade) run 76 m from the river's middle, 19 m behind
+the wall, beyond the bridges' low ramps: at 62 m the ramps cut the quay
+road at every bridge head, and the blocks next to the gaps were lost
+(an area that touches water through such a gap is no block). Two land
+masses: the **north-west land** (north and west of the river, with the
+north strip along the north edge to the east edge) and the **south-east
+land**.
+
+**Fortress hill** round the plateau (−190, −1 010) (280 × 160 m, rounded
+corners), 80 m: a terraced hill (`[[mesa]] slope_grade = 0.36`, the slope
+222 m wide) whose whole height is a rock wall in the sector from
+east-north-east clockwise to south-south-west (`cliffs_m`, `cliff_m = 80`:
+the ground in front of the wall stays flat, so the wall stands 44 m out
+from the plateau and the barracks stand at its foot), open slopes with
+mixed wood and boulder rows (`stop_vehicles`) west and north. On the
+plateau the intact fortress (`[[castle_ruin]] intact`: five round towers,
+the gate in the west wall, the hall north, the chapel with its tower
+south, a tower as keep). The **serpentine** for all vehicles from the
+valley road (foot (−549, −901)) up the west side: four legs along the
+contour lines with three rounded hairpins 45 m apart, a 20 m bed, 722 m at
+11.1 %; the **north drive** down to the north edge (foot (−70, −1 294)):
+three legs, 685 m at 11.7 %, on to the north strip; both end on the
+plateau's west side before the gate. Infantry climbs **log steps**
+(`env_climb_steps`) up the open south-west slope from the south (the
+boulder rows stop vehicles). A first layout ran the last leg of the
+serpentine and of the north drive into the same corner of the plateau:
+their cut walls closed both, and tanks went round over the north drive
+(found by the drive test).
+
+**Town.** The **old town** between the middle reach and the station
+(about 800 × 800 m): a grid of 11 m lanes (`[[city_quarter]]`, the alpine
+family of prompt 141, four and five storeys), three 20 m main streets from
+the middle bridges, the **cathedral square** (220 × 133 m, paved) with the
+cathedral (`[[cathedral]]`) facing east onto it and a column monument;
+every block round the square has arcades on all fronts (a quarter of its
+own with `arcades = true`); a monastery court (`[[quad]]`) with its garden
+north of the main street to the station. The **bend quarter** round a park
+at (805, −650) with a ring road and radial streets. The **station**
+(`[[rail_yard]]`): ten tracks from (800, 420) to (1 350, −580), three island
+platforms with canopies, the station building on the town side at about
+(1 120, −185) with its forecourt, the engine shed and the signal box at the
+north end, a goods shed, three goods sidings and warehouses at the south
+end; the station street runs along the yard, two streets cross it at grade
+(the south road near the goods end, the main street to the east camp north
+of the platforms). The **west quarter** on the north bank: blocks between
+the quay road and a street 195 m inland from the middle bridge to the bend
+bridge, villas round the **west park** (−370, −540), the barracks (`[[quad]]`)
+at the foot of the fortress's south wall. The **south-west quarter**: small
+blocks between the quay road and the south road, houses with gardens south
+of it; the **south quarter** round the south park (470, 630): blocks on the
+south road, villas; houses between the airfield and the river; the **north-
+east settlement** with fields on the north strip; a **trade quarter** of
+halls, warehouses and workshops east of the station. About 1 480 city
+houses in 85 blocks, 330 villas.
+
+**Airfield** (`[[airfield]]`): the runway (−1 550, −230) – (−500, −230),
+50 m, the apron (−860, −165) with two hangars, the control building,
+barracks and a fuel dump south of it, a fence 150 m off the runway; the
+largest open ground of the map (about 1.3 × 0.35 km).
+
+**Railway and roads.** The main line leaves the yard south and crosses the
+mountain road's valley on a **viaduct** (`[[rail]] viaduct_m`, spans of
+10–16 m, dams at the ends) with the road passing under (marker
+`passage_mountain_road`), then climbs the pass to the south edge at
+(−20, 1 345). The **branch** runs east on the ground to (1 340, 495) and on
+arches (10–25 m) over a brook valley up onto the foothills at the east edge;
+the road from the south-east camp passes under it (`passage_south_east`).
+Where the track needs less than 8.5 m the line runs on a dam of its own
+(1:2 slopes, closed to vehicles on a slant): roads cross only under the
+arches. Roads: the **valley road** on the north bank from the west edge past
+the airfield and through the west quarter to the quay, and on the north
+strip from the bend bridge to the east edge; the **south road** from the
+west edge through the south-west quarter and the old town past the goods
+yard to the east edge; roads over every bridge, the **mountain road** from
+the square at (670, 520) south through its valley to the south edge, the
+north edge road from the north drive to the north-east camp, forest roads
+to the camps.
+
+**Starts and supply points.** Team 0 west: player 0 west (−1 780, −110),
+2 south-west (−1 480, 720), 4 north-west (−1 270, −940); team 1 east: 1
+east (1 750, −190), 3 south-east (1 550, 720), 5 north-east (1 520,
+−1 120). 1v1 is west against east, 2v2 adds south-west and south-east, 3v3
+the north-west and north-east camps. **Each team stands on both banks**:
+the west holds two camps in the north-west land and one (south-west) in
+the south-east land, the east two in the south-east land and one
+(north-east) on the north strip; the river separates allies, the west and
+north-east bridges are supply routes in an own hinterland, the three
+middle bridges are contested. Nine supply points: the fortress court
+(−190, −1 010), the west park, the airfield (−860, −30; 30 m from the
+prompt's point, the barracks stand there), the middle bridge (on its deck,
+as on `clock_tower`), the cathedral square (470, 30), the bend park, the
+station (1 290, −300, east of the yard), the south-west quarter and the
+south park. With all seven bridges blown each start keeps three (north-west
+land) or five (south-east land) supply points, by tank and on foot (test
+`alpine_city_without_bridges`).
+
+**What each side has.** West: the airfield (open, fast, no cover), the
+shorter way to the fortress over the serpentine, fewer houses; east: the
+old town, the cathedral and the station (cover, short ways), but the
+fortress above it and the river behind the old town; the north drive
+gives the north-east camp its own way up. **Drive times** of a Panzer IV
+from the nearest camp of each side (test `alpine_city_drive_test`):
+
+| target | west (camp) | east (camp) |
+|---|---|---|
+| fortress court | 307 s (north-west, serpentine) | 448 s (north-east, north drive) |
+| middle bridge | 157 s (west) | 207 s (east) |
+| cathedral square | 224 s (west) | 146 s (east) |
+| sum | 688 s | 801 s (16 % more) |
+
+Per target the sides differ as the prompt wants them (the west's shorter
+way to the fortress, the east's old town); over the three targets they
+stay within the 20 % of the prompt (the sums, as in prompt 088). The
+heaviest tank (Jagdtiger) drives up the serpentine into the court in
+163 s and down the north drive in 132 s, a Sd.Kfz. 251 towing a leFH 18 in
+161 / 128 s with the gun behind it; under the viaducts in 37 and 184 s.
+`map-reach`: every start reaches every supply point and every other start
+by tank (72.7 % of the land open to vehicles, 12.7 % to infantry only:
+woods, boulder rows, the steps; mountains and rock walls closed), test
+`alpine_city_has_its_buildings_and_ways`.
+
+**Sight** (`just map-sight alpine_city`, eye 2 m; the game's sight is
+250 m plus up to 25 % downhill): the fortress's rim sees 1.6–2 ha (the
+valley lies beyond the game's sight below the rock wall; the fortress is a
+gun position, not a look-out); the cathedral square 7.5 ha, the middle
+bridge 8.7 ha along the river, the airfield 10 ha, the station 13.5 ha of
+yard. Pictures: `build/alpine_city/sight_sheet.png`.
+
+**Ranges** (indirect fire 1/8; distances in m; lh+ = also the 7.5 cm pack
+howitzer (1 099 m), lh = the light field howitzers from the 105 mm M2A1
+(1 409 m), fh = leFH 18 (1 532 m), hum = Hummel (1 666 m), ML-20 = only the
+152 mm ML-20 (2 154 m), – = none):
+
+| from \ to | fortress | middle br. | cathedral br. | fortress br. | cathedral sq. | station | airfield | nearest enemy camp |
+|---|---|---|---|---|---|---|---|---|
+| fortress | – | 1 072 lh+ | 836 lh+ | 696 lh+ | 1 232 lh | 1 641 hum | 1 187 lh | 1 714 ML-20 (start 5 NE) |
+| airfield | 1 187 lh | 637 lh+ | 959 lh+ | 1 311 lh | 1 331 lh | 2 167 – | – | 2 524 – (start 3 SE) |
+| station | 1 641 hum | 1 562 hum | 1 213 lh | 985 lh+ | 884 lh+ | – | 2 167 – | 2 639 – (start 4 NW) |
+| cathedral sq. | 1 232 lh | 701 lh+ | 463 lh+ | 603 lh+ | – | 884 lh+ | 1 331 lh | 1 992 ML-20 (start 4 NW) |
+| start 0 (W) | 1 827 ML-20 | 1 559 hum | 1 863 ML-20 | 2 167 – | 2 254 – | 3 076 – | 923 lh+ | 3 432 – (start 3 SE) |
+| start 1 (E) | 2 106 ML-20 | 1 996 ML-20 | 1 670 ML-20 | 1 457 fh | 1 299 lh | 473 lh+ | 2 615 – | 3 112 – (start 4 NW) |
+| start 2 (SW) | 2 158 – | 1 413 fh | 1 821 ML-20 | 2 224 – | 2 068 ML-20 | 2 952 – | 973 lh+ | 3 030 – (start 3 SE) |
+| start 3 (SE) | 2 454 – | 1 898 ML-20 | 1 744 ML-20 | 1 761 ML-20 | 1 282 lh | 1 053 lh+ | 2 524 – | 3 030 – (start 2 SW) |
+| start 4 (NW) | 1 082 lh+ | 1 443 fh | 1 530 fh | 1 654 hum | 1 992 ML-20 | 2 639 – | 998 lh+ | 2 796 – (start 5 NE) |
+| start 5 (NE) | 1 714 ML-20 | 2 111 ML-20 | 1 699 ML-20 | 1 307 lh | 1 557 hum | 852 lh+ | 2 618 – | 2 796 – (start 4 NW) |
+
+As the prompt asks: from the fortress a light howitzer reaches the three
+middle bridges and the cathedral square, no divisional gun a camp of the
+east (the nearest, north-east, is 1 714 m away: only the corps' ML-20);
+test `alpine_city_ranges`.
+
+**Destruction** (`alpine_city_shelling`): rockets bring down the arch over
+the mountain road: its box closes to vehicles, infantry climbs through,
+and a tank drives on under the next arch (42 s); a tower of the cathedral
+falls and the square stays open from the main street; an alpine house set
+on fire burns down and 28 more objects catch. Path search on a copy with
+469 objects in ruins (the old town round the square, the cathedral, the
+viaduct): docs/PERFORMANCE.md.
 
 ### Models of prompt 202, group E on the maps
 

@@ -15,6 +15,8 @@ extends Node
 ## computer players the host runs; every unit starts with hold fire. The
 ## client surrenders first: the match must go on (its ally still stands);
 ## then the host surrenders and both must see the computers' team win.
+## Prompt 142: also with more computers on a map of six starts
+## (`LAN_MAP=alpine_city LAN_COMPUTERS=4`).
 ##
 ## Prompt 190 (`--lan-mission=two_bridges`, the second run of
 ## `just lan-selftest`): a cooperative mission; the client plays the seat
@@ -178,7 +180,7 @@ func _check_result(result: Dictionary) -> void:
 	var shown: String = main.game_menu.result_title.text
 	if result["winner"] != winner or result["players"][1]["reason"] != "surrendered":
 		_fail("unexpected result %s" % result)
-	elif _teams() and (result["players"][0]["reason"] != "surrendered" or sim_host.match_players().size() != 4):
+	elif _teams() and (result["players"][0]["reason"] != "surrendered" or sim_host.match_players().size() < 4):
 		_fail("unexpected team result %s" % result)
 	elif shown != expected:
 		_fail("result screen shows '%s', expected %s" % [shown, expected])

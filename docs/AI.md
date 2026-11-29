@@ -1191,6 +1191,53 @@ spread over the basins. [open: using heights for guns and observers,
 attacking up a ramp; a prompt of its own (not part of prompt 126)]
 
 
+### Alpine city (prompt 142)
+
+`alpine_city` (4.0 km × 2.664 km, a town in an alpine valley for six
+players, deliberately not symmetric: a river in a great bend under seven
+bridges, no fords; each team holds camps on both banks: team 0 west
+(players 0 west, 2 south-west across the river, 4 north-west), team 1
+east (1 east, 3 south-east, 5 north-east on the north strip across the
+river); the west holds the airfield and the shorter way to the fortress,
+the east the old town and the station) needed no AI change; measured on
+29.11.2026 on the Mac mini (M1) of the session, battle mode, `--max-ticks
+36000` (30 min), `--jobs 6`, `--verbose`, sides alternating every game
+(every pairing also played with swapped sides). Equal AIs and equal
+factions, wins west / east / timeouts:
+
+| Pairing | de | su | us | uk | west share of decided games | mean length of decided games |
+|---|---|---|---|---|---|---|
+| 3v3 normal vs normal, 20 games each (seed 601) | 5 / 10 / 5 | 7 / 9 / 4 | 6 / 9 / 5 | 3 / 7 / 10 | 38 % (56 decided) | 12 min |
+| 3v3 hard vs hard, 10 games each (seed 701) | 3 / 1 / 6 | 3 / 4 / 3 | 5 / 3 / 2 | 3 / 5 / 2 | 52 % (27 decided) | 12 min |
+| 2v2 normal vs normal, 20 games each (seed 201) | 9 / 9 / 2 | 1 / 12 / 7 | 14 / 3 / 3 | 8 / 8 / 4 | 50 % (64 decided) | 14 min |
+| 1v1 normal vs normal, 20 games each (seed 101) | 8 / 12 / 0 | 10 / 9 / 1 | 15 / 3 / 2 | 11 / 8 / 1 | 58 % (76 decided) | 8 min |
+| 1v1 hard vs hard, 10 games each (seed 301) | 6 / 2 / 2 | 0 / 10 / 0 | 1 / 7 / 2 | 3 / 6 / 1 | 29 % (35 decided) | 10 min |
+
+2v2 and 1v1 normal lie within the prompt's 60 % for one side; 3v3 hard
+too (52 %); **3v3 normal leans east (62 % of the decided games, 2 points
+beyond the target)**, 1v1 hard leans east as on `clock_tower` (35 %),
+`taunus_fever` (33 %) and `iron_tower`. The map was not changed for
+balance (the user's decision on the east side bias: report it, do not
+bend maps). What the 3v3 games show (two traced games, normal, seeds 619
+de and 602 su, `--trace`): the allies work across the river: the
+north-east player (east) walks along the north bank to the west quarter
+without a bridge while the east's main army crosses at the fortress
+bridge to join it, so in seed 619 two eastern armies met the north-west
+player (west) alone on the north bank (the units left at the end confirm
+the pattern over all 80 games: in the east's wins the north-east player
+keeps 6.5 units on average, in the west's wins the north-west player only
+2.7); the west player waited at the middle bridge, the south-west player
+(west, on the east's bank) went to the middle bridge's east end. Both
+sides cross over the three middle bridges and the bend bridge and fight
+in and round the old town (up to 19 units of a team in it); no unit stood
+in the fortress at any traced tick, the serpentine and the north drive
+were not used (the AI does not seek the heights, as on `taunus_fever`).
+Many 3v3 games time out (24 of 80 normal) with stragglers spread over both
+banks. [open: 3v3 normal 62 % east (whether the joining of the north-east
+player is the map's or the AI's, a series with the north camps moved
+would tell); the AI does not take the fortress or put guns on it; 1v1
+hard east bias (outside the map); no AI changes in prompt 142]
+
 ### Taunus fever (prompt 140)
 
 `taunus_fever` (3.6 km × 2.4 km, a spa town in wooded low mountains,
@@ -1651,7 +1698,8 @@ hard vs normal 35 / 65 (us,us for comparison: 57 % and 47 / 52).
 - East side bias (since prompt 136): the tournaments on the West-against-East
   maps favor the east start in 1v1 (`iron_tower` 1v1 normal 32 % west and
   only 12 % on a fully symmetric variant, `clock_tower` 1v1 hard 35 %,
-  `taunus_fever` 1v1 hard 33 %), while 2v2 stays near even. The symmetric
+  `taunus_fever` 1v1 hard 33 %, `alpine_city` 1v1 hard 29 % and 3v3 normal
+  38 %), while 2v2 stays near even. The symmetric
   variant shows that it does not come from the maps; suspects are player
   order (who thinks and moves first in a tick), the vision grid's 2 m
   offset against the map symmetry, and tie-breaks in the AI's target and

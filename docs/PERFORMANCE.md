@@ -1066,6 +1066,42 @@ As on the other sketch maps the shadows of the dense conifer stands keep
 the wood views under 60 FPS on "high" [open, as `archipelago`]; medium
 stays above 60 everywhere.
 
+## Alpine city (prompt 142)
+
+`alpine_city` (4.0 km × 2.664 km sketch map for six players, 2 001 × 1 333
+samples, relief 293 m; 68 100 objects: 55 600 trees, about 1 480 alpine
+city houses in 85 blocks, 330 villas with fences, hedges and garden walls,
+the cathedral, the fortress of 34 pieces, the airfield, the station with
+its canopies and sheds, 37 viaduct spans, 42 bridge arches, rocks and
+boulder rows) measured on 29.11.2026 on the Mac mini of the session
+(Apple M1, 8 GPU cores; GPU-bound, the bare ground alone stays under
+30 FPS), so **relative to `taunus_fever` on the same machine** (the
+tables above are an M1 Max), 1280 × 720, high:
+
+| What | Command | `alpine_city` | `taunus_fever` (same machine) | Budget |
+|---|---|---|---|---|
+| Grid | `Sim::new` (path-bench "built in") | 0.19 s | 0.15 s | – |
+| Path search | `cli path-bench --map data/maps/<map> --range-m 1400` (200 single orders) | 849 requests (838 found, 11 dropped: targets in the river, the mountains and houses), 42 000 nodes per request, planning ticks mean 4.4 ms (p99 5.7, max 6.3), all ticks mean 0.52 ms (p99 4.9) | 1 665 requests (all found), 7 900 nodes per request, planning ticks mean 4.2 ms (p99 5.1, max 5.6), all ticks mean 0.34 ms | 32 768 nodes per tick |
+| Path search, shelled | the same on a copy with 469 objects in ruins (the old town within 380 m of the cathedral square, the cathedral, the main line's viaduct; `build/alpine_city/design/ruined_copy.py`, not in the repository) | 38 000 nodes per request, planning ticks mean 4.5 ms (p99 5.7, max 6.0) | – | 32 768 nodes per tick |
+| Frame rate, high | `just objects-bench <map> --markers=…` | densest wood (392 trees in a chunk) near 20.0, middle 16.9, overview 21.5, bare 29.7, village 20.7; cathedral square 28.3, fortress 24.8, station 27.6, airfield 27.2, viaduct 23.0, bend park 22.0, south-west quarter 22.0, foot of the serpentine 17.7, west park 21.6 FPS | near 20.3, middle 16.5, overview 19.1, bare 27.1, village 26.0; market 25.4, castle 19.6, summit 16.6, foot of the serpentine 15.1, spa house 23.8, station 25.3, villas 19.9, south quarter 20.7, valley 24.8 FPS | 60 FPS (M1 Max) |
+| Generating | `just gen-sketch alpine_city` | about 7 s (release) | about 18 s (release, M1 Max) | – |
+
+The two maps lie within a few percent of each other in every view; the
+larger map with about twice the houses is not slower (overview +13 %,
+bare ground +10 % on the alpine city: fewer trees in view; village −20 %:
+the old town's blocks against the half-timbered rows). On the M1 Max
+`taunus_fever` ran at 53–104 FPS on high (wood at the mountain just under
+60), so the alpine city is expected in the same range there [not measured
+on the M1 Max]. Nothing was thinned. The path search plans as many
+nodes per tick as on the other maps (the budget caps it); single requests
+are long because the river allows crossings only at seven bridges and the
+mountains and the fortress hill's walls close large areas (as on
+`meander_valley` and `battery_heights`, 65 000–78 000 nodes per request).
+Six computer players (3v3 tournaments, docs/AI.md): the AI costs 8–11 µs per
+tick on average for all six with normal AIs and 14–18 µs with hard ones
+(peaks 1.6–9.1 ms in single ticks when a group plans), a 30-minute 3v3
+game runs in about 30 s on one core of the M1.
+
 ## Taunus fever (prompt 140)
 
 `taunus_fever` (3.6 km × 2.4 km sketch map, 1 801 × 1 201 samples, relief
