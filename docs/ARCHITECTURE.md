@@ -1420,7 +1420,7 @@ from the start. The four stumps stay obstacles (`ruin_blocks = "all"`,
 `ruin_height_pct = 100`); like every ruin they hide nothing.
 
 **Godot.** The tower is not drawn in the MultiMeshes: `map_objects.gd`
-creates a `world/iron_tower.gd` node per tower (`SimHost.objects_of`) and
+creates a `world/tall_tower.gd` node per tower (`SimHost.objects_of`) and
 hands it the object events. It shows `Intact` (with its far mesh beyond
 1 100 m), `Damaged` (burn marks: `env_char` of the lattice shader in
 patches) or the `Ruin` stumps with the `Debris` band where

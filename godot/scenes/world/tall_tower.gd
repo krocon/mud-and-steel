@@ -1,38 +1,52 @@
 extends Node3D
-## The iron tower (prompt 135) as a node of its own. Presentation only.
+## Tall towers that fall (prompts 135, 137) as nodes of their own: the
+## iron tower, the clock tower and the power station chimney.
+## Presentation only.
 ##
-## `map_objects.gd` does not draw `env_tower_iron` in its MultiMeshes: the
-## tower needs a far mesh switched at its own distance, burn marks per
-## stage, the band of debris laid into the fall direction and the collapse
-## as a short motion. The simulation switches the stage in one tick; here
-## the tower buckles and falls over about 6 s:
+## `map_objects.gd` does not draw them in its MultiMeshes: they need a far
+## mesh switched at its own distance (the iron tower), burn marks per stage,
+## the band of debris laid into the fall direction, the collapse as a short
+## motion and, for the masonry towers, the camera fade of env_tall.gdshader
+## on their surfaces in place of env.gdshader. The simulation switches the
+## stage in one tick; here the tower buckles and falls:
 ##
-## - at once the four stumps (`Ruin`) stand, and the tower as it stood
-##   (`Intact` or `Damaged`) is drawn above 50 m only (instance uniform
-##   `tower_clip` of `env_lattice.gdshader`, the camera fade off) on a pivot
-##   at 50 m over the middle;
-## - it leans a few degrees for a moment (the legs give), then tips over
-##   into the fall direction faster and faster and sinks to the ground;
+## - at once the stump (`Ruin`) stands, and the tower as it stood (`Intact`
+##   or `Damaged`) is drawn above `break_m` only (instance uniform
+##   `tower_clip`, the camera fade off) on a pivot at that height over the
+##   middle;
+## - it leans a few degrees for a moment, then tips over into the fall
+##   direction faster and faster and sinks to the ground;
 ## - when it lies, the band of debris (`Debris`, centered where the
-##   simulation's band lies) takes its place, dust rises along the band and
-##   the crash is heard.
+##   simulation's band lies, shortened where the band ends at a river)
+##   takes its place, dust rises along the band and the crash is heard.
 ##
 ## The camera fade (the part above a height under the camera dissolves when
 ## the tower stands between the camera and the ground it looks at) is in the
-## shader and needs nothing from here.
+## shaders (env_lattice.gdshader, env_tall.gdshaderinc) and needs nothing
+## from here.
 
-const ID := "env_tower_iron"
-## Distance (m) from which the far mesh (no chords, coarse panels) is drawn.
-const FAR_M := 1100.0
-## Burn marks (`env_char` of the lattice shader) per stage.
+## Per kind: distance of the far mesh (0: none), height of the break above
+## which the tower falls, half the spread of its feet (dust), the length of
+## its `Debris` model, the seconds it buckles and falls, whether its
+## surfaces take env_tall.gdshader.
+const KINDS := {
+	"env_tower_iron": {"far_m": 1100.0, "break_m": 50.0, "foot_m": 50.0, "band_m": 250.0,
+		"buckle_s": 1.2, "fall_s": 4.6, "tall": false},
+	"env_clock_tower": {"far_m": 0.0, "break_m": 24.0, "foot_m": 7.0, "band_m": 96.0,
+		"buckle_s": 0.7, "fall_s": 3.4, "tall": true},
+	"env_chimney_tall": {"far_m": 0.0, "break_m": 23.75, "foot_m": 6.0, "band_m": 95.0,
+		"buckle_s": 0.6, "fall_s": 3.2, "tall": true},
+}
+## Burn marks (`env_char`) per stage.
 const CHAR := {"intact": 0.0, "damaged": 0.45, "destroyed": 0.6}
-## The collapse: buckling, then the fall (seconds), the angle it buckles to
-## and the height of the break above which the tower falls.
-const BUCKLE_S := 1.2
-const FALL_S := 4.6
 const BUCKLE_DEG := 5.0
-const BREAK_M := 50.0
+const ENV_SHADER := preload("res://assets/shaders/env.gdshader")
+const TALL_SHADER := preload("res://assets/shaders/env_tall.gdshader")
+## env.gdshader material -> its env_tall.gdshader twin (shared).
+static var _tall_materials: Dictionary = {}
 
+var id := "env_tower_iron"
+var kind: Dictionary = KINDS["env_tower_iron"]
 var objects: Node3D
 var sim_host: Object
 ## Map object index and the transform the map places it at.
@@ -43,19 +57,22 @@ var stage := "intact"
 ## True while it falls (tools and the self-test).
 var falling := false
 ## Seconds from the fall's start until the band lies (tools).
-var fall_seconds := BUCKLE_S + FALL_S
+var fall_seconds := 5.8
 var _shown: Node3D
 var _band: Node3D
 var _fall: Node3D
 
 
-func setup(objects_node: Node3D, entry: Dictionary, map_variant: String) -> void:
+func setup(objects_node: Node3D, entry: Dictionary, map_variant: String, kind_id := "env_tower_iron") -> void:
 	objects = objects_node
 	sim_host = objects.sim_host
+	id = kind_id
+	kind = KINDS.get(id, KINDS["env_tower_iron"])
+	fall_seconds = float(kind.buckle_s) + float(kind.fall_s)
 	index = int(entry.object)
 	var heading := deg_to_rad(float(entry.heading_deg))
 	base = Transform3D(Basis(Vector3.UP, -heading), entry.position)
-	name = "IronTower_%d" % index
+	name = "TallTower_%d" % index
 	stage = {"Damaged": "damaged", "Ruin": "destroyed"}.get(map_variant, "intact")
 	_show(stage)
 
@@ -84,6 +101,7 @@ func _show(which: String, with_band := true) -> void:
 		_shown = null
 	var variant: String = {"intact": "Intact", "damaged": "Damaged", "destroyed": "Ruin"}[which]
 	_shown = _variant(variant, which != "destroyed")
+	_tall(_shown)
 	_set_char(_shown, CHAR[which])
 	add_child(_shown)
 	if which == "destroyed" and with_band:
@@ -91,23 +109,24 @@ func _show(which: String, with_band := true) -> void:
 
 
 ## The model `variant` at the tower's place; with `far`, the far mesh of
-## `Intact` beyond FAR_M (and the near meshes up to it).
+## `Intact` beyond the kind's `far_m` (and the near meshes up to it).
 func _variant(variant: String, far: bool) -> Node3D:
-	var node: Node3D = objects._variant_node(ID, variant, base)
-	if far and variant == "Intact":
+	var node: Node3D = objects._variant_node(id, variant, base)
+	var far_m: float = kind.far_m
+	if far and variant == "Intact" and far_m > 0.0:
 		for mesh: GeometryInstance3D in node.find_children("*", "GeometryInstance3D", true, false):
-			mesh.visibility_range_end = FAR_M
-			mesh.visibility_range_end_margin = FAR_M * 0.1
+			mesh.visibility_range_end = far_m
+			mesh.visibility_range_end_margin = far_m * 0.1
 			mesh.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-		for part: Dictionary in objects._parts(ID, variant):
+		for part: Dictionary in objects._parts(id, variant):
 			if part.lod != "far":
 				continue
 			var mesh := MeshInstance3D.new()
 			mesh.name = "Far"
 			mesh.mesh = part.mesh
 			mesh.transform = part.transform
-			mesh.visibility_range_begin = FAR_M
-			mesh.visibility_range_begin_margin = FAR_M * 0.1
+			mesh.visibility_range_begin = far_m
+			mesh.visibility_range_begin_margin = far_m * 0.1
 			mesh.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 			objects._apply_look(mesh)
 			node.add_child(mesh)
@@ -124,8 +143,14 @@ func _lay_band() -> void:
 		if int(band.object) != index:
 			continue
 		var heading := deg_to_rad(float(band.heading_deg))
-		_band = objects._variant_node(ID, "Debris", Transform3D(Basis(Vector3.UP, -heading), band.center))
+		# A band that ends at a river (prompt 137) is shorter than the model.
+		var squeeze := clampf(float(band.get("length", kind.band_m)) / float(kind.band_m), 0.0, 1.0)
+		if squeeze < 0.05:
+			return
+		var basis := Basis(Vector3.UP, -heading) * Basis.from_scale(Vector3(1.0, 1.0, squeeze))
+		_band = objects._variant_node(id, "Debris", Transform3D(basis, band.center))
 		_band.name = "Band"
+		_tall(_band)
 		_set_char(_band, CHAR["destroyed"])
 		add_child(_band)
 		return
@@ -141,10 +166,32 @@ func _set_param(node: Node, param: StringName, value: float) -> void:
 		mesh.set_instance_shader_parameter(param, value)
 
 
+## The surfaces of a masonry tower take env_tall.gdshader (camera fade,
+## clip) in place of env.gdshader.
+func _tall(node: Node) -> void:
+	if not kind.tall:
+		return
+	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh == null:
+			continue
+		for i in mesh.mesh.get_surface_count():
+			var mat := mesh.get_active_material(i) as ShaderMaterial
+			if mat == null or mat.shader != ENV_SHADER:
+				continue
+			if not _tall_materials.has(mat):
+				var twin := mat.duplicate() as ShaderMaterial
+				twin.shader = TALL_SHADER
+				_tall_materials[mat] = twin
+			mesh.set_surface_override_material(i, _tall_materials[mat])
+
+
 ## The tower as it stood (`standing`, taken out of the tree) falls towards
-## `fall_deg`: drawn above BREAK_M only, on a pivot at that height.
+## `fall_deg`: drawn above `break_m` only, on a pivot at that height.
 func _start_fall(standing: Node3D, fall_deg: int) -> void:
 	falling = true
+	var BREAK_M: float = kind.break_m
+	var BUCKLE_S: float = kind.buckle_s
+	var FALL_S: float = kind.fall_s
 	# The bases and the rubble at the feet stay with the stumps.
 	for part in standing.get_children():
 		if str(part.name).ends_with("Floor") or str(part.name).ends_with("Debris"):
@@ -163,12 +210,12 @@ func _start_fall(standing: Node3D, fall_deg: int) -> void:
 	var axis := Vector3.UP.cross(direction).normalized()
 	var feet: Array = []
 	for corner: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
-		var p := base.origin + base.basis * Vector3(corner.x * 50.0, 0.0, corner.y * 50.0)
+		var p := base.origin + base.basis * Vector3(corner.x, 0.0, corner.y) * float(kind.foot_m)
 		p.y = sim_host.height_at(p.x, p.z)
 		feet.append(p)
 	if objects.effects != null and objects.effects.has_method("tower_dust"):
 		objects.effects.tower_dust(feet, 0.6)
-	_sound(base.origin, 4.0, 0.7)
+	_sound(base.origin, 4.0 if id == "env_tower_iron" else 2.0, 0.7 if id == "env_tower_iron" else 0.85)
 	var tip := func(t: float) -> void:
 		# t: 0..1 over buckling and fall
 		var buckle := BUCKLE_S / (BUCKLE_S + FALL_S)
@@ -189,6 +236,7 @@ func _start_fall(standing: Node3D, fall_deg: int) -> void:
 
 
 func _landed(direction: Vector3) -> void:
+	var band_m: float = kind.band_m
 	falling = false
 	if _fall != null:
 		_fall.queue_free()
@@ -196,7 +244,7 @@ func _landed(direction: Vector3) -> void:
 	_lay_band()
 	var points: Array = []
 	for k in 7:
-		var p := base.origin + direction * (20.0 + 36.0 * k)
+		var p := base.origin + direction * (band_m * (0.08 + 0.144 * k))
 		p.y = sim_host.height_at(p.x, p.z)
 		points.append(p)
 	if objects.effects != null and objects.effects.has_method("tower_dust"):

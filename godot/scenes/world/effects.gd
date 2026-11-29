@@ -994,7 +994,7 @@ func collapse_stage(stage: Dictionary, last: bool) -> void:
 		_decal(ground, 9.0)
 
 
-## The iron tower (prompt 135, `world/iron_tower.gd`) hits the ground:
+## A tall tower (prompts 135, 137, `world/tall_tower.gd`) hits the ground:
 ## debris and big dust clouds along its band (`points`, ground height),
 ## smaller ones `scale` < 1 while it buckles at its feet.
 func tower_dust(points: Array, scale := 1.0) -> void:

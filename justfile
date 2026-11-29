@@ -647,6 +647,26 @@ river-fork-front-shots prefix="after": build
         echo "comparison pictures: $dir/compare_*.png (template, mud look, plain forest)"
     fi
 
+# The landmarks viewing map of prompt 137 (needs a window): top, oblique, council hall, clock tower, palace, station, power station, big wheel, ring road, brick blocks and curved fronts as stills into build/city_landmarks/<prefix>/, then top and oblique beside the template if docs/.vorlagen/uhrturm/ is there (compare_*.png)
+[group('godot')]
+city-landmarks-shots prefix="stage1": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shots=""
+    for view in top oblique hall tower palace station power wheel ring bricks curves; do shots="$shots,survey_city_landmarks_${view}"; done
+    bash tools/trailer-shots.sh --stills --only="${shots#,}"
+    dir=build/city_landmarks/{{ prefix }}
+    mkdir -p "$dir" && mv build/trailer/stills/survey_city_landmarks_*.png "$dir"/
+    ref=docs/.vorlagen/uhrturm/uhrturm.webp
+    if [ -f "$ref" ] && command -v magick >/dev/null; then
+        for view in top oblique; do
+            pic=$(ls "$dir"/survey_city_landmarks_${view}_0*.png 2>/dev/null | head -1 || true)
+            [ -n "$pic" ] || continue
+            magick \( "$ref" -resize x720 \) \( "$pic" -resize x720 \) +append "$dir/compare_$view.png"
+        done
+        echo "comparison pictures: $dir/compare_*.png (template, game)"
+    fi
+
 # The iron tower map (prompt 136; needs a window): top, oblique, middle bridge, palace, tower, a star square, a side street, an island, the north bridge, a block in ruins and the quadrangle as stills into build/iron_tower/<prefix>/, then top and oblique beside the template (turned by 37° so that its axis runs west-east like the map's) if docs/.vorlagen/eisenturm/ is there (compare_*.png)
 [group('godot')]
 iron-tower-shots prefix="after": build

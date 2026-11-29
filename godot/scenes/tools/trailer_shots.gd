@@ -1132,6 +1132,63 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(1085, 1), "dist": 380.0, "yaw": 0.0}],
 	},
+	# Prompt 137: the landmarks viewing map beside the template
+	# (`just city-landmarks-shots`).
+	"survey_city_landmarks_top": {
+		"map": "city_landmarks", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 0), "dist": 1500.0, "yaw": 0.0, "pitch": 89.0, "haze": 6000.0}],
+	},
+	"survey_city_landmarks_oblique": {
+		"map": "city_landmarks", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 60), "dist": 1150.0, "yaw": 0.0, "pitch": 42.0, "haze": 6000.0}],
+	},
+	"survey_city_landmarks_hall": {
+		"map": "city_landmarks", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-330, -205), "dist": 300.0, "yaw": 200.0}],
+	},
+	"survey_city_landmarks_tower": {
+		"map": "city_landmarks", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-236, -214), "dist": 150.0, "yaw": 215.0}],
+	},
+	"survey_city_landmarks_palace": {
+		"map": "city_landmarks", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-300, 120), "dist": 280.0, "yaw": 300.0}],
+	},
+	"survey_city_landmarks_station": {
+		"map": "city_landmarks", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(390, -40), "dist": 320.0, "yaw": 330.0}],
+	},
+	"survey_city_landmarks_power": {
+		"map": "city_landmarks", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(390, 260), "dist": 330.0, "yaw": 20.0}],
+	},
+	"survey_city_landmarks_wheel": {
+		"map": "city_landmarks", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(60, -192), "dist": 190.0, "yaw": 200.0}],
+	},
+	"survey_city_landmarks_ring": {
+		"map": "city_landmarks", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(40, 130), "dist": 420.0, "yaw": 0.0}],
+	},
+	"survey_city_landmarks_bricks": {
+		"map": "city_landmarks", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(200, 200), "dist": 170.0, "yaw": 315.0}],
+	},
+	"survey_city_landmarks_curves": {
+		"map": "city_landmarks", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-80, 40), "dist": 200.0, "yaw": 45.0}],
+	},
 	# Prompt 133: the desert plateau map beside the template
 	# (`just desert-plateau-shots`).
 	"survey_desert_plateau_top": {

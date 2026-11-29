@@ -52,6 +52,15 @@ const OBJECT_CLASSES: Array[Dictionary] = [
 	{"prefix": "env_observatory", "range": 0.0, "shadow": true},
 	{"prefix": "env_tower", "range": 0.0, "shadow": true},
 	{"prefix": "env_column_monument", "range": 0.0, "shadow": true},
+	# Prompt 137: city landmarks (curved and brick pieces match env_block,
+	# the train shed and head building env_station).
+	{"prefix": "env_clock_tower", "range": 0.0, "shadow": true},
+	{"prefix": "env_council_hall", "range": 0.0, "shadow": true},
+	{"prefix": "env_city_palace", "range": 0.0, "shadow": true},
+	{"prefix": "env_power_station", "range": 0.0, "shadow": true},
+	{"prefix": "env_chimney", "range": 0.0, "shadow": true},
+	{"prefix": "env_big_wheel", "range": 0.0, "shadow": true},
+	{"prefix": "env_railing", "range": 900.0, "shadow": true},
 	{"prefix": "env_mine_tubs", "range": 600.0, "shadow": true},
 	{"prefix": "env_mine_", "range": 0.0, "shadow": true},
 	{"prefix": "env_spoil_heap", "range": 0.0, "shadow": true},
@@ -82,10 +91,13 @@ const OBJECT_CLASSES: Array[Dictionary] = [
 ]
 
 const MeadowTufts := preload("res://scenes/world/meadow_tufts.gd")
-const IronTower := preload("res://scenes/world/iron_tower.gd")
-## Catalog ids drawn as nodes of their own (prompt 135), not in MultiMeshes,
-## when the host lists them (the map editor draws them as usual).
-const TOWER_IDS: Array[String] = ["env_tower_iron"]
+const TallTower := preload("res://scenes/world/tall_tower.gd")
+const BigWheel := preload("res://scenes/world/big_wheel.gd")
+## Catalog ids drawn as nodes of their own (prompts 135, 137), not in
+## MultiMeshes, when the host lists them (the map editor draws them as
+## usual): towers that fall (`world/tall_tower.gd`) and the big wheel that
+## turns (`world/big_wheel.gd`).
+const TOWER_IDS: Array[String] = ["env_tower_iron", "env_clock_tower", "env_chimney_tall", "env_big_wheel"]
 const TallGrass := preload("res://scenes/world/tall_grass.gd")
 const GraphicsQuality := preload("res://scenes/world/graphics_quality.gd")
 const GroundScatter := preload("res://scenes/world/ground_scatter.gd")
@@ -229,8 +241,9 @@ var collapse_log: Dictionary[int, Array] = {}
 var effects: Node
 ## Battle sound (optional): the iron tower's crash (prompt 135).
 var battle_sound: Node
-## Landmarks drawn as nodes of their own (prompt 135: the iron tower,
-## `world/iron_tower.gd`): object index -> node.
+## Landmarks drawn as nodes of their own (prompts 135, 137: towers that
+## fall, `world/tall_tower.gd`, and the big wheel, `world/big_wheel.gd`):
+## object index -> node.
 var towers: Dictionary[int, Node3D] = {}
 ## Map variant kind "<id>:<variant>" -> its collapse bands (prompt 197).
 var _bands: Dictionary[String, Array] = {}
@@ -505,15 +518,15 @@ const TREE_PUSH_BOUNCE_DEG := 5.0
 const BARE_MODELS := {"env_tree_deciduous": ["Oak", "Beech", "Bare"]}
 
 
-## The landmarks drawn as nodes of their own (prompt 135).
+## The landmarks drawn as nodes of their own (prompts 135, 137).
 func _build_towers(host: Object) -> void:
 	if not host.has_method(&"objects_of"):
 		return
 	for id in TOWER_IDS:
 		for entry: Dictionary in host.objects_of(id):
-			var tower: Node3D = IronTower.new()
+			var tower: Node3D = BigWheel.new() if id == "env_big_wheel" else TallTower.new()
 			_objects_root.add_child(tower)
-			tower.setup(self, entry, str(entry.variant))
+			tower.setup(self, entry, str(entry.variant), id)
 			towers[int(entry.object)] = tower
 			object_instances += 1
 
