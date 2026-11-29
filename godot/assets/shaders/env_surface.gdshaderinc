@@ -10,7 +10,8 @@
 //   env_surface_a: x plaster color (0 = per house as before, 1.. =
 //                  EnvLook.PLASTERS), y spalled plaster share 0..1, z brick
 //                  color (0 = as before, 1.. = EnvLook.BRICKS), w bond
-//                  (0 stretcher, 1 English)
+//                  (0 stretcher, 1 English) plus 10 x the ashlar tone
+//                  (prompt 137: 0 as before, 1.. = EnvLook.STONES)
 //   env_surface_b: x roof covering (0 = as before, 1.. = EnvLook.ROOFS),
 //                  y course height in m (0 = the covering's own), z share
 //                  of missing tiles 0..0.4, w moss and lichen factor (1)

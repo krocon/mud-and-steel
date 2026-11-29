@@ -1,0 +1,31 @@
+# Big wheel of about 1900 (prompt 137): an iron spoke wheel of 62.5 m with a deep
+# rim girder and 30 wagons like small railway carriages, on two braced A-frames,
+# 64.75 m high. The Intact wheel (`Intact_Wheel`, pivot on the axle) turns in
+# the game; `Intact_Wagon` is the wagon the game repeats round it.
+# Generator: big_wheel (tools/blender/kit/city_landmarks.py).
+unit = "env_big_wheel"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "big_wheel"
+role = "intact"
+seed = 1459
+
+[[variant]]
+name = "Damaged"
+part = "big_wheel"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1459
+
+[[variant]]
+name = "Ruin"
+part = "big_wheel"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1459

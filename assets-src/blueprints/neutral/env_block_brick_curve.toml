@@ -1,0 +1,124 @@
+# Curved piece of a perimeter block, brick family (prompt 137): 22 m of street
+# front on a radius of 120 m, the street on its convex side (a block inside a ring road); five storeys of red brick
+# over shops, slate roof, radial party walls. Generator: city_house (tools/blender/kit/city.py), plan `curve`.
+unit = "env_block_brick_curve"
+assembly = "env"
+
+[surface]
+brick = "dark"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "city_house"
+role = "intact"
+center = "origin"
+plan = "curve"
+bend = "out"
+radius = 120.0
+chord = 22.0
+depth = 12.8
+facets = 4
+seed = 1423
+storey_hs = [4.2, 3.3, 3.1, 3.0, 2.9]
+ground = "shops"
+shop = [2.0, 3.0]
+door = [1.8, 3.1]
+chimneys = 5
+balcony_depth = 0.8
+balconies = []
+wall = "Stone"
+wall_kind = 3
+plinth = 0.3
+bay = 3.0
+window = [1.2, 2.0]
+window_court = [1.0, 1.6]
+sill = 0.7
+roof = "hip"
+pitch = 45.0
+roof_kind = 1
+cornice = 0.4
+slab = ["Stone", 1]
+plinth_band = [0.9, 1]
+party_wall = ["Stone", 3]
+streaks = 0.0
+burnt = 7
+bay_margin = 0.15
+
+[[variant]]
+name = "Damaged"
+part = "city_house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+plan = "curve"
+bend = "out"
+radius = 120.0
+chord = 22.0
+depth = 12.8
+facets = 4
+seed = 1423
+storey_hs = [4.2, 3.3, 3.1, 3.0, 2.9]
+ground = "shops"
+shop = [2.0, 3.0]
+door = [1.8, 3.1]
+chimneys = 5
+balcony_depth = 0.8
+balconies = []
+wall = "Stone"
+wall_kind = 3
+plinth = 0.3
+bay = 3.0
+window = [1.2, 2.0]
+window_court = [1.0, 1.6]
+sill = 0.7
+roof = "hip"
+pitch = 45.0
+roof_kind = 1
+cornice = 0.4
+slab = ["Stone", 1]
+plinth_band = [0.9, 1]
+party_wall = ["Stone", 3]
+streaks = 0.0
+burnt = 7
+bay_margin = 0.15
+
+[[variant]]
+name = "Ruin"
+part = "city_house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+plan = "curve"
+bend = "out"
+radius = 120.0
+chord = 22.0
+depth = 12.8
+facets = 4
+seed = 1423
+storey_hs = [4.2, 3.3, 3.1, 3.0, 2.9]
+ground = "shops"
+shop = [2.0, 3.0]
+door = [1.8, 3.1]
+chimneys = 5
+balcony_depth = 0.8
+balconies = []
+wall = "Stone"
+wall_kind = 3
+plinth = 0.3
+bay = 3.0
+window = [1.2, 2.0]
+window_court = [1.0, 1.6]
+sill = 0.7
+roof = "hip"
+pitch = 45.0
+roof_kind = 1
+cornice = 0.4
+slab = ["Stone", 1]
+plinth_band = [0.9, 1]
+party_wall = ["Stone", 3]
+streaks = 0.0
+burnt = 7
+bay_margin = 0.15

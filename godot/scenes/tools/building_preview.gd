@@ -54,6 +54,13 @@ const BUDGET_OVERRIDES := {
 	"env_block_city_corner": 6000, "env_block_city_wedge": 6000, "env_block_city_gate": 6000,
 	"env_palace_wing": 6000, "env_palace_pavilion": 6000, "env_quad_wing": 6000, "env_quad_corner": 6000,
 	"env_tower_iron": 12000,
+	"env_block_brick": 6000, "env_block_brick_b": 6000, "env_block_brick_c": 6000,
+	"env_block_brick_corner": 6000, "env_block_brick_wedge": 6000, "env_block_brick_gate": 6000,
+	"env_block_brick_curve": 6000, "env_block_brick_curve_in": 6000, "env_block_city_curve": 6000,
+	"env_block_city_curve_in": 6000, "env_council_hall": 6000, "env_council_hall_end": 6000,
+	"env_city_palace": 6000, "env_city_palace_wing": 6000, "env_station_front": 6000, "env_clock_tower": 6000,
+	"env_chimney_tall": 6000,
+	"env_power_station": 12000, "env_station_shed": 12000, "env_big_wheel": 12000,
 }
 const ThumbnailRender := preload("res://scenes/tools/thumbnail_render.gd")
 

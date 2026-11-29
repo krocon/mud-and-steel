@@ -7,6 +7,7 @@
 // instead of flickering). Kinds (vertex color A, tools/blender/kit/tower.py):
 // 0 crossed panels, 1 the arcade frieze of the first platform, 2 fine mesh
 // (railings, arch girders), 3 solid painted iron (chords, decks, cabins).
+// Faces whose U is shifted by 10 000 are painted dark iron (prompt 137).
 //
 // Camera fade (prompt 135, docs/ARCHITECTURE.md "Iron tower"): when the tower
 // stands between the camera and the ground it looks at, the part above a
@@ -41,7 +42,7 @@ uniform float fade_low_m = 120.0;
 uniform float fade_high_m = 260.0;
 // Around the camera itself everything this close dissolves (m).
 uniform float fade_camera_m = 30.0;
-// Presentation of the collapse (iron_tower.gd): everything below this
+// Presentation of the collapse (tall_tower.gd): everything below this
 // height above the tower's foot is not drawn (-1: nothing), and the fade
 // is off (1: the falling top).
 instance uniform float tower_clip = -1.0;
@@ -139,7 +140,11 @@ void fragment() {
 		discard;
 	}
 	bool shadow_pass = PROJECTION_MATRIX[3][3] > 0.5;
-	float cov = lattice(UV, v_kind, shadow_pass ? 1.8 : 1.0);
+	float lines = lattice(UV, v_kind, shadow_pass ? 1.8 : 1.0);
+	// Prompt 137: dark fine mesh is glazing (station roofs): the panes
+	// cover half (dithered, light passes through them in the shadow pass).
+	bool glazed = UV.x > 5000.0 && v_kind > 1.5 && v_kind < 2.5;
+	float cov = glazed && !shadow_pass ? max(lines, 0.55) : lines;
 	if (!shadow_pass) {
 		float fade = v_near * smoothstep(v_cut, v_cut + fade_band_m, h);
 		fade = max(fade, 1.0 - smoothstep(fade_camera_m * 0.5, fade_camera_m, distance(v_world, CAMERA_POSITION_WORLD)));
@@ -159,7 +164,13 @@ void fragment() {
 	float ao = vc.r;
 	// weathered paint: large blotches and darker towards the foot
 	float n = fbm3(v_world * 0.09);
-	vec3 albedo = paint * (0.82 + 0.3 * n);
+	// Prompt 137: U shifted by 10 000 (kit/city_landmarks.py LATTICE_DARK)
+	// marks dark-painted iron (railings, glazing bars, spokes).
+	vec3 base_paint = UV.x > 5000.0 ? vec3(0.075, 0.075, 0.08) : paint;
+	vec3 albedo = base_paint * (0.82 + 0.3 * n);
+	if (glazed) {
+		albedo = mix(vec3(0.46, 0.53, 0.57) * (0.9 + 0.2 * n), albedo, step(0.5, lines));
+	}
 	albedo *= mix(0.78, 1.0, smoothstep(0.0, 40.0, h));
 	if (v_kind > 2.5) {
 		albedo *= 0.9;
@@ -168,7 +179,7 @@ void fragment() {
 	float dust = env_dust * (0.35 + 0.65 * max(wn.y, 0.0));
 	albedo = mix(albedo, vec3(0.70, 0.38, 0.15), clamp(dust, 0.0, 0.6));
 	albedo = snow_cover(albedo, rough, wn, v_world, env_snow);
-	// burn marks of a damaged tower (iron_tower.gd sets env_char): soot in
+	// burn marks of a damaged tower (tall_tower.gd sets env_char): soot in
 	// patches, not everywhere
 	float soot = env_char * smoothstep(0.35, 0.7, fbm3(v_world * 0.05 + vec3(3.1, 0.0, 1.7)));
 	albedo = charred(albedo, soot * 1.4);

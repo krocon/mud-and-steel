@@ -1,0 +1,104 @@
+# Straight piece of a perimeter block, brick family, second front (prompt 137):
+# five storeys of yellow brick, shops in every bay, two oriels, slate saddle
+# roof. Generator: city_house (tools/blender/kit/city.py);
+# the same plan as env_block_city_b.
+unit = "env_block_brick_b"
+assembly = "env"
+
+[surface]
+brick = "yellow"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "city_house"
+role = "intact"
+center = "origin"
+plan = "rect"
+seed = 1373
+storey_hs = [4.2, 3.3, 3.1, 3.0, 2.9]
+ground = "shops"
+shop = [2.1, 3.0]
+door = [1.8, 3.1]
+chimneys = 5
+wall = "Stone"
+wall_kind = 3
+plinth = 0.3
+bay = 3.0
+window = [1.2, 2.0]
+window_court = [1.0, 1.6]
+sill = 0.7
+roof = "hip"
+pitch = 45.0
+roof_kind = 1
+cornice = 0.4
+oriels = [0.8, 1.0]
+slab = ["Stone", 1]
+plinth_band = [0.9, 1]
+party_wall = ["Stone", 3]
+streaks = 0.0
+burnt = 7
+
+[[variant]]
+name = "Damaged"
+part = "city_house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+plan = "rect"
+seed = 1373
+storey_hs = [4.2, 3.3, 3.1, 3.0, 2.9]
+ground = "shops"
+shop = [2.1, 3.0]
+door = [1.8, 3.1]
+chimneys = 5
+wall = "Stone"
+wall_kind = 3
+plinth = 0.3
+bay = 3.0
+window = [1.2, 2.0]
+window_court = [1.0, 1.6]
+sill = 0.7
+roof = "hip"
+pitch = 45.0
+roof_kind = 1
+cornice = 0.4
+oriels = [0.8, 1.0]
+slab = ["Stone", 1]
+plinth_band = [0.9, 1]
+party_wall = ["Stone", 3]
+streaks = 0.0
+burnt = 7
+
+[[variant]]
+name = "Ruin"
+part = "city_house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+plan = "rect"
+seed = 1373
+storey_hs = [4.2, 3.3, 3.1, 3.0, 2.9]
+ground = "shops"
+shop = [2.1, 3.0]
+door = [1.8, 3.1]
+chimneys = 5
+wall = "Stone"
+wall_kind = 3
+plinth = 0.3
+bay = 3.0
+window = [1.2, 2.0]
+window_court = [1.0, 1.6]
+sill = 0.7
+roof = "hip"
+pitch = 45.0
+roof_kind = 1
+cornice = 0.4
+oriels = [0.8, 1.0]
+slab = ["Stone", 1]
+plinth_band = [0.9, 1]
+party_wall = ["Stone", 3]
+streaks = 0.0
+burnt = 7

@@ -1,0 +1,91 @@
+# Side wing of the classicist city palace (prompt 137): 30 m, three storeys of
+# pale ashlar on all four sides, flat roof behind a balustrade; one on each
+# side of the middle piece (it is symmetric, so turned by 180 degrees it
+# serves either side). Generator: city_house (tools/blender/kit/city.py), plan `square`.
+unit = "env_city_palace_wing"
+assembly = "env"
+
+[surface]
+stone = "pale"
+
+[[variant]]
+name = "Intact"
+part = "city_house"
+role = "intact"
+center = "origin"
+plan = "square"
+seed = 1511
+wall = "Stone"
+wall_kind = 1
+storey_hs = [5.5, 5.0, 4.5]
+plinth = 0.8
+bay = 3.8
+bay_margin = 1.0
+window = [1.6, 3.0]
+window_court = [1.6, 3.0]
+sill = 0.9
+ground = "flats"
+door = [2.8, 4.4]
+roof = "flat"
+parapet = 1.4
+cornice = 0.15
+string_course = true
+plinth_band = [0.8, 1]
+streaks = 0.0
+burnt = 10
+
+[[variant]]
+name = "Damaged"
+part = "city_house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+plan = "square"
+seed = 1511
+wall = "Stone"
+wall_kind = 1
+storey_hs = [5.5, 5.0, 4.5]
+plinth = 0.8
+bay = 3.8
+bay_margin = 1.0
+window = [1.6, 3.0]
+window_court = [1.6, 3.0]
+sill = 0.9
+ground = "flats"
+door = [2.8, 4.4]
+roof = "flat"
+parapet = 1.4
+cornice = 0.15
+string_course = true
+plinth_band = [0.8, 1]
+streaks = 0.0
+burnt = 10
+
+[[variant]]
+name = "Ruin"
+part = "city_house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+plan = "square"
+seed = 1511
+wall = "Stone"
+wall_kind = 1
+storey_hs = [5.5, 5.0, 4.5]
+plinth = 0.8
+bay = 3.8
+bay_margin = 1.0
+window = [1.6, 3.0]
+window_court = [1.6, 3.0]
+sill = 0.9
+ground = "flats"
+door = [2.8, 4.4]
+roof = "flat"
+parapet = 1.4
+cornice = 0.15
+string_course = true
+plinth_band = [0.8, 1]
+streaks = 0.0
+burnt = 10

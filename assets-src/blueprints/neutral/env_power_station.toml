@@ -1,0 +1,94 @@
+# Power station of the 1930s (prompt 137): boiler and machine house as one brick
+# block of 120 x 60 m and 27 m to the parapet, tall narrow windows in strips,
+# a glazed roof monitor along it. The chimney is an object of its own
+# (env_chimney_tall). Generator: city_house (tools/blender/kit/city.py), plan `square`.
+unit = "env_power_station"
+assembly = "env"
+
+[surface]
+brick = "dark"
+
+[[variant]]
+name = "Intact"
+part = "city_house"
+role = "intact"
+center = "origin"
+plan = "square"
+seed = 1531
+wall = "Stone"
+wall_kind = 3
+storey_hs = [6.5, 6.7, 6.7, 6.6]
+plinth = 0.5
+bay = 5.0
+bay_margin = 2.0
+window = [2.4, 5.6]
+window_court = [2.4, 5.6]
+sill = 0.5
+ground = "flats"
+door = [4.5, 5.5]
+roof = "flat"
+parapet = 1.2
+cornice = 0.15
+monitor = [90.0, 14.0, 4.0]
+slab = ["Stone", 2]
+plinth_band = [1.2, 2]
+streaks = 0.0
+burnt = 14
+
+[[variant]]
+name = "Damaged"
+part = "city_house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+plan = "square"
+seed = 1531
+wall = "Stone"
+wall_kind = 3
+storey_hs = [6.5, 6.7, 6.7, 6.6]
+plinth = 0.5
+bay = 5.0
+bay_margin = 2.0
+window = [2.4, 5.6]
+window_court = [2.4, 5.6]
+sill = 0.5
+ground = "flats"
+door = [4.5, 5.5]
+roof = "flat"
+parapet = 1.2
+cornice = 0.15
+monitor = [90.0, 14.0, 4.0]
+slab = ["Stone", 2]
+plinth_band = [1.2, 2]
+streaks = 0.0
+burnt = 14
+
+[[variant]]
+name = "Ruin"
+part = "city_house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+plan = "square"
+seed = 1531
+wall = "Stone"
+wall_kind = 3
+storey_hs = [6.5, 6.7, 6.7, 6.6]
+plinth = 0.5
+bay = 5.0
+bay_margin = 2.0
+window = [2.4, 5.6]
+window_court = [2.4, 5.6]
+sill = 0.5
+ground = "flats"
+door = [4.5, 5.5]
+roof = "flat"
+parapet = 1.2
+cornice = 0.15
+monitor = [90.0, 14.0, 4.0]
+slab = ["Stone", 2]
+plinth_band = [1.2, 2]
+streaks = 0.0
+burnt = 14

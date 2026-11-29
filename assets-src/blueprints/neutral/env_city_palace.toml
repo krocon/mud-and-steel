@@ -1,0 +1,97 @@
+# Middle piece of a classicist city palace (prompt 137): three storeys of pale
+# ashlar, 50 m, a portico of giant columns with a pediment before the middle of
+# the front (+X), a flat roof behind a balustrade; party walls at +-Y where the
+# side wings stand. No real building copied. Generator: city_house (tools/blender/kit/city.py).
+unit = "env_city_palace"
+assembly = "env"
+
+[surface]
+stone = "pale"
+
+[[variant]]
+name = "Intact"
+part = "city_house"
+role = "intact"
+center = "origin"
+plan = "rect"
+back_role = "street"
+portico = [22.0, 4.0, 3]
+seed = 1499
+wall = "Stone"
+wall_kind = 1
+storey_hs = [5.5, 5.0, 4.5]
+plinth = 0.8
+bay = 3.8
+bay_margin = 1.0
+window = [1.6, 3.0]
+window_court = [1.6, 3.0]
+sill = 0.9
+ground = "flats"
+door = [2.8, 4.4]
+roof = "flat"
+parapet = 1.4
+cornice = 0.15
+string_course = true
+plinth_band = [0.8, 1]
+streaks = 0.0
+burnt = 10
+
+[[variant]]
+name = "Damaged"
+part = "city_house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+plan = "rect"
+back_role = "street"
+portico = [22.0, 4.0, 3]
+seed = 1499
+wall = "Stone"
+wall_kind = 1
+storey_hs = [5.5, 5.0, 4.5]
+plinth = 0.8
+bay = 3.8
+bay_margin = 1.0
+window = [1.6, 3.0]
+window_court = [1.6, 3.0]
+sill = 0.9
+ground = "flats"
+door = [2.8, 4.4]
+roof = "flat"
+parapet = 1.4
+cornice = 0.15
+string_course = true
+plinth_band = [0.8, 1]
+streaks = 0.0
+burnt = 10
+
+[[variant]]
+name = "Ruin"
+part = "city_house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+plan = "rect"
+back_role = "street"
+portico = [22.0, 4.0, 3]
+seed = 1499
+wall = "Stone"
+wall_kind = 1
+storey_hs = [5.5, 5.0, 4.5]
+plinth = 0.8
+bay = 3.8
+bay_margin = 1.0
+window = [1.6, 3.0]
+window_court = [1.6, 3.0]
+sill = 0.9
+ground = "flats"
+door = [2.8, 4.4]
+roof = "flat"
+parapet = 1.4
+cornice = 0.15
+string_course = true
+plinth_band = [0.8, 1]
+streaks = 0.0
+burnt = 10

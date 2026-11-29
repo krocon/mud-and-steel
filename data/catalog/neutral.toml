@@ -2697,3 +2697,408 @@ source = [
 ]
 uncertain = []
 note = "Wrought-iron lattice tower on four legs, as it stood in 1944: four pillars on masonry bases 25 m square at the corners of the 125 m base, decorative arches between them under the first platform, the legs join above the second platform into one shaft, a lantern and the flagstaff on top (no post-war antennas, no advertising). Painted yellow-brown. The simulation uses the four bases as obstacles (data/objects.toml); open between and under them."
+
+# --- Prompt 137: landmarks and brick houses of a northern European city ---------
+# Building types of a northern European city around 1944, no real building
+# copied; neutral names in the game.
+[[unit]]
+id = "env_block_brick"
+faction = "neutral"
+category = "env_building"
+name_de = "Blockrandhaus (dunkelroter Backstein, Läden)"
+name_en = "City block house (dark red brick, shops)"
+tier = 1
+model = "assets/models/neutral/env_block_brick.glb"
+length_mm = 24000
+width_mm = 14000
+height_mm = 24500
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Backsteinbau", covers = "brick building in northern Germany, the Netherlands and Britain; tenement fronts of red and yellow brick with sandstone trims" },
+    { ref = "https://en.wikipedia.org/wiki/Oriel_window", covers = "oriel: a bay window projecting from an upper storey, carried on a corbel" },
+    { ref = "https://en.wikipedia.org/wiki/Tenement", covers = "tenements of four to five storeys over shops along city streets, slate roofs with chimney stacks on the party walls" },
+    { ref = "https://en.wikipedia.org/wiki/Storey", covers = "storey (floor-to-floor) height about 3.0 m" },
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "perimeter blocks: closed rows of houses along the streets around an inner courtyard" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Straight piece of a perimeter block of the brick family (dark red brick): ground floor 4.2 m with shops, four upper storeys of 3.3-2.9 m, eaves at 16.8 m, slate saddle roof of 45 degrees with gables on the party walls, chimney rows to 24.5 m (= height). Two oriels (0.8 m, inside the width) from the second storey up. Same plan as env_block_city (street front +X, court -X, party walls +-Y), so the block generator sets both families alike. Length and depth are judgement values."
+
+[[unit]]
+id = "env_block_brick_b"
+faction = "neutral"
+category = "env_building"
+name_de = "Blockrandhaus (gelber Backstein, Läden)"
+name_en = "City block house (yellow brick, shops)"
+tier = 1
+model = "assets/models/neutral/env_block_brick_b.glb"
+length_mm = 20000
+width_mm = 13000
+height_mm = 24500
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Backsteinbau", covers = "brick building in northern Germany, the Netherlands and Britain; tenement fronts of red and yellow brick with sandstone trims" },
+    { ref = "https://en.wikipedia.org/wiki/Oriel_window", covers = "oriel: a bay window projecting from an upper storey, carried on a corbel" },
+    { ref = "https://en.wikipedia.org/wiki/Tenement", covers = "tenements of four to five storeys over shops along city streets, slate roofs with chimney stacks on the party walls" },
+    { ref = "https://en.wikipedia.org/wiki/Storey", covers = "storey (floor-to-floor) height about 3.0 m" },
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "perimeter blocks: closed rows of houses along the streets around an inner courtyard" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Straight piece of the brick family, 20 m: five storeys of yellow brick with shops in every bay, two oriels, slate saddle roof; same plan as env_block_city_b."
+
+[[unit]]
+id = "env_block_brick_c"
+faction = "neutral"
+category = "env_building"
+name_de = "Blockrandhaus (roter Backstein, vier Geschosse)"
+name_en = "City block house (red brick, four storeys)"
+tier = 1
+model = "assets/models/neutral/env_block_brick_c.glb"
+length_mm = 16000
+width_mm = 13000
+height_mm = 21000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Backsteinbau", covers = "brick building in northern Germany, the Netherlands and Britain; tenement fronts of red and yellow brick with sandstone trims" },
+    { ref = "https://en.wikipedia.org/wiki/Oriel_window", covers = "oriel: a bay window projecting from an upper storey, carried on a corbel" },
+    { ref = "https://en.wikipedia.org/wiki/Tenement", covers = "tenements of four to five storeys over shops along city streets, slate roofs with chimney stacks on the party walls" },
+    { ref = "https://en.wikipedia.org/wiki/Storey", covers = "storey (floor-to-floor) height about 3.0 m" },
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "perimeter blocks: closed rows of houses along the streets around an inner courtyard" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Short straight piece of the brick family, 16 m: four storeys of red brick, flats on the ground floor, one oriel, slate saddle roof; same plan as env_block_city_c."
+
+[[unit]]
+id = "env_block_brick_corner"
+faction = "neutral"
+category = "env_building"
+name_de = "Blockrand-Eckhaus (Backstein)"
+name_en = "City block corner house (brick)"
+tier = 1
+model = "assets/models/neutral/env_block_brick_corner.glb"
+length_mm = 17000
+width_mm = 17000
+height_mm = 24500
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Backsteinbau", covers = "brick building in northern Germany, the Netherlands and Britain; tenement fronts of red and yellow brick with sandstone trims" },
+    { ref = "https://en.wikipedia.org/wiki/Oriel_window", covers = "oriel: a bay window projecting from an upper storey, carried on a corbel" },
+    { ref = "https://en.wikipedia.org/wiki/Tenement", covers = "tenements of four to five storeys over shops along city streets, slate roofs with chimney stacks on the party walls" },
+    { ref = "https://en.wikipedia.org/wiki/Storey", covers = "storey (floor-to-floor) height about 3.0 m" },
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "perimeter blocks: closed rows of houses along the streets around an inner courtyard" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Corner house of the brick family: two street fronts at a right angle joined by a 5 m chamfer with a shop, oriels on both fronts, five storeys of dark red brick, slate roof; same plan as env_block_city_corner."
+
+[[unit]]
+id = "env_block_brick_wedge"
+faction = "neutral"
+category = "env_building"
+name_de = "Spitzes Eckhaus (Backstein)"
+name_en = "City block wedge house (brick)"
+tier = 1
+model = "assets/models/neutral/env_block_brick_wedge.glb"
+length_mm = 24290
+width_mm = 25800
+height_mm = 24500
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Backsteinbau", covers = "brick building in northern Germany, the Netherlands and Britain; tenement fronts of red and yellow brick with sandstone trims" },
+    { ref = "https://en.wikipedia.org/wiki/Oriel_window", covers = "oriel: a bay window projecting from an upper storey, carried on a corbel" },
+    { ref = "https://en.wikipedia.org/wiki/Tenement", covers = "tenements of four to five storeys over shops along city streets, slate roofs with chimney stacks on the party walls" },
+    { ref = "https://en.wikipedia.org/wiki/Storey", covers = "storey (floor-to-floor) height about 3.0 m" },
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "perimeter blocks: closed rows of houses along the streets around an inner courtyard" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Wedge house of the brick family at an acute block corner (50 degrees), the tip cut 5 m wide; yellow brick, five storeys, slate roof; same plan as env_block_city_wedge."
+
+[[unit]]
+id = "env_block_brick_gate"
+faction = "neutral"
+category = "env_building"
+name_de = "Blockrand-Torhaus (Backstein)"
+name_en = "City block gate house (brick)"
+tier = 1
+model = "assets/models/neutral/env_block_brick_gate.glb"
+length_mm = 12000
+width_mm = 14000
+height_mm = 24500
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Backsteinbau", covers = "brick building in northern Germany, the Netherlands and Britain; tenement fronts of red and yellow brick with sandstone trims" },
+    { ref = "https://en.wikipedia.org/wiki/Oriel_window", covers = "oriel: a bay window projecting from an upper storey, carried on a corbel" },
+    { ref = "https://en.wikipedia.org/wiki/Tenement", covers = "tenements of four to five storeys over shops along city streets, slate roofs with chimney stacks on the party walls" },
+    { ref = "https://en.wikipedia.org/wiki/Storey", covers = "storey (floor-to-floor) height about 3.0 m" },
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "perimeter blocks: closed rows of houses along the streets around an inner courtyard" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Gate house of the brick family: a carriage passage 4.2 m wide and 4.0 m high from the street to the courtyard under an oriel; dark red brick, five storeys; same plan as env_block_city_gate."
+
+[[unit]]
+id = "env_block_brick_curve"
+faction = "neutral"
+category = "env_building"
+name_de = "Gebogenes Blockrandhaus (Backstein, Außenbogen)"
+name_en = "Curved city block house (brick, outer bend)"
+tier = 1
+model = "assets/models/neutral/env_block_brick_curve.glb"
+length_mm = 22034
+width_mm = 14049
+height_mm = 24500
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Backsteinbau", covers = "brick building in northern Germany, the Netherlands and Britain; tenement fronts of red and yellow brick with sandstone trims" },
+    { ref = "https://en.wikipedia.org/wiki/Oriel_window", covers = "oriel: a bay window projecting from an upper storey, carried on a corbel" },
+    { ref = "https://en.wikipedia.org/wiki/Tenement", covers = "tenements of four to five storeys over shops along city streets, slate roofs with chimney stacks on the party walls" },
+    { ref = "https://en.wikipedia.org/wiki/Storey", covers = "storey (floor-to-floor) height about 3.0 m" },
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "perimeter blocks: closed rows of houses along the streets around an inner courtyard" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Curved piece of the brick family: 22 m of street front on a radius of 120 m, the street on the convex side (a block inside a ring road); five storeys of dark red brick over shops, slate roof, radial party walls. The block generator sets it at curved block edges (prompt 137)."
+
+[[unit]]
+id = "env_block_brick_curve_in"
+faction = "neutral"
+category = "env_building"
+name_de = "Gebogenes Blockrandhaus (Backstein, Innenbogen)"
+name_en = "Curved city block house (brick, inner bend)"
+tier = 1
+model = "assets/models/neutral/env_block_brick_curve_in.glb"
+length_mm = 24376
+width_mm = 14103
+height_mm = 24500
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Backsteinbau", covers = "brick building in northern Germany, the Netherlands and Britain; tenement fronts of red and yellow brick with sandstone trims" },
+    { ref = "https://en.wikipedia.org/wiki/Oriel_window", covers = "oriel: a bay window projecting from an upper storey, carried on a corbel" },
+    { ref = "https://en.wikipedia.org/wiki/Tenement", covers = "tenements of four to five storeys over shops along city streets, slate roofs with chimney stacks on the party walls" },
+    { ref = "https://en.wikipedia.org/wiki/Storey", covers = "storey (floor-to-floor) height about 3.0 m" },
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "perimeter blocks: closed rows of houses along the streets around an inner courtyard" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Curved piece of the brick family: 22 m of street front on a radius of 120 m, the street on the concave side (a block outside a ring road); five storeys of red brick over shops, slate roof, radial party walls."
+
+[[unit]]
+id = "env_block_city_curve"
+faction = "neutral"
+category = "env_building"
+name_de = "Gebogenes Blockrandhaus (Kalkstein, Außenbogen)"
+name_en = "Curved city block house (limestone, outer bend)"
+tier = 1
+model = "assets/models/neutral/env_block_city_curve.glb"
+length_mm = 22042
+width_mm = 14493
+height_mm = 25000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Haussmann%27s_renovation_of_Paris", covers = "apartment houses of dressed stone with a uniform eaves line, shops on the ground floor, continuous balconies on the second and fifth floor, a mansard roof with dormers" },
+    { ref = "https://en.wikipedia.org/wiki/Ring_road", covers = "ring roads (boulevards on the line of former walls) lined with perimeter blocks whose fronts follow the curve" },
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "perimeter blocks: closed rows of houses along the streets around an inner courtyard" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Curved piece of the limestone family of prompt 134: 22 m of street front on a radius of 120 m, the street on the convex side (a block inside a ring road); six storeys of dressed limestone over shops, balconies on the second and the top storey, slate mansard, radial party walls."
+
+[[unit]]
+id = "env_block_city_curve_in"
+faction = "neutral"
+category = "env_building"
+name_de = "Gebogenes Blockrandhaus (Kalkstein, Innenbogen)"
+name_en = "Curved city block house (limestone, inner bend)"
+tier = 1
+model = "assets/models/neutral/env_block_city_curve_in.glb"
+length_mm = 24386
+width_mm = 14534
+height_mm = 25000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Haussmann%27s_renovation_of_Paris", covers = "apartment houses of dressed stone with a uniform eaves line, shops on the ground floor, continuous balconies on the second and fifth floor, a mansard roof with dormers" },
+    { ref = "https://en.wikipedia.org/wiki/Ring_road", covers = "ring roads (boulevards on the line of former walls) lined with perimeter blocks whose fronts follow the curve" },
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "perimeter blocks: closed rows of houses along the streets around an inner courtyard" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Curved piece of the limestone family: 22 m of street front on a radius of 120 m, the street on the concave side (a block outside a ring road); otherwise as env_block_city_curve."
+
+[[unit]]
+id = "env_clock_tower"
+faction = "neutral"
+category = "env_building"
+name_de = "Uhrturm"
+name_en = "Clock tower"
+tier = 1
+model = "assets/models/neutral/env_clock_tower.glb"
+length_mm = 12000
+width_mm = 12000
+height_mm = 96000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Big_Ben", covers = "type: a neo-gothic clock tower of 1859, 96 m high, about 12 m square, clock faces on all four sides at about 55 m, a belfry above them and a cast-iron spire" },
+    { ref = "https://en.wikipedia.org/wiki/Gothic_Revival_architecture", covers = "neo-gothic: pointed lancet windows, buttresses with pinnacles, steep spires" },
+]
+uncertain = ["length_mm", "width_mm"]
+note = "Neo-gothic clock tower: a square ashlar shaft over corner buttresses with lancet windows in stages, the clock stage at 58-70 m with a face of 6.6 m on every side, a belfry, a gallery with corner pinnacles and a steep slate spire to the finial at 96 m. A building type, not a copy: no real tower is reproduced, no name, no inscriptions."
+
+[[unit]]
+id = "env_council_hall"
+faction = "neutral"
+category = "env_building"
+name_de = "Ratsbau (Mittelstück)"
+name_en = "Council hall (middle piece)"
+tier = 1
+model = "assets/models/neutral/env_council_hall.glb"
+length_mm = 60000
+width_mm = 18000
+height_mm = 32500
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Gothic_Revival_architecture", covers = "Gothic Revival public buildings of the 19th century: long ranges of ashlar, tall windows between buttresses with pinnacles, steep roofs" },
+    { ref = "https://en.wikipedia.org/wiki/Storey", covers = "storey height about 3 m in housing; public buildings 4-5 m" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Middle piece of a long neo-gothic hall on a quay (parliament or town hall type): 60 m of four storeys of 5.0-4.2 m (eaves at 18.8 m), buttresses between every second window bay rising 2.6 m above the eaves into pinnacles, a slate roof of 55 degrees with its gables on the party walls, chimneys to 32.5 m. Pieces line up end to end. Judgement sizes, no real building copied."
+
+[[unit]]
+id = "env_council_hall_end"
+faction = "neutral"
+category = "env_building"
+name_de = "Ratsbau (Endstück mit Turm)"
+name_en = "Council hall (end piece with tower)"
+tier = 1
+model = "assets/models/neutral/env_council_hall_end.glb"
+length_mm = 60000
+width_mm = 18000
+height_mm = 51600
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Gothic_Revival_architecture", covers = "Gothic Revival public buildings: corner towers with spires at the ends of long ranges" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "End piece of the neo-gothic hall: as the middle piece, its +Y end a hipped front and a square tower of 11 m with a slate spire to 51.6 m. Judgement sizes, no real building copied."
+
+[[unit]]
+id = "env_city_palace"
+faction = "neutral"
+category = "env_building"
+name_de = "Stadtpalast (Mittelstück)"
+name_en = "City palace (middle piece)"
+tier = 1
+model = "assets/models/neutral/env_city_palace.glb"
+length_mm = 50000
+width_mm = 22000
+height_mm = 19500
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Neoclassical_architecture", covers = "classicist palaces: symmetrical ashlar fronts, a central projection with a portico of columns and a pediment, flat roofs behind balustrades" },
+    { ref = "https://en.wikipedia.org/wiki/Portico", covers = "portico: a porch of columns with an entablature and a pediment before the entrance" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Middle piece of a classicist city palace: 50 m of three storeys of 5.5-4.5 m on a 0.8 m plinth (cornice at 15.8 m), a portico of seven giant columns 22 m wide and 4 m deep with a pediment to 19.3 m, flat roof behind a 1.4 m balustrade. With two side wings (env_city_palace_wing) it makes a front of 110 m. Judgement sizes, no real building copied."
+
+[[unit]]
+id = "env_city_palace_wing"
+faction = "neutral"
+category = "env_building"
+name_de = "Stadtpalast (Seitenflügel)"
+name_en = "City palace (side wing)"
+tier = 1
+model = "assets/models/neutral/env_city_palace_wing.glb"
+length_mm = 30000
+width_mm = 22000
+height_mm = 17320
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Neoclassical_architecture", covers = "classicist palaces: wings either side of a central block" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Side wing of the classicist city palace: 30 m, three storeys of pale ashlar on all four sides, flat roof behind a balustrade, symmetric (it stands on either side of the middle piece). Judgement sizes."
+
+[[unit]]
+id = "env_station_shed"
+faction = "neutral"
+category = "env_building"
+name_de = "Bahnhofshalle (Tonnendach, 40-m-Stück)"
+name_en = "Station train shed (barrel roof, 40 m bay)"
+tier = 1
+model = "assets/models/neutral/env_station_shed.glb"
+length_mm = 40000
+width_mm = 66000
+height_mm = 30000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/St_Pancras_railway_station", covers = "type: the single-span iron and glass train shed of 1868, 73 m span, 210 m long, 30 m high, on brick walls; iron ribs about every 9 m" },
+    { ref = "https://en.wikipedia.org/wiki/Train_shed", covers = "train sheds: an iron roof, glazed, over tracks and platforms, open at the ends" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "One 40 m bay of a large train shed: brick side walls 1.4 m thick and 12 m high with arched windows and pilasters, a segmental barrel roof spanning 63 m between them and rising to 30 m, five iron ribs per bay (8 m apart), glazed in the middle (see-through) and slated near the eaves, three platforms. Open at both ends: four or five bays make the hall. Judgement sizes after the type."
+
+[[unit]]
+id = "env_station_front"
+faction = "neutral"
+category = "env_building"
+name_de = "Bahnhof (Kopfbau)"
+name_en = "Station head building"
+tier = 1
+model = "assets/models/neutral/env_station_front.glb"
+length_mm = 66000
+width_mm = 18000
+height_mm = 38600
+source = [
+    { ref = "https://en.wikipedia.org/wiki/St_Pancras_railway_station", covers = "type: a brick head building with towers across the end of the train shed" },
+    { ref = "https://en.wikipedia.org/wiki/Terminal_station", covers = "terminal (head) stations: the station building closes the end of the tracks" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Head building of a large terminal station: 66 m across the end of the shed, three storeys of red brick (5.5/4.5/4.5 m), hipped slate roof, a clock tower of 9 m over the middle of the front with a spire to 38.6 m and two corner towers of 7 m to 25 m. Judgement sizes."
+
+[[unit]]
+id = "env_power_station"
+faction = "neutral"
+category = "env_building"
+name_de = "Kraftwerk"
+name_en = "Power station"
+tier = 1
+model = "assets/models/neutral/env_power_station.glb"
+length_mm = 120000
+width_mm = 60000
+height_mm = 31000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Battersea_Power_Station", covers = "type: a brick power station of the 1930s (boiler and turbine halls in one block about 160 x 170 m, tall narrow windows, chimneys of about 100 m)" },
+    { ref = "https://de.wikipedia.org/wiki/Kraftwerk_Klingenberg", covers = "type: a Berlin brick power station of 1927 with long window strips and a roof monitor" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Power station of the 1930s: boiler and machine house as one brick block 120 x 60 m, four tall floors (27 m to the parapet), tall narrow windows in strips, a glazed roof monitor 90 x 14 m to 31 m. The chimney is env_chimney_tall. Judgement sizes after the type."
+
+[[unit]]
+id = "env_chimney_tall"
+faction = "neutral"
+category = "env_building"
+name_de = "Kraftwerksschornstein"
+name_en = "Power station chimney"
+tier = 1
+model = "assets/models/neutral/env_chimney_tall.glb"
+length_mm = 10000
+width_mm = 10000
+height_mm = 95000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Battersea_Power_Station", covers = "type: brick and concrete chimneys of about 100 m on power stations of the 1930s" },
+    { ref = "https://en.wikipedia.org/wiki/Industrial_chimney", covers = "industrial chimneys: round tapering brick shafts on a square base, bands and a corbelled crown" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Brick chimney of a power station: a square base 10 m wide and 9 m high, a round shaft tapering from 7.8 m to 4.7 m, bands every 14 m, a corbelled crown, blackened at the top; 95 m. Judgement sizes after the type."
+
+[[unit]]
+id = "env_big_wheel"
+faction = "neutral"
+category = "env_building"
+name_de = "Riesenrad"
+name_en = "Big wheel"
+tier = 1
+model = "assets/models/neutral/env_big_wheel.glb"
+length_mm = 62670
+width_mm = 22000
+height_mm = 64750
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Wiener_Riesenrad", covers = "type: a big wheel of 1897, 64.75 m high, wheel 60.96 m across, originally 30 wagons like railway carriages, on steel frames" },
+    { ref = "https://en.wikipedia.org/wiki/Ferris_wheel", covers = "big wheels of about 1900: iron spoke wheels with gondolas between two rims, turning slowly" },
+]
+uncertain = ["width_mm"]
+note = "Big wheel of about 1900: an iron spoke wheel with a 2.2 m deep rim girder, 62.5 m across over the rim, 30 wagons (5.2 x 2.4 m) hanging between its two rims, on two braced A-frames with legs 33 x 19 m apart, 64.75 m high. Not the modern observation wheel of the template picture."
+
+[[unit]]
+id = "env_railing_iron"
+faction = "neutral"
+category = "env_building"
+name_de = "Eisengitter mit Torpfeilern"
+name_en = "Iron railing with gate piers"
+tier = 1
+model = "assets/models/neutral/env_railing_iron.glb"
+length_mm = 6000
+width_mm = 600
+height_mm = 2400
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Railing", covers = "iron railings on a stone plinth around forecourts and parks" },
+    { ref = "https://en.wikipedia.org/wiki/Gate", covers = "gate piers of masonry with a cap" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Forecourt railing: a 6 m segment of iron bars 1.6 m high on a 0.6 m stone plinth with finials (2.4 m), and a stone gate pier 1.2 m square and 3.6 m high with a ball. Judgement sizes."

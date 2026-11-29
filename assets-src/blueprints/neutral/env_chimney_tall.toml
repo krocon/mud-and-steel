@@ -1,0 +1,41 @@
+# Power station chimney of the 1930s (prompt 137): a round tapering brick shaft
+# with bands and a corbelled crown on a square base, 95 m. Generator:
+# chimney_tall (tools/blender/kit/city_landmarks.py). `Debris` is the band a
+# fallen chimney leaves (95 x 20 m, centered, foot end at -Y).
+unit = "env_chimney_tall"
+assembly = "env"
+
+[surface]
+brick = "red"
+
+[[variant]]
+name = "Intact"
+part = "chimney_tall"
+role = "intact"
+seed = 1453
+
+[[variant]]
+name = "Damaged"
+part = "chimney_tall"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1453
+
+[[variant]]
+name = "Ruin"
+part = "chimney_tall"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1453
+
+[[variant]]
+name = "Debris"
+part = "chimney_tall"
+role = "debris"
+dims_m = [95, 20, 8]
+seed = 1453
+debris = true

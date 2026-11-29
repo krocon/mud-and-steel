@@ -20,7 +20,7 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from kit import base_buildings, blocks, buildings, castle, catalog, city, coast, desert, desert_props, env, field_props, forts, landmarks, load_parts, med, parts_dumps, parts_neutral, rocks, tower, vegetation  # noqa: E402,F401
+from kit import base_buildings, blocks, buildings, castle, catalog, city, city_landmarks, coast, desert, desert_props, env, field_props, forts, landmarks, load_parts, med, parts_dumps, parts_neutral, rocks, tower, vegetation  # noqa: E402,F401
 
 load_parts()  # faction modules (parts_<faction>_guns.py) may register env generators
 from kit.build import clear_scene, export_glb  # noqa: E402
@@ -77,7 +77,13 @@ def build_env_model(uid):
         center = vt.get("center", "ground" if u["category"] in ("env_tree", "env_bush") else "bounds")
         embed = model.part_props.get(name, {}).get("env_embed_m", 0.0)
         if vt.get("fit", True):
-            env.fit(model, names, box, sunken, center, embed)
+            lo, hi = env.extent(model, names, sunken)
+            scale = env.fit(model, names, box, sunken, center, embed)
+            if any(abs(s - 1.0) > 0.003 for s in scale) and vt.get("role") == "intact":
+                # Damaged variants (fit = false) keep their size: they only
+                # line up when the intact one is not scaled (prompt 137).
+                print(f"build_env: note: {uid} {name} scaled by {tuple(round(s, 4) for s in scale)}; built "
+                      f"x {lo.x:.3f}..{hi.x:.3f} y {lo.y:.3f}..{hi.y:.3f} z {lo.z:.3f}..{hi.z:.3f}")
         else:
             env.ground(model, names) if not sunken and not embed else None
         far = f"{name}_Far"

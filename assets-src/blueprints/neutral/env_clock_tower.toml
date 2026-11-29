@@ -1,0 +1,44 @@
+# Neo-gothic clock tower (prompt 137): a square ashlar shaft of 12 m over corner
+# buttresses, lancet windows in stages, a clock face on every side, a belfry,
+# corner pinnacles and a steep slate spire, 96 m to the finial. No real
+# building copied. Generator: clock_tower (tools/blender/kit/city_landmarks.py).
+# `Debris` is the band a fallen tower leaves (96 x 24 m, centered, foot end at
+# -Y; the game lays it into the fall direction); maps never place it.
+unit = "env_clock_tower"
+assembly = "env"
+
+[surface]
+stone = "sand"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "clock_tower"
+role = "intact"
+seed = 1451
+
+[[variant]]
+name = "Damaged"
+part = "clock_tower"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1451
+
+[[variant]]
+name = "Ruin"
+part = "clock_tower"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1451
+
+[[variant]]
+name = "Debris"
+part = "clock_tower"
+role = "debris"
+dims_m = [96, 24, 9]
+seed = 1451
+debris = true

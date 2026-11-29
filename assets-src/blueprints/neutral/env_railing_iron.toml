@@ -1,0 +1,20 @@
+# Iron railing of a forecourt (prompt 137): a 6 m segment of see-through bars on
+# a stone plinth, and a stone gate pier with a ball. Generator: railing_iron
+# (tools/blender/kit/city_landmarks.py).
+unit = "env_railing_iron"
+assembly = "env"
+
+[[variant]]
+name = "Segment"
+part = "railing_iron"
+role = "segment"
+seed = 1481
+piece = "segment"
+
+[[variant]]
+name = "Pier"
+part = "railing_iron"
+role = "pier"
+dims_m = [1.2, 1.2, 3.6]
+seed = 1481
+piece = "pier"

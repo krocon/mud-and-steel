@@ -1,0 +1,40 @@
+# One 40 m bay of a large train shed (prompt 137): brick side walls with arched
+# windows under a segmental barrel roof of iron ribs spanning 63 m, glazed in
+# the middle (see-through Lattice), three platforms; open at both ends, bays
+# stand end to end. Generator: station_shed (tools/blender/kit/city_landmarks.py).
+unit = "env_station_shed"
+assembly = "env"
+
+[surface]
+brick = "red"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "station_shed"
+role = "intact"
+seed = 1471
+ribs = 5
+wall_h = 12.0
+
+[[variant]]
+name = "Damaged"
+part = "station_shed"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1471
+ribs = 5
+wall_h = 12.0
+
+[[variant]]
+name = "Ruin"
+part = "station_shed"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1471
+ribs = 5
+wall_h = 12.0

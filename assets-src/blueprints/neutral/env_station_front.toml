@@ -1,0 +1,109 @@
+# Head building of a large station (prompt 137): 66 m of three storeys of red
+# brick across the end of the train shed, hipped slate roof, a clock tower
+# over the middle of the front (+X) and two corner towers. Generator: city_house (tools/blender/kit/city.py).
+unit = "env_station_front"
+assembly = "env"
+
+[surface]
+brick = "red"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "city_house"
+role = "intact"
+center = "origin"
+plan = "rect"
+ends = ["street", "street"]
+seed = 1523
+wall = "Stone"
+wall_kind = 3
+storey_hs = [5.5, 4.5, 4.5]
+plinth = 0.5
+bay = 3.6
+bay_margin = 1.2
+window = [1.5, 2.6]
+window_court = [1.4, 2.4]
+sill = 0.8
+ground = "flats"
+door = [3.2, 4.4]
+roof = "hip"
+pitch = 40.0
+roof_kind = 1
+cornice = 0.45
+chimneys = 4
+chimney_top = 24.0
+slab = ["Stone", 1]
+plinth_band = [1.0, 1]
+party_wall = ["Stone", 3]
+streaks = 0.0
+burnt = 10
+turrets = [[4.05, 0.0, 9.0, 30.0, 8.0, 1], [3.55, 28.0, 7.0, 20.0, 4.5, 0], [3.55, -28.0, 7.0, 20.0, 4.5, 0]]
+
+[[variant]]
+name = "Damaged"
+part = "city_house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+plan = "rect"
+ends = ["street", "street"]
+seed = 1523
+wall = "Stone"
+wall_kind = 3
+storey_hs = [5.5, 4.5, 4.5]
+plinth = 0.5
+bay = 3.6
+bay_margin = 1.2
+window = [1.5, 2.6]
+window_court = [1.4, 2.4]
+sill = 0.8
+ground = "flats"
+door = [3.2, 4.4]
+roof = "hip"
+pitch = 40.0
+roof_kind = 1
+cornice = 0.45
+chimneys = 4
+chimney_top = 24.0
+slab = ["Stone", 1]
+plinth_band = [1.0, 1]
+party_wall = ["Stone", 3]
+streaks = 0.0
+burnt = 10
+turrets = [[4.05, 0.0, 9.0, 30.0, 8.0, 1], [3.55, 28.0, 7.0, 20.0, 4.5, 0], [3.55, -28.0, 7.0, 20.0, 4.5, 0]]
+
+[[variant]]
+name = "Ruin"
+part = "city_house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+plan = "rect"
+ends = ["street", "street"]
+seed = 1523
+wall = "Stone"
+wall_kind = 3
+storey_hs = [5.5, 4.5, 4.5]
+plinth = 0.5
+bay = 3.6
+bay_margin = 1.2
+window = [1.5, 2.6]
+window_court = [1.4, 2.4]
+sill = 0.8
+ground = "flats"
+door = [3.2, 4.4]
+roof = "hip"
+pitch = 40.0
+roof_kind = 1
+cornice = 0.45
+chimneys = 4
+chimney_top = 24.0
+slab = ["Stone", 1]
+plinth_band = [1.0, 1]
+party_wall = ["Stone", 3]
+streaks = 0.0
+burnt = 10
+turrets = [[4.05, 0.0, 9.0, 30.0, 8.0, 1], [3.55, 28.0, 7.0, 20.0, 4.5, 0], [3.55, -28.0, 7.0, 20.0, 4.5, 0]]

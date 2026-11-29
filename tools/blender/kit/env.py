@@ -134,7 +134,18 @@ BUDGET_OVERRIDES = {"env_church": 5000, "env_church_large": 5000, "env_church_br
                     "env_palace_wing": 6000, "env_palace_pavilion": 6000, "env_quad_wing": 6000, "env_quad_corner": 6000,
                     # Prompt 135: the 312 m iron tower (chords, platforms, lattice quads);
                     # twice a large building of prompt 078.
-                    "env_tower_iron": 12000}
+                    "env_tower_iron": 12000,
+                    # Prompt 137: brick blocks, curved pieces and city landmarks (like the
+                    # houses of 134); the power station, the train shed bay and the big
+                    # wheel at most twice that.
+                    "env_block_brick": 6000, "env_block_brick_b": 6000, "env_block_brick_c": 6000,
+                    "env_block_brick_corner": 6000, "env_block_brick_wedge": 6000,
+                    "env_block_brick_gate": 6000, "env_block_brick_curve": 6000,
+                    "env_block_brick_curve_in": 6000, "env_block_city_curve": 6000,
+                    "env_block_city_curve_in": 6000, "env_council_hall": 6000, "env_council_hall_end": 6000,
+                    "env_city_palace": 6000, "env_city_palace_wing": 6000, "env_station_front": 6000,
+                    "env_clock_tower": 6000, "env_chimney_tall": 6000,
+                    "env_power_station": 12000, "env_station_shed": 12000, "env_big_wheel": 12000}
 FAR_BUDGET = 200
 
 # Surfaces per building (prompt 186): the optional `[surface]` table of a
@@ -145,6 +156,8 @@ SURFACE_NAMES = {
     "plaster": ("lime", "cream", "ochre", "ochre_red", "pink", "grey_green", "white"),
     "brick": ("red", "yellow", "dark"),
     "bond": ("stretcher", "english"),
+    # prompt 137: ashlar (Stone kind 1) tone; packed into the bond uniform
+    "stone": ("sand", "pale", "grey"),
     "roof": ("clay", "mission", "beaver", "spanish", "slate"),
 }
 SURFACE_RANGES = {"spall": (0.0, 1.0), "roof_row": (0.0, 0.6), "roof_missing": (0.0, 0.4), "moss": (0.0, 3.0)}
@@ -459,7 +472,8 @@ def fit(model, names, box, sunken=False, center="bounds", embed=0.0):
     z = 0 as the terrain surface and are scaled to reach down to -height.
     Horizontally the parts are scaled to the box size and moved so that the
     bounds center (`center = "bounds"`) or the center of the ground contact
-    (`"ground"`, trees: the trunk base) sits on the origin.
+    (`"ground"`, trees: the trunk base) sits on the origin; `"origin"` keeps
+    the generator's origin (prompt 137).
 
     Embedded objects (`embed` > 0, rocks of prompt 074): z = 0 is the
     ground, the foot reaches down to -embed and keeps its depth; only the
@@ -485,6 +499,10 @@ def fit(model, names, box, sunken=False, center="bounds", embed=0.0):
     else:
         sz = box.height / hi.z if hi.z > 1e-6 else 1.0
     cx, cy = (lo.x + hi.x) / 2, (lo.y + hi.y) / 2
+    if center == "origin":
+        # prompt 137: the generator placed the model already (its damaged
+        # variants are not fitted and must stay in line)
+        cx = cy = 0.0
     if center == "ground" and not sunken:
         g = [v for v in vs if v.co.z < 0.03]
         if g:

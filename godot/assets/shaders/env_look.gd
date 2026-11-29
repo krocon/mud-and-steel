@@ -46,6 +46,9 @@ const FAR_DISTANCE := 180.0
 const PLASTERS: Array[String] = ["lime", "cream", "ochre", "ochre_red", "pink", "grey_green", "white"]
 const BRICKS: Array[String] = ["red", "yellow", "dark"]
 const BONDS: Array[String] = ["stretcher", "english"]
+## Prompt 137: ashlar tones (Stone kind 1); index + 1 times 10 is added to the
+## bond component (`env_surface_a.w`).
+const STONES: Array[String] = ["sand", "pale", "grey"]
 const ROOFS: Array[String] = ["clay", "mission", "beaver", "spanish", "slate"]
 ## Instance uniforms of a building without a `[surface]` table.
 const SURFACE_DEFAULT: Array[Vector4] = [Vector4(0, 0, 0, 0), Vector4(0, 0, 0, 1)]
@@ -115,7 +118,8 @@ static func surface_of(model: Node) -> Array[Vector4]:
 static func surface_from(t: Dictionary) -> Array[Vector4]:
 	return [
 		Vector4(PLASTERS.find(str(t.get("plaster", ""))) + 1, float(t.get("spall", 0.0)),
-			BRICKS.find(str(t.get("brick", ""))) + 1, maxf(BONDS.find(str(t.get("bond", ""))), 0.0)),
+			BRICKS.find(str(t.get("brick", ""))) + 1,
+			maxf(BONDS.find(str(t.get("bond", ""))), 0.0) + 10.0 * (STONES.find(str(t.get("stone", ""))) + 1)),
 		Vector4(ROOFS.find(str(t.get("roof", ""))) + 1, float(t.get("roof_row", 0.0)),
 			float(t.get("roof_missing", 0.0)), float(t.get("moss", 1.0))),
 	]

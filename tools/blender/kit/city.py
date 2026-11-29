@@ -263,6 +263,7 @@ class CityHouse(House):
         self.parapet = p.get("parapet", 1.0)
         self.dormers = p.get("dormers", True)
         self.chimneys = p.get("chimneys", 5)
+        self.chimney_top = p.get("chimney_top", None)  # prompt 137: below the box height
         self.cornice = p.get("cornice", 0.45)
         self.string_course = p.get("string_course", True)
         self.plinth_band = p.get("plinth_band", [0.9, 1])
@@ -274,8 +275,21 @@ class CityHouse(House):
         self.burnt = p.get("burnt", 8)
         self.colonnade = p.get("colonnade", None)  # [depth, storeys] in front of `front` edges
         self.fascia = p.get("fascia", True)
+        # Prompt 137: oriels [depth, bays wide], buttresses [width, depth,
+        # rise above the eaves], a portico [width, depth, storeys] on the main
+        # front, turrets [[x, y, size, top, spire, clock], ...], a roof
+        # monitor [length, width, height] on a flat roof, roles of the rect
+        # plan's ends (-Y, +Y).
+        self.oriels = p.get("oriels", None)
+        self.buttresses = p.get("buttresses", None)
+        self.portico = p.get("portico", None)
+        self.turrets = [list(t) for t in p.get("turrets", [])]
+        self.monitor = p.get("monitor", None)
+        self.ends = list(p.get("ends", ["party", "party"]))
         self.reveal = 0.18
-        self.overhang = max(self.cornice, self.bal_depth if self.bal_storeys else 0.0)
+        self.overhang = max(self.cornice, self.bal_depth if self.bal_storeys else 0.0,
+                            self.oriels[0] if self.oriels else 0.0,
+                            self.buttresses[1] if self.buttresses else 0.0)
         self.plan(p, box)
         self.ops = {e.i: [] for e in self.edges}
         self.tops = {}
@@ -292,9 +306,14 @@ class CityHouse(House):
         ct = self.cornice if self.roof_type != "flat" else 0.15
         V = Vector
         if kind == "rect":
-            xs, xc = hw - st, -hw + ct
-            pts = [V((xc, -hl)), V((xs, -hl)), V((xs, hl)), V((xc, hl))]
-            roles = ["party", p.get("front_role", "street"), "party", p.get("back_role", "court")]
+            front_role, back_role = p.get("front_role", "street"), p.get("back_role", "court")
+            # a portico stands out of the front (prompt 137)
+            xs = hw - max(st, self.portico[1] + 0.6 if self.portico else 0.0)
+            xc = -hw + (st if back_role in RICH else ct)
+            y0 = -hl + (st if self.ends[0] in RICH else 0.0)
+            y1 = hl - (st if self.ends[1] in RICH else 0.0)
+            pts = [V((xc, y0)), V((xs, y0)), V((xs, y1)), V((xc, y1))]
+            roles = [self.ends[0], front_role, self.ends[1], back_role]
             shift = V((0.0, 0.0))
         elif kind == "square":
             pts = [V((-hw + st, -hl + st)), V((hw - st, -hl + st)), V((hw - st, hl - st)), V((-hw + st, hl - st))]
@@ -337,6 +356,36 @@ class CityHouse(House):
             pts = back + front
             roles = ["street"] * n + ["party"] + ["front"] * n + ["party"]
             shift = None
+        elif kind == "curve":
+            # Prompt 137: a curved piece of a block front. `radius` of the
+            # street wall, `chord` (its length along the curve), `depth`;
+            # `bend` "out": the street on the convex side (a block inside a
+            # ring road), "in": on the concave side (a block outside it).
+            R = p.get("radius", 120.0)
+            D = p.get("depth", 12.8)
+            n = p.get("facets", 4)
+            half = p.get("chord", 22.0) / 2 / R
+            if p.get("bend", "out") == "out":
+                C = V((-R, 0.0))
+
+                def at(r, ang):
+                    return C + V((math.cos(ang), math.sin(ang))) * r
+
+                street = [at(R, -half + 2 * half * k / n) for k in range(n + 1)]
+                back = [at(R - D, half - 2 * half * k / n) for k in range(n + 1)]
+                pts = street + back
+                roles = ["street"] * n + ["party"] + ["court"] * n + ["party"]
+            else:
+                C = V((R, 0.0))
+
+                def at(r, ang):
+                    return C + V((-math.cos(ang), math.sin(ang))) * r
+
+                back = [at(R + D, half - 2 * half * k / n) for k in range(n + 1)]
+                street = [at(R, -half + 2 * half * k / n) for k in range(n + 1)]
+                pts = back + street
+                roles = ["court"] * n + ["party"] + ["street"] * n + ["party"]
+            shift = None
         else:
             raise KeyError(f"city_house: unknown plan {kind!r}")
         if shift is None:
@@ -350,6 +399,8 @@ class CityHouse(House):
             ys = [q.y for q in out + pts]
             shift = V((-(min(xs) + max(xs)) / 2, -(min(ys) + max(ys)) / 2))
         self.poly = [q + shift for q in pts]
+        if kind == "curve" and p.get("damage", 0) == 0:
+            print(f"city_house curve: street wall middle at x {shift.x:.3f} y {shift.y:.3f}")
         n = len(self.poly)
         self.edges = [Edge(i, self.poly[i], self.poly[(i + 1) % n], roles[i]) for i in range(n)]
         # inner faces are shorter at convex corners by t / tan(angle / 2)
@@ -451,6 +502,9 @@ class CityHouse(House):
             k = d.choice((1, 2)) if self.storeys > 3 else 1
             zb = self.level(self.storeys - k) + d.uniform(0.3, 0.8)
             rad = d.uniform(5.5, 7.5)
+            # prompt 137: long fronts (halls, the power station) take a
+            # larger bite (fronts up to 40 m as before)
+            rad *= max(1.0, e.len / 40.0) ** 0.8
             self.B = (c, rad, k, zb)
             for f in self.edges:
                 segs = []
@@ -1041,7 +1095,7 @@ class CityHouse(House):
             c = centroid(dedupe(self.deck_poly) or self.poly)
             u, w = e.u_of(c), (c - e.a).dot(e.n)
             stacks.append((e, w - 0.4, w + 0.4, u - 0.7, u + 0.7, self.zd - 1.5))
-        top = self.H
+        top = self.chimney_top or self.H
         zt = top - 0.45
         for e, w0, w1, ua, ub, zb in stacks:
             q = e.p2((w0 + w1) / 2, (ua + ub) / 2)
@@ -1088,7 +1142,7 @@ class CityHouse(House):
         # stair heads (the box height) on a large flat roof
         c = centroid(inner)
         h = self.H - self.ridge
-        if h > 0.5:
+        if h > 0.5 and not self.turrets:
             hw = min(2.0, max(1.2, math.sqrt(abs(area(inner))) * 0.08))
             if not self.in_B((c.x, c.y), hw + 1.0):
                 mb.style(kind=self.wall_kind)
@@ -1224,6 +1278,9 @@ class CityHouse(House):
             ys = [q.y for q in inner]
             hz = 0.15 * self.roof_z
             n = max(3, int(abs(area(inner)) / 45.0))
+            # large halls (prompt 137): at most 40 heaps, bigger ones
+            grow = math.sqrt(max(1.0, n / 40.0))
+            n = min(n, 40)
             tries = 0
             placed = 0
             while placed < n and tries < 200:
@@ -1231,7 +1288,7 @@ class CityHouse(House):
                 q = Vector((r.uniform(min(xs), max(xs)), r.uniform(min(ys), max(ys))))
                 if not inside_poly(q, inner):
                     continue
-                rr = min(4.0, min(abs((q - f.a).dot(f.n)) for f in self.edges) + 0.8)
+                rr = min(4.0 * grow, min(abs((q - f.a).dot(f.n)) for f in self.edges) + 0.8)
                 heap(q, rr * r.uniform(0.7, 1.0), rr * r.uniform(0.7, 1.0), hz * r.uniform(0.7, 1.1))
                 placed += 1
             # rubble cones in front of the street fronts
@@ -1257,6 +1314,254 @@ class CityHouse(House):
                 a = r.uniform(0, math.pi)
                 db.oriented_box((q.x, q.y, hz * 0.6), (math.cos(a), math.sin(a), r.uniform(-0.4, 0.4)), (0, 0, 1),
                                 (r.uniform(2.0, 3.5), r.uniform(1.2, 2.2), 0.22), sm)
+
+    # -- prompt 137: oriels, buttresses, portico, turrets, roof monitor -----------
+
+    def pyramid(self, mb, cx, cy, half, z0, z1, mat, half_y=None):
+        """A four-sided pyramid (spires, pinnacles) over a square or
+        rectangle around (cx, cy)."""
+        hy = half if half_y is None else half_y
+        base = [Vector((cx - half, cy - hy, z0)), Vector((cx + half, cy - hy, z0)),
+                Vector((cx + half, cy + hy, z0)), Vector((cx - half, cy + hy, z0))]
+        tip = Vector((cx, cy, z1))
+        for i in range(4):
+            a, b = base[i], base[(i + 1) % 4]
+            m = (a + b) / 2
+            out = Vector((m.x - cx, m.y - cy, 0.0)) * (z1 - z0) + Vector((0, 0, max(half, hy)))
+            self.poly_face(mb, [a, b, tip], mat, out)
+
+    def dial(self, mb, c, n, r):
+        """A clock face: a white disc, a dark ring and two hands, on the
+        plane through `c` (3D) facing `n` (2D)."""
+        t = Vector((-n.y, n.x, 0.0))
+        nn = Vector((n.x, n.y, 0.0))
+        up = Vector((0, 0, 1))
+        c = Vector(c)
+        seg = 16
+        ring = [c + (t * math.cos(2 * math.pi * k / seg) + up * math.sin(2 * math.pi * k / seg)) * r
+                for k in range(seg)]
+        mb.style(kind=3)
+        rim = [q + nn * 0.02 for q in ring]
+        rim2 = [c + nn * 0.02 + (q - c) * 1.12 for q in ring]
+        for k in range(seg):
+            self.poly_face(mb, [rim2[k], rim2[(k + 1) % seg], rim[(k + 1) % seg], rim[k]], "Metal", nn)
+        mb.style(kind=2)
+        self.poly_face(mb, [q + nn * 0.04 for q in ring], "Plaster", nn)
+        mb.style(kind=3)
+        for ang, ln, w in ((1.1, 0.55, 0.16), (2.6, 0.8, 0.11)):
+            d = t * math.cos(ang) + up * math.sin(ang)
+            q = c + nn * 0.07 + d * (r * ln / 2)
+            mb.oriented_box(q, d, nn, (r * ln, 0.05, w * r / 2.0), "Metal")
+
+    def oriel_row(self):
+        """Oriels (Erker) on the street fronts: a box out of the wall from
+        the second storey up to under the cornice, glazed on its front and
+        sides, on a corbel, with a slab on top."""
+        if not self.oriels or self.damage >= 2:
+            return
+        dep, wide = self.oriels[0], self.oriels[1]
+        mb = self.walls
+        sm, sk = self.slab_mat
+        for e in self.edges:
+            if e.role != "street":
+                continue
+            us, step = self.bays[e.i]
+            m = len(us)
+            if m < 3:
+                continue
+            ks = [1, m - 2] if m >= 6 else [m // 2]
+            top = self.tops.get(e.i)
+            for k in ks:
+                u = us[k]
+                w = step * wide - 0.35
+                z0, z1 = self.level(1) - 0.3, self.roof_z - 0.55
+                if top is not None:
+                    z1 = min(z1, top.low(u - w / 2, u + w / 2) - 0.4)
+                q = e.p2(dep / 2, u)
+                if z1 - z0 < 2.5 or self.in_B((q.x, q.y), 1.5):
+                    continue
+                mb.style(kind=self.wall_kind)
+                self.ebox(mb, e, 0.0, dep - 0.12, u - w / 2, u + w / 2, z0, z1, self.wall_mat)
+                mb.style(kind=sk)
+                self.ebox(mb, e, 0.0, dep * 0.6, u - w / 2 + 0.2, u + w / 2 - 0.2, z0 - 0.7, z0, sm)
+                self.ebox(mb, e, 0.0, dep, u - w / 2 - 0.12, u + w / 2 + 0.12, z1, z1 + 0.28, sm)
+                body = dep - 0.12
+                ww, wh = self.win
+                mb.style(kind=0)
+                for s in range(1, self.storeys):
+                    lev = self.level(s)
+                    za, zb = lev + self.sill, min(lev + self.sill + wh, self.level(s + 1) - 0.35)
+                    if zb > z1 - 0.2:
+                        continue
+                    uv = [(SASH + 0.001, 0.0), (SASH + 0.999, 0.0), (SASH + 0.999, 1.0), (SASH + 0.001, 1.0)]
+                    self.wquad(mb, e, body + 0.01, u - w / 2 + 0.3, u + w / 2 - 0.3, za, zb, "Glass", 1.0, uvs=uv)
+                    if body > 0.6:
+                        for uu, sgn in ((u - w / 2 - 0.01, -1.0), (u + w / 2 + 0.01, 1.0)):
+                            self.quad(mb, [e.p(0.15, uu, za), e.p(body - 0.15, uu, za), e.p(body - 0.15, uu, zb),
+                                           e.p(0.15, uu, zb)], "Glass", e.t3(sgn), uv)
+
+    def buttress_row(self):
+        """Buttresses between the window bays of the rich fronts, rising
+        above the eaves into pinnacles (neo-gothic)."""
+        if not self.buttresses:
+            return
+        bw, bd, rise = self.buttresses
+        mb = self.walls
+        sm, sk = self.slab_mat
+        for e in self.edges:
+            if e.role not in RICH:
+                continue
+            us, _step = self.bays[e.i]
+            if not us:
+                continue
+            top = self.tops.get(e.i)
+            posts = [bw / 2] + [(a + b) / 2 for a, b in zip(us, us[1:])][1::2] + [e.len - bw / 2]
+            for u in posts:
+                zt = self.roof_z + rise
+                q = e.p2(bd / 2, u)
+                if self.damage >= 2:
+                    zt = top(u) if top is not None else self.level(1)
+                elif top is not None and top(u) < self.roof_z - 0.1:
+                    zt = top(u)
+                elif self.in_B((q.x, q.y), 0.5):
+                    zt = self.roof_z - 1.0
+                mb.style(kind=self.wall_kind)
+                self.ebox(mb, e, 0.0, bd, u - bw / 2, u + bw / 2, 0.0, zt, self.wall_mat)
+                if zt >= self.roof_z + rise - 0.01:
+                    mb.style(kind=sk)
+                    self.ebox(mb, e, -0.05, bd, u - bw / 2, u + bw / 2, zt, zt + 0.25, sm)
+                    self.pyramid(mb, q.x, q.y, min(bw, bd) / 2, zt + 0.25, zt + 0.25 + rise * 0.9, sm)
+
+    def portico_build(self):
+        """A portico of columns before the middle of the main front: podium
+        with steps, columns, entablature and a pediment (classicist)."""
+        if not self.portico:
+            return
+        width, dep, n_st = self.portico
+        street = [e for e in self.edges if e.role == "street"]
+        if not street:
+            return
+        e = max(street, key=lambda f: f.len)
+        mb = self.walls
+        sm, sk = self.slab_mat
+        u0, u1 = e.len / 2 - width / 2, e.len / 2 + width / 2
+        ztop = self.level(n_st) - 1.8
+        mb.style(kind=sk)
+        self.ebox(mb, e, 0.0, dep + 0.6, u0 - 0.8, u1 + 0.8, 0.0, 0.55, sm)
+        self.ebox(mb, e, 0.0, dep + 0.2, u0 - 0.5, u1 + 0.5, 0.55, 1.0, sm)
+        n = max(4, int(width / 3.6 + 0.5) + 1)
+        r = self.r
+        for k in range(n):
+            u = u0 + 0.7 + (width - 1.4) * k / (n - 1)
+            zt = ztop
+            if self.damage >= 2:
+                zt = r.uniform(1.6, ztop * 0.45)
+            elif self.damage == 1 and self.in_B((e.p2(dep / 2, u).x, e.p2(dep / 2, u).y), 2.0):
+                zt = r.uniform(ztop * 0.4, ztop * 0.8)
+            q = e.p2(dep - 0.9, u)
+            mb.style(kind=self.wall_kind)
+            mb.cylinder((q.x, q.y, 1.0), (q.x, q.y, zt), 0.62, 0.52, seg=10, mat=self.wall_mat, smooth=True)
+            mb.style(kind=sk)
+            mb.box((q.x, q.y, 1.15), (1.5, 1.5, 0.3), sm)
+            if zt >= ztop - 0.01:
+                mb.box((q.x, q.y, zt - 0.2), (1.4, 1.4, 0.4), sm)
+        if self.damage >= 2:
+            return
+        if self.damage == 1 and self.in_B((e.p2(dep / 2, e.len / 2).x, e.p2(dep / 2, e.len / 2).y), 3.0):
+            return
+        mb.style(kind=sk)
+        self.ebox(mb, e, 0.0, dep + 0.3, u0 - 0.3, u1 + 0.3, ztop, ztop + 1.8, sm)
+        # pediment: a low triangle over the entablature
+        zb, zp = ztop + 1.8, ztop + 1.8 + width * 0.16
+        um = e.len / 2
+        mb.style(kind=self.wall_kind)
+        front = [e.p(dep + 0.3, u0 - 0.3, zb), e.p(dep + 0.3, u1 + 0.3, zb), e.p(dep + 0.3, um, zp)]
+        self.poly_face(mb, front, self.wall_mat, e.n3())
+        back = [e.p(0.0, u0 - 0.3, zb), e.p(0.0, u1 + 0.3, zb), e.p(0.0, um, zp)]
+        mb.style(kind=self.roof_kind)
+        for a, b, c, d in ((front[0], front[2], back[2], back[0]), (front[2], front[1], back[1], back[2])):
+            nrm = (Vector(b) - Vector(a)).cross(Vector(d) - Vector(a))
+            if nrm.z < 0:
+                nrm = -nrm
+            self.poly_face(mb, [a, b, c, d], "Roof", nrm)
+
+    def turret_build(self):
+        """Square towers rising out of the house: walls with a column of
+        windows on every face, a cornice, a spire and optional clock faces."""
+        if not self.turrets:
+            return
+        mb = self.walls
+        rf = self.roof if self.roof is not None else self.walls
+        sm, sk = self.slab_mat
+        r = self.r
+        for x, y, size, top, spire, clock in self.turrets:
+            h = size / 2
+            zt = top
+            if self.damage >= 2:
+                zt = min(top, r.uniform(self.level(1) + 1.0, self.level(2) + 1.0))
+            elif self.damage == 1 and self.in_B((x, y), h + 2.0):
+                zt = top - r.uniform(3.0, 6.0)
+            mb.style(kind=self.wall_kind)
+            mb.box((x, y, zt / 2), (size, size, zt), self.wall_mat)
+            mb.style(kind=0)
+            uv = [(SASH + 0.001, 0.0), (SASH + 0.999, 0.0), (SASH + 0.999, 1.0), (SASH + 0.001, 1.0)]
+            ww = min(1.3, size * 0.22)
+            for nx, ny in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n2 = Vector((nx, ny))
+                t2 = Vector((-ny, nx))
+                c = Vector((x, y)) + n2 * (h + 0.01)
+                z = self.roof_z + 1.5
+                while z + 2.4 < zt - (4.5 if clock else 1.5):
+                    pts = [c - t2 * ww / 2, c + t2 * ww / 2]
+                    self.quad(mb, [(pts[0].x, pts[0].y, z), (pts[1].x, pts[1].y, z), (pts[1].x, pts[1].y, z + 2.2),
+                                   (pts[0].x, pts[0].y, z + 2.2)], "Glass", (nx, ny, 0), uv)
+                    z += 4.0
+            if zt < top - 0.01:
+                continue
+            mb.style(kind=sk)
+            mb.box((x, y, top + 0.3), (size + 0.6, size + 0.6, 0.6), sm)
+            if clock:
+                for nx, ny in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    self.dial(mb, (x + nx * (h + 0.01), y + ny * (h + 0.01), top - 2.4), Vector((nx, ny)),
+                              min(1.9, size * 0.3))
+            if spire > 0:
+                rf.style(kind=self.roof_kind)
+                self.pyramid(rf, x, y, h + 0.1, top + 0.6, top + 0.6 + spire, "Roof")
+
+    def monitor_build(self):
+        """A glazed roof monitor along Y on a flat roof (machine halls)."""
+        if not self.monitor or self.damage >= 2 or self.roof is None:
+            return
+        ln, wd, ht = self.monitor
+        mb = self.roof
+        z = self.roof_z
+        r = self.r
+        pieces = [(-ln / 2, ln / 2)]
+        if self.damage == 1 and self.B is not None:
+            c = self.B[0]
+            pieces = [(-ln / 2, c.y - 12.0), (c.y + 12.0, ln / 2)]
+        for ya, yb in pieces:
+            if yb - ya < 4.0:
+                continue
+            mb.style(kind=self.wall_kind)
+            mb.box((0.0, (ya + yb) / 2, z + 0.4), (wd, yb - ya, 0.8), self.wall_mat)
+            mb.style(kind=0)
+            for s in (-1, 1):
+                self.quad(mb, [(s * wd / 2 * 0.98, ya + 0.5, z + 0.8), (s * wd / 2 * 0.98, yb - 0.5, z + 0.8),
+                               (s * wd / 2 * 0.98, yb - 0.5, z + ht - 0.6), (s * wd / 2 * 0.98, ya + 0.5, z + ht - 0.6)],
+                          "Glass", (s, 0, 0), [(SHOP + 0.001, 0.0), (SHOP + 0.999 * (yb - ya) / 6, 0.0),
+                                              (SHOP + 0.999 * (yb - ya) / 6, 1.0), (SHOP + 0.001, 1.0)])
+            mb.style(kind=3)
+            for yy in (ya, yb):
+                mb.box((0.0, yy, z + ht / 2), (wd, 0.4, ht), "Metal")
+            mb.style(kind=self.roof_kind)
+            self.poly_face(mb, [(-wd / 2 - 0.5, ya, z + ht - 0.6), (wd / 2 + 0.5, ya, z + ht - 0.6),
+                                (wd / 2 + 0.5, yb, z + ht - 0.6), (-wd / 2 - 0.5, yb, z + ht - 0.6)], "Roof", (0, 0, 1))
+            self.poly_face(mb, [(-wd / 2 - 0.5, ya, z + ht - 0.6), (-wd / 2 - 0.5, yb, z + ht - 0.6),
+                                (0.0, yb, z + ht), (0.0, ya, z + ht)], "Roof", (-0.5, 0, 1))
+            self.poly_face(mb, [(wd / 2 + 0.5, ya, z + ht - 0.6), (wd / 2 + 0.5, yb, z + ht - 0.6),
+                                (0.0, yb, z + ht), (0.0, ya, z + ht)], "Roof", (0.5, 0, 1))
+        _ = r
 
     # -- all ----------------------------------------------------------------------------
 
@@ -1284,12 +1589,17 @@ class CityHouse(House):
         self.shop_fascia()
         self.colonnades()
         self.passage_tunnel()
+        self.oriel_row()
+        self.buttress_row()
+        self.portico_build()
         if self.roof_type == "flat":
             self.flat_roof()
         else:
             self.sloped_roof()
             self.dormer_row()
             self.chimney_rows()
+        self.turret_build()
+        self.monitor_build()
         self.interior()
         self.rubble()
 
