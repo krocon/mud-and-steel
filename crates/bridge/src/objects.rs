@@ -157,6 +157,12 @@ pub fn ground(map: &Map, x: f32, z: f32) -> f32 {
 pub(crate) fn object_height(map: &Map, object: &MapObject, shape: Shape, kind_id: &str) -> f32 {
     let (x, z) = (f(object.position.x), f(object.position.y));
     let tree = kind_id.starts_with("env_tree_");
+    // Prompt 141: a viaduct span stands at the ground of its middle (its
+    // piers reach 6 m into the ground); the map generator makes that ground
+    // the foot of a smooth track line, whatever the slope under the piers.
+    if kind_id == "env_viaduct_arch" {
+        return ground(map, x, z);
+    }
     let shape = match shape {
         // The tower's feet (prompt 135): the lowest ground under the square.
         feet @ Shape::Feet { .. } => feet.outline(),

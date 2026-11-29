@@ -1,0 +1,34 @@
+# Gate building of the mountain fortress: two stone towers beside a 10 m vaulted passage along Y,
+# the gate storey and a tiled hip roof. Generator: fortress_gate (tools/blender/kit/alpine.py).
+# Prompt 141: a town in an alpine valley around 1944 (no real building copied).
+unit = "env_fortress_gate"
+assembly = "env"
+
+[surface]
+stone = "grey"
+plaster = "white"
+roof = "beaver"
+
+[[variant]]
+name = "Intact"
+part = "fortress_gate"
+role = "intact"
+seed = 1426
+
+[[variant]]
+name = "Damaged"
+part = "fortress_gate"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1426
+
+[[variant]]
+name = "Ruin"
+part = "fortress_gate"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1426

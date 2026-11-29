@@ -1328,7 +1328,7 @@ name_de = "Dorfmoschee mit Minarett"
 name_en = "Village mosque with minaret"
 tier = 1
 model = "assets/models/neutral/env_mosque.glb"
-length_mm = 15000
+length_mm = 16000
 width_mm = 11000
 height_mm = 16000
 source = [
@@ -1622,7 +1622,7 @@ name_de = "Loft mit Gusseisenfassade (fünfgeschossig)"
 name_en = "Loft building with a cast-iron front (five-storey)"
 tier = 1
 model = "assets/models/neutral/env_loft_iron.glb"
-length_mm = 15000
+length_mm = 16000
 width_mm = 28000
 height_mm = 22500
 source = [
@@ -2666,7 +2666,7 @@ name_de = "Hofbau-Eckbau"
 name_en = "Quadrangle corner piece"
 tier = 1
 model = "assets/models/neutral/env_quad_corner.glb"
-length_mm = 15000
+length_mm = 16000
 width_mm = 15000
 height_mm = 23000
 source = [
@@ -3336,3 +3336,405 @@ source = [
 ]
 uncertain = ["length_mm", "width_mm", "height_mm"]
 note = "Spa house 70 x 18 m: a middle pavilion of three storeys (22 m) between two wings of two storeys (24 m each) under slate hip roofs, a colonnade with a terrace along the garden side. Serves also as hotel, sanatorium or school; no signs, no symbols, no red cross."
+
+# --- Prompt 141: buildings of a town in an alpine valley around 1944 ---------------
+# Building types after the template picture docs/.vorlagen/alpenstadt/ (looked at
+# for the kinds of buildings only); no real building copied, neutral names
+# (docs/SOURCES.md). Sizes are judgement values within the named types.
+
+[[unit]]
+id = "env_cathedral_tower"
+faction = "neutral"
+category = "env_building"
+name_de = "Domturm (barock, Kupferhaube)"
+name_en = "Cathedral tower (baroque, copper helm)"
+tier = 1
+model = "assets/models/neutral/env_cathedral_tower.glb"
+length_mm = 11000
+width_mm = 11000
+height_mm = 56000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Doppelturmfassade", covers = "twin-tower facades of baroque churches: two towers framing the west front" },
+    { ref = "https://en.wikipedia.org/wiki/Onion_dome", covers = "onion domes and baroque helms of copper on church towers in Bavaria, Austria and Tyrol; green patina" },
+    { ref = "https://en.wikipedia.org/wiki/Baroque_architecture", covers = "baroque churches: pilasters, cornices, volutes, domes over the crossing" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "One tower of the twin-tower west front of a baroque town church (two are placed): a square shaft of plastered masonry with pilasters and cornices to 37 m, a belfry with arched openings, a green copper onion helm with a lantern to 56 m. Judgement sizes within the type (towers of 50-60 m)."
+
+[[unit]]
+id = "env_cathedral_nave"
+faction = "neutral"
+category = "env_building"
+name_de = "Domlanghaus mit Vierungskuppel"
+name_en = "Cathedral nave with crossing dome"
+tier = 1
+model = "assets/models/neutral/env_cathedral_nave.glb"
+length_mm = 44000
+width_mm = 35000
+height_mm = 48000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Baroque_architecture", covers = "baroque churches: nave, transept and a dome on a drum over the crossing with a lantern" },
+    { ref = "https://en.wikipedia.org/wiki/Crossing_(architecture)", covers = "crossing of nave and transept, often crowned by a dome or tower" },
+    { ref = "https://de.wikipedia.org/wiki/Doppelturmfassade", covers = "the west front between the towers with the portal and a gable" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Nave of 19 m width with the west front between the towers (portal, pediment), a transept of 35 m across, a crossing dome on a drum with a green copper roof and a lantern to 48 m. With two env_cathedral_tower (west) and env_cathedral_choir (east) the church is about 70 x 35 m. Judgement sizes."
+
+[[unit]]
+id = "env_cathedral_choir"
+faction = "neutral"
+category = "env_building"
+name_de = "Domchor"
+name_en = "Cathedral choir"
+tier = 1
+model = "assets/models/neutral/env_cathedral_choir.glb"
+length_mm = 16000
+width_mm = 19000
+height_mm = 27000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Choir_(architecture)", covers = "the choir east of the crossing, ending in an apse" },
+    { ref = "https://en.wikipedia.org/wiki/Apse", covers = "semicircular apse with a half-conical roof" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Choir of the baroque church east of the crossing: a straight bay and a semicircular apse under a red-tiled roof, tall arched windows. Judgement sizes."
+
+[[unit]]
+id = "env_block_alpine"
+faction = "neutral"
+category = "env_building"
+name_de = "Blockrandhaus (Alpenstadt, Ocker, Laubengang)"
+name_en = "City block house (alpine town, ochre, arcade)"
+tier = 1
+model = "assets/models/neutral/env_block_alpine.glb"
+length_mm = 24000
+width_mm = 14000
+height_mm = 23000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Arcade_(architecture)", covers = "arcades: a row of arches on piers; arcaded walks under the houses of old towns (Lauben)" },
+    { ref = "https://en.wikipedia.org/wiki/Oriel_window", covers = "oriel: a bay window projecting from an upper storey, carried on a corbel" },
+    { ref = "https://en.wikipedia.org/wiki/Hip_roof", covers = "hipped and half-hipped roofs" },
+    { ref = "https://en.wikipedia.org/wiki/Dormer", covers = "dormers on pitched roofs" },
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "perimeter blocks: closed rows of houses along the streets around an inner courtyard" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Straight piece of a perimeter block of the alpine family: ochre plaster, an arcade walk of round arches on the street side (3.2 m deep, shops behind), four upper storeys, two oriels, a red beaver-tail hip roof with dormers and gables on the party walls. Same plan as env_block_city (street +X, court -X, party walls +-Y). Variant Plain: shops instead of the arcade. Judgement sizes."
+
+[[unit]]
+id = "env_block_alpine_b"
+faction = "neutral"
+category = "env_building"
+name_de = "Blockrandhaus (Alpenstadt, Rosa, Laubengang)"
+name_en = "City block house (alpine town, pink, arcade)"
+tier = 1
+model = "assets/models/neutral/env_block_alpine_b.glb"
+length_mm = 20000
+width_mm = 13000
+height_mm = 20000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Arcade_(architecture)", covers = "arcaded walks under the houses of old towns" },
+    { ref = "https://en.wikipedia.org/wiki/Hip_roof", covers = "hipped roofs" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Second straight piece of the alpine family: pink plaster, four storeys over an arcade walk, red clay hip roof with dormers. Variant Plain: shops instead of the arcade. Judgement sizes."
+
+[[unit]]
+id = "env_block_alpine_c"
+faction = "neutral"
+category = "env_building"
+name_de = "Blockrandhaus (Alpenstadt, Hellgrün)"
+name_en = "City block house (alpine town, light green)"
+tier = 1
+model = "assets/models/neutral/env_block_alpine_c.glb"
+length_mm = 16000
+width_mm = 13000
+height_mm = 16800
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Hip_roof", covers = "hipped roofs" },
+    { ref = "https://en.wikipedia.org/wiki/Storey", covers = "storey (floor-to-floor) height about 3.0 m" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Third straight piece of the alpine family: light green plaster, three storeys with shops on the ground floor (no arcade), red clay hip roof with dormers. Judgement sizes."
+
+[[unit]]
+id = "env_block_alpine_corner"
+faction = "neutral"
+category = "env_building"
+name_de = "Eckhaus (Alpenstadt, Weiß, Laubengang)"
+name_en = "Corner house (alpine town, white, arcade)"
+tier = 1
+model = "assets/models/neutral/env_block_alpine_corner.glb"
+length_mm = 17000
+width_mm = 17000
+height_mm = 21000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Arcade_(architecture)", covers = "arcaded walks under the houses of old towns" },
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "corner houses of perimeter blocks" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Corner house of the alpine family: two street fronts at a right angle joined by a 5 m chamfer, white plaster, four storeys over an arcade walk on both fronts, oriels, red beaver-tail hip roof with dormers. Variant Plain: shops instead of the arcade. Same plan as env_block_city_corner. Judgement sizes."
+
+[[unit]]
+id = "env_block_alpine_wedge"
+faction = "neutral"
+category = "env_building"
+name_de = "Keilhaus (Alpenstadt, Ocker, Laubengang)"
+name_en = "Wedge house (alpine town, ochre, arcade)"
+tier = 1
+model = "assets/models/neutral/env_block_alpine_wedge.glb"
+length_mm = 24290
+width_mm = 25800
+height_mm = 22000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Arcade_(architecture)", covers = "arcaded walks under the houses of old towns" },
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "houses at acute block corners" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Wedge house at an acute block corner of 50 degrees, alpine family: red-ochre plaster, four storeys over an arcade walk, the tip cut 5 m wide, red clay hip roof. Variant Plain: shops instead of the arcade. Same plan as env_block_city_wedge. Judgement sizes."
+
+[[unit]]
+id = "env_block_alpine_gate"
+faction = "neutral"
+category = "env_building"
+name_de = "Torhaus (Alpenstadt, Rosa)"
+name_en = "Gate house (alpine town, pink)"
+tier = 1
+model = "assets/models/neutral/env_block_alpine_gate.glb"
+length_mm = 12000
+width_mm = 14000
+height_mm = 20500
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "gate houses with a carriage passage into the courtyard" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Gate house of the alpine family: a 4.2 x 4.0 m carriage passage from the street to the court, pink plaster, four storeys, red clay hip roof with dormers. Same plan as env_block_city_gate. Judgement sizes."
+
+[[unit]]
+id = "env_house_arcade"
+faction = "neutral"
+category = "env_building"
+name_de = "Altstadthaus mit Laubengang"
+name_en = "Old town house with arcade"
+tier = 1
+model = "assets/models/neutral/env_house_arcade.glb"
+length_mm = 7000
+width_mm = 18000
+height_mm = 20000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Arcade_(architecture)", covers = "arcaded walks under the narrow houses of old market streets" },
+    { ref = "https://en.wikipedia.org/wiki/Burgage", covers = "narrow, deep medieval town plots along the market street" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Narrow old town house of an alpine market street: two window axes (7 m front), 18 m deep, four storeys of ochre plaster over an arcade walk of two round arches, red beaver-tail hip roof with the gables on the party walls; for closed rows. Variant Plain: shops instead of the arcade. Judgement sizes."
+
+[[unit]]
+id = "env_fortress_wall"
+faction = "neutral"
+category = "env_building"
+name_de = "Festungsmauer (gedeckter Wehrgang)"
+name_en = "Fortress wall (roofed wall walk)"
+tier = 1
+model = "assets/models/neutral/env_fortress_wall.glb"
+length_mm = 20000
+width_mm = 4000
+height_mm = 12000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Ringmauer", covers = "curtain walls of castles and fortresses: rubble or dressed masonry 1.5-3 m thick, 6-10 m high" },
+    { ref = "https://de.wikipedia.org/wiki/Wehrgang", covers = "wall walks behind a parapet, often roofed in the Alps and southern Germany" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Intact curtain wall of a mountain fortress used as barracks: 20 m piece, 2.6 m of grey dressed stone on a battered foot, the wall walk at 8.8 m behind parapets with loopholes on both sides, a tiled saddle roof on posts over the walk to 12 m. Judgement sizes."
+
+[[unit]]
+id = "env_fortress_tower"
+faction = "neutral"
+category = "env_building"
+name_de = "Rundturm einer Festung"
+name_en = "Fortress round tower"
+tier = 1
+model = "assets/models/neutral/env_fortress_tower.glb"
+length_mm = 12000
+width_mm = 12000
+height_mm = 26000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Wehrturm", covers = "towers in the curtain wall of castles and town walls, round or square, with a conical or pyramid roof" },
+    { ref = "https://de.wikipedia.org/wiki/Rondell_(Festungsbau)", covers = "round towers and rondels of the 15th-16th century, 10-25 m across" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Round tower 12 m across: a stone shaft with slits to 15.6 m, a plastered top storey with small windows, a conical tiled roof to 26 m; the door faces the court. Judgement sizes."
+
+[[unit]]
+id = "env_fortress_gate"
+faction = "neutral"
+category = "env_building"
+name_de = "Torbau einer Festung"
+name_en = "Fortress gate building"
+tier = 1
+model = "assets/models/neutral/env_fortress_gate.glb"
+length_mm = 12000
+width_mm = 18000
+height_mm = 20000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Torhaus", covers = "gate buildings: a vaulted passage under a gate storey between towers" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Gate building 18 m wide: two stone towers 4 m wide beside a vaulted passage 10 m wide (far wider than most castle gates, so that vehicles get through the 4 m path cells at any heading, as the gate of the castle ruin), the gate storey with windows and a tiled hip roof to 20 m. Judgement sizes."
+
+[[unit]]
+id = "env_fortress_hall"
+faction = "neutral"
+category = "env_building"
+name_de = "Wohnbau einer Festung (Kaserne)"
+name_en = "Fortress hall (barracks)"
+tier = 1
+model = "assets/models/neutral/env_fortress_hall.glb"
+length_mm = 32000
+width_mm = 14000
+height_mm = 19000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Palas", covers = "the residential hall of a castle, two to three storeys" },
+    { ref = "https://en.wikipedia.org/wiki/Barracks", covers = "castles and fortresses used as barracks" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Hall of the fortress, used as barracks in 1944: 32 x 14 m, three storeys (4.0, 3.6, 3.6 m) of white plaster with stone quoins and window frames, a tiled hip roof. Judgement sizes."
+
+[[unit]]
+id = "env_fortress_chapel"
+faction = "neutral"
+category = "env_building"
+name_de = "Festungskapelle mit Turm"
+name_en = "Fortress chapel with tower"
+tier = 1
+model = "assets/models/neutral/env_fortress_chapel.glb"
+length_mm = 20000
+width_mm = 10000
+height_mm = 26000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Burgkapelle", covers = "castle chapels: a small nave with a choir, often with a tower or ridge turret" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Chapel of the fortress: a white plastered nave with three windows a side, a choir and a tower of 4.6 m with a spire to 26 m (the church tower of the template's fortress). No symbols beyond the plain cross. Judgement sizes."
+
+[[unit]]
+id = "env_hangar"
+faction = "neutral"
+category = "env_building"
+name_de = "Flugzeughalle"
+name_en = "Aircraft hangar"
+tier = 1
+model = "assets/models/neutral/env_hangar.glb"
+length_mm = 40000
+width_mm = 30000
+height_mm = 13000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Hangar", covers = "aircraft hangars: steel or timber frames with sheet cladding, large sliding doors" },
+    { ref = "https://de.wikipedia.org/wiki/Flugzeughalle", covers = "hangars of German airfields of the 1930s: steel truss or timber roofs, sliding doors along one side" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Hangar 40 x 30 m: corrugated cladding on a steel frame and a brick plinth, a segmental roof to 13 m spanning the 30 m depth, the 36 m front of six sliding door leaves 7.8 m high; variant Open with the leaves pushed aside. Judgement sizes."
+
+[[unit]]
+id = "env_airfield_tower"
+faction = "neutral"
+category = "env_building"
+name_de = "Flugleitungsgebäude"
+name_en = "Airfield control building"
+tier = 1
+model = "assets/models/neutral/env_airfield_tower.glb"
+length_mm = 14000
+width_mm = 10000
+height_mm = 13000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Air_traffic_control_tower", covers = "early control buildings of the 1920s-30s: a small building with a glazed control room on top" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Control building of a 1930s airfield: two plastered storeys (14 x 10 m, flat roof at 7.4 m), an octagonal glazed control room on the roof to 11.2 m and a mast to 13 m. Not the modern control tower of the template. Judgement sizes."
+
+[[unit]]
+id = "env_station_building"
+faction = "neutral"
+category = "env_building"
+name_de = "Bahnhofsempfangsgebäude"
+name_en = "Station building"
+tier = 1
+model = "assets/models/neutral/env_station_building.glb"
+length_mm = 90000
+width_mm = 18000
+height_mm = 21000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Empfangsgeb%C3%A4ude", covers = "station buildings: a middle part with the booking hall between wings, the platform canopy on the track side" },
+    { ref = "https://en.wikipedia.org/wiki/Train_station", covers = "through stations of middling towns: a station building beside the tracks" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Station building 90 m long: a middle part of three storeys (26 x 14 m, hip roof to 21 m) between wings of two storeys (32 x 12 m), plaster with stone frames, a 4 m platform with a canopy on iron posts on the track side. Judgement sizes."
+
+[[unit]]
+id = "env_platform_roof"
+faction = "neutral"
+category = "env_building"
+name_de = "Bahnsteigdach"
+name_en = "Platform canopy"
+tier = 1
+model = "assets/models/neutral/env_platform_roof.glb"
+length_mm = 30000
+width_mm = 8000
+height_mm = 5000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Bahnsteigdach", covers = "platform canopies: umbrella roofs on a middle row of columns over island platforms" },
+    { ref = "https://de.wikipedia.org/wiki/Bahnsteig", covers = "platform heights of 0.38-0.76 m and widths of 6-10 m" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "30 m piece of an island platform (6 m wide, 0.55 m high) with an umbrella canopy 8 m wide on four iron columns, 5 m high. Judgement sizes."
+
+[[unit]]
+id = "env_engine_shed"
+faction = "neutral"
+category = "env_building"
+name_de = "Lokschuppen"
+name_en = "Engine shed"
+tier = 1
+model = "assets/models/neutral/env_engine_shed.glb"
+length_mm = 50000
+width_mm = 22000
+height_mm = 13000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Lokomotivschuppen", covers = "engine sheds: rectangular sheds for several tracks or roundhouses, brick, with smoke vents" },
+    { ref = "https://en.wikipedia.org/wiki/Motive_power_depot", covers = "straight sheds with doors at one or both ends" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Rectangular engine shed for three tracks: 50 x 22 m of red brick, eaves at 8 m, slate saddle roof to 11.8 m with rows of smoke hoods to 13 m, three arched doorways at one end. Judgement sizes."
+
+[[unit]]
+id = "env_signal_box"
+faction = "neutral"
+category = "env_building"
+name_de = "Stellwerk"
+name_en = "Signal box"
+tier = 1
+model = "assets/models/neutral/env_signal_box.glb"
+length_mm = 10000
+width_mm = 6000
+height_mm = 10000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Stellwerk", covers = "signal boxes: the operating room with windows on all sides over the ground floor with the linkage" },
+    { ref = "https://en.wikipedia.org/wiki/Signal_box", covers = "two-storey signal boxes of brick and timber" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Signal box 8.8 x 4.8 m: a brick ground floor, the operating room above with a band of windows, a slate hip roof to 10 m, an outside stair. Judgement sizes."
+
+[[unit]]
+id = "env_viaduct_arch"
+faction = "neutral"
+category = "env_building"
+name_de = "Bogenviadukt (ein Bogen)"
+name_en = "Arch viaduct (one span)"
+tier = 1
+model = "assets/models/neutral/env_viaduct_arch.glb"
+length_mm = 20000
+width_mm = 8000
+height_mm = 16000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Viadukt", covers = "viaducts: bridges of many arches on piers across valleys, masonry for railways in the 19th century" },
+    { ref = "https://en.wikipedia.org/wiki/Viaduct", covers = "masonry arch railway viaducts with spans of 10-30 m" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "One 20 m span of a masonry railway viaduct, 8 m wide (double track): half piers of 1.5 m at both ends, a 17 m arch, parapets; 16 m to the parapet top (variants of 10, 13, 19, 22 and 25 m). Scenery on top (no trains); open under the arch. Judgement sizes."

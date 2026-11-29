@@ -1,0 +1,44 @@
+# One tower of the twin-tower west front of a baroque town church: plastered shaft with stone
+# pilasters and cornices, clock faces, louvred belfry, green copper onion helm with lantern.
+# Two stand at the west end (-Y) of env_cathedral_nave. It falls when destroyed: `Debris` is its
+# band (56 x 22 m); maps never place it. Generator: cathedral_tower (tools/blender/kit/alpine.py).
+# Prompt 141: a town in an alpine valley around 1944 (no real building copied).
+unit = "env_cathedral_tower"
+assembly = "env"
+
+[surface]
+plaster = "ochre"
+roof = "clay"
+copper = 1.0
+
+[[variant]]
+name = "Intact"
+part = "cathedral_tower"
+role = "intact"
+seed = 1421
+
+[[variant]]
+name = "Damaged"
+part = "cathedral_tower"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1421
+
+[[variant]]
+name = "Ruin"
+part = "cathedral_tower"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1421
+
+[[variant]]
+name = "Debris"
+part = "cathedral_tower"
+role = "debris"
+dims_m = [56, 22, 5]
+debris = true
+seed = 1421

@@ -24,7 +24,9 @@
 //   env_surface_c: prompt 139, half-timbering on the Plaster walls: x timber
 //                  color (0 = none, 1.. = EnvLook.TIMBERS), y height (m) of
 //                  the lowest sill plate (the top of a masonry ground floor),
-//                  z storey height (m), w unused
+//                  z storey height (m); w prompt 141: 1 = the Roof faces of
+//                  kind 3 (planks) are green copper sheet (baroque helms and
+//                  domes), the other roof faces keep their covering
 instance uniform vec4 env_surface_a = vec4(0.0, 0.0, 0.0, 0.0);
 instance uniform vec4 env_surface_b = vec4(0.0, 0.0, 0.0, 1.0);
 instance uniform vec4 env_surface_c = vec4(0.0, 0.0, 0.0, 0.0);
@@ -202,4 +204,21 @@ vec3 surface_roof(RoofFrame f, float seed, float age, float dry, int kind, float
 	col = roof_weather(col, f, seed, a, dry, kind == 5 ? 0.8 : 1.0);
 	col = roof_growth(col, f, seed, clamp(a * moss, 0.0, 1.0), dry, joint);
 	return roof_linear(roof_desert(col, dry, joint));
+}
+
+
+// Prompt 141: green copper sheet (verdigris) of baroque helms and domes:
+// standing seams every 0.6 m up the slope, patchy green with darker,
+// browner streaks running down from the seams and lighter weathered
+// patches; linear albedo, judgement values after photographs.
+vec3 roof_copper(RoofFrame rf, float seed, out float bump_h) {
+	float k = roof_fine(rf.fw, 0.6);
+	float seam = abs(fract(rf.uv.x / 0.6) - 0.5);
+	float ridge = smoothstep(0.47, 0.5, seam) * k;
+	bump_h = 0.004 * ridge;
+	float patch = fbm3(vec3(rf.uv * 0.35, seed * 7.0));
+	float streak = smoothstep(0.55, 0.85, fbm3(vec3(rf.uv.x * 2.5, rf.uv.y * 0.25, seed * 3.0)));
+	vec3 green = mix(vec3(0.045, 0.16, 0.11), vec3(0.09, 0.25, 0.18), patch);
+	green = mix(green, vec3(0.05, 0.07, 0.05), streak * 0.45);
+	return green * (1.0 - 0.18 * ridge);
 }

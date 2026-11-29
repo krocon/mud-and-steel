@@ -126,7 +126,7 @@ static func surface_from(t: Dictionary) -> Array[Vector4]:
 		Vector4(ROOFS.find(str(t.get("roof", ""))) + 1, float(t.get("roof_row", 0.0)),
 			float(t.get("roof_missing", 0.0)), float(t.get("moss", 1.0))),
 		Vector4(TIMBERS.find(str(t.get("timber", ""))) + 1, float(t.get("timber_from", 0.0)),
-			float(t.get("timber_storey", 2.8)), 0.0),
+			float(t.get("timber_storey", 2.8)), float(t.get("copper", 0.0))),
 	]
 
 

@@ -1,0 +1,40 @@
+# Aircraft hangar of the 1930s: steel frame with corrugated cladding on a brick plinth, a segmental
+# roof, the long front (+X) of sliding doors: `Intact` closed, `Open` pushed aside.
+# Generator: hangar (tools/blender/kit/alpine.py).
+# Prompt 141: a town in an alpine valley around 1944 (no real building copied).
+unit = "env_hangar"
+assembly = "env"
+
+[surface]
+brick = "red"
+
+[[variant]]
+name = "Intact"
+part = "hangar"
+role = "intact"
+seed = 1431
+
+[[variant]]
+name = "Open"
+part = "hangar"
+role = "variant"
+open = true
+seed = 1431
+
+[[variant]]
+name = "Damaged"
+part = "hangar"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1431
+
+[[variant]]
+name = "Ruin"
+part = "hangar"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1431

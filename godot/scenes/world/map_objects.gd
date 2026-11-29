@@ -67,6 +67,16 @@ const OBJECT_CLASSES: Array[Dictionary] = [
 	{"prefix": "env_villa", "range": 0.0, "shadow": true},
 	{"prefix": "env_spa_house", "range": 0.0, "shadow": true},
 	{"prefix": "env_lookout_tower", "range": 0.0, "shadow": true},
+	# Prompt 141: fortress, airfield, railway buildings and the viaduct (the
+	# alpine houses match env_block / env_house, the cathedral env_cathedral,
+	# the station building env_station).
+	{"prefix": "env_fortress_", "range": 0.0, "shadow": true},
+	{"prefix": "env_hangar", "range": 0.0, "shadow": true},
+	{"prefix": "env_airfield_tower", "range": 0.0, "shadow": true},
+	{"prefix": "env_engine_shed", "range": 0.0, "shadow": true},
+	{"prefix": "env_signal_box", "range": 0.0, "shadow": true},
+	{"prefix": "env_viaduct", "range": 0.0, "shadow": true},
+	{"prefix": "env_platform_roof", "range": 900.0, "shadow": true},
 	{"prefix": "env_mine_tubs", "range": 600.0, "shadow": true},
 	{"prefix": "env_mine_", "range": 0.0, "shadow": true},
 	{"prefix": "env_spoil_heap", "range": 0.0, "shadow": true},
@@ -104,7 +114,7 @@ const BigWheel := preload("res://scenes/world/big_wheel.gd")
 ## usual): towers that fall (`world/tall_tower.gd`) and the big wheel that
 ## turns (`world/big_wheel.gd`).
 const TOWER_IDS: Array[String] = ["env_tower_iron", "env_clock_tower", "env_chimney_tall", "env_big_wheel",
-	"env_ruin_keep", "env_lookout_tower"]
+	"env_ruin_keep", "env_lookout_tower", "env_cathedral_tower"]
 const TallGrass := preload("res://scenes/world/tall_grass.gd")
 const GraphicsQuality := preload("res://scenes/world/graphics_quality.gd")
 const GroundScatter := preload("res://scenes/world/ground_scatter.gd")
@@ -667,7 +677,12 @@ func _map_variant(index: int) -> String:
 ## tower oriel, the spa house's high storeys): the storey collapse would
 ## stretch their faces between a fallen band and a standing one, so they
 ## turn into their ruin at once like a wall.
-const NO_STOREY_COLLAPSE: Array[String] = ["env_ruin_", "env_villa", "env_spa_house"]
+## Prompt 141: the cathedral pieces, the fortress, the hangar, the control
+## building, the engine shed, the signal box, the platform canopy and the
+## viaduct are not built in storeys either.
+const NO_STOREY_COLLAPSE: Array[String] = ["env_ruin_", "env_villa", "env_spa_house", "env_cathedral_",
+	"env_fortress_wall", "env_fortress_tower", "env_fortress_gate", "env_hangar", "env_airfield_tower",
+	"env_engine_shed", "env_signal_box", "env_platform_roof", "env_viaduct"]
 
 
 ## Collapse bands of object `index` (its map variant, local meters), empty

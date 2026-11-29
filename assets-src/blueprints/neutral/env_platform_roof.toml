@@ -1,0 +1,29 @@
+# A 30 m piece of an island platform with its umbrella canopy on a row of iron columns; pieces
+# join end to end along Y. Generator: platform_roof (tools/blender/kit/alpine.py).
+# Prompt 141: a town in an alpine valley around 1944 (no real building copied).
+unit = "env_platform_roof"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "platform_roof"
+role = "intact"
+seed = 1434
+
+[[variant]]
+name = "Damaged"
+part = "platform_roof"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1434
+
+[[variant]]
+name = "Ruin"
+part = "platform_roof"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1434

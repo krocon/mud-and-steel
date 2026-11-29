@@ -62,6 +62,11 @@ const BUDGET_OVERRIDES := {
 	"env_chimney_tall": 6000,
 	"env_power_station": 12000, "env_station_shed": 12000, "env_big_wheel": 12000,
 	"env_villa": 4500, "env_villa_brick": 4500, "env_spa_house": 12000, "env_ruin_palas": 5000,
+	"env_block_alpine": 6000, "env_block_alpine_b": 6000, "env_block_alpine_c": 6000,
+	"env_block_alpine_corner": 6000, "env_block_alpine_wedge": 6000, "env_block_alpine_gate": 6000,
+	"env_house_arcade": 6000, "env_cathedral_tower": 6000, "env_cathedral_nave": 12000,
+	"env_cathedral_choir": 6000, "env_fortress_hall": 5000, "env_fortress_chapel": 5000,
+	"env_hangar": 6000, "env_station_building": 12000, "env_engine_shed": 6000,
 }
 const ThumbnailRender := preload("res://scenes/tools/thumbnail_render.gd")
 

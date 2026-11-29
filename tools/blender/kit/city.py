@@ -286,6 +286,13 @@ class CityHouse(House):
         self.turrets = [list(t) for t in p.get("turrets", [])]
         self.monitor = p.get("monitor", None)
         self.ends = list(p.get("ends", ["party", "party"]))
+        # Prompt 141: an arcade walk (Laubengang) behind round arches on the
+        # ground floor of the street fronts: [depth from the street face,
+        # arch width]; dormers on a hip roof over every n-th window bay.
+        self.arcade = p.get("arcade", None)
+        self.hip_dormers = int(p.get("hip_dormers", 0))
+        if self.arcade:
+            self.ground = "arcade"
         self.reveal = 0.18
         self.overhang = max(self.cornice, self.bal_depth if self.bal_storeys else 0.0,
                             self.oriels[0] if self.oriels else 0.0,
@@ -456,6 +463,9 @@ class CityHouse(House):
                         elif rich and (self.ground == "shops" or (e.len < 6.0 and self.ground != "flats")):
                             w = min(self.shop[0], step - 0.5)
                             o = Opening(u, w, 0.35, min(0.35 + self.shop[1], top - 0.5), "shop")
+                        elif self.ground == "arcade" and rich and self.arcade:
+                            w = min(self.arcade[1], step - 0.7)
+                            o = Opening(u, w, 0.0, top - 0.45, "arch")
                         elif self.ground == "arcade" and rich:
                             w = min(self.shop[0], step - 0.6)
                             o = Opening(u, w, 0.0, min(self.shop[1], top - 0.4), "arch")
@@ -910,6 +920,120 @@ class CityHouse(House):
             self.quad(self.floor, [e.p(0.0, 0.0, 0.05), e.p(0.0, e.len, 0.05), e.p(dep, e.len, 0.05),
                                    e.p(dep, 0.0, 0.05)], sm, (0, 0, 1))
 
+    def arcade_walk(self):
+        """Prompt 141: the arcade walk (Laubengang) behind the ground-floor
+        arches of the street fronts: round arch heads (spandrels and the
+        soffit in the wall), the walk's floor and ceiling, its back wall
+        `arcade[0]` behind the street face with a shop window or a door
+        behind every arch. The walk runs on into the neighbour's at the
+        party walls. Not in the ruin."""
+        if not self.arcade or self.damage >= 2:
+            return
+        depth = self.arcade[0]
+        t = self.t
+        mb = self.walls
+        n = len(self.edges)
+        walk = [e.role in RICH and any(o.kind == "arch" for o in self.ops[e.i]) for e in self.edges]
+        back = offset_poly(self.poly, [depth if w else 0.0 for w in walk])
+        z_ceiling = self.level(1) - 0.05
+        sm, sk = self.slab_mat
+        k_door = 0
+        for i, e in enumerate(self.edges):
+            if not walk[i]:
+                continue
+            arches = [o for o in self.ops[e.i] if o.kind == "arch"]
+            # round heads: the spandrels over a semicircle in both wall faces
+            # and the soffit between them
+            for o in arches:
+                r = o.w / 2
+                zs = o.z1 - r
+                if zs < 1.6:
+                    continue
+                seg = 6
+                mb.style(kind=self.wall_kind)
+                for k in range(seg):
+                    a0, a1 = math.pi * (1 - k / seg), math.pi * (1 - (k + 1) / seg)
+                    ua, ub = o.u + r * math.cos(a0), o.u + r * math.cos(a1)
+                    za, zb = zs + r * math.sin(a0), zs + r * math.sin(a1)
+                    for w, s in ((0.0, 1.0), (-t, -1.0)):
+                        self.quad(mb, [e.p(w, ua, za), e.p(w, ub, zb), e.p(w, ub, o.z1), e.p(w, ua, o.z1)],
+                                  self.wall_mat, e.n3(s))
+                    mid = (a0 + a1) / 2
+                    down = (-e.t.x * math.cos(mid), -e.t.y * math.cos(mid), -math.sin(mid))
+                    self.quad(mb, [e.p(0.0, ua, za), e.p(0.0, ub, zb), e.p(-t, ub, zb), e.p(-t, ua, za)],
+                              self.wall_mat, down)
+            # the walk: floor, ceiling, back wall with shop windows and doors
+            a, b = back[i], back[(i + 1) % n]
+            pa, pb = e.p2(0.0, 0.0), e.p2(0.0, e.len)
+            ua, ub = e.u_of(a), e.u_of(b)
+            self.floor.style(kind=sk)
+            self.poly_face(self.floor, [(pa.x, pa.y, 0.04), (pb.x, pb.y, 0.04), (b.x, b.y, 0.04), (a.x, a.y, 0.04)],
+                           sm, (0, 0, 1))
+            ia, ib = e.p2(-t, max(0.0, ua)), e.p2(-t, min(e.len, ub))
+            mb.style(kind=self.wall_kind)
+            self.poly_face(mb, [(ia.x, ia.y, z_ceiling), (ib.x, ib.y, z_ceiling), (b.x, b.y, z_ceiling),
+                                (a.x, a.y, z_ceiling)], self.wall_mat, (0, 0, -1))
+            self.wquad(mb, e, -depth, ua, ub, 0.04, z_ceiling, self.wall_mat, 1.0)
+            for o in arches:
+                w = o.w * 0.72
+                if o.u - w / 2 < ua + 0.3 or o.u + w / 2 > ub - 0.3:
+                    continue
+                k_door += 1
+                if k_door % 3 == 0:
+                    mb.style(kind=2)
+                    self.wquad(mb, e, -depth + 0.03, o.u - 0.6, o.u + 0.6, 0.04, min(2.6, z_ceiling - 0.4), "Wood",
+                               1.0)
+                else:
+                    mb.style(kind=0)
+                    self.wquad(mb, e, -depth + 0.03, o.u - w / 2, o.u + w / 2, 0.35, min(3.0, z_ceiling - 0.5),
+                               "Glass", 1.0,
+                               uvs=[(SHOP + 0.001, 0.0), (SHOP + 0.999, 0.0), (SHOP + 0.999, 1.0),
+                                    (SHOP + 0.001, 1.0)])
+
+    def hip_dormer_row(self):
+        """Prompt 141: dormers on a hip roof over every `hip_dormers`-th
+        window bay of the street fronts: a box out of the slope with a
+        sash window and a small tiled cap."""
+        if self.roof_type != "hip" or self.hip_dormers <= 0 or self.damage >= 2 or self.roof is None:
+            return
+        mb = self.roof
+        ze = self.roof_z
+        w_e = self.cornice - 0.05
+        tanp = math.tan(math.radians(self.pitch))
+        sm, sk = self.slab_mat
+        for e in self.edges:
+            if e.role not in RICH:
+                continue
+            us, step = self.bays[e.i]
+            for k, u in enumerate(us):
+                if k % self.hip_dormers != (len(us) // 2) % self.hip_dormers or u < 1.5 or u > e.len - 1.5:
+                    continue
+                q = e.p2(-0.6, u)
+                if self.in_B((q.x, q.y), 1.0):
+                    continue
+                w = min(1.4, step * 0.55)
+                wf = -0.7
+                zb = ze + (w_e - wf) * tanp + 0.05
+                zt = zb + 1.7
+                wb = w_e - (zt + 0.25 - ze) / tanp
+                if wb > wf - 0.3:
+                    continue
+                mb.style(kind=self.wall_kind)
+                self.ebox(mb, e, wb, wf, u - w / 2, u + w / 2, zb - 0.6, zt, self.wall_mat)
+                mb.style(kind=0)
+                self.wquad(mb, e, wf + 0.02, u - w / 2 + 0.15, u + w / 2 - 0.15, zb + 0.15, zt - 0.2, "Glass", 1.0,
+                           uvs=[(SASH + 0.001, 0.0), (SASH + 0.999, 0.0), (SASH + 0.999, 1.0), (SASH + 0.001, 1.0)])
+                # a small gabled cap
+                mb.style(kind=self.roof_kind)
+                ridge = zt + w * 0.45
+                for s in (-1.0, 1.0):
+                    pts = [e.p(wf + 0.25, u + s * (w / 2 + 0.15), zt - 0.05), e.p(wb, u + s * (w / 2 + 0.15), zt - 0.05),
+                           e.p(wb, u, ridge), e.p(wf + 0.25, u, ridge)]
+                    self.quad(mb, pts, "Roof", (e.t.x * s, e.t.y * s, 1.0))
+                mb.style(kind=self.wall_kind)
+                self.poly_face(mb, [e.p(wf, u - w / 2, zt), e.p(wf, u + w / 2, zt), e.p(wf, u, ridge - 0.12)],
+                               self.wall_mat, e.n3())
+
     def passage_tunnel(self):
         if not self.passage or self.damage >= 2:
             return
@@ -1177,7 +1301,11 @@ class CityHouse(House):
                 ztop = self.roof_z - 0.3
                 fl.style(kind=self.inner_kind)
                 span = rad * 0.8
-                self.ebox(fl, e, -dep - 0.09, -dep + 0.09, u - span, u + span, z, ztop, "Plaster")
+                pa, pb = u - span, u + span
+                if e.len < 10.0:
+                    # prompt 141: a narrow house keeps its partition inside
+                    pa, pb = max(pa, 0.2), min(pb, e.len - 0.2)
+                self.ebox(fl, e, -dep - 0.09, -dep + 0.09, pa, pb, z, ztop, "Plaster")
                 um = u + r.uniform(-1.2, 1.2)
                 self.ebox(fl, e, -dep, -self.t, um - 0.08, um + 0.08, z, z + r.uniform(1.0, 2.6), "Plaster")
                 # a broken slab hanging from the edge of the hole
@@ -1260,7 +1388,11 @@ class CityHouse(House):
             c, rad, k, zb = self.B
             e = min(self.edges, key=lambda f: abs((c - f.a).dot(f.n)) + (0 if f.role in RICH else 50))
             for _k in range(3):
-                q = e.p2(min(0.9, self.overhang + 0.3), e.u_of(c) + r.uniform(-rad * 0.5, rad * 0.5))
+                u = e.u_of(c) + r.uniform(-rad * 0.5, rad * 0.5)
+                if e.len < 10.0:
+                    # prompt 141: narrow houses keep their rubble in front of them
+                    u = min(max(u, 1.3), e.len - 1.3)
+                q = e.p2(min(0.9, self.overhang + 0.3), u)
                 heap(q, r.uniform(0.7, 1.2), r.uniform(0.7, 1.2), r.uniform(0.5, 0.9))
             sm, sk = self.slab_mat
             db.style(kind=sk)
@@ -1277,6 +1409,8 @@ class CityHouse(House):
             xs = [q.x for q in inner]
             ys = [q.y for q in inner]
             hz = 0.15 * self.roof_z
+            # prompt 141: a narrow house (old town) keeps its rubble inside
+            narrow = min(max(xs) - min(xs), max(ys) - min(ys)) < 9.0
             n = max(3, int(abs(area(inner)) / 45.0))
             # large halls (prompt 137): at most 40 heaps, bigger ones
             grow = math.sqrt(max(1.0, n / 40.0))
@@ -1289,6 +1423,8 @@ class CityHouse(House):
                 if not inside_poly(q, inner):
                     continue
                 rr = min(4.0 * grow, min(abs((q - f.a).dot(f.n)) for f in self.edges) + 0.8)
+                if narrow:
+                    rr = min(rr, min(abs((q - f.a).dot(f.n)) for f in self.edges) + 0.2)
                 heap(q, rr * r.uniform(0.7, 1.0), rr * r.uniform(0.7, 1.0), hz * r.uniform(0.7, 1.1))
                 placed += 1
             # rubble cones in front of the street fronts
@@ -1312,8 +1448,12 @@ class CityHouse(House):
             for _k in range(3):
                 q = centroid(inner) + Vector((r.uniform(-2, 2), r.uniform(-2, 2)))
                 a = r.uniform(0, math.pi)
+                size = (r.uniform(2.0, 3.5), r.uniform(1.2, 2.2), 0.22)
+                if narrow:
+                    q = centroid(inner) + (q - centroid(inner)) * 0.3
+                    size = (min(size[0], 2.4), min(size[1], 1.6), 0.22)
                 db.oriented_box((q.x, q.y, hz * 0.6), (math.cos(a), math.sin(a), r.uniform(-0.4, 0.4)), (0, 0, 1),
-                                (r.uniform(2.0, 3.5), r.uniform(1.2, 2.2), 0.22), sm)
+                                size, sm)
 
     # -- prompt 137: oriels, buttresses, portico, turrets, roof monitor -----------
 
@@ -1588,6 +1728,7 @@ class CityHouse(House):
         self.balconies()
         self.shop_fascia()
         self.colonnades()
+        self.arcade_walk()
         self.passage_tunnel()
         self.oriel_row()
         self.buttress_row()
@@ -1597,6 +1738,7 @@ class CityHouse(House):
         else:
             self.sloped_roof()
             self.dormer_row()
+            self.hip_dormer_row()
             self.chimney_rows()
         self.turret_build()
         self.monitor_build()
@@ -1625,7 +1767,11 @@ def city_house(model, name, p, box):
     ([depth, storeys] before `front` edges). Roof: `roof` ("mansard" |
     "hip" | "flat"), `roof_kind`, `mansard` ([inset, height]), `deck`
     ([inset, rise]), `dormers`, `chimneys` (pots per stack), `pitch` (hip),
-    `parapet` (flat). Damage: `burnt`. `seed`, `damage`.
+    `parapet` (flat). Damage: `burnt`. `seed`, `damage`. Prompt 141:
+    `arcade` ([depth, arch width]: round arches on the ground floor of the
+    street fronts with an arcade walk behind them, its back wall `depth`
+    behind the street face with shop windows and doors), `hip_dormers`
+    (a dormer over every n-th window bay of a hip roof's street slopes).
     """
     h = CityHouse(model, name, p, box)
     h.build()

@@ -1,0 +1,40 @@
+# Nave of the baroque town church with the west front between the towers, the transept and a
+# green copper dome on a drum over the crossing. Generator: cathedral_nave (tools/blender/kit/alpine.py).
+# Prompt 141: a town in an alpine valley around 1944 (no real building copied).
+unit = "env_cathedral_nave"
+assembly = "env"
+
+[surface]
+plaster = "ochre"
+roof = "clay"
+copper = 1.0
+
+[[variant]]
+name = "Intact"
+part = "cathedral_nave"
+role = "intact"
+seed = 1422
+nave = [19.0, 20.0]
+transept = [15.0]
+
+[[variant]]
+name = "Damaged"
+part = "cathedral_nave"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1422
+nave = [19.0, 20.0]
+transept = [15.0]
+
+[[variant]]
+name = "Ruin"
+part = "cathedral_nave"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1422
+nave = [19.0, 20.0]
+transept = [15.0]

@@ -1,0 +1,34 @@
+# Signal box: a brick ground floor, the operating room with a window band, a slate hip roof and an
+# outside stair (+Y). Generator: signal_box (tools/blender/kit/alpine.py).
+# Prompt 141: a town in an alpine valley around 1944 (no real building copied).
+unit = "env_signal_box"
+assembly = "env"
+
+[surface]
+brick = "red"
+plaster = "cream"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "signal_box"
+role = "intact"
+seed = 1436
+
+[[variant]]
+name = "Damaged"
+part = "signal_box"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1436
+
+[[variant]]
+name = "Ruin"
+part = "signal_box"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1436

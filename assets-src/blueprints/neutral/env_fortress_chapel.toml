@@ -1,0 +1,72 @@
+# Chapel of the mountain fortress with its tower (-Y) and spire, white plaster, tiled roofs.
+# Generator: church (tools/blender/kit/buildings.py).
+# Prompt 141: a town in an alpine valley around 1944 (no real building copied).
+unit = "env_fortress_chapel"
+assembly = "env"
+
+[surface]
+plaster = "white"
+roof = "beaver"
+
+[[variant]]
+name = "Intact"
+part = "church"
+role = "intact"
+seed = 1428
+wall = "Plaster"
+tower = 4.6
+tower_h = 15.0
+choir = 3.0
+nave_top = 8.0
+ridge = 13.0
+windows = 3
+window = [1.2, 2.8]
+window_sill = 2.0
+choir_top = 6.5
+choir_ridge = 10.0
+belfry = [0.9, 1.6]
+cornice = true
+
+[[variant]]
+name = "Damaged"
+part = "church"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1428
+wall = "Plaster"
+tower = 4.6
+tower_h = 15.0
+choir = 3.0
+nave_top = 8.0
+ridge = 13.0
+windows = 3
+window = [1.2, 2.8]
+window_sill = 2.0
+choir_top = 6.5
+choir_ridge = 10.0
+belfry = [0.9, 1.6]
+cornice = true
+
+[[variant]]
+name = "Ruin"
+part = "church"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1428
+wall = "Plaster"
+tower = 4.6
+tower_h = 15.0
+choir = 3.0
+nave_top = 8.0
+ridge = 13.0
+windows = 3
+window = [1.2, 2.8]
+window_sill = 2.0
+choir_top = 6.5
+choir_ridge = 10.0
+belfry = [0.9, 1.6]
+cornice = true

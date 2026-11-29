@@ -1,0 +1,33 @@
+# Rectangular brick engine shed for three tracks along Y: arched doorways at +Y, smoke hoods on
+# the slate roof. Generator: engine_shed (tools/blender/kit/alpine.py).
+# Prompt 141: a town in an alpine valley around 1944 (no real building copied).
+unit = "env_engine_shed"
+assembly = "env"
+
+[surface]
+brick = "red"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "engine_shed"
+role = "intact"
+seed = 1435
+
+[[variant]]
+name = "Damaged"
+part = "engine_shed"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1435
+
+[[variant]]
+name = "Ruin"
+part = "engine_shed"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1435

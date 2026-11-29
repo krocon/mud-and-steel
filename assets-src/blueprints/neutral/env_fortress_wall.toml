@@ -1,0 +1,34 @@
+# A stretch of the intact curtain wall of a mountain fortress (barracks): grey dressed stone,
+# parapets with loopholes and a roofed wall walk; `Damaged` a fresh breach, `Ruin` a rubble bank.
+# Generator: fortress_wall (tools/blender/kit/alpine.py).
+# Prompt 141: a town in an alpine valley around 1944 (no real building copied).
+unit = "env_fortress_wall"
+assembly = "env"
+
+[surface]
+stone = "grey"
+roof = "beaver"
+
+[[variant]]
+name = "Intact"
+part = "fortress_wall"
+role = "intact"
+seed = 1424
+
+[[variant]]
+name = "Damaged"
+part = "fortress_wall"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1424
+
+[[variant]]
+name = "Ruin"
+part = "fortress_wall"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1424

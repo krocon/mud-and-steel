@@ -1,0 +1,36 @@
+# Choir of the baroque town church: a straight bay and a semicircular apse under red tiles,
+# east of the transept (+Y). Generator: cathedral_choir (tools/blender/kit/alpine.py).
+# Prompt 141: a town in an alpine valley around 1944 (no real building copied).
+unit = "env_cathedral_choir"
+assembly = "env"
+
+[surface]
+plaster = "ochre"
+roof = "clay"
+
+[[variant]]
+name = "Intact"
+part = "cathedral_choir"
+role = "intact"
+seed = 1423
+eaves = 18.0
+
+[[variant]]
+name = "Damaged"
+part = "cathedral_choir"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1423
+eaves = 18.0
+
+[[variant]]
+name = "Ruin"
+part = "cathedral_choir"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1423
+eaves = 18.0

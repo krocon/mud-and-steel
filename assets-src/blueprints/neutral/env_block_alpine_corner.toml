@@ -1,0 +1,223 @@
+# Corner house, alpine family (prompt 141): two street fronts at a right angle
+# joined by a chamfer, four storeys of white plaster over an arcade walk,
+# oriels, a red beaver-tail hip roof with dormers.
+# Generator: city_house (tools/blender/kit/city.py); street +X, court -X;
+# the plans of the limestone houses of prompt 134.
+# `Plain` (with its damage levels) has shops instead of the arcade: the
+# generator sets it on fronts without arcades (`[[city_block]] arcades`).
+unit = "env_block_alpine_corner"
+assembly = "env"
+
+[surface]
+plaster = "white"
+roof = "beaver"
+
+[[variant]]
+name = "Intact"
+part = "city_house"
+role = "intact"
+center = "origin"
+plan = "corner"
+chamfer = 5.0
+seed = 1414
+ground = "shops"
+shop = [2.2, 3.0]
+door = [1.8, 3.0]
+chimneys = 3
+wall = "Plaster"
+wall_kind = 0
+plinth = 0.3
+bay = 3.0
+window = [1.1, 1.7]
+window_court = [0.9, 1.4]
+sill = 0.8
+roof = "hip"
+roof_kind = 0
+cornice = 0.4
+slab = ["Stone", 1]
+plinth_band = [0.9, 1]
+party_wall = ["Plaster", 0]
+streaks = 0.35
+shutters = 0.2
+burnt = 6
+hip_dormers = 2
+storey_hs = [4.4, 3.2, 3.0, 2.9]
+pitch = 38.0
+oriels = [0.8, 1.0]
+arcade = [3.2, 2.4]
+
+[[variant]]
+name = "Damaged"
+part = "city_house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+plan = "corner"
+chamfer = 5.0
+seed = 1414
+ground = "shops"
+shop = [2.2, 3.0]
+door = [1.8, 3.0]
+chimneys = 3
+wall = "Plaster"
+wall_kind = 0
+plinth = 0.3
+bay = 3.0
+window = [1.1, 1.7]
+window_court = [0.9, 1.4]
+sill = 0.8
+roof = "hip"
+roof_kind = 0
+cornice = 0.4
+slab = ["Stone", 1]
+plinth_band = [0.9, 1]
+party_wall = ["Plaster", 0]
+streaks = 0.35
+shutters = 0.2
+burnt = 6
+hip_dormers = 2
+storey_hs = [4.4, 3.2, 3.0, 2.9]
+pitch = 38.0
+oriels = [0.8, 1.0]
+arcade = [3.2, 2.4]
+
+[[variant]]
+name = "Ruin"
+part = "city_house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+plan = "corner"
+chamfer = 5.0
+seed = 1414
+ground = "shops"
+shop = [2.2, 3.0]
+door = [1.8, 3.0]
+chimneys = 3
+wall = "Plaster"
+wall_kind = 0
+plinth = 0.3
+bay = 3.0
+window = [1.1, 1.7]
+window_court = [0.9, 1.4]
+sill = 0.8
+roof = "hip"
+roof_kind = 0
+cornice = 0.4
+slab = ["Stone", 1]
+plinth_band = [0.9, 1]
+party_wall = ["Plaster", 0]
+streaks = 0.35
+shutters = 0.2
+burnt = 6
+hip_dormers = 2
+storey_hs = [4.4, 3.2, 3.0, 2.9]
+pitch = 38.0
+oriels = [0.8, 1.0]
+arcade = [3.2, 2.4]
+
+[[variant]]
+name = "Plain"
+part = "city_house"
+role = "intact"
+damage_of = "Intact"
+fit = false
+plan = "corner"
+chamfer = 5.0
+seed = 1414
+ground = "shops"
+shop = [2.2, 3.0]
+door = [1.8, 3.0]
+chimneys = 3
+wall = "Plaster"
+wall_kind = 0
+plinth = 0.3
+bay = 3.0
+window = [1.1, 1.7]
+window_court = [0.9, 1.4]
+sill = 0.8
+roof = "hip"
+roof_kind = 0
+cornice = 0.4
+slab = ["Stone", 1]
+plinth_band = [0.9, 1]
+party_wall = ["Plaster", 0]
+streaks = 0.35
+shutters = 0.2
+burnt = 6
+hip_dormers = 2
+storey_hs = [4.4, 3.2, 3.0, 2.9]
+pitch = 38.0
+oriels = [0.8, 1.0]
+
+[[variant]]
+name = "PlainDamaged"
+part = "city_house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+plan = "corner"
+chamfer = 5.0
+seed = 1414
+ground = "shops"
+shop = [2.2, 3.0]
+door = [1.8, 3.0]
+chimneys = 3
+wall = "Plaster"
+wall_kind = 0
+plinth = 0.3
+bay = 3.0
+window = [1.1, 1.7]
+window_court = [0.9, 1.4]
+sill = 0.8
+roof = "hip"
+roof_kind = 0
+cornice = 0.4
+slab = ["Stone", 1]
+plinth_band = [0.9, 1]
+party_wall = ["Plaster", 0]
+streaks = 0.35
+shutters = 0.2
+burnt = 6
+hip_dormers = 2
+storey_hs = [4.4, 3.2, 3.0, 2.9]
+pitch = 38.0
+oriels = [0.8, 1.0]
+
+[[variant]]
+name = "PlainRuin"
+part = "city_house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+plan = "corner"
+chamfer = 5.0
+seed = 1414
+ground = "shops"
+shop = [2.2, 3.0]
+door = [1.8, 3.0]
+chimneys = 3
+wall = "Plaster"
+wall_kind = 0
+plinth = 0.3
+bay = 3.0
+window = [1.1, 1.7]
+window_court = [0.9, 1.4]
+sill = 0.8
+roof = "hip"
+roof_kind = 0
+cornice = 0.4
+slab = ["Stone", 1]
+plinth_band = [0.9, 1]
+party_wall = ["Plaster", 0]
+streaks = 0.35
+shutters = 0.2
+burnt = 6
+hip_dormers = 2
+storey_hs = [4.4, 3.2, 3.0, 2.9]
+pitch = 38.0
+oriels = [0.8, 1.0]

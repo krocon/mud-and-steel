@@ -1,0 +1,33 @@
+# Airfield control building of the 1930s (Flugleitung): two plastered storeys, a flat roof and an
+# octagonal glazed control room; not the modern control tower. Generator: airfield_tower
+# (tools/blender/kit/alpine.py).
+# Prompt 141: a town in an alpine valley around 1944 (no real building copied).
+unit = "env_airfield_tower"
+assembly = "env"
+
+[surface]
+plaster = "white"
+
+[[variant]]
+name = "Intact"
+part = "airfield_tower"
+role = "intact"
+seed = 1432
+
+[[variant]]
+name = "Damaged"
+part = "airfield_tower"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1432
+
+[[variant]]
+name = "Ruin"
+part = "airfield_tower"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1432

@@ -1,0 +1,34 @@
+# Round tower of the mountain fortress: stone shaft with slits, a plastered top storey and a
+# conical tiled roof; the door faces the court (+Y). Generator: fortress_tower (tools/blender/kit/alpine.py).
+# Prompt 141: a town in an alpine valley around 1944 (no real building copied).
+unit = "env_fortress_tower"
+assembly = "env"
+
+[surface]
+stone = "grey"
+plaster = "white"
+roof = "beaver"
+
+[[variant]]
+name = "Intact"
+part = "fortress_tower"
+role = "intact"
+seed = 1425
+
+[[variant]]
+name = "Damaged"
+part = "fortress_tower"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1425
+
+[[variant]]
+name = "Ruin"
+part = "fortress_tower"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1425

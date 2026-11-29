@@ -150,7 +150,15 @@ BUDGET_OVERRIDES = {"env_church": 5000, "env_church_large": 5000, "env_church_br
                     # the 70 m spa house twice a city house.
                     "env_villa": 4500, "env_villa_brick": 4500, "env_spa_house": 12000,
                     # the shell of the great hall: window holes in three storeys (like the castle range)
-                    "env_ruin_palas": 5000}
+                    "env_ruin_palas": 5000,
+                    # Prompt 141: alpine town houses like the city houses of 134; the
+                    # cathedral nave and the 90 m station building at most twice that;
+                    # the fortress hall and chapel like the castle range and a church.
+                    "env_block_alpine": 6000, "env_block_alpine_b": 6000, "env_block_alpine_c": 6000,
+                    "env_block_alpine_corner": 6000, "env_block_alpine_wedge": 6000, "env_block_alpine_gate": 6000,
+                    "env_house_arcade": 6000, "env_cathedral_tower": 6000, "env_cathedral_nave": 12000,
+                    "env_cathedral_choir": 6000, "env_fortress_hall": 5000, "env_fortress_chapel": 5000,
+                    "env_hangar": 6000, "env_station_building": 12000, "env_engine_shed": 6000}
 FAR_BUDGET = 200
 
 # Surfaces per building (prompt 186): the optional `[surface]` table of a
@@ -168,7 +176,9 @@ SURFACE_NAMES = {
     "timber": ("dark", "brown", "red", "grey"),
 }
 SURFACE_RANGES = {"spall": (0.0, 1.0), "roof_row": (0.0, 0.6), "roof_missing": (0.0, 0.4), "moss": (0.0, 3.0),
-                  "timber_from": (0.0, 12.0), "timber_storey": (2.0, 4.5)}
+                  "timber_from": (0.0, 12.0), "timber_storey": (2.0, 4.5),
+                  # prompt 141: 1 = Roof faces of kind 3 are green copper sheet (helms, domes)
+                  "copper": (0.0, 1.0)}
 
 
 def surface_props(table, where):

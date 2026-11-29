@@ -496,7 +496,13 @@ void fragment() {
 		if (kind == 0 && fract(v_seed * 11.3) > 0.82) {
 			kind = 1;
 		}
-		if (env_surface_b.x > 0.5) {
+		bool copper = kind == 3 && env_surface_c.w > 0.5;
+		if (copper) {
+			// Prompt 141: green copper of helms and domes.
+			albedo = roof_copper(rf, v_seed, bump_h);
+			rough = 0.6;
+			metal = 0.25;
+		} else if (env_surface_b.x > 0.5) {
 			// The blueprint's covering (prompt 186).
 			int covering = int(env_surface_b.x + 0.5);
 			albedo = surface_roof(rf, v_seed, age, env_dry, covering, env_surface_b.y, env_surface_b.z,
@@ -518,7 +524,7 @@ void fragment() {
 		// Tiled roofs of a colorful map look (prompt 122): clay, cement
 		// and slate tiles turn red, their own light and dark kept;
 		// thatch and boards stay.
-		bool tiled = env_surface_b.x > 0.5 || kind == 0 || kind == 1;
+		bool tiled = !copper && (env_surface_b.x > 0.5 || kind == 0 || kind == 1);
 		if (env_roof_tint.a > 0.0 && tiled) {
 			vec3 lw = vec3(0.3, 0.55, 0.15);
 			float l = dot(albedo, lw) / max(dot(env_roof_tint.rgb, lw), 1e-3);

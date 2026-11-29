@@ -1,7 +1,7 @@
 extends Node3D
-## Tall towers that fall (prompts 135, 137, 139) as nodes of their own: the
-## iron tower, the clock tower, the power station chimney, the keep of the
-## castle ruin and the lookout tower.
+## Tall towers that fall (prompts 135, 137, 139, 141) as nodes of their own:
+## the iron tower, the clock tower, the power station chimney, the keep of the
+## castle ruin, the lookout tower and the towers of the baroque church.
 ## Presentation only.
 ##
 ## `map_objects.gd` does not draw them in its MultiMeshes: they need a far
@@ -43,6 +43,10 @@ const KINDS := {
 		"buckle_s": 0.5, "fall_s": 2.0, "tall": false},
 	"env_lookout_tower": {"far_m": 0.0, "break_m": 6.75, "foot_m": 3.8, "band_m": 27.0,
 		"buckle_s": 0.5, "fall_s": 2.0, "tall": false},
+	# Prompt 141: a tower of the baroque church (56 m, the camera fade like the
+	# clock tower).
+	"env_cathedral_tower": {"far_m": 0.0, "break_m": 14.0, "foot_m": 5.5, "band_m": 56.0,
+		"buckle_s": 0.6, "fall_s": 2.8, "tall": true},
 }
 ## Burn marks (`env_char`) per stage.
 const CHAR := {"intact": 0.0, "damaged": 0.45, "destroyed": 0.6}

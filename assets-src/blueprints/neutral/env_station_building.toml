@@ -1,0 +1,34 @@
+# Station building of a middling town: a three-storey middle part and two-storey wings of plaster
+# under tiled hip roofs, a platform with a canopy on the track side (-X), the street side +X.
+# Generator: station_building (tools/blender/kit/alpine.py).
+# Prompt 141: a town in an alpine valley around 1944 (no real building copied).
+unit = "env_station_building"
+assembly = "env"
+
+[surface]
+plaster = "cream"
+roof = "beaver"
+
+[[variant]]
+name = "Intact"
+part = "station_building"
+role = "intact"
+seed = 1433
+
+[[variant]]
+name = "Damaged"
+part = "station_building"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1433
+
+[[variant]]
+name = "Ruin"
+part = "station_building"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1433

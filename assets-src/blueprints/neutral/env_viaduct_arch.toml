@@ -1,0 +1,170 @@
+# One 20 m span of a masonry arch viaduct for a double-track railway: half piers at both ends
+# (spans share them), the arch, cornice, parapets, ballast and tracks; the piers reach 6 m into
+# the ground. Heights: `Intact` 16 m, `H10`, `H13`, `H19`, `H22`, `H25` (track level 1.05 m under
+# the parapet top), each with `<height>Damaged` and `<height>Ruin` (the game swaps to them).
+# Generator: viaduct_arch (tools/blender/kit/alpine.py).
+# Prompt 141: a town in an alpine valley around 1944 (no real building copied).
+unit = "env_viaduct_arch"
+assembly = "env"
+
+[surface]
+stone = "grey"
+
+[[variant]]
+name = "Intact"
+part = "viaduct_arch"
+seed = 1453
+role = "intact"
+
+[[variant]]
+name = "Damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+part = "viaduct_arch"
+seed = 1453
+role = "damaged"
+
+[[variant]]
+name = "Ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+part = "viaduct_arch"
+seed = 1453
+role = "ruin"
+
+[[variant]]
+name = "H10"
+dims_m = [20, 8, 10]
+part = "viaduct_arch"
+seed = 1447
+role = "intact"
+
+[[variant]]
+name = "H10Damaged"
+damage_of = "H10"
+fit = false
+damage = 1
+dims_m = [20, 8, 10]
+part = "viaduct_arch"
+seed = 1447
+role = "damaged"
+
+[[variant]]
+name = "H10Ruin"
+damage_of = "H10"
+fit = false
+damage = 2
+dims_m = [20, 8, 10]
+part = "viaduct_arch"
+seed = 1447
+role = "ruin"
+
+[[variant]]
+name = "H13"
+dims_m = [20, 8, 13]
+part = "viaduct_arch"
+seed = 1450
+role = "intact"
+
+[[variant]]
+name = "H13Damaged"
+damage_of = "H13"
+fit = false
+damage = 1
+dims_m = [20, 8, 13]
+part = "viaduct_arch"
+seed = 1450
+role = "damaged"
+
+[[variant]]
+name = "H13Ruin"
+damage_of = "H13"
+fit = false
+damage = 2
+dims_m = [20, 8, 13]
+part = "viaduct_arch"
+seed = 1450
+role = "ruin"
+
+[[variant]]
+name = "H19"
+dims_m = [20, 8, 19]
+part = "viaduct_arch"
+seed = 1456
+role = "intact"
+
+[[variant]]
+name = "H19Damaged"
+damage_of = "H19"
+fit = false
+damage = 1
+dims_m = [20, 8, 19]
+part = "viaduct_arch"
+seed = 1456
+role = "damaged"
+
+[[variant]]
+name = "H19Ruin"
+damage_of = "H19"
+fit = false
+damage = 2
+dims_m = [20, 8, 19]
+part = "viaduct_arch"
+seed = 1456
+role = "ruin"
+
+[[variant]]
+name = "H22"
+dims_m = [20, 8, 22]
+part = "viaduct_arch"
+seed = 1459
+role = "intact"
+
+[[variant]]
+name = "H22Damaged"
+damage_of = "H22"
+fit = false
+damage = 1
+dims_m = [20, 8, 22]
+part = "viaduct_arch"
+seed = 1459
+role = "damaged"
+
+[[variant]]
+name = "H22Ruin"
+damage_of = "H22"
+fit = false
+damage = 2
+dims_m = [20, 8, 22]
+part = "viaduct_arch"
+seed = 1459
+role = "ruin"
+
+[[variant]]
+name = "H25"
+dims_m = [20, 8, 25]
+part = "viaduct_arch"
+seed = 1462
+role = "intact"
+
+[[variant]]
+name = "H25Damaged"
+damage_of = "H25"
+fit = false
+damage = 1
+dims_m = [20, 8, 25]
+part = "viaduct_arch"
+seed = 1462
+role = "damaged"
+
+[[variant]]
+name = "H25Ruin"
+damage_of = "H25"
+fit = false
+damage = 2
+dims_m = [20, 8, 25]
+part = "viaduct_arch"
+seed = 1462
+role = "ruin"

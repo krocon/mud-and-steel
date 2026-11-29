@@ -1,0 +1,76 @@
+# Hall of the mountain fortress (Wohnbau, used as barracks): three storeys of white plaster with
+# stone quoins and frames under a tiled hip roof. Generator: house (tools/blender/kit/buildings.py).
+# Prompt 141: a town in an alpine valley around 1944 (no real building copied).
+unit = "env_fortress_hall"
+assembly = "env"
+
+[surface]
+plaster = "white"
+stone = "grey"
+roof = "beaver"
+
+[[variant]]
+name = "Intact"
+part = "house"
+role = "intact"
+seed = 1427
+wall = "Plaster"
+wall_kind = 0
+wall_t = 0.7
+plinth = 0.6
+storey_hs = [4.0, 3.6, 3.6]
+roof = "hip"
+roof_kind = 0
+eave = 0.6
+windows_long = 7
+windows_short = 3
+window = [1.1, 1.7]
+cornice = true
+door = ["+x", 2.2]
+chimney = true
+
+[[variant]]
+name = "Damaged"
+part = "house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1427
+wall = "Plaster"
+wall_kind = 0
+wall_t = 0.7
+plinth = 0.6
+storey_hs = [4.0, 3.6, 3.6]
+roof = "hip"
+roof_kind = 0
+eave = 0.6
+windows_long = 7
+windows_short = 3
+window = [1.1, 1.7]
+cornice = true
+door = ["+x", 2.2]
+chimney = true
+
+[[variant]]
+name = "Ruin"
+part = "house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1427
+wall = "Plaster"
+wall_kind = 0
+wall_t = 0.7
+plinth = 0.6
+storey_hs = [4.0, 3.6, 3.6]
+roof = "hip"
+roof_kind = 0
+eave = 0.6
+windows_long = 7
+windows_short = 3
+window = [1.1, 1.7]
+cornice = true
+door = ["+x", 2.2]
+chimney = true
