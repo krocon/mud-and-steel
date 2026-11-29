@@ -257,7 +257,12 @@ on the cliffs, grey scree at their foot) and a lower sun (38° instead of
 loads `forest_rock.tres`: the plain forest with the mountain look at full
 strength (grey rock walls with strata, scree) at any relief and without a
 snow line (the mountain look of prompt 060 starts only above 120 m of
-relief and brings snow above 80 % of it); like the biome it
+relief and brings snow above 80 % of it); `canyon` (prompt 146,
+`red_canyon`) loads `desert_canyon.tres`: the desert in red rock: the
+mountain look at full strength with red rock walls whose strata alternate
+with ochre beds (`strata_tint` of the preset, a new parameter of the
+terrain shader; 0 in every other look), reddish sand and earth,
+turquoise water, a sun at 40°; like the biome it
 is checked by the simulation (`sim::Map::look()`, other values fail), not
 part of any hash and read by no rule; `-- --look=<id>` (`plain`: none)
 overrides it.
@@ -2391,6 +2396,11 @@ origin in the map center):
 | `[[palazzo]]` | prompt 144: a palazzo round `center_m`: corner pieces (`env_palazzo_corner`) at the corners of `size_m` (outer walls), wings of 40 m (`env_palazzo_wing`) between them (27.6 m plus a multiple of 40 m fills a side, else the joints are spread), the middle wing of the side along `axis_m` (default east) is the `Gate` variant (a passage for infantry into the court); a fountain in the middle of the court and a stone pine or cypress in each quarter; `damaged`, `ruined` |
 | `[[palazzine]]` | prompt 144: a quarter of palazzine: along every road and track inside `polygon_m` plots `plot_m` (default 22 × 26 m) on both sides; a share `density` (default 0.9) with a palazzina (`env_palazzina`, the designs `Intact`, `B`, `C` mixed 45 / 30 / 25 %) 3 m behind the front, its +X front to the street, the rest gardens with two trees; on the street an iron railing (`env_railing_iron` segments) with a gate between two piers (`railings`, default true); up to `trees` (default 1) stone pines or cypresses in the garden behind (bare oaks in winter); shares `damaged`, `ruined`. Plots that would overlap a house placed before are left out (corners of crossing streets). Draw streets about 64 m apart (two rows of plots back to back). Its own random stream |
 | `[[sports_ground]]` | prompt 144: `field` "football" (a pitch with its lines, default 120 × 80 m), "tennis" (`courts`, default 4, side by side, each 18.3 × 36.6 m with its run-off, clay: the dirt track's ground) or "track" (a 400 m track of cinder round grass with a pitch, default 190 × 105 m) around `center_m`, the length along `turn_deg` (0, 90, 180, 270); levelled; a low picket fence round it with a 5 m gate (`fence`, default true), a changing house (`env_house_med_small`) outside a corner (`changing`, default true) |
+| `[[canyon]]` | prompt 146: a branch of a canyon cut into a plain: `points_m` the center line (the river) in the direction of the flow, per point `floors_m` (width of the floor) and `levels_m` (height of the floor), `plain_m` (the height of the plain, the same on every branch), `rough_m` (fray of the walls, default 6 m; an own noise stream). Away from every branch the ground is lifted to the plain; towards a branch it falls in **banded walls** to the floor: scree at the foot (at most 4 m, 35–60 %), then bands of at most 20 m that rise in an S-curve at 210 % on average (315 % at the steepest) and ease into a narrow shelf between them, everywhere steeper than the 60 % the path grid lets through (closed to everybody; a 2 m sample rises at least 1.2 m beyond the scree). A **terrace** (`[[canyon.terrace]]`: `side` `left` or `right` of the line's direction, the stretch `from_m` – `to_m` projected onto the line, `width_m`, `taper_m`, default 60 m) is a level bench halfway between floor and plain: the lower wall rises to it, the upper wall from it (with scree at its foot); its width varies by up to a quarter along the line (an own noise) and narrows to nothing over `taper_m` at both ends. Branches that fork or join (round an island) are joined by taking the deepest cut; a waterfall is a step in `levels_m`. Keep the center line's curves wider than the reach of the walls on their inner side (the nearest point of the line jumps there and the walls with it; `red_canyon`: fillets of 450 m). Maps without canyons stay bit for bit the same |
+| `[[canyon_ramp]]` | prompt 146: a ramp for vehicles along a line from a lower level of the canyons (the floor, a terrace) to a higher one (a terrace, the plain): its levels are the canyon's at the first and the last point, the bed (`width_m`, default 18 m) rises evenly along the line with a track on it; cut into the wall above (150 %), below it only a shoulder of fill 12 m wide, then a steep edge (a ramp high up a wall pours no fan of fill down to the floor). Drawn as a **ledge**: the bed's outer side follows the wall at the bed's height (a design script finds it with the profile and its noise), so it is cut in, not heaped. Markers `descent_<name>_foot` (12 m before the first point) and `descent_<name>_top` (12 m beyond the last); the generator prints each one's levels, length and grade |
+| `[[crossing]] kind = "steel_arch"` | prompt 146: one steel through arch of 244 m (`env_bridge_steel_arch` `Arch244`, prompt 115) centered on the point over a gorge whose rims lie inside its ends: nothing is narrowed or heaped, the deck runs at the height of the ground at both ends (the plain; at most 3 m apart, the gorge at least 8 m inside each end, else generating fails); paved roads from 16 m inside each end to 70 m beyond it (none down the gorge below the deck); the whole deck kept free of objects |
+| `[[mesa]] ledges` | prompt 146: the mesa's `ramp_paths_m` are ledges cut into its wall like `[[canyon_ramp]]`: a 12 m shoulder of fill below the bed instead of fill spreading over the plain (no apron of scree a vehicle could climb beside the ledge). Without it nothing changes |
+| `[[wood]] kind = "canyon"` | prompt 146: sparse growth of a red rock upland: low olive trees (grey-green in the desert look, standing in for junipers), camelthorn, agaves and stones |
 | `[[cliff]]` | prompt 243: modular rock cliff walls (`env_rock_cliff`) along `points_m` with valley direction vector `facing_m` (`[fx, fy]`, x east, y south) so each module's steep `+X` face points into the valley. Optional `height_m` (default `0.0`): when `> 0`, shapes a smooth upper ridge behind the wall (`-facing` side) with a level valley foot in front. Optional `boulders` (default `true`): scatters leaning outcrops, scree rocks and bushes along the valley foot. Optional `forest_top` (default `true` outside desert): crowns the upper edge (`-facing`) with dense conifers, occasional deciduous accents and bushes. Automatically clears roads, tracks, railways, bridges, starts, supply points, mesa ramps and water; respects `mirror` (`point`, `north`, `west`) including asymmetric `+X` valley facing; sketches without `[[cliff]]` stay bit-for-bit unchanged |
 
 The generator shares the object placer, woods and farmsteads with
@@ -2431,6 +2441,7 @@ sketch map twice and compares the files.
 | `south_city_test` (prompt 144) | a viewing map of the buildings of a southern city after the building types of `docs/.vorlagen/ockerstadt/`: the open stadium of 250 × 190 m with gates at both ends and a forecourt to the east in the north-west (`[[stadium]]`), the concrete hall south of it, a football ground, tennis courts and a small ground with one stand and three banks in the south-west (`[[sports_ground]]`, `[[stadium]] small = true`), an avenue of stone pines from north to south crossing the main street at a round square with a fountain and two kiosks, six blocks of the family "south" east of the avenue (`[[city_block]] family = "south"`), a palazzo round its court in the north-east (`[[palazzo]]`) and a quarter of about 220 palazzine in the south-east (`[[palazzine]]`). Mediterranean biome. Used by `just south-city-shots`, `just block-shots` / `just block-fight build/... south_city_test` (every new house and stand in its damage levels; the battle for the stadium: tanks breach the north stand, squads storm onto the field, vehicles drive in through the gate) and the frame rate measurements (`docs/PERFORMANCE.md`); the test `south_city_test_has_its_buildings` checks the compositions and the ways onto the field, into the palazzo's court and a block's court | 1.0 × 0.8 km | mediterranean, clear | player 0 north-east, player 1 west | none (markers `stadium`, `breach` (the stand of the stadium fight), `blocks` and `village` (the same place, for the benchmarks), `palazzo`, `palazzine`, `sports`, `hall`) |
 | `taunus_fever` ("Taunusfieber", prompt 140) | a small spa town in wooded low mountains after a template picture (below), deliberately not symmetric: a castle ruin (`[[castle_ruin]]`) on a 48 m rock hill west of the old town (rock walls south and west, a drive in one hairpin up the east flank, a ring road at the foot, a path of log steps up the north slope to a breach), the north-west mountain (120 m over its foot, two rock bands on the south flank, a serpentine of four hairpins over the west and north side and a second road down the east flank, a stone lookout tower on the summit), a rock ridge in the north-east (74 m, rock wall north-west, a track to its shoulder, the summit with wall remains only for infantry); the old town of half-timbered rows round the market with church, town hall and fountain, the spa house in its park, a branch line station with goods shed, a sawmill, four villa quarters (about 480 villas), a meadow valley with fields, orchards, hedges, a brook (hedges on both banks; two bridges, a ford) and two farms in the west, wooded ridges south-west and south-east, dense mixed woods all round, four camps on forest clearings. Look `rock` | 3.6 × 2.4 km | forest (rock), clear | team 0 west (players 0 north-west, 2 south-west), team 1 east (1 north-east, 3 south-east); 1v1 player 0 against 1 | castle ruin, market, foot of the mountain, summit, ridge shoulder, station, south quarter, farm in the valley, east quarter |
 | `alpine_city` ("Alpenstadt", prompt 142) | a town in an alpine valley after a template picture (below), for six players, deliberately not symmetric: a 100 m mountain river from the west in the south half, slanting north-east through the middle and out east along the north edge (quay walls in the town, banks and floodplain wood outside, white water; no ford), seven long stone bridges; the intact fortress (`[[castle_ruin]] intact`) on an 80 m terraced hill in the north middle (rock walls south and east, a serpentine of four legs up the west side, a drive of three legs down the north side, log steps from the south for infantry); snow summits in the north-west and wooded mountains with rock along the south edge, closed from a rock wall at their foot; the airfield in the west, the old town of arcaded alpine blocks round the cathedral square, a monastery court, the bend quarter round a round park, the station with ten tracks, three platforms and a goods yard, the main line on a viaduct over the mountain road's valley, the branch east on arches; quarters of blocks and villas on both banks, a trade quarter, a settlement with fields on the north strip, six camps on clearings | 4.0 × 2.664 km | forest, clear | team 0 west (players 0 west, 2 south-west, 4 north-west), team 1 east (1 east, 3 south-east, 5 north-east); 1v1 player 0 against 1, 2v2 0, 2 against 1, 3 | fortress, west park, airfield, middle bridge, cathedral square, bend park, station, south-west quarter, south park |
+| `red_canyon` ("Roter Canyon", prompt 146) | a red rock upland after a template picture (below), for twelve players, not symmetric: a 110 m deep canyon with a wild river from north to south (`[[canyon]]`: banded walls, terraces halfway down on eight stretches) that forks round an island mountain and joins again above a 12 m waterfall; four steel arches of 244 m over narrows (`steel_arch`), three fords in the floor, 14 descents cut into the walls (plain to terrace to floor; the floor splits at the bridges into sections); twelve camp tables, four ruin tables and the island's summit, each with two ledges on different sides (`[[mesa]] ledges`); a mine with a headframe, works with water towers and tanks, seventeen rock massifs, pistes, olive trees and camelthorn. Look `canyon` | 6.0 × 4.0 km | desert (canyon), clear | team 0 west (even players), team 1 east (odd players); 1v1 player 0 against 1 at the west and east edge | the summit, the four ruin tables, the mine, the works, the north and the south bridge's west and east heads |
 | `city_quarter` (prompt 134) | a viewing map of the city houses after the house types of `docs/.vorlagen/eisenturm/`: about 740 m of town inside a ring boulevard, fifteen perimeter blocks from `[[city_quarter]]` between a street grid of 120 × 240 m, a diagonal avenue from the palace terrace over the paved square to the quadrangle and a slanted street (acute corners with wedge houses), a curved palace (`[[palace]]`, two pieces per wing) in the north-west, a quadrangle (`[[quad]]` 110 × 170 m) in the south-east; 12 % of the houses damaged, 6 % ruins. Tests and benchmarks do not depend on it | 0.9 × 0.9 km | forest, clear | player 0 south, player 1 north | square, palace terrace, quadrangle |
 
 #### Mirror-symmetric maps (prompt 123)
@@ -4168,6 +4179,246 @@ falls and the square stays open from the main street; an alpine house set
 on fire burns down and 28 more objects catch. Path search on a copy with
 469 objects in ruins (the old town round the square, the cathedral, the
 viaduct): docs/PERFORMANCE.md.
+
+#### `red_canyon` ("Roter Canyon", prompt 146)
+
+A red rock upland cut by a deep canyon after the template
+`docs/.vorlagen/canyon/` (an AI picture of an invented canyon landscape;
+its title box and scale bar are ignored, its name does not appear),
+**6.0 km × 4.0 km** (the picture's aspect; prompt 143's limit), desert
+with the look `canyon` (red rock walls with ochre strata, turquoise water),
+clear, for **twelve players, 6 against 6** west against east (also every
+smaller even match). **Not symmetric**; both sides hold the same inventory
+(below) and the balance is measured. The sketch was written by a design
+script (the canyon's center lines with fillets of 450 m, terraces and
+descents placed with the canyon's profile and its noise, the ledges of the
+tables along their walls, tracks routed round the tables) and is edited
+like any other.
+
+**Four levels** (heights over the map's base; the river lies about 3 m
+below the floor):
+
+| Level | Height | What | Who gets there |
+|---|---|---|---|
+| floor | 20 m (north and the arms), 6.5–4 m below the waterfall | the wild river (50 m, deep with shallow margins), gravel and sand banks, rapids at the narrows and below the falls | down the descents; the river only at three fords |
+| terrace | 74 m (66 m in the south), half way up | benches of 70–120 m (their width varies along the canyon) on eight stretches, never on both sides at once | down from the plain over ledges |
+| plain | 128 m | the hollows between the tables: the pistes, the mine, the works, the bridgeheads | connected everywhere |
+| table | 166 m (camps), 168 m (ruins), 162 m (summit) | twelve camp tables, four ruin tables, the summit of the island mountain; seventeen rock massifs without a way up | only over ledges |
+
+**Canyon** (`[[canyon]]`, four branches: north trunk, west arm, east arm,
+south trunk). From the north edge at (170, −2 150) through the north bridge
+to the **fork** at (190, −880); the **west arm** round the island via
+(−245, −500) and the west bridge to the **confluence** at (40, 515), the
+**east arm** via (790, −470) and the east bridge to the same point; below
+it a **waterfall** of 12 m (a step of the floor 40–52 m down the south
+trunk, `[[waterfall]]`), then the south trunk through the south bridge to
+the south edge at (−45, 2 150). Floor 150 m (trunks) or 120 m (arms),
+narrowed to 70 m within 90 m of every bridge (back over 110 m), where the
+river fills it from wall to wall: rim to rim about 190 m at the bridges,
+270–300 m elsewhere, up to 400 m with a terrace. Walls of 110 m about 62 m
+wide: scree at the foot, then bands of at most 20 m in S-curves (210 %,
+315 % at the steepest) with narrow shelves, closed to everybody (no 2 m
+sample rises less than 60 %); the rims frayed by noise (5 m). The floor
+**falls apart at the bridges and the waterfall**: the north reach (north
+of the north bridge), the middle (north bridge to the west and east
+bridge, round the island's tip), the arms below the bridges with the
+confluence, the reach between the waterfall and the south bridge, and the
+south reach. Only the middle and the south reach have descents and fords;
+the others are seen, not entered.
+
+**Bridges**: four steel through arches of 244 m (`[[crossing]] kind =
+"steel_arch"`, `env_bridge_steel_arch` `Arch244` of prompt 115, the arch
+above the deck; 100 t, see-through, falls to engineers and heavy
+shelling): north (42, −1 439), west (−470, 81), east (825, 181), south
+(−300, 1 141), all west–east on the plain's level, both ends about 30 m
+beyond the rims. Whoever holds the island mountain holds the west and the
+east bridge.
+
+**Descents into the canyon** (`[[canyon_ramp]]`, ledges cut into the
+walls, 18 m bed with a track, 14 %): on each bank three from the plain to a
+terrace (west: the west arm north of the west bridge `w_b`, the south
+trunk south of the south bridge `w_d`, the west arm below the west bridge
+`w_c`; east: `e_b`, `e_d`, `e_c` likewise) and from the first two on to
+the floor; from the island one into each arm (`i_w`, `i_e`, terrace and
+floor). A pair is a switchback: the floor ledge climbs downstream along
+the lower wall, the plain ledge climbs back upstream along the upper wall.
+Terraces `w_c`/`e_c` are positions over the foot of the west and east
+bridge without a way to the floor. Markers `descent_<name>_foot` /
+`_top`. **Fords** (`[[crossing]] kind = "ford"`, 14 m of shallow water,
+30 % speed): `ford_n` north of the fork (87, −1 127), `ford_e` in the east
+arm north of the east bridge (840, −234), `ford_s` in the south trunk south of the
+south bridge (−145, 1 634) (south of the confluence too: the reach between the falls and
+the south bridge has no room for a pair of descents on each bank).
+
+**Tables** (`[[mesa]]` with `ledges`): the twelve **camp tables**
+(450 × 350 m, 38 m) at the prompt's places, the four **ruin tables**
+(500 × 400 m, 40 m) north-west (−790, −940), south-west (−1 170, 640),
+north-east (1 580, −1 130), south-east (1 130, 860; moved from (940, 640),
+which lay in the terrace over the east bridge's foot), the **summit** of
+the island mountain (380 × 300 m, 34 m) at (250, −430) on the island's
+plain (the saddle of the prompt: the island is at plain level all round
+the summit, the track from the west to the east bridge crosses its south
+part). Every table has **two ledges on different sides** (camps and ruins:
+from the south-west foot up the west side, from the north-east foot down
+the east side; summit: both from the south, up its west and east side),
+271–286 m at 14 %, 18 m beds, a lane kept free of objects from each top to
+the middle; between them the top is open (drive up one, over the top, down
+the other). Ten plus seven **rock massifs** (28–36 m, no way up) stand
+between the pistes.
+
+**Pistes** (tracks of 10 m): on each side a long piste from north to south
+through the hollows (west via (−2 300, −500), (−2 200, 300), (−1 650, 1 200);
+east via (2 330, −600), (2 300, 250), (1 700, 1 250)), cross pistes to
+each bridge (paved roads over the bridges and 70 m beyond their ends), an
+inner piste on each side past the ruins, the mine or the works, spurs to
+every ledge foot (round the table where the foot faces away) and to every
+descent's top; on the island a track over the saddle from the west to the
+east bridge with spurs to the summit's ledges and the island's descents.
+
+**Buildings and growth**: camps of tents, barracks, dumps, crates and
+trucks on the camp tables; ruins of desert houses (all damaged or ruined)
+with broken mud walls and a well on the ruin tables and the summit; the
+**mine** (−1 200, −100) in a shallow hollow: headframe, hall, two spoil
+heaps, sheds, a loading ramp, tubs; the **works** (1 820, −80) in a
+hollow: two brick halls, a warehouse, a chimney, **two water towers and
+two storage tanks** (`env_water_tower`, prompt 146), sheds, fuel drums,
+barracks (no pipe bridge: no model). Olive trees (grey-green, for
+junipers), camelthorn, agaves and stones every 27 m on the plain and the
+tables (none steeper than 30 %), every 16 m on the floor; rapids at the
+narrows and below the falls.
+
+**Starts and supply points.** Team 0 west (even players), team 1 east
+(odd players), on the camp tables:
+
+| players | west | east |
+|---|---|---|
+| 0 / 1 | (−2 650, 260) | (2 700, 300) |
+| 2 / 3 | (−2 650, −800) | (2 700, −840) |
+| 4 / 5 | (−2 350, 1 380) | (2 320, 1 400) |
+| 6 / 7 | (−2 000, −1 460) | (2 200, −1 780) |
+| 8 / 9 | (−980, 1 420) | (1 000, 1 400) |
+| 10 / 11 | (−720, −1 760) | (1 100, −1 780) |
+
+1v1 is the west against the east edge, 2v2 adds the north-west and
+north-east edge camps, 3v3 the south ones, and so on inwards. Four teams of
+three (`--teams 4x3`, player p on team p % 4): south-west (0, 4, 8),
+south-east (1, 5, 9), north-west (2, 6, 10), north-east (3, 7, 11); the
+lobby takes the teams from the starts (two), other splits are set per
+slot. Eleven supply points: the summit (contested), the four ruin tables,
+the mine, the works, the north bridge's west and east head and the south
+bridge's west and east head (175 m from the middle): five for each side
+and one in the middle. Units per player: the limit of prompt 143 (80; the
+base matches' limit already).
+
+**Drive test** (tests `red_canyon_every_ramp_alone`,
+`red_canyon_drive_test`): the path search finds a way for the heaviest
+tank (Jagdtiger) and a towing halftrack (Sd.Kfz. 251) from the nearest
+other camp onto every one of the seventeen tables and back, over both
+ledges and over each ledge alone (the other closed); down every descent
+and back; over every ford (a way of under 140 m). In one match a
+Jagdtiger drives on every table from the foot of its first ledge to its
+top, over the table and down its second ledge; on every pair of descents
+from the plain to the terrace, on to the floor and back up; across every
+ford and back (nothing else moves):
+
+| Way | Jagdtiger |
+|---|---|
+| camp table: up the first ledge / over the top / down the second | 59–61 s / 32–36 + 33–34 s / 45–46 s |
+| ruin table | 63–64 s / 40–42 + 40–41 s / 48 s |
+| summit of the island | 53 s / 29 + 29 s / 40 s |
+| plain → terrace (down) | 62–72 s |
+| along the terrace and down to the floor | 78–88 s |
+| floor → terrace (up) | 83–96 s |
+| terrace → plain (up) | 106–117 s |
+| a ford (90 m across, shallow water) | 38–43 s |
+
+A Sd.Kfz. 251 towing a leFH 18 (test `red_canyon_towing_drive`) takes the
+west edge camp's first ledge in 61 s, crosses the top in 35 s and comes
+down the second ledge in 78 s; down the descents `w_b` 61 s to the terrace
+and 81 s to the floor, back up 83 s and 106 s, the gun always behind it.
+**Nobody goes over an edge**: walls, the sides of the ledges and the table
+edges are steeper than 60 % in every 2 m step, and the movement takes no
+step over the grade limit, up or down, also when units push each other
+(ARCHITECTURE.md, "Movement and separation"); twenty tanks sent to the
+unreachable floor of the north reach gather at the rim and push each other
+for 90 s without one leaving the plain (test
+`red_canyon_nobody_falls_over_an_edge`). `map-check` passes; `map-reach`:
+every start, supply point, ledge top and descent end in the main part
+(89.5 % of the land open to vehicles, 1 % to infantry only: boulder
+fields; the walls and the cliffs closed); the only marker outside is the
+top of the waterfall (presentation, in the reach between the falls and
+the south bridge, which has no descent).
+
+**Bridges and canyon** (test `red_canyon_without_bridges`): with all four
+bridges blown every camp still reaches every camp of the other team, by
+tank and on foot, through the canyon (descents, the floor, the fords). A
+Panzer IV from the north bridge's west head to its east head: 31 s over
+the bridge, 910 s through the canyon (29 times; down 110 m, along the
+floor round the fork, over a ford and up again); from the west edge camp
+(0) to the east edge camp (1): 1 125 s over the bridges, 1 847 s through
+the canyon (1.6 times); from the north-west to the north-east camp (10 →
+11): 485 / 1 177 s (2.4 times). The canyon costs a multiple of the bridge
+where the bridge is the goal; on the long ways across the map the climb
+weighs less (the prompt's three to five times lie between).
+
+**Balance** (test `red_canyon_drive_times_of_both_teams`, a Panzer IV
+from every camp to its own end of the nearest bridge, to the summit of the
+island and to its nearest other supply point; one run per target, all
+twelve at once):
+
+| Camps | nearest bridge | summit | nearest supply point | sum |
+|---|---|---|---|---|
+| west (0, 2, 4, 6, 8, 10) | 456, 508, 417, 417, 161, 201 s | 693, 745, 748, 761, 606, 725 s | 342, 392, 385, 415, 157, 197 s | **8 326 s** |
+| east (1, 3, 5, 7, 9, 11) | 418, 458, 460, 435, 304, 243 s | 664, 706, 708, 830, 626, 756 s | 263, 294, 419, 306, 311, 239 s | **8 440 s** (+1.4 %) |
+
+Within the 15 % of the prompt; nothing was moved for it.
+
+**Sight** (`just map-sight red_canyon <png> --only=view_…,supply_summit`,
+eye 2 m, the game's sight of 250 m plus up to 25 % downhill; markers
+`view_*` of the sketch; a `view_deck_*` marker sees from 2 m over the
+deck, as a unit on it): the south edge of the north-west ruin table sees
+15.6 ha, 8.9 ha of it 20 m or more below (the plain in front of the
+table); a point 74 m back on the same table 10.2 ha and nothing below
+(the edge hides the plain: a reverse slope on the table); the foot of the
+wall 11.3 ha of plain and of the table only its edge (the point set back
+is out of sight); a terrace 6.3 ha (its bench and the descents); the floor
+at the north ford 12.1 ha of floor and walls; the middle of the north
+bridge 21.4 ha, 11.6 ha of it in the gorge below; the rim of the plain
+over the north trunk 12.5 ha, 1.7 ha down in the canyon; the middle of the
+summit 5.3 ha (only its top), its north edge 10.0 ha, 5.2 ha of it 20 m
+or more below (the island's plain and the fork). So the rules carry
+section 5 of the prompt: the edge looks down, a step back hides, the foot
+of a wall is seen only from the edge, the canyon is seen from its rims
+and the bridges, not from the plain behind them. Picture:
+`build/red_canyon/sight/sight_views.png`.
+
+**Ranges** (indirect fire 1/8; distances in m; lh+ = also the 7.5 cm pack
+howitzer (1 099 m), lh = the light field howitzers from the 105 mm M2A1
+(1 409 m), fh = leFH 18 (1 541 m), hum = Hummel (1 666 m), – = no
+divisional gun; test `red_canyon_ranges`):
+
+| from \ to | north br. | west br. | east br. | south br. | ford n | ford e | ford s | mine | works |
+|---|---|---|---|---|---|---|---|---|---|
+| summit (island) | 1 030 lh+ | 883 lh+ | 839 lh+ | 1 664 hum | 716 lh+ | 622 lh+ | 2 101 – | 1 487 fh | 1 609 hum |
+| ruin north-west | 970 lh+ | 1 070 lh+ | 1 966 – | 2 138 – | 897 lh+ | 1 776 – | 2 654 – | 935 lh+ | 2 748 – |
+| ruin south-west | 2 406 – | 896 lh+ | 2 047 – | 1 004 lh+ | 2 168 – | 2 192 – | 1 428 fh | 741 lh+ | 3 075 – |
+| ruin north-east | 1 569 hum | 2 381 – | 1 513 fh | 2 948 – | 1 493 fh | 1 162 lh | 3 258 – | 2 965 – | 1 077 lh+ |
+| ruin south-east | 2 543 – | 1 780 – | 744 lh+ | 1 457 fh | 2 244 – | 1 132 lh | 1 492 fh | 2 520 – | 1 166 lh |
+
+From the summit light howitzers reach the west and the east bridge and
+the fords north of the fork and in the east arm, a Hummel all four
+bridges: whoever holds the island commands the middle. Tables reach
+across the canyon only near it (table to table at least 1 060 m: the
+north-west ruin to the summit 1 158 m, lh). **No camp lies within reach
+of an enemy camp**: the nearest camps of the two teams (10 and 11 in the
+north) are 1 820 m apart, the farthest divisional gun reaches 1 666 m.
+The north-east ruin lies farther from the canyon than the north-west one
+(as in the template); the east has the works closer to its camps instead
+(see the balance above).
+
+The AI tournament (6v6, 3v3, 1v1; most games undecided after 30 minutes,
+1v1 72 % west) is in [AI.md](AI.md) ("Red canyon"), the measurements in
+[PERFORMANCE.md](PERFORMANCE.md) ("Red canyon").
 
 ### Models of prompt 202, group E on the maps
 

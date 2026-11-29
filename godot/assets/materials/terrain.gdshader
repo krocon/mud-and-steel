@@ -106,6 +106,9 @@ uniform float wetness = 0.0;
 uniform float mountain = 0.0;
 // Slope (rise/run) where scree starts and covers the ground.
 uniform vec2 scree_grade = vec2(0.42, 0.62);
+// Colored strata (prompt 146, the red rock look `canyon`): rock bands
+// alternate with this color multiplier, `a` = how much (0: none).
+uniform vec4 strata_tint = vec4(0.0);
 // Height (m) above which snow lies (mountains), and its fade.
 uniform float snow_line = 1000000.0;
 uniform float snow_line_fade = 25.0;
@@ -412,6 +415,12 @@ void fragment() {
 		float band = sin(world_pos.y * 0.9 + macro_near.r * 4.0 + macro_far.g * 9.0);
 		float band2 = sin(world_pos.y * 0.23 + macro_far.b * 6.0);
 		albedo *= mix(1.0, 0.86 + 0.1 * band + 0.12 * band2, w[ROCK] * mountain);
+		if (strata_tint.a > 0.0) {
+			// Thick beds of another color (ochre between red), a few meters
+			// each, wavering a little along the wall.
+			float bed = smoothstep(-0.35, 0.45, sin(world_pos.y * 0.33 + macro_far.g * 4.0 + band2 * 0.8));
+			albedo = mix(albedo, albedo * strata_tint.rgb, bed * strata_tint.a * w[ROCK] * mountain);
+		}
 	}
 
 	// Scree (mountains): grey stones from the pebble texture, larger.

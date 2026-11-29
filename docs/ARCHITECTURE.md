@@ -4862,12 +4862,20 @@ other map draws bit for bit as before):
 | `snow_line_m` | snow above this height (world y) on all but the steepest rock, as the mountain snow of prompt 060 (`terrain.gd` `_apply_relief`) but on maps of any relief; vivid: 95 m (the peaks reach 115–150 m) |
 | `mountain_look` | the mountain look (scree, strata, grass on steeper slopes) at least this strong; vivid: 1 |
 | `roof_tint` | global shader parameter `env_roof_tint` (`project.godot`): tiled roofs (clay, cement, slate and the coverings of prompt 186; not thatch or boards) keep their light and dark but take this hue; vivid: red, 75 % |
+| `strata_tint` | prompt 146: on rock walls of the mountain look, beds a few meters thick (a sine of the height, wavering with the macro noise) take this color multiplier, `a` = how much: the alternating red and ochre strata of the `canyon` look (1.12/1.32/1.25, 60 %); 0 in every other look |
 
 Unit palettes and camouflage are unchanged; only the screen grading
 (saturation, contrast) reaches the units too. Pictures:
 `just archipelago-shots <prefix>` (top, oblique, village, bridge,
 waterfall, peak, each plain and vivid; `compare_*.png` beside the
 templates when `docs/.vorlagen/inseln/` is there).
+
+`desert_canyon` (prompt 146, the red rock of `red_canyon`): the desert
+with the mountain look at full strength (strata, scree), the rock layer
+tinted red (1.32/0.58/0.36) with ochre beds (`strata_tint`), ground,
+sand and earth reddish, grass variation low, sun 40° from the south-east,
+reddish haze, turquoise water (shallow 0.05/0.42/0.40, deep
+0.015/0.2/0.24) with a pale green shore band.
 
 `forest_mud` (prompt 124, the trench war of `trench_line`): muted,
 earthy and wet. Sun 31°, energy 2.1, slightly cool; a grey sky

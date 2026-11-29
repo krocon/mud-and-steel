@@ -710,6 +710,19 @@ biome variants cost nothing.
   (`church` with the new `crown`: four flying ribs from corner pinnacles to
   a lantern with a short spire), `env_station` and `env_mine_hall`
   (`house`).
+- **Water tower** (prompt 146, `kit/landmarks.py`, `water_tower`): the
+  works' water tower of `red_canyon` (`env_water_tower`): a cylindrical
+  steel tank (7 m across, 5.5 m high) with a conical roof and a gallery
+  on four braced lattice legs 6 m apart, a riser pipe and a ladder, 20 m
+  to the top; the variant `Tank` (`ground` parameter) is a ground storage
+  tank of riveted steel (9.4 m across, 8 m high, a flat cone roof, a
+  ladder). Built in meters (`fit = false`, the tank's `dims_m` for the
+  check); damage cut the cheap way as the headframe: `Damaged` a holed
+  tank top or dented shell, `Ruin` the legs buckled and the tank lying at
+  the foot, or the shell torn open; 1 284 triangles for all six variants.
+  Rules: vehicles stop at the legs, infantry walks under the tank; the
+  `Tank` variants stop everybody; weak like a small house
+  (`data/destruction.toml`, 1 500 points).
 - **Apartment blocks** (prompt 078): generator `apartment_block`
   (`kit/blocks.py`), see "Apartment blocks" below.
 - **City houses** (prompt 134): generator `city_house` (`kit/city.py`),

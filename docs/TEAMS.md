@@ -153,7 +153,10 @@ the vision masks); prompt 143 raised the lobbies and the presentation.
 
 Twelve players on maps with fewer starts: the lobby offers as many slots
 as the map has starts, as before. The 6 km test map `test_huge` has twelve
-starts in two teams.
+starts in two teams; `red_canyon` is made for twelve players
+(prompt 146: even players west, odd east, smaller matches on the camps
+facing each other; four teams of three by `p % 4` are south-west,
+south-east, north-west and north-east; docs/MAPS.md).
 
 **Colours [provisional].** By player id: player 1 red, 2 blue, 3 yellow,
 4 orange, 5 purple, 6 cyan, 7 magenta, 8 lime, 9 pink, 10 turquoise, 11

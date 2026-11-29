@@ -490,14 +490,16 @@ fn different_seed_gives_different_hash() {
 /// `data/destruction.toml` extend the hashed rules (demo
 /// uses none of them: every unit ends on the same position with the same hit
 /// points, only the hash differs; before `0x3707_1995_3cc4_df91`).
-/// Prompt 144: the buildings of a southern city (stadium stands and gate on
-/// its pylons, tenements of the family "south", palazzina, palazzo, the
-/// concrete hall, kiosk, fountain, line markings) in `data/objects.toml`,
-/// `data/vision.toml`, `data/infantry.toml`, `data/fire.toml` and
-/// `data/destruction.toml` extend the hashed rules (demo uses none of them:
-/// every unit ends on the same position with the same target, only the hash
-/// differs; before `0x0d0e_b707_39d9_ba26`).
-const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0xbe60_0522_fe6e_4bc3;
+/// Prompts 144 and 146 (merged after running in parallel): the buildings of
+/// a southern city (stadium stands and gate, tenements of the family "south",
+/// palazzina, palazzo, concrete hall, kiosk, fountain, line markings) and the
+/// works' water tower and storage tank (`env_water_tower`) extend the hashed
+/// rules in `data/objects.toml`, `data/vision.toml`, `data/infantry.toml`,
+/// `data/fire.toml` and `data/destruction.toml` (demo uses none of them: every
+/// unit ends on the same position with the same target, only the hash
+/// differs; 144 alone `0xbe60_0522_fe6e_4bc3`, 146 alone
+/// `0x667d_6c3b_f8d5_c944`, before both `0x0d0e_b707_39d9_ba26`).
+const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0x1d46_259c_68c4_d875;
 
 #[test]
 fn golden_hash() {

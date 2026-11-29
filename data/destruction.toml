@@ -666,6 +666,18 @@ ruin_height_pct = 45
 damaged_variant = "Damaged"
 ruin_variant = "Ruin"
 
+# Prompt 146: a works' water tower or storage tank of steel plate: weak
+# like a small house (shells hole the tank, the legs buckle). [provisional]
+[[class]]
+ids = ["env_water_tower"]
+hp = 1500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
 [[class]]
 ids = ["env_town_hall_med"]
 hp = 6500

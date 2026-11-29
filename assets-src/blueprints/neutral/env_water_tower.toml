@@ -1,0 +1,63 @@
+# Water tower of a works (prompt 146): a cylindrical steel tank with a
+# conical roof on four braced lattice legs, a ladder and a gallery
+# (`Intact`), and a ground storage tank of riveted steel (`Tank`), each
+# also damaged and as a ruin. Generator: water_tower
+# (tools/blender/kit/landmarks.py).
+unit = "env_water_tower"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "water_tower"
+role = "intact"
+fit = false
+seed = 146
+
+[[variant]]
+name = "Damaged"
+part = "water_tower"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 146
+
+[[variant]]
+name = "Ruin"
+part = "water_tower"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 146
+
+[[variant]]
+name = "Tank"
+part = "water_tower"
+role = "intact"
+fit = false
+dims_m = [10.1, 10.1, 8.9]
+ground = true
+seed = 147
+
+[[variant]]
+name = "TankDamaged"
+part = "water_tower"
+role = "damaged"
+damage_of = "Tank"
+fit = false
+dims_m = [10.1, 10.1, 8.9]
+ground = true
+damage = 1
+seed = 147
+
+[[variant]]
+name = "TankRuin"
+part = "water_tower"
+role = "ruin"
+damage_of = "Tank"
+fit = false
+dims_m = [10.1, 10.1, 8.9]
+ground = true
+damage = 2
+seed = 147

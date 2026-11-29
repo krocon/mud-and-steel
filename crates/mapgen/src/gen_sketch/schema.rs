@@ -152,6 +152,12 @@ pub(super) struct Sketch {
     /// Prompt 126: table mountains with steps, hollows and ramps.
     #[serde(default)]
     pub(super) mesa: Vec<MesaDef>,
+    /// Prompt 146: canyons cut into a plain (branches with terraces).
+    #[serde(default)]
+    pub(super) canyon: Vec<super::canyon::CanyonDef>,
+    /// Prompt 146: ramps from a canyon's floor or terraces to a higher level.
+    #[serde(default)]
+    pub(super) canyon_ramp: Vec<super::canyon::CanyonRampDef>,
     /// Prompt 243: modular rock cliff walls (`env_rock_cliff`) along polylines.
     #[serde(default)]
     pub(super) cliff: Vec<CliffDef>,
