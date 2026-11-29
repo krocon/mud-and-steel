@@ -1106,6 +1106,150 @@ fn iron_tower_ways_after_the_tower_falls() {
     }
 }
 
+/// Prompt 138: the image name of a marker of `clock_tower`.
+fn clock_tower_image(n: &str) -> String {
+    if let Some(north) = n.strip_suffix("_image") {
+        return north.to_string();
+    }
+    if n == "blocks" {
+        return "blocks_image".into();
+    }
+    let pairs = [
+        ("supply_council", "supply_station"),
+        ("supply_palace", "supply_park_east"),
+        ("supply_round_n", "supply_round_s"),
+        ("supply_plant", "supply_church"),
+        ("supply_corner_ne", "supply_corner_sw"),
+        ("view_strip_n", "view_strip_s"),
+        ("view_street_nw", "view_street_se"),
+    ];
+    for (a, b) in pairs {
+        if n == a {
+            return b.into();
+        }
+        if n == b {
+            return a.into();
+        }
+    }
+    n.to_string()
+}
+
+/// Prompt 138: `clock_tower` is point-symmetric about (1, 1): river,
+/// quays, bridges, streets, parks, blocks, starts and markers; the
+/// landmark areas (council hall and station, palace and the pavilion
+/// opposite, power station and church: `[[unmirrored]]`) are the named
+/// exception.
+#[test]
+fn clock_tower_is_point_symmetric() {
+    check_symmetry("clock_tower", Sym::Point, &clock_tower_image);
+}
+
+/// Prompt 138: on `clock_tower` each side reaches the strip of its own
+/// land beyond the river (the north strip from the west, the south strip
+/// from the east) without a bridge, tanks and infantry; with every bridge
+/// down nobody crosses to the other land.
+#[test]
+fn clock_tower_strips_without_bridges() {
+    let map = load_map("clock_tower");
+    let mut down = map.clone();
+    for i in 0..map.bridges().len() {
+        down.set_bridge_intact(i, false);
+    }
+    let grid = tank_and_squad(&down);
+    let starts = map.starts();
+    for s in starts {
+        let west = s.team == Some(0);
+        let strip = if west {
+            "supply_corner_ne"
+        } else {
+            "supply_corner_sw"
+        };
+        for profile in 0..2 {
+            assert!(
+                reaches(&grid, s.position, marker_of(&map, strip), profile),
+                "start {} -> {strip} without bridges (profile {profile})",
+                s.player
+            );
+        }
+        for e in starts.iter().filter(|e| e.team != s.team) {
+            assert!(
+                !reaches(&grid, s.position, e.position, 1),
+                "start {} -> start {} without bridges",
+                s.player,
+                e.player
+            );
+        }
+    }
+}
+
+/// Prompt 138: wherever the clock tower or the power station chimney of
+/// `clock_tower` falls (its ruin laid in each of eight directions, the
+/// band of debris closed to vehicles), every start still reaches every
+/// supply point, tanks and infantry.
+#[test]
+fn clock_tower_ways_after_the_towers_fall() {
+    use sim::{Catalog, Scale, Sim, SimConfig, TerrainRules, VisionRules};
+    use std::sync::Arc;
+    let dir = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/maps"))
+        .join("clock_tower");
+    let read = |f: &str| std::fs::read(dir.join(f)).unwrap();
+    let csv = String::from_utf8(read("objects.csv")).unwrap();
+    let catalog = Catalog::builtin().unwrap();
+    let scale = Scale::builtin().unwrap();
+    let names = ["de_pz4_h", "de_inf_rifle_squad"];
+    let towers = [
+        ("env_clock_tower", "-318000,34000"),
+        ("env_chimney_tall", "1041000,-634000"),
+    ];
+    for (kind, at) in towers {
+        let row = csv
+            .lines()
+            .find(|l| l.starts_with(&format!("{kind},Intact,{at},")))
+            .unwrap_or_else(|| panic!("{kind} at {at}"))
+            .to_string();
+        for heading in (0..360).step_by(45) {
+            let toml = String::from_utf8(read("map.toml")).unwrap();
+            let mut map = Map::load(&toml, &read("height.png"), &read("terrain.png")).unwrap();
+            map.add_objects(&csv.replace(&row, &format!("{kind},Ruin,{at},{heading}")))
+                .unwrap();
+            let map = Arc::new(map);
+            let config = SimConfig {
+                tick_hz: 20,
+                unit_types: sim::unit_types_from_catalog(&catalog, &scale, &names).unwrap(),
+                spawns: Vec::new(),
+                map: map.reference(),
+                terrain: TerrainRules::builtin().unwrap(),
+                combat: sim::CombatRules::builtin().unwrap(),
+                vision: VisionRules::builtin().unwrap(),
+                infantry: sim::InfantryRules::builtin().unwrap(),
+                teams: sim::Teams::default(),
+                weather: sim::WeatherSetup::default(),
+                mission: None,
+                variant: None,
+            };
+            let sim = Sim::new(&config, Arc::clone(&map), 1).unwrap();
+            assert_eq!(sim.debris_bands()[0].heading_deg, heading);
+            let grid = sim.path_grid();
+            for s in map.starts() {
+                for m in map
+                    .markers()
+                    .iter()
+                    .filter(|m| m.name.starts_with("supply_"))
+                {
+                    for profile in 0..2 {
+                        assert!(
+                            reaches(grid, s.position, m.position, profile),
+                            "{kind} fallen to {heading}°: start {} -> {} (profile {profile})",
+                            s.player,
+                            m.name
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// How a map is symmetric: mirrored about y = 1 m, turned by 180°
 /// about (1, 1), or (prompt 130) mirrored about x = 1 m.
 #[derive(Clone, Copy, PartialEq, Eq)]

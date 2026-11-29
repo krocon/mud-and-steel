@@ -1132,6 +1132,75 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(1085, 1), "dist": 380.0, "yaw": 0.0}],
 	},
+	# Prompt 138: the clock tower map beside the template (`just clock-tower-shots`):
+	# from above, oblique, the middle bridge, council hall and clock tower, big
+	# wheel, station, palace, power station, church, a round park, the north
+	# strip, a side street and blocks in ruins.
+	"survey_clock_tower_top": {
+		"map": "clock_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "overcast",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1, 1), "dist": 4800.0, "yaw": 0.0, "pitch": 89.0, "haze": 9000.0}],
+	},
+	"survey_clock_tower_oblique": {
+		"map": "clock_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "overcast",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 250), "dist": 3600.0, "yaw": 0.0, "pitch": 40.0, "haze": 8000.0}],
+	},
+	"survey_clock_tower_middle": {
+		"map": "clock_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "overcast", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1, 1), "dist": 450.0, "yaw": 0.0}],
+	},
+	"survey_clock_tower_clock": {
+		"map": "clock_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "overcast", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-330, 110), "dist": 380.0, "yaw": 0.0}],
+	},
+	"survey_clock_tower_wheel": {
+		"map": "clock_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "overcast", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(260, -230), "dist": 420.0, "yaw": 0.0}],
+	},
+	"survey_clock_tower_station": {
+		"map": "clock_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "overcast", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(520, -270), "dist": 420.0, "yaw": 0.0}],
+	},
+	"survey_clock_tower_palace": {
+		"map": "clock_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "overcast", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1100, -260), "dist": 420.0, "yaw": 0.0}],
+	},
+	"survey_clock_tower_power": {
+		"map": "clock_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "overcast", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1080, -640), "dist": 420.0, "yaw": 0.0}],
+	},
+	"survey_clock_tower_church": {
+		"map": "clock_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "overcast", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1080, 640), "dist": 380.0, "yaw": 0.0}],
+	},
+	"survey_clock_tower_round": {
+		"map": "clock_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "overcast", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-430, -850), "dist": 520.0, "yaw": 0.0}],
+	},
+	"survey_clock_tower_strip": {
+		"map": "clock_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "overcast", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(700, -950), "dist": 450.0, "yaw": 0.0}],
+	},
+	"survey_clock_tower_street": {
+		"map": "clock_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "overcast", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1590, -400), "dist": 220.0, "yaw": 0.0}],
+	},
+	"survey_clock_tower_ruins": {
+		"map": "clock_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "overcast", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-140, -560), "dist": 300.0, "yaw": 0.0}],
+	},
 	# Prompt 137: the landmarks viewing map beside the template
 	# (`just city-landmarks-shots`).
 	"survey_city_landmarks_top": {

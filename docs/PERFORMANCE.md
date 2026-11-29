@@ -1066,6 +1066,33 @@ As on the other sketch maps the shadows of the dense conifer stands keep
 the wood views under 60 FPS on "high" [open, as `archipelago`]; medium
 stays above 60 everywhere.
 
+## Clock tower (prompt 138)
+
+`clock_tower` (3.6 km × 2.4 km city sketch map, 1 801 × 1 201 samples,
+relief 13 m; 15 120 objects: about 175 brick blocks with 3 810 straight,
+corner, gate and wedge houses and 376 curved pieces, 369 back houses and
+280 sheds, 9 940 trees (parks, avenues, quays, start parks), the
+landmarks of prompt 137, 45 pieces of long stone bridges, 40 pier pieces)
+measured on 29.11.2026, Apple M1 Max, no other game window open.
+
+| What | Command | clock_tower | Budget |
+|---|---|---|---|
+| Loading and files | `just map-check clock_tower` | 2.13 MB files, checked in 1.8 s | – |
+| Grid | `Sim::new` (path-bench "built in") | 0.18 s | – |
+| Path search | `cli path-bench --map data/maps/clock_tower --range-m 1400` (200 single orders) | 398 requests (278 found, 29 failed, 91 dropped: targets in houses, courts and the river), 11 300 nodes per request, planning ticks mean 4.2 ms (p99 5.3, max 11.4), all ticks mean 0.24 ms (p99 4.1) | 32 768 nodes per tick |
+| Path search, shelled | the same on a copy with the knee quarter's 373 houses in ruins, the clock tower fallen north and the chimney fallen west (debris bands) | 10 400 nodes per request, planning ticks mean 4.1 ms (p99 5.3, max 11.7) | 32 768 nodes per tick |
+| Frame rate, high | `just objects-bench clock_tower --markers=supply_bridge,clock_tower,big_wheel,station,supply_palace,supply_round_n,blocks,view_street_nw,chimney` (1280 × 720) | near 91.2, middle 78.7, overview 86.1 (4 637 draw calls), bare 104.9, middle bridge 92.0, clock tower 91.7, big wheel 81.0, station 92.5, palace park 79.4, round park 90.5, knee quarter 101.1, side street 97.2, chimney 110.5 FPS | 60 FPS |
+| Frame rate over the blocks | `just objects-bench clock_tower --blocks-bench --quality=…` at 35 / 110 / 350 m | high 96.3 / 98.7 / 92.7 FPS, medium 119.9 / 119.9 / 119.3 (vsync) | 60 FPS |
+| Generating | `just gen-sketch clock_tower` | about 9 s (release) | – |
+
+More blocks than the prompt's 110–130 (about 175, 100–190 m): the frame
+rate stays in the range of `iron_tower`, so the map was neither shrunk nor
+thinned. `just stuck-audit --map=clock_tower --no-ai`: 110 group orders,
+352 units, 351 arrived; one Tiger of the heavy group (start 3 → start 0)
+gave up at the south end of the bridge x = 449, where its group meets the
+traffic of the other direction on the one-lane deck (reachable; its
+twin crossed) [open: one-lane bridges and head-on traffic].
+
 ## Iron tower (prompt 136)
 
 `iron_tower` (3.6 km × 2.4 km city sketch map, 1 801 × 1 201 samples,

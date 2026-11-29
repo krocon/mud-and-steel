@@ -1262,6 +1262,150 @@ mod tests {
         }
     }
 
+    /// Prompt 138: `clock_tower`. Every bridge is seen from at least one
+    /// block house on each side of its axis at each end (a man at the end
+    /// of the deck); from the start parks the farthest divisional guns reach
+    /// the own land's nearest bridgehead, and no gun of a start reaches a
+    /// start of the other side; from the north strip light field
+    /// howitzers reach the other side's power station and station (and
+    /// from the south strip the church and the council hall).
+    #[test]
+    fn clock_tower_bridges_and_ranges() {
+        let map = load("clock_tower");
+        let rules = sim::VisionRules::builtin().unwrap();
+        let mut grid = sim::vision::VisionGrid::new(&map, &rules, &[]);
+        let kinds = map.object_kinds();
+        let houses: Vec<sim::Vec2> = map
+            .objects()
+            .iter()
+            .filter(|o| kinds[usize::from(o.kind)].id.starts_with("env_block_brick"))
+            .map(|o| o.position)
+            .collect();
+        let fx = |v: sim::Fixed| v.to_num::<f64>();
+        let d = |a: (f64, f64), b: (f64, f64)| ((a.0 - b.0).powi(2) + (a.1 - b.1).powi(2)).sqrt();
+        // The chains of the five bridges: (north-south?, line, from, to).
+        let mut chains: Vec<(bool, f64, f64, f64)> = Vec::new();
+        for b in map.bridges() {
+            let ns = b.forward.y.abs() > b.forward.x.abs();
+            let (line, along) = if ns {
+                (fx(b.center.x), fx(b.center.y))
+            } else {
+                (fx(b.center.y), fx(b.center.x))
+            };
+            match chains
+                .iter_mut()
+                .find(|c| c.0 == ns && (c.1 - line).abs() < 2.5 && (c.2 - along).abs() < 400.0)
+            {
+                Some(c) => {
+                    c.2 = c.2.min(along);
+                    c.3 = c.3.max(along);
+                }
+                None => chains.push((ns, line, along, along)),
+            }
+        }
+        assert_eq!(chains.len(), 5, "{chains:?}");
+        let pos = |ns: bool, line: f64, along: f64| if ns { (line, along) } else { (along, line) };
+        let mut heads = Vec::new();
+        for &(ns, line, lo, hi) in &chains {
+            for at in [lo - 14.0, hi + 14.0] {
+                let p = pos(ns, line, at);
+                heads.push(p);
+                let v = sim::Vec2::new(sim::Fixed::from_num(p.0), sim::Fixed::from_num(p.1));
+                let mut seen = grid.sight_from(&rules, v, super::EYE_MM, None);
+                seen.sort_unstable();
+                let sees = |h: &sim::Vec2| {
+                    [(0, 0), (8, 0), (-8, 0), (0, 8), (0, -8)]
+                        .iter()
+                        .chain(&[(16, 0), (-16, 0), (0, 16), (0, -16)])
+                        .any(|&(dx, dy)| {
+                            let q = *h + sim::Vec2::from_meters(dx, dy);
+                            seen.binary_search(&grid.index_of(q)).is_ok()
+                        })
+                };
+                let side = |h: &sim::Vec2| if ns { fx(h.x) - line } else { fx(h.y) - line };
+                let a = houses.iter().filter(|h| side(h) < 0.0 && sees(h)).count();
+                let b = houses.iter().filter(|h| side(h) > 0.0 && sees(h)).count();
+                println!("bridge end {p:?}: {a} / {b} houses in sight on both sides");
+                assert!(a >= 1 && b >= 1, "bridge end {p:?}: {a} / {b}");
+            }
+        }
+        let (weapons, _) = divisional_indirect_weapons();
+        let farthest = weapons.last().unwrap().1;
+        let light = weapons
+            .iter()
+            .filter(|w| w.2 == "gun_howitzer")
+            .map(|w| w.1)
+            .fold(f64::MAX, f64::min);
+        let marker = |n: &str| {
+            let m = map.markers().iter().find(|m| m.name == n).unwrap().position;
+            (fx(m.x), fx(m.y))
+        };
+        let starts = map.starts();
+        for s in starts {
+            let p = (fx(s.position.x), fx(s.position.y));
+            let west = s.team == Some(0);
+            // the bank of the own land: west of the middle reach, north of
+            // the north-east reach and north of the south-west reach for
+            // team 0
+            let own_heads: Vec<(f64, f64)> = heads
+                .iter()
+                .copied()
+                .filter(|h| {
+                    if h.0.abs() < 200.0 {
+                        (h.0 < 0.0) == west
+                    } else if h.0 > 0.0 {
+                        (h.1 < -800.0) == west
+                    } else {
+                        (h.1 < 800.0) == west
+                    }
+                })
+                .collect();
+            let mut own: Vec<f64> = own_heads.iter().map(|h| d(p, *h)).collect();
+            own.sort_by(f64::total_cmp);
+            // the park's inner corner (corner parks) or the start (edge parks)
+            let corner = if p.1.abs() > 700.0 {
+                (p.0.signum() * 1350.0 + 1.0, p.1.signum() * 750.0 + 1.0)
+            } else {
+                p
+            };
+            let from_corner = own_heads
+                .iter()
+                .map(|h| d(corner, *h))
+                .fold(f64::MAX, f64::min);
+            println!(
+                "start {} {p:?}: own bridgeheads at {own:?} m, nearest {from_corner:.0} m from {corner:?}",
+                s.player
+            );
+            assert!(
+                from_corner <= farthest,
+                "start {}: {from_corner} > {farthest}",
+                s.player
+            );
+            for e in starts.iter().filter(|e| e.team != s.team) {
+                let q = (fx(e.position.x), fx(e.position.y));
+                assert!(
+                    d(p, q) > farthest,
+                    "start {} -> start {}",
+                    s.player,
+                    e.player
+                );
+            }
+        }
+        for (from, to) in [
+            ("view_strip_n", "chimney"),
+            ("view_strip_n", "station"),
+            ("view_strip_s", "church"),
+            ("view_strip_s", "clock_tower"),
+        ] {
+            let r = d(marker(from), marker(to));
+            println!("{from} -> {to}: {r:.0} m");
+            assert!(r <= light, "{from} -> {to}: {r:.0} m > {light}");
+        }
+        for w in &weapons {
+            println!("{} {:.0} m ({})", w.0, w.1, w.2);
+        }
+    }
+
     /// Prompt 133: `desert_plateau`. From the middle plateau the 105 mm M2A1
     /// reaches both middle bridges and both derricks; no plateau of one
     /// side reaches a start of the other with any gun.

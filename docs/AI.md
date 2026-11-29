@@ -1191,6 +1191,38 @@ spread over the basins. [open: using heights for guns and observers,
 attacking up a ramp; a prompt of its own (not part of prompt 126)]
 
 
+### The clock tower (prompt 138)
+
+`clock_tower` (3.6 km × 2.4 km city map, point-symmetric but for the
+landmarks: council hall, palace and church in the west against station,
+big wheel and power station in the east; a river in a Z with five bridges
+and a strip of each land beyond the other's flank; team 0 west, team 1
+east; 1v1 player 0 north-west corner against player 1 south-east corner)
+needed no AI change; measured on 29.11.2026, battle mode, `--max-ticks
+36000` (30 min), `--jobs 4`, `--verbose`, sides alternating every game
+(so every pairing is also played with swapped sides). Equal AIs and equal
+factions, wins west / east / timeouts:
+
+| Pairing | de | su | us | uk | west share of decided games |
+|---|---|---|---|---|---|
+| 1v1 normal vs normal, 20 games each (seed 101) | 2 / 5 / 13 | 8 / 10 / 2 | 7 / 6 / 7 | 10 / 2 / 8 | 54 % (50 decided) |
+| 1v1 hard vs hard, 10 games each (seed 301) | 3 / 1 / 6 | 3 / 3 / 4 | 0 / 2 / 8 | 0 / 5 / 5 | 35 % (17 decided) |
+| 2v2 normal vs normal, 10 games each (seed 201) | 3 / 3 / 4 | 3 / 4 / 3 | 4 / 6 / 0 | 4 / 3 / 3 | 47 % (30 decided) |
+
+1v1 normal and 2v2 lie within the prompt's 60 % for one side: neither the
+west's landmarks (palace, council hall, church) nor the east's (station,
+power station) decide the games. Hard against hard leans east (11 of 17
+decided games), like the 1v1 east bias of `iron_tower`, which was larger
+still on a fully symmetric variant of that map (prompt 136): it does not
+come from the landmarks. Many 1v1 games end in a timeout: the starts lie
+3.2 km apart diagonally behind the river (on `iron_tower` the armies were
+traced passing each other on different bridges; here not traced). The
+AI gets over the bridges and through the ring and grid streets (2v2 games
+are decided in 10–19 minutes); it has no notion of the strips and does
+not take houses or landmarks. [open: the AI neither uses the strips as a
+flank nor secures them; 1v1 hard east bias (also on `iron_tower`, outside
+the map); no AI changes in prompt 138]
+
 ### The iron tower (prompt 136)
 
 `iron_tower` (3.6 km × 2.4 km city map, point-symmetric but for the

@@ -1,0 +1,53 @@
+# The clock tower of the city map `clock_tower` under fire (prompt 138, the
+# destruction probe): player 0 has a battery of four 15.2 cm gun-howitzers
+# (ML-20) on the boulevard of the south strip, 1 km south of the tower;
+# player 1 a rifle squad and a T-34 on the axis boulevard north of the tower
+# (where it falls when shelled from the battery: the flight direction
+# rounded to eight directions). The first group of each player is an
+# unarmed truck on its start, so every other group stands where it is
+# written (the groups move by the offset between the start and the first
+# group). Used by `just tower-fight build/clock_tower/tower-fight
+# --scenario=clock_tower_fight.toml --tower-id=env_clock_tower`
+# (scenes/tools/tower_shots.gd). Integers only.
+
+map = "clock_tower"
+
+[[group]]
+owner = 0
+unit = "su_zis5"
+count = 1
+columns = 1
+spacing_m = 16
+center_m = [-1550, -950]
+
+[[group]]
+owner = 0
+unit = "su_ml20"
+count = 4
+columns = 4
+spacing_m = 14
+center_m = [-318, 1052]
+
+[[group]]
+owner = 1
+unit = "su_zis5"
+count = 1
+columns = 1
+spacing_m = 16
+center_m = [1552, 952]
+
+[[group]]
+owner = 1
+unit = "su_inf_rifle_squad"
+count = 1
+columns = 1
+spacing_m = 16
+center_m = [-300, -2]
+
+[[group]]
+owner = 1
+unit = "su_t34_76_1943"
+count = 1
+columns = 1
+spacing_m = 16
+center_m = [-330, 4]

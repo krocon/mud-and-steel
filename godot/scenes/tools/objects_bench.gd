@@ -592,6 +592,11 @@ const BLOCK_IDS: Array[String] = ["env_block_desert", "env_block_desert_long", "
 const CITY_IDS: Array[String] = ["env_block_city", "env_block_city_b", "env_block_city_c", "env_block_city_corner",
 	"env_block_city_wedge", "env_block_city_gate", "env_palace_wing", "env_palace_pavilion", "env_quad_wing",
 	"env_quad_corner"]
+## Prompt 138: the brick houses (map `clock_tower`); used when the map has
+## them and no limestone houses.
+const BRICK_IDS: Array[String] = ["env_block_brick", "env_block_brick_b", "env_block_brick_c",
+	"env_block_brick_corner", "env_block_brick_wedge", "env_block_brick_gate", "env_block_brick_curve",
+	"env_block_brick_curve_in"]
 const BLOCK_DISTANCES: Array[float] = [15.0, 35.0, 110.0, 350.0]
 const BLOCK_CONDITIONS: Array = [
 	["desert", "day"], ["desert", "evening"], ["desert", "night"], ["forest", "day"], ["winter", "day"],
@@ -617,9 +622,13 @@ func _find_block_points() -> void:
 	var blocks: Array[Vector3] = []
 	var fronts: Array[Vector3] = []
 	for group: Dictionary in host.object_groups(128.0):
-		if kinds[group.kind].get_slice(":", 0) == "env_block_city":
+		var kind_id: String = kinds[group.kind].get_slice(":", 0)
+		if kind_id == "env_block_city":
 			_block_ids = CITY_IDS
 			_block_main = "env_block_city"
+		elif kind_id == "env_block_brick" and _block_ids != CITY_IDS:
+			_block_ids = BRICK_IDS
+			_block_main = "env_block_brick"
 	for group: Dictionary in host.object_groups(128.0):
 		var id: String = kinds[group.kind].get_slice(":", 0)
 		if not id in _block_ids:
@@ -673,7 +682,7 @@ func _block_shots() -> void:
 	# The street in front of the long block (its entrance side; city houses:
 	# their +X front).
 	var street := Vector3(block.x, 0.0, block.z + signf(block.z - quarter.z) * 10.0)
-	if _block_ids == CITY_IDS:
+	if _block_ids == CITY_IDS or _block_ids == BRICK_IDS:
 		street = block + _points["front"] * 14.0
 	street.y = main.sim_host.height_at(street.x, street.z)
 	for d in BLOCK_DISTANCES:
@@ -700,7 +709,7 @@ func _block_shots() -> void:
 		mesh.set_meta(&"char", 0.6)
 	views.append({"name": "burnt", "at": burning.position, "distance": 60.0, "yaw": 0.6})
 	var i := 0
-	for condition: Array in (CITY_CONDITIONS if _block_ids == CITY_IDS else BLOCK_CONDITIONS):
+	for condition: Array in (CITY_CONDITIONS if _block_ids != BLOCK_IDS else BLOCK_CONDITIONS):
 		if not biomes.is_empty() and not condition[0] in biomes:
 			continue
 		if not daytimes.is_empty() and not condition[1] in daytimes:
@@ -757,7 +766,7 @@ func _block_fight() -> void:
 	var away := signf(block.z - _points["quarter"].z)
 	var yaw := 0.4 if away > 0 else PI + 0.4
 	host.garrison_units(PackedInt64Array(squads), building)
-	if _block_ids == CITY_IDS:
+	if _block_ids == CITY_IDS or _block_ids == BRICK_IDS:
 		# Prompt 134: the tanks stand in the street in front of the house
 		# (its +X front), the others drive along the street past it.
 		var front: Vector3 = _points["front"]

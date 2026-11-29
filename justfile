@@ -687,6 +687,26 @@ iron-tower-shots prefix="after": build
         echo "comparison pictures: $dir/compare_*.png (template turned, game)"
     fi
 
+# The clock tower map (prompt 138; needs a window): top, oblique, middle bridge, council hall and clock tower, big wheel, station, palace, power station, church, a round park, the north strip, a side street and blocks in ruins as stills into build/clock_tower/<prefix>/, then top and oblique beside the template if docs/.vorlagen/uhrturm/ is there (compare_*.png)
+[group('godot')]
+clock-tower-shots prefix="after": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shots=""
+    for view in top oblique middle clock wheel station palace power church round strip street ruins; do shots="$shots,survey_clock_tower_${view}"; done
+    bash tools/trailer-shots.sh --stills --only="${shots#,}"
+    dir=build/clock_tower/{{ prefix }}
+    mkdir -p "$dir" && mv build/trailer/stills/survey_clock_tower_*.png "$dir"/
+    ref=docs/.vorlagen/uhrturm/uhrturm.webp
+    if [ -f "$ref" ] && command -v magick >/dev/null; then
+        for view in top oblique; do
+            pic=$(ls "$dir"/survey_clock_tower_${view}_0*.png 2>/dev/null | head -1 || true)
+            [ -n "$pic" ] || continue
+            magick \( "$ref" -resize x720 \) \( "$pic" -resize x720 \) +append "$dir/compare_$view.png"
+        done
+        echo "comparison pictures: $dir/compare_*.png (template, game)"
+    fi
+
 # The desert plateau map (prompt 133; needs a window): top, oblique, middle plateau, a ramp, a wadi ford, a bridge, an oasis, a fort and a derrick as stills into build/desert_plateau/<prefix>/, then top and oblique beside the template if docs/.vorlagen/wuestenplateau/ is there (compare_*.png)
 [group('godot')]
 desert-plateau-shots prefix="after": build

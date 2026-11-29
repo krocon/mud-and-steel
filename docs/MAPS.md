@@ -2347,6 +2347,7 @@ sketch map twice and compares the files.
 | `river_city` | a city of about 3000 buildings: street quarters in turned grids (traced as clipped grid lines), avenues radiating from a central place with church and town hall, a river in a great loop around the centre with eight bridges (six stone), a park with ponds and a rondel in the north-east, a canal and a park in the south, a railway with a station yard across the south, a quarry with halls in the west, fields at the edges; lighter than the picture | 3.6 × 2.4 km | forest, clear | team 0 west (players 0, 2), team 1 east (1, 3) | central place, station, park rondel, loop village, quarry, north quarter, south-east quarter, south park |
 | `iron_tower` ("Eisenturm", prompt 136) | a dense city of perimeter blocks after a template picture, turned by 45° (below): a broad river from north to south with quay walls, quay roads and tree rows, two wooded islands reached over footbridges for infantry only, five long stone bridges; on the axis y = 1 a palace with curved wings over a garden with lawn and two pools (west), the middle bridge, the iron tower on a paved square in a park with lawns, ponds and a quadrangle (east); boulevard rings round garden and park with four star squares, cross boulevards, street grids turned against each other, 160 blocks, 14 of them in ruins, four start parks in the corners. Point-symmetric except the two landmark areas (`[[unmirrored]]`) | 3.6 × 2.4 km | forest, clear | team 0 west (players 0 north-west, 2 south-west), team 1 east (1 south-east, 3 north-east); 1v1 player 0 against 1 | the middle bridge, the two islands, the garden, the tower square, the two bridge squares, the four star squares |
 | `tower_test` (prompt 135) | a viewing map of the iron tower (`env_tower_iron`) in the middle of a park: two roads cross under it between its feet on a paved square, diagonal tracks, loose clumps of trees on the lawns, city houses of prompt 134 along a street in the north, a church and town houses in the east, an apartment block and a farmhouse in the south as a measure of size. Used by `just tower-shots`, `just tower-bench` and `just tower-fight` (scenario `tower_fight`: a battery shells the tower from the south-east until it falls north-west); tests do not depend on it | 0.6 × 0.6 km | forest, clear | player 0 south-east, player 1 north-west | none (marker `tower`) |
+| `clock_tower` ("Uhrturm", prompt 138) | a brick city after a template picture (below): a river in a Z through the map (from the west along the south edge, in a wide knee north through the middle, in a second knee east along the north edge) with quay walls, wide promenades and quay roads, five long stone bridges (the middle one west–east, two north–south on each outer reach); the west land holds the north strip beyond the north-east reach, the east land the south strip. West: the city palace with its railed forecourt in a 740 m round park, the council hall with the clock tower behind a quay park and the council garden, a large church; east: the big wheel by the quay, the terminal station with four shed bays and its tracks to the east edge, a rail yard, the power station with chimney, coal yard and pier. Ring boulevards with curved house rows round the palace park and two round parks, a great arc boulevard through each land, boulevards from the starts to the bridges, four small roundabouts, side streets in turned grids and radials, about 175 brick blocks (22 in ruins or half ruins), quay warehouses and piers on the strips, parks in the four corners. Point-symmetric except the landmark areas (`[[unmirrored]]`) | 3.6 × 2.4 km | forest, overcast | team 0 west (players 0 north-west corner, 2 west edge), team 1 east (1 south-east corner, 3 east edge); 1v1 player 0 against 1 | the middle bridge, council garden and station square, palace park and east park, the two round parks, power station and church square, the corner parks north-east (north strip) and south-west (south strip) |
 | `city_landmarks` (prompt 137) | a viewing map of the landmarks after the building types of `docs/.vorlagen/uhrturm/`: a river with quay walls along the north, on the quay the council hall with its clock tower (`[[council_hall]]`), a long stone bridge, the big wheel in a riverside park, a ring road with four brick blocks inside it round a garden and five blocks outside it whose fronts follow the ring (`curves = true`, outer and inner bends), the palace with its railed forecourt in a park in the west (`[[city_palace]]`), the terminal station with three shed bays and its tracks in the east (`[[station]]`), the power station with chimney and coal yard in the south-east (`[[power_station]]`). Used by `just city-landmarks-shots`, `just chimney-fight` (scenario `chimney_fight`: a battery shells the chimney from the south-west until it falls east) and the benchmark over the marker `blocks`; the test `city_landmarks_has_its_landmarks` checks the compositions | 1.0 × 0.8 km | forest, clear | player 0 south-west, player 1 north | none (markers `clock_tower`, `palace`, `station`, `chimney`, `big_wheel`, `ring`, `blocks`) |
 | `city_quarter` (prompt 134) | a viewing map of the city houses after the house types of `docs/.vorlagen/eisenturm/`: about 740 m of town inside a ring boulevard, fifteen perimeter blocks from `[[city_quarter]]` between a street grid of 120 × 240 m, a diagonal avenue from the palace terrace over the paved square to the quadrangle and a slanted street (acute corners with wedge houses), a curved palace (`[[palace]]`, two pieces per wing) in the north-west, a quadrangle (`[[quad]]` 110 × 170 m) in the south-east; 12 % of the houses damaged, 6 % ruins. Tests and benchmarks do not depend on it | 0.9 × 0.9 km | forest, clear | player 0 south, player 1 north | square, palace terrace, quadrangle |
 
@@ -3554,6 +3555,169 @@ standing there); a block shot at: `just block-fight <dir> iron_tower` (the
 house nearest the marker `blocks`, south of the north-west start park).
 AI and frame rate: [AI.md](AI.md#the-iron-tower-prompt-136),
 [PERFORMANCE.md](PERFORMANCE.md#iron-tower-prompt-136).
+
+#### `clock_tower` ("Uhrturm", prompt 138)
+
+A city map after the template `docs/.vorlagen/uhrturm/` (an AI picture
+reminding of a northern European capital, not true to any place; an
+invented city with a neutral name, no place names), 3.6 km × 2.4 km,
+forest, overcast, for 2 against 2 (also 1 against 1). The river already
+runs along the axes, so the map is not turned; the slanted bridges at the
+knees of the template lie on the straight reaches beside them. The sketch
+was written by a design script (offset curves of the river for the quays,
+ring blocks round the parks, turned grids clipped to quarters) and is
+edited like any other.
+
+**Symmetry.** Point-symmetric about (1, 1) (`mirror = "point"`) for river,
+quays, bridges, streets, parks, blocks, ruins, starts and markers. The
+named exception are three pairs of landmark areas (`[[unmirrored]]`), each
+the image of the other: the council hall with the clock tower, the quay
+park and the council garden (west, south of the axis by the middle reach)
+against the big wheel park, two blocks and the station with its square
+(east); the power station with chimney and coal yard (east, on the
+north-east reach) against the church with its square (west, on the
+south-west reach); the palace with its forecourt (west part of the palace
+park) against a domed pavilion (`env_observatory`) in the east park. Test
+`clock_tower_is_point_symmetric` (heights, terrain, objects, markers, open
+path cells and path costs within 2 % outside the landmarks).
+
+**River.** 170 m wide with quay walls (`quay`): from the west edge along
+y ≈ 800 to (−500, 800), a knee of 400 m radius to the middle reach x = 1
+(y −400 … 400) and its image to the north-east reach (y ≈ −800, to −758 at
+the east edge). A promenade of 24 m with a tree row and a quay road of
+16 m on both banks; the promenade is wider than at `iron_tower` so that
+the bridge ramps (12 %) end before the quay roads (a narrower one was cut
+by the embankments, which joined the blocks to the shore). Five long stone
+bridges (`stone_long`, nine arches, deck 1.5 m above the quay): the
+middle bridge on the axis y = 1, and north–south at x = 449 and 949 (on
+the straight reach beside the knee and on the outer reach) with their
+images at x = −447 and −947. The water is not narrowed.
+
+**Two lands.** The west land is everything west of the middle reach and
+north of the south-west reach, with the **north strip** (about 315 m deep)
+north of the north-east reach to the east edge; the east land is its image
+with the **south strip**. The bridges of the north-east reach lead from the
+west's north strip into the east land close to the east's second start and
+its power station, and vice versa in the south. Each strip is reached from
+its own land without a bridge (test `clock_tower_strips_without_bridges`:
+with every bridge down each start still reaches its strip's corner park,
+tanks and infantry, and nobody crosses to the other land).
+
+**West landmarks.** The palace (`[[city_palace]]`, front at (−1 150, −260)
+facing east, 55 m forecourt) in the palace park: a round park of 740 m
+(scattered trees, star paths from a rondel with the supply point at
+(−820, −285), a ring path, two ponds) inside a ring boulevard of 392 m
+radius. The council hall (`[[council_hall]]`, three pieces on the line
+x = −312 from y = 222 to 28, facing the river) with the clock tower at its
+north end (−318, 34), 15 m from the axis boulevard; before it a quay park
+with trees down to the quay road, behind it the council garden (x −340 …
+−596) with a rondel and the supply point (−530, 150); south of it a brick
+block and a goods yard (two warehouses, a loading ramp, stores) where the
+image of the station tracks ends. A large church (`env_church_large`)
+with its square on the south-west reach (supply point (−1 028, 592)),
+opposite the chimney.
+
+**East landmarks.** The big wheel by the quay (200, −250) in a riverside
+park with paths; the terminal station (`[[station]]`, head building at
+(520, −200) facing south onto a square of 140 × 160 m with the supply point
+(532, −148), four shed bays to the north) and its tracks: they leave the
+shed northwards, turn east and run on two lines along y ≈ −500 … −455 to the
+east edge, with level crossings at the boulevards and a rail yard (three
+warehouses, a shed, stores) north of them. The power station
+(`[[power_station]]` at (1 110, −634), chimney at the west end towards the
+outer bridge, coal yard to the south, a pier into the river) with the
+supply point (1 030, −590). Their images in the west are not landmarks but
+ordinary blocks, the church and the goods yard (see above).
+
+**City.** Ring boulevards (24 m, tree rows) round the palace park and the
+east park, ring streets round the two round parks (−430, −850) and
+(432, 852) (each 256 m of trees, a paved rondel with the supply point, a
+ring path); round them ring blocks with curved fronts (`[[city_block]]`
+with `curves = true`: outer bends on the far side, inner bends along the
+ring; courts left empty, their convex insets are wrong for ring segments)
+between radial streets and an outer ring street. Boulevards: the axis
+y = 1 (30 m) from both edges over the middle bridge; from the north-west
+start park to the palace ring; the north boulevard (26 m) from the
+north-west start park along the north edge over the north strip to the
+north-east corner park; the **great arc** of each land (26 m) from the
+north boulevard past the round park to the axis at (−610, 1), on in the
+image to the south bridges; in the east from the axis past the station to
+the north-east bridges; from the east start park to the outer bridge;
+the approaches of the north–south bridges (18 m). Four small roundabouts
+(paved rings with a column monument) where the arc meets the north
+boulevard and where three roads meet at the outer north-east bridge, and
+their images. Side streets of 12 m in grids turned per quarter and in
+radials from the knee; blocks found between them (`[[city_quarter]]`,
+brick, `curves = true`, min 4 000 m², parks, landmarks, the rail corridor
+and the rail yard cut out as holes). In all about 175 blocks of 100–190 m
+with about 4 190 brick houses (five and four storeys), gate houses, courts with
+trees, sheds and back houses; 5 % damaged, 1.5 % ruins, and eleven blocks a
+side in ruins or half ruins in groups (knee quarter, west band, north
+strip, the ring blocks of the round park and of the parks). The north
+and south strips: one row of blocks between the quay road and the north
+boulevard and one between it and the edge street, quay warehouses on the
+promenade and four timber piers.
+
+**Starts and supply points.** Team 0 west (player 0 (−1 550, −950) in the
+north-west corner park, player 2 (−1 550, 250) in a park on the west edge),
+team 1 east at the images (player 1 (1 552, 952), player 3 (1 552, −248));
+1v1 player 0 against 1. The prompt's deviation from the template: the
+north-east and south-west corners lie on the strips 300 m from the other
+land's bank, so they are targets, not starts. Supply points (11): the
+middle bridge (1, 1, on the deck), council garden and station square,
+palace park and east park, the two round parks, power station and church
+square, the corner parks north-east and south-west. `just map-reach
+clock_tower`: 75.0 % of the land open to vehicles and infantry, 3.6 % to
+infantry only (courts), 0.4 % to nobody (quay walls), 20.9 % under
+buildings and objects; every start and supply point in the main part.
+
+**Falling towers.** Test `clock_tower_ways_after_the_towers_fall`: with
+the clock tower's or the chimney's ruin and band laid in each of the eight
+directions every start still reaches every supply point (tanks and
+infantry). Falling north the clock tower closes the axis boulevard 300 m
+west of the middle bridge (the bridge is still reached over the quay
+roads); falling west the chimney's band reaches the approach of the outer
+north-east bridge (the bridge at x = 449 and the north boulevard remain).
+Pictures: `godot --path godot res://scenes/main.tscn --
+--scenario=clock_tower_fight.toml --tower-fight --tower-id=env_clock_tower
+--out=<dir>` (a battery on the south strip brings the tower down onto the
+axis boulevard; the band strikes the T-34 and the squad standing there)
+and `--scenario=clock_tower_chimney_fight.toml
+--tower-id=env_chimney_tall` (a battery on the quay road east of it); a
+block shot at: `just block-fight <dir> clock_tower` (the brick house
+nearest the marker `blocks` in the knee quarter; the tool now also takes
+brick houses).
+
+**Sight** (`just map-sight clock_tower`, `--only=<point>`; markers
+`view_strip_n/s` on the promenade of the strips, `view_street_nw/se`):
+the middle bridge 14.0 ha (measured from the river bed under the deck),
+the council garden 12.7 ha, the station square 5.9 ha (a wedge between
+the station and the blocks), the palace park rondel 18.6 ha (a disc to
+the ring), the north strip's promenade 8.4 ha (the river and the far
+promenade, not the blocks behind), a side street 0.1–0.6 ha (the 2 m
+offset of the vision grid against the symmetry, as on `iron_tower`).
+Every bridge end sees brick houses on both sides of the bridge (test
+`clock_tower_bridges_and_ranges`, 7–27 per side).
+
+**Ranges** (game range = real range × 1/8; test
+`clock_tower_bridges_and_ranges`):
+
+| From | Reaches | Does not reach |
+|---|---|---|
+| the north-west corner park (its inner corner (−1 349, −749)) / its image | the own middle bridgehead at 1 463 m: only the Hummel (1 666 m) | the other side's starts (3.2 km and more) |
+| the west edge start (−1 550, 250) / its image | the own south bridges' heads at 757 and 1 194 m (light field howitzers from 1 099 m), the middle bridgehead at 1 478 m (from the 25-pounder, 1 532 m) | the other side's starts (3.1 km and more) |
+| the north strip's promenade (640, −893) / its image | the other side's chimney at 477 m and station at 615 m (from the 75 mm pack howitzer, 1 099 m; heavy mortars from 725 m); the south strip: church 504 m, clock tower 919 m | – |
+
+The start in the far corner reaches its own bridgeheads only with the
+heaviest divisional self-propelled gun; the start on the edge reaches them
+with every field howitzer. Neither reaches an enemy start.
+
+Pictures: `just clock-tower-shots <prefix>` (top and oblique beside the
+template, middle bridge, council hall and clock tower, big wheel, station,
+palace, power station, church, a round park, the north strip, a side
+street, ruins). AI and frame rate:
+[AI.md](AI.md#the-clock-tower-prompt-138),
+[PERFORMANCE.md](PERFORMANCE.md#clock-tower-prompt-138).
 
 ### Models of prompt 202, group E on the maps
 
