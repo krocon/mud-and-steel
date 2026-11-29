@@ -1043,8 +1043,9 @@ family = "south"` set them ([MAPS.md](MAPS.md#maps-from-picture-sketches-prompt-
   ashlar, Stone kind 1: a rusticated ground floor), `balcony_span` (single
   balconies on the window bays instead of continuous ones, railing ends
   closed), `hip_cap` (a flat cap over what a hip roof leaves open by the
-  party walls of corner and wedge plans; the corner houses of 141 have that
-  hole too, not rebuilt here).
+  party walls of corner and wedge plans; the alpine corner house of 141
+  probably has that opening too: its roof lacks the flat faces; not
+  rebuilt here).
 - **Plaster** (`[surface] plaster`): new values `yellow` (a saturated
   yellow) and `south` (a southern paint per house from the house's position:
   ochre twice, light ochre, terracotta, yellow, old pink, salmon, sand;
