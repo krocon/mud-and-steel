@@ -195,3 +195,31 @@ kamen mit 134 und 135); wenn doch, Ursache finden.
 ## Entscheidungen
 
 Was die Session selbst entscheidet, hier als Tabelle (vorläufig), mit Begründung.
+
+| # | Entscheidung | Begründung |
+|---|---|---|
+| 1 | 3,6 × 2,4 km, nicht verkleinert, 160 Blöcke statt 110–130 (Kanten 150–190 m) | Bildrate im Budget (hoch 80–106 FPS in jeder Ansicht, über den Blöcken 90–120); die Kamera sieht höchstens etwa 40 Blöcke. Mit 80–160 m Kanten wären es noch mehr geworden. |
+| 2 | Punktsymmetrie mit neuer Tabelle `[[unmirrored]]` für die Wahrzeichen (Garten mit Palast, Park mit Turm und Hofbau): dort Höhen, Gelände und Objekte wie gezeichnet, Höhen am Rand über 30 m eingeblendet | Der Spiegel hätte sonst Garten und Park ineinander gedreht; bestehende Karten Bit für Bit gleich. |
+| 3 | Fluss mit Breiten je Punkt (`widths_m`) und Kaimauern (`quay`, neu): Land bis ans Wasser, Mauer etwa 2,6 m, tiefes Wasser bis an die Mauer | Kein Strand, keine Furt; Fahrzeuge nur über Brücken. |
+| 4 | Alle fünf Brücken lange Steinbögen (`stone_long`, 8–10 Bögen, Deck 2,5 m über dem Kai), Wasser nicht verengt; die mittleren Paare auf y = ±551 (Ringboulevard) statt ±500, die äußeren auf −899/901 | Lange Brücken gibt es im Skizzengenerator nur aus Stein (Stahlbögen nur über den Geodaten-Importer). Die Mittelbrücke ist nicht breiter (eine Fahrbahn wie jede Steinbrücke), bekommt aber Vorplätze und zwei Palastpavillons je Kopf. |
+| 5 | Jede Insel hat zwei Stege (lange Steinbögen 1,5 m über dem Kai mit je drei Tschechenigeln hinter beiden Enden, `infantry_only`, neu): einen kurzen zum eigenen Ufer, einen langen zum anderen | Nur so sind die Inseln Sprungbretter: sind alle fünf Brücken gesprengt, kommt Infanterie über die Inseln, Panzer nicht (Test). |
+| 6 | Palast mit dem festen 115-m-Radius des Modells (drei Stücke je Flügel), Mitte (−1 030, 1); Garten von −955 bis zum Kai mit zwei ummauerten Becken (`[[lake]] kind = "basin"`, neu) statt einem | Der Viertelkreis von 250 m wäre ein neues Modell; der Versorgungspunkt (−519, 1) liegt zwischen den Becken auf dem Querweg. |
+| 7 | Hofbau 148 × 188 m bei (1 085, 1), Eingang zum Park; Park von 137 bis 1 172 | Garten- und Parkfläche sind Bilder voneinander (gleiche Ausdehnung); der Hofbau steht im Park statt bei 1 300. |
+| 8 | Vier Palastpavillons an den Köpfen der Mittelbrücke | Sonst sähe kein Block die Mittelbrücke (Garten und Park reichen bis an den Kai); Prüfung „jede Brücke von zwei Blöcken je Ufer“ als Test. |
+| 9 | Ein Kuppelpavillon (`env_observatory`) an jedem der zwei Teiche statt eines Pavillons | Gleichgewicht der beiden Starts eines Teams (Nord/Süd). |
+| 10 | Sternplätze als Rondell mit Säulendenkmal (`env_column_monument`), Versorgungspunkt 29 m daneben auf dem Pflaster | Brunnen sind Kulisse (Abschnitt 6); ein Versorgungspunkt hält Objekte fern. |
+| 11 | Boulevards als neue Tabelle `[[avenue]]` (30 m, Baumreihe auf jedem Gehweg), Nebenstraßen 12 m, Randstraße entlang der Kartenkanten | Bäume halten sonst 6 m Abstand von Wegen; die Randstraße schließt die Randblöcke. |
+| 12 | Trümmer: sieben Blöcke je Hälfte ganz oder halb in Ruinen (`wrecks` in `[[city_quarter]]`, neu), sonst 5 % beschädigt, 1,5 % Ruinen | 14 von 160 Blöcken ≈ jeder elfte, an Brückenköpfen, an der Achse und an Diagonalen. |
+| 13 | Der Turm darf über einem Versorgungspunkt stehen (zwischen seinen Füßen) | Der Turmplatz ist Ziel; vorher hielt der Versorgungspunkt den Turm fern. |
+| 14 | Startparks 420 × 410 m in den Ecken | Platz für 60 m freien Start und Aufstellung. |
+| 15 | Zerstörungsprobe: Einsturz in alle acht Richtungen als Test (Wege), Turmbeschuss und Blockgefecht als Bilder, Wegsuche mit einem zerschossenen Viertel und gefallenem Turm (path-bench) | `map-reach` und `map-sight` kennen keine Schadensstufen, nur die Simulation. |
+| 16 | KI-Seitenverhältnis 1v1 über 60 % Ost als offener Punkt, Karte nicht geändert | Auf einer ganz symmetrischen Variante gewinnt Ost noch öfter (88 %): nicht die Wahrzeichen; 2v2 ist ausgeglichen (52 % West). |
+| 17 | `tools/trailer-shots.sh`: leeres Array unter bash 3.2 | Die Bildreihen brachen mit „unbound variable“ ab. |
+
+## Ergebnis (29.11.2026)
+
+- Karte `iron_tower`, Skizze `data/map_sketches/iron_tower.toml`, Commit „Iron tower map …“; neue Skizzen-Bausteine `[[unmirrored]]`, `[[avenue]]`, Fluss `widths_m`/`quay`, Becken `basin`, Stege `infantry_only`, Trümmerblöcke `wrecks` (docs/MAPS.md).
+- Tests in `crates/mapgen/src/gen_sketch/tests.rs` (Symmetrie, Inseln, zwei Wege, Turmeinsturz in acht Richtungen) und `crates/cli/src/map_sight.rs` (Brücken eingesehen, Reichweiten).
+- Bilder: `build/iron_tower/stage1/`, `build/iron_tower/final/` (`compare_top.png`, `compare_oblique.png`), Sicht `build/iron_tower/sight/sight_sheet.png`, Turmbeschuss `build/iron_tower/tower-fight/`, Blockgefecht `build/iron_tower/block-fight/`.
+- Bildrate, Wegsuche: docs/PERFORMANCE.md; KI-Turnier: docs/AI.md.
+- Offen: 1v1-Seitenvorteil Ost (auch auf ganz symmetrischer Variante, also nicht die Wahrzeichen); KI kämpft nicht um Mittelbrücke, Inseln, Wahrzeichen und besetzt keine Häuser; Sicht in engen Straßen hängt am 2-m-Versatz des Sichtgitters; `map-reach`/`map-sight` kennen keine Schadensstufen; Mittelbrücke nicht breiter; Kähne, Laternen, Brunnenfiguren.
