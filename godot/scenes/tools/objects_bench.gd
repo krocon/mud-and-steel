@@ -50,6 +50,10 @@ extends Node
 ## own tanks shell it until it is damaged and a ruin, the other units
 ## cross the quarter's streets; a picture every few seconds and at every
 ## change of the block.
+## Prompt 134: on a map with the city houses (`city_quarter`) both use them:
+## every city house in all damage levels, the forest by day, low sun and
+## night and winter; the fight around the limestone straight piece nearest
+## to the marker `blocks`, the tanks in the street in front of it.
 
 const WARMUP_FRAMES := 90
 const MEASURE_FRAMES := 240
@@ -584,10 +588,21 @@ func _frame() -> void:
 
 
 const BLOCK_IDS: Array[String] = ["env_block_desert", "env_block_desert_long", "env_block_town"]
+## Prompt 134: the city houses (map `city_quarter`); used when the map has them.
+const CITY_IDS: Array[String] = ["env_block_city", "env_block_city_b", "env_block_city_c", "env_block_city_corner",
+	"env_block_city_wedge", "env_block_city_gate", "env_palace_wing", "env_palace_pavilion", "env_quad_wing",
+	"env_quad_corner"]
 const BLOCK_DISTANCES: Array[float] = [15.0, 35.0, 110.0, 350.0]
 const BLOCK_CONDITIONS: Array = [
 	["desert", "day"], ["desert", "evening"], ["desert", "night"], ["forest", "day"], ["winter", "day"],
 ]
+const CITY_CONDITIONS: Array = [
+	["forest", "day"], ["forest", "evening"], ["forest", "night"], ["winter", "day"],
+]
+## The ids of the block views and the house the fight and the near views
+## use: the apartment blocks of prompt 078, or the city houses of prompt 134.
+var _block_ids: Array[String] = BLOCK_IDS
+var _block_main := "env_block_desert_long"
 
 
 ## Quarter: the marker `blocks` (else the mean of the blocks); "block": the
@@ -600,25 +615,35 @@ func _find_block_points() -> void:
 	var nearest := INF
 	var marker: Variant = host.map_marker("blocks")
 	var blocks: Array[Vector3] = []
+	var fronts: Array[Vector3] = []
+	for group: Dictionary in host.object_groups(128.0):
+		if kinds[group.kind].get_slice(":", 0) == "env_block_city":
+			_block_ids = CITY_IDS
+			_block_main = "env_block_city"
 	for group: Dictionary in host.object_groups(128.0):
 		var id: String = kinds[group.kind].get_slice(":", 0)
-		if not id in BLOCK_IDS:
+		if not id in _block_ids:
 			continue
 		var buffer: PackedFloat32Array = group.buffer
 		for k in buffer.size() / 12:
 			var p := Vector3(buffer[k * 12 + 3], buffer[k * 12 + 7], buffer[k * 12 + 11])
 			sum += p
 			n += 1
-			if id == "env_block_desert_long":
+			# only intact houses (a damaged one is a single node, not in the groups)
+			if id == _block_main and kinds[group.kind].get_slice(":", 1) == "Intact":
 				blocks.append(p)
+				fronts.append(Vector3(buffer[k * 12], 0.0, buffer[k * 12 + 8]).normalized())
 	var quarter: Vector3 = marker if marker != null else (sum / maxf(n, 1))
 	quarter.y = host.height_at(quarter.x, quarter.z)
 	_points["quarter"] = quarter
 	_points["block"] = quarter
-	for p in blocks:
+	_points["front"] = Vector3(0.0, 0.0, 1.0)
+	for i in blocks.size():
+		var p := blocks[i]
 		if p.distance_to(quarter) < nearest:
 			nearest = p.distance_to(quarter)
 			_points["block"] = p
+			_points["front"] = fronts[i]
 	print("objects-shots: %d blocks, quarter %s, long block %s" % [n, quarter, _points["block"]])
 
 
@@ -645,8 +670,11 @@ func _block_shots() -> void:
 	var quarter: Vector3 = _points["quarter"]
 	var block: Vector3 = _points["block"]
 	var views: Array[Dictionary] = []
-	# The street in front of the long block (its entrance side).
+	# The street in front of the long block (its entrance side; city houses:
+	# their +X front).
 	var street := Vector3(block.x, 0.0, block.z + signf(block.z - quarter.z) * 10.0)
+	if _block_ids == CITY_IDS:
+		street = block + _points["front"] * 14.0
 	street.y = main.sim_host.height_at(street.x, street.z)
 	for d in BLOCK_DISTANCES:
 		views.append({"name": "quarter-%d" % int(d), "at": street if d < 100.0 else quarter, "distance": d,
@@ -660,19 +688,19 @@ func _block_shots() -> void:
 	main.add_child(lineup)
 	var row := quarter + Vector3(-140.0, 0.0, 122.0)
 	var x := row.x
-	for id in BLOCK_IDS:
+	for id in _block_ids:
 		var x0 := x
 		for variant: String in ["Intact", "Damaged", "Ruin"]:
 			var node := _lineup_house(lineup, id, variant, 0.0, Vector3(x, 0.0, row.z))
 			x += _extent(node).x + 10.0
 		var at := Vector3((x0 + x - 10.0) * 0.5, row.y, row.z)
 		views.append({"name": "damage-%s" % id.trim_prefix("env_"), "at": at, "distance": 80.0, "yaw": 0.6})
-	var burning := _lineup_house(lineup, "env_block_desert_long", "Damaged", 0.6, Vector3(x + 5.0, 0.0, row.z))
+	var burning := _lineup_house(lineup, _block_main, "Damaged", 0.6, Vector3(x + 5.0, 0.0, row.z))
 	for mesh in burning.find_children("*", "GeometryInstance3D", true, false):
 		mesh.set_meta(&"char", 0.6)
 	views.append({"name": "burnt", "at": burning.position, "distance": 60.0, "yaw": 0.6})
 	var i := 0
-	for condition: Array in BLOCK_CONDITIONS:
+	for condition: Array in (CITY_CONDITIONS if _block_ids == CITY_IDS else BLOCK_CONDITIONS):
 		if not biomes.is_empty() and not condition[0] in biomes:
 			continue
 		if not daytimes.is_empty() and not condition[1] in daytimes:
@@ -729,9 +757,20 @@ func _block_fight() -> void:
 	var away := signf(block.z - _points["quarter"].z)
 	var yaw := 0.4 if away > 0 else PI + 0.4
 	host.garrison_units(PackedInt64Array(squads), building)
-	host.move_units(PackedInt64Array(tanks), block.x + 30.0, block.z + away * 85.0)
-	# The others cross the quarter to the far side.
-	host.move_units(PackedInt64Array(others), 60.0, -away * 44.0)
+	if _block_ids == CITY_IDS:
+		# Prompt 134: the tanks stand in the street in front of the house
+		# (its +X front), the others drive along the street past it.
+		var front: Vector3 = _points["front"]
+		var along := Vector3(-front.z, 0.0, front.x)
+		var stand := block + front * 17.0 + along * 35.0
+		host.move_units(PackedInt64Array(tanks), stand.x, stand.z)
+		var far := block + front * 17.0 - along * 110.0
+		host.move_units(PackedInt64Array(others), far.x, far.z)
+		yaw = atan2(front.x, front.z) + 0.5
+	else:
+		host.move_units(PackedInt64Array(tanks), block.x + 30.0, block.z + away * 85.0)
+		# The others cross the quarter to the far side.
+		host.move_units(PackedInt64Array(others), 60.0, -away * 44.0)
 	Engine.time_scale = 3.0
 	var shot := 0
 	var condition := ""

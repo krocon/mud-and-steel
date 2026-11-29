@@ -658,6 +658,31 @@ and `just effects-bench`, 1280 × 720, Apple M1 Max, 2026-11-26):
 | `effects-bench` 40 shots/s 150 / 60 m (`medium`) | 13.55 / 11.40 ms (Prompt 220) | **82.9 / 88.6 FPS** (12.06 / 11.29 ms) |
 | `effects-bench` 40 shots/s 150 / 60 m (`high`) | 21.56 ms / 46.4 FPS at 150 m (Prompt 220) | **61.6 / 66.9 FPS** (16.22 / 14.94 ms) |
 
+## City houses (prompt 134)
+
+`city_quarter` (0.9 km, 766 objects: 15 perimeter blocks of 30–40 city
+houses, a palace of four curved wings and three pavilions, a quadrangle,
+court houses and trees) measured on 29.11.2026, Apple M1 Max, debug
+bridge, window 1280 × 720, the marker `blocks` in the middle of the town.
+
+| What | Command | Result | Budget |
+|---|---|---|---|
+| Frame rate over the quarter | `just objects-bench city_quarter --blocks-bench --quality=…` at 35 / 110 / 350 m | high 95 / 97 / 93 FPS, medium 120 / 120 / 120 (vsync), low 120 / 120 / 120 (vsync); 577 / 1 188 / 3 897 draw calls on high, 1.1–2.8 M triangles | ≥ 60 FPS |
+| Triangles per house | `just validate-env` | 1 980–4 690 per variant (budget 6 000) | 6 000 |
+
+**A city of 120 blocks (prompt 136)** holds about eight times the houses
+of the quarter (some 3 600 houses on 3.6 × 2.4 km). The views of the game
+see a part of it the size of the quarter: at 350 m the camera already
+shows the whole quarter (3 900 draw calls, 93 FPS on high), the same
+order as `city_large` with its 132 apartment blocks (3 676 draw calls,
+78 FPS on high, below). So the estimate for 120 blocks is 75–90 FPS on
+high and the vsync on medium; the instances are batched per kind and
+variant (`map_objects.gd`), so the larger count adds culling time on the
+CPU (render CPU 1.4 ms here, a few ms then), not draw calls. Nothing had to
+be merged or lengthened; if prompt 136 measures less than 60 FPS on high,
+the first step is fewer, longer straight pieces (`storeys = [6]` uses only
+the 20 and 24 m pieces), then merged far houses.
+
 ## Large city (prompt 079)
 
 `city_large` (3 km, 59 699 objects: 132 apartment blocks, 16 other city

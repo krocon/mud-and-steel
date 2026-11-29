@@ -1,0 +1,155 @@
+# Map sketch of `city_quarter` (prompt 134): a viewing map of the city houses
+# of a European city of the 19th century, after the house types of the
+# template picture `docs/.vorlagen/eisenturm/` (the map of the picture is
+# prompt 136). About 740 m of town inside a ring boulevard: sixteen perimeter
+# blocks between a straight street grid, a diagonal avenue from the palace terrace
+# over the central square to the quadrangle and a slanted street through
+# the west (acute block corners with wedge houses); a curved palace of two
+# wings with pavilions in the north-west, a quadrangle with a red roof in the
+# south-east, a paved square in the middle. The blocks are found between the
+# roads by `[[city_quarter]]`; a few houses start damaged or in ruins.
+# Generated with `just gen-sketch city_quarter` (docs/MAPS.md). Tests and
+# benchmarks do not depend on it. [provisional]
+name = "city_quarter"
+size_m = [900, 900]
+biome = "forest"
+weather = "clear"
+seed = 13401
+
+[[start]]
+player = 0
+team = 0
+position_m = [-10, 420]
+
+[[start]]
+player = 1
+team = 1
+position_m = [-10, -420]
+
+[[supply]]
+name = "supply_square"
+position_m = [50, -70]
+
+[[supply]]
+name = "supply_palace"
+position_m = [-130, -130]
+
+[[supply]]
+name = "supply_quad"
+position_m = [230, 110]
+
+[[marker]]
+name = "blocks"
+position_m = [170, -10]
+
+[[marker]]
+name = "palace"
+position_m = [-236, -236]
+
+[[marker]]
+name = "quad"
+position_m = [300, 240]
+
+# --- Ring boulevard and approaches --------------------------------------------
+
+[[road]]
+class = "road"
+width_m = 16
+points_m = [[-370, -370], [370, -370], [370, 370], [-370, 370], [-370, -370]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-10, 370], [-10, 445]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-10, -370], [-10, -445]]
+
+# --- Street grid: columns of 120 m, rows of 240 m ----------------------------------
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-130, -370], [-130, 370]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-10, -370], [-10, 370]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[110, -370], [110, 370]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[230, -130], [230, 370]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-370, -130], [370, -130]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-370, 110], [370, 110]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[-10, -10], [110, -10]]
+
+# --- Diagonal avenue: palace terrace - square - quadrangle; a slanted street ------
+
+[[road]]
+class = "road"
+width_m = 18
+points_m = [[-175, -175], [110, 110]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-370, 300], [-130, 110]]
+
+# --- Square, palace terrace -------------------------------------------------------
+
+[[square]]
+polygon_m = [[-3, -123], [103, -123], [103, -17], [-3, -17]]
+
+[[square]]
+polygon_m = [[-250, -215], [-215, -250], [-160, -195], [-195, -160]]
+
+[[palace]]
+center_m = [-236, -236]
+facing_m = [1, 1]
+pieces = 2
+
+[[quad]]
+center_m = [300, 240]
+size_m = [110, 170]
+
+# --- The blocks between the roads -------------------------------------------------
+
+[[city_quarter]]
+polygon_m = [[-140, -385], [385, -385], [385, 120], [240, 120], [240, 385], [-385, 385], [-385, -140], [-140, -140]]
+setback_m = 2
+damaged = 0.12
+ruined = 0.06
+gates = 1
+
+# --- Trees: the palace garden ------------------------------------------------------
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 14
+polygon_m = [[-215, -300], [-150, -300], [-150, -215], [-215, -215]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 14
+polygon_m = [[-300, -215], [-215, -215], [-215, -150], [-300, -150]]

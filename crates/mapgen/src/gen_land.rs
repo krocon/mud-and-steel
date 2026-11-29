@@ -694,6 +694,46 @@ impl<'a> Objects<'a> {
         true
     }
 
+    /// Writes an object without the overlap and road tests (prompt 134:
+    /// houses of a city block touch, and their boxes are turned); it still
+    /// stays on the map and out of reserved circles. The caller blocks its
+    /// footprint for later objects ([`Self::block`]).
+    pub(crate) fn place_unchecked(
+        &mut self,
+        kind: &str,
+        variant: &str,
+        (x, y): (f64, f64),
+        heading: u16,
+    ) -> bool {
+        let (x_mm, y_mm) = ((x * 1000.0).round() as i32, (y * 1000.0).round() as i32);
+        let object = PlacedObject {
+            kind: kind.into(),
+            variant: variant.into(),
+            x_mm,
+            y_mm,
+            heading_deg: heading % 360,
+        };
+        let (ex, ey) = half_extent(self.rules, &object);
+        let (hx, hy) = (ex as f64 / 1000.0, ey as f64 / 1000.0);
+        let (lx, ly) = (self.half.0 - 3.0, self.half.1 - 3.0);
+        if x - hx < -lx || x + hx > lx || y - hy < -ly || y + hy > ly {
+            return false;
+        }
+        if self
+            .reserved
+            .iter()
+            .any(|&(c, r)| dist((c.0.clamp(x - hx, x + hx), c.1.clamp(y - hy, y + hy)), c) < r)
+        {
+            return false;
+        }
+        self.rows.push(format!(
+            "{kind},{variant},{x_mm},{y_mm},{}",
+            object.heading_deg
+        ));
+        self.buildings += 1;
+        true
+    }
+
     /// Keeps `rect` free of later objects without placing one (prompt
     /// 124: trench lines, wire, lanes).
     pub(crate) fn block(&mut self, rect: Rect) {

@@ -158,6 +158,18 @@ pub(super) struct Sketch {
     /// Prompt 148: tunnels through rock massifs (`[[tunnel]]`).
     #[serde(default)]
     pub(super) tunnel: Vec<TunnelDef>,
+    /// Prompt 134: street blocks of city houses around a court.
+    #[serde(default)]
+    pub(super) city_block: Vec<super::city::CityBlockDef>,
+    /// Prompt 134: quarters whose blocks are found between the roads.
+    #[serde(default)]
+    pub(super) city_quarter: Vec<super::city::CityQuarterDef>,
+    /// Prompt 134: palaces of two curved wings with pavilions.
+    #[serde(default)]
+    pub(super) palace: Vec<super::city::PalaceDef>,
+    /// Prompt 134: quadrangles of wings and corner pieces.
+    #[serde(default)]
+    pub(super) quad: Vec<super::city::QuadDef>,
 }
 
 /// A tunnel through an impassable mountain ridge (prompt 148).
