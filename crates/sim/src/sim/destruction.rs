@@ -169,6 +169,11 @@ impl Destruction {
                     d.debris.push(band);
                 }
             } else if d.kind_stage[k] == ObjectStage::Damaged
+                && d.kind_class[k].is_some_and(|c| d.rules.classes[c].damaged_blocks.is_some())
+            {
+                // placed with a breach (prompt 139)
+                d.pending.push(area(object, kind.shape));
+            } else if d.kind_stage[k] == ObjectStage::Damaged
                 && d.kind_class[k].is_some_and(|c| d.rules.classes[c].damaged_clear)
             {
                 d.pending_sight.push(area(object, kind.shape));
@@ -289,13 +294,14 @@ impl Destruction {
             // A bare tree (prompt 085): no forest, trunk and branches only.
             ObjectStage::Damaged => {
                 return Effective {
+                    // a wall with a fresh breach (prompt 139)
+                    blocks: class.damaged_blocks.unwrap_or(intact.blocks),
                     sight: if class.damaged_clear {
                         Sight::Clear
                     } else {
                         intact.sight
                     },
                     height: kind.height * Fixed::from_num(class.damaged_height_pct) / 100,
-                    ..intact
                 };
             }
             ObjectStage::Destroyed => {}
@@ -561,6 +567,11 @@ impl Destruction {
                 self.fresh_debris.push((self.debris.len(), by));
                 self.debris.push(band);
             }
+        } else if stage == ObjectStage::Damaged
+            && self.class(map, i).is_some_and(|c| c.damaged_blocks.is_some())
+        {
+            // a breach changes the paths (prompt 139)
+            self.pending.push(area(object, shape));
         } else if stage == ObjectStage::Damaged
             && self.class(map, i).is_some_and(|c| c.damaged_clear)
         {

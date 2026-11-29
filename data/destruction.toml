@@ -239,7 +239,8 @@ damaged_variant = "Damaged"
 ruin_variant = "Ruin"
 
 [[class]]
-ids = ["env_house_farm_brick", "env_house_thatch", "env_house_stepped_cottage"]   # thatched: 202, stepped cottage: 224
+ids = ["env_house_farm_brick", "env_house_thatch", "env_house_stepped_cottage",   # thatched: 202, stepped cottage: 224
+       "env_house_timber", "env_house_timber_b", "env_house_timber_c", "env_house_timber_corner"]   # half-timbered: 139
 hp = 3000
 damaged_pct = 50
 remains = "ruin"
@@ -249,7 +250,8 @@ damaged_variant = "Damaged"
 ruin_variant = "Ruin"
 
 [[class]]
-ids = ["env_house_stone", "env_station", "env_house_stepped_brick", "env_house_stepped_plaster"]   # station: 202, stepped: 224
+ids = ["env_house_stone", "env_station", "env_house_stepped_brick", "env_house_stepped_plaster",   # station: 202, stepped: 224
+       "env_villa", "env_villa_brick"]   # villas: 139
 hp = 3500
 damaged_pct = 50
 remains = "ruin"
@@ -523,7 +525,8 @@ ruin_variant = "Ruin"
 # included). [provisional]
 
 [[class]]
-ids = ["env_block_city", "env_block_city_b", "env_block_city_corner", "env_block_city_wedge"]
+ids = ["env_block_city", "env_block_city_b", "env_block_city_corner", "env_block_city_wedge",
+       "env_spa_house"]   # spa house: prompt 139
 hp = 9000
 damaged_pct = 50
 remains = "ruin"
@@ -914,3 +917,70 @@ damaged_variant = "Damaged"
 ruin_variant = "Ruin"
 fall_step_deg = 45
 debris = { width_mm = 20000, height_mm = 3000, infantry_speed_pct = 33, cover_pct = 40, soldier_damage = 70, vehicle_damage = 700 }
+
+# --- Prompt 139: castle ruin, spa town houses, lookout tower --------------------------
+# Castle masonry is tough: a stretch of curtain wall has the hit points of a
+# church, the keep twice that, bastion and gate between; rounds and blasts below
+# 7.5 cm do nothing to them (the class's min_caliber_mm, prompt 135: simpler than
+# the bunkers' armor, which needs a weapon table). A damaged wall has a fresh
+# breach: it lets infantry through (`damaged_blocks`); destroyed it is a bank of
+# rubble that infantry climbs and vehicles do not cross. The keep and the lookout
+# tower fall like the clock tower (prompt 137; band as long as they are high,
+# twice their width). [provisional]
+[[class]]
+ids = ["env_ruin_wall"]
+hp = 6000
+damaged_pct = 50
+damaged_blocks = "large"
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+min_caliber_mm = 75
+
+[[class]]
+ids = ["env_ruin_bastion", "env_ruin_gate"]
+hp = 9000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+min_caliber_mm = 75
+
+[[class]]
+ids = ["env_ruin_keep"]
+hp = 12000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+min_caliber_mm = 75
+fall_step_deg = 45
+debris = { width_mm = 20000, height_mm = 3000, infantry_speed_pct = 33, cover_pct = 40, soldier_damage = 70, vehicle_damage = 700 }
+
+[[class]]
+ids = ["env_ruin_palas"]
+hp = 7000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_lookout_tower"]
+hp = 5000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+fall_step_deg = 45
+debris = { width_mm = 15000, height_mm = 2500, infantry_speed_pct = 33, cover_pct = 40, soldier_damage = 70, vehicle_damage = 700 }

@@ -1191,3 +1191,85 @@ blocks = "large"
 length_mm = 1200
 width_mm = 1200
 height_mm = 3600
+
+# Prompt 139: a castle ruin from pieces, the houses of a spa town and a lookout
+# tower; boxes from the catalog. [provisional]
+# The curtain wall blocks everybody; its old breaches (`Breach`, `BreachSide`)
+# only vehicles: infantry climbs through over the rubble cone (a box has no
+# hole: the whole 20 m piece lets infantry through).
+[[object]]
+id = "env_ruin_wall"
+variants = ["Intact", "Breach", "BreachSide", "Damaged", "Ruin"]
+blocks = "all"
+
+[object.variant.Breach]
+blocks = "large"
+
+[object.variant.BreachSide]
+blocks = "large"
+
+[[object]]
+id = "env_ruin_bastion"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_ruin_keep"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_ruin_palas"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+# The gate building stands on its two towers (feet half its length along the
+# passage, 4 m across, at the corners of the 12 x 18 m box): the passage between
+# them is 10 m wide. 8 m let vehicles through only along the grid axes; with
+# 10 m they get through at any heading (tests/spa_town.rs).
+[[object]]
+id = "env_ruin_gate"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+feet_mm = 6015
+feet_width_mm = 4000
+
+[[object]]
+id = "env_lookout_tower"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_house_timber"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_house_timber_b"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_house_timber_c"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_house_timber_corner"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_villa"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_villa_brick"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_spa_house"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"

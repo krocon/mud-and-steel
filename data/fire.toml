@@ -126,8 +126,10 @@ burn_ms = 240000
 burn_hp_pct = 100
 
 # Buildings with timber: they burn down to a ruin.
+# Prompt 139: half-timbered houses burn as readily as the barn (the highest
+# stage of the buildings): timber frame, timber floors, wattle and daub.
 [[class]]
-ids = ["env_barn"]
+ids = ["env_barn", "env_house_timber", "env_house_timber_b", "env_house_timber_c", "env_house_timber_corner"]
 hit_pct = 30
 catch_pct = 50
 reach_mm = 9000
@@ -177,7 +179,9 @@ ids = ["env_house_farm_brick", "env_house_stone", "env_town_hall",
        "env_block_brick_wedge", "env_block_brick_gate", "env_block_brick_curve",
        "env_block_brick_curve_in", "env_block_city_curve", "env_block_city_curve_in",
        "env_council_hall", "env_council_hall_end", "env_city_palace", "env_city_palace_wing",
-       "env_station_front", "env_power_station"]
+       "env_station_front", "env_power_station",
+       # Prompt 139: villas and the spa house (masonry, timber floors and roofs).
+       "env_villa", "env_villa_brick", "env_spa_house"]
 hit_pct = 8
 catch_pct = 10
 reach_mm = 6000

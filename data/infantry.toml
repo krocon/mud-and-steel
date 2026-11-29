@@ -759,6 +759,65 @@ capacity = 8
 exposure_pct = 8
 heavy_exposure_pct = 25
 
+# Prompt 139: the shell of the great hall (thick walls, window holes, no roof),
+# the open round bastion (cover like a sandbag position: four rounds in five
+# stopped, but from above), the houses of a spa town. Not occupied: the keep,
+# the gate, the lookout tower (observers on towers are an open point).
+# [provisional]
+[[building.kind]]
+id = "env_ruin_palas"
+capacity = 30
+exposure_pct = 12
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_ruin_bastion"
+capacity = 20
+exposure_pct = 20
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_house_timber"
+capacity = 12
+exposure_pct = 15
+heavy_exposure_pct = 40
+
+[[building.kind]]
+id = "env_house_timber_b"
+capacity = 8
+exposure_pct = 15
+heavy_exposure_pct = 40
+
+[[building.kind]]
+id = "env_house_timber_c"
+capacity = 14
+exposure_pct = 15
+heavy_exposure_pct = 40
+
+[[building.kind]]
+id = "env_house_timber_corner"
+capacity = 16
+exposure_pct = 15
+heavy_exposure_pct = 40
+
+[[building.kind]]
+id = "env_villa"
+capacity = 14
+exposure_pct = 10
+heavy_exposure_pct = 35
+
+[[building.kind]]
+id = "env_villa_brick"
+capacity = 14
+exposure_pct = 10
+heavy_exposure_pct = 35
+
+[[building.kind]]
+id = "env_spa_house"
+capacity = 60
+exposure_pct = 10
+heavy_exposure_pct = 30
+
 [grenades]
 # Prompt 232: infantry fragmentation and smoke hand grenades.
 # Historical models per faction (docs/SOURCES.md): DE Stielhandgranate 24 /

@@ -477,7 +477,13 @@ fn different_seed_gives_different_hash() {
 /// hashed rules (demo uses none of them: every unit ends on the same position
 /// with the same hit points, only the hash differs; before
 /// `0x112c_e949_f4d4_b86e`).
-const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0xf67c_398a_f7e4_46c7;
+/// Prompt 139: the castle ruin, the spa town houses and the lookout tower in
+/// `data/objects.toml`, `data/vision.toml`, `data/infantry.toml`,
+/// `data/fire.toml` and `data/destruction.toml` (a damaged curtain wall lets
+/// infantry through: `damaged_blocks`) extend the hashed rules (demo uses none
+/// of them: every unit ends on the same position with the same hit points,
+/// only the hash differs; before `0xf67c_398a_f7e4_46c7`).
+const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0x3707_1995_3cc4_df91;
 
 #[test]
 fn golden_hash() {

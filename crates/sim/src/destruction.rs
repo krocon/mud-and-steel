@@ -145,6 +145,11 @@ pub struct ClassRule {
     /// Prompt 135: when it falls, a band of debris in the fall direction.
     #[serde(default)]
     pub debris: Option<DebrisRule>,
+    /// Prompt 139: which path size classes a damaged object blocks (a
+    /// curtain wall with a fresh breach lets infantry through); `None`:
+    /// as the intact object.
+    #[serde(default)]
+    pub damaged_blocks: Option<Blocks>,
 }
 
 /// The band of debris a falling tower leaves (prompt 135): a strip from the
@@ -360,6 +365,9 @@ impl DestructionRules {
             {
                 return Err(err("ruin_blocks / ruin_height_pct need remains = \"ruin\""));
             }
+            if class.damaged_blocks.is_some() && class.damaged_pct == 0 {
+                return Err(err("damaged_blocks needs damaged_pct"));
+            }
             for id in &class.ids {
                 if file.class[..n].iter().any(|c| c.ids.contains(id)) {
                     return Err(err(&format!("'{id}' is in two classes")));
@@ -574,6 +582,16 @@ impl DestructionRules {
                         }
                     }
                 }
+            }
+            // Prompt 139; classes without it hash as before.
+            if let Some(b) = c.damaged_blocks {
+                h.write_u8(6);
+                h.write_u8(match b {
+                    Blocks::None => 0,
+                    Blocks::Small => 1,
+                    Blocks::Large => 2,
+                    Blocks::All => 3,
+                });
             }
         }
     }
