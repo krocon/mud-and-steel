@@ -4379,10 +4379,11 @@ is out of sight); a terrace 6.3 ha (its bench and the descents); the floor
 at the north ford 12.1 ha of floor and walls; the middle of the north
 bridge 21.4 ha, 11.6 ha of it in the gorge below; the rim of the plain
 over the north trunk 12.5 ha, 1.7 ha down in the canyon; the middle of the
-summit 5.3 ha (only its top), its south-east edge SUMMIT_EDGE. So the
-rules carry section 5 of the prompt: the edge looks down, a step back
-hides, the foot of a wall is seen only from the edge, the canyon is seen
-from its rims and the bridges, not from the plain behind them. Picture:
+summit 5.3 ha (only its top), its north edge 10.0 ha, 5.2 ha of it 20 m
+or more below (the island's plain and the fork). So the rules carry
+section 5 of the prompt: the edge looks down, a step back hides, the foot
+of a wall is seen only from the edge, the canyon is seen from its rims
+and the bridges, not from the plain behind them. Picture:
 `build/red_canyon/sight/sight_views.png`.
 
 **Ranges** (indirect fire 1/8; distances in m; lh+ = also the 7.5 cm pack
@@ -4408,6 +4409,10 @@ north) are 1 820 m apart, the farthest divisional gun reaches 1 666 m.
 The north-east ruin lies farther from the canyon than the north-west one
 (as in the template); the east has the works closer to its camps instead
 (see the balance above).
+
+The AI tournament (6v6, 3v3, 1v1; most games undecided after 30 minutes,
+1v1 72 % west) is in [AI.md](AI.md) ("Red canyon"), the measurements in
+[PERFORMANCE.md](PERFORMANCE.md) ("Red canyon").
 
 ### Models of prompt 202, group E on the maps
 

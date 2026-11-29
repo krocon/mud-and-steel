@@ -1239,6 +1239,48 @@ vision cell is 750 × 500 at 6 km), the path and vision budgets (rules).
   after 30 minutes; docs/AI.md, "Twelve players"): their choice of target
   needs work before a tournament on such a map.
 
+## Red canyon (prompt 146)
+
+`red_canyon` (6.0 km × 4.0 km sketch map for twelve players, 3 001 × 2 001
+samples, relief 172 m; 30 744 objects: 7 700 olive trees, camelthorn,
+agaves, stones and boulders, 58 buildings, tents and dumps of twelve camps,
+four steel arches; a canyon with walls of 110 m, 34 table mountains and
+massifs) measured on 29.11.2026 on the Mac mini of the session (Apple M1,
+8 GPU cores: the bare ground alone stays under 30 FPS), so **right after
+`test_huge` on the same machine** (the other 6 km map; prompt 143), each
+pair of runs one after the other, 1280 × 720, high, release builds for the
+simulation and the debug bridge in Godot:
+
+| What | Command | `test_huge` | `red_canyon` | Budget / judgement |
+|---|---|---|---|---|
+| Generating | `just gen-sketch red_canyon` | – | about 40 s (release; the canyon's banded walls and ledges cost little, the woods over the whole map most) | – |
+| Load: decode + hash, objects | `cli scale-bench --map … --players 12` | 143 + 69 ms (102 503 objects) | 135 + 57 ms (30 744 objects) | |
+| Load: `Sim::new` battle / base building | `scale-bench` | 430 / 1 280 ms | 409 / 1 225 ms | |
+| Memory: path grid battle / base, vision grid, vision of twelve players | `scale-bench` | 47.5 / 116.6 MB, 5.8 MB, 17.7 MB | 47.4 / 116.2 MB, 7.2 MB, 17.7 MB | the same size |
+| Longest path, tank / infantry (corner to corner) | `scale-bench` | 40 ticks, 1.31 M nodes / 35 ticks, 1.13 M nodes | 40 ticks, 1.30 M nodes / 26 ticks, 0.82 M nodes | budget 32 768 nodes per tick |
+| Blowing all four bridges | `scale-bench` | grid update 31 ms (12 ms at most per bridge), both routes again after 77 ticks | **grid update 124 ms (26–40 ms per bridge)**, routes after 71 ticks | each bridge relabels the regions of the canyon floor and the plain on both sides: a one-off hitch of up to 40 ms per bridge [open, as the 93 ms of `test_huge_city`] |
+| Path search, 200 single orders within 1 400 m | `cli path-bench --map … --range-m 1400` | 285 requests, 68 000 nodes per request, all planned after 494 ticks; planning ticks mean 4.17 ms (p99 5.3, max 9.0) | 479 requests, **106 000 nodes per request, all planned after 1 503 ticks (75 s)**; planning ticks mean 4.17 ms (p99 7.7, max 10.4), all ticks max 27.9 ms | the budget caps the tick; the canyon makes every way across it long (bridges or descents), so routes wait three times as long |
+| Twelve hard AIs, 1 524 units (`bench_red_canyon.toml` / `bench_huge.toml`, `--teams 2 --units 1500`, 6 000 ticks) | `cli bench` | sim step mean 7.44 ms (p99 9.7, max 22.7), paths 4.0, vision 0.60, AI 0.49 ms | sim step mean 7.42 ms (p99 10.5, **max 71.2**: ticks 0 and 146 with 65 and 43 ms of destruction and no shot: the tank blocks stand and drive in olive scrub and crush trees, each felled tree changes the path grid), paths 4.2, vision 0.41, AI 0.56 ms | p99 at the 10 ms of prompt 143's recommendation; the two spikes come from armies spawned in scrub (in a match they arrive on tracks and spread over time) |
+| Vision with twelve players, 40 moving tanks each, shared in two teams | `scale-bench` | vision phase mean 0.112 ms (max 0.54) | 0.089 ms (max 0.43) | |
+| **Vision budget at 1 500 units** (two players, 750 units each moving within ±1 500 m) | `cli vision-bench --map … --units 1500` | 87 300 ray steps per tick on average (max 405 600, the budget is 400 000), **longest queue 689 units**, tick mean 6.1 ms (p99 9.7) | **97 500 ray steps per tick (+12 %), max 408 700, longest queue 909 units (+32 %)**, tick mean 5.1 ms (p99 8.5) | seeing downhill from the rims (a 25 % longer reach where the ground falls 20 m or more) costs more ray steps; the queue drains (546 of 600 ticks with updates), late viewsheds lag a few ticks behind fast moves |
+| Frame rate, high | `just objects-bench <map> --markers=…` | wood near 15.7, middle 15.1, overview 19.7, bare 25.7, village 17.0 FPS | near 27.4, middle 21.5, overview 24.8, bare 26.4, camp 28.1; the summit 27.4, the north bridge 23.1, the works 27.4, the mine 27.6, the canyon floor 22.0, a terrace 26.6, the north-west ruin 27.5 FPS | 60 FPS (M1 Max) |
+| Frame rate with twelve armies (`bench-view` start of `bench_red_canyon.toml` / `bench_huge.toml`, 252 / 272 units in view of the scenario's first groups) | `godot … --scenario=<bench> --ai=hard --perf-bench` | standing 19.8 / 19.9 / 18.6 FPS (40 / 150 / 600 m), battle 19.0 / 19.4 / 17.0 | standing 23.2 / 22.2 / 22.1, "battle" 21.2 / 23.6 / 22.7 (the armies stand 2–5 km apart: no shot within 150 s) | |
+
+`red_canyon` is **not slower** than `test_huge` in any view (it has a third
+of the objects; the bare ground is the same); the canyon views (floor 22,
+north bridge 23 FPS) are its slowest, the steep walls fill the screen with
+terrain. On the M1 Max, where `test_huge` was estimated at 50–95 FPS, the
+canyon map is expected at least as fast [not measured on the M1 Max].
+Nothing was thinned. The costs of the canyon are in the simulation: the
+path search plans 1.5 times as many nodes per request and needs three
+times as long until all routes stand (the budget caps the tick, the wait
+grows), blowing a bridge costs a hitch of 26–40 ms (the region grids of
+the floor sections and both banks are labelled again), and the vision
+does 12 % more ray steps with a 32 % longer queue at 1 500 units, inside
+the budget. Twelve normal computer players (6v6 tournament, docs/AI.md)
+think 35–54 µs per tick on average (German / Soviet armies; peaks of
+10–16 ms when several plan at once), as on `test_huge_city` (51 µs).
+
 ## Alpine city (prompt 142)
 
 `alpine_city` (4.0 km × 2.664 km sketch map for six players, 2 001 × 1 333

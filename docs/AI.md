@@ -1193,6 +1193,104 @@ spread over the basins. [open: using heights for guns and observers,
 attacking up a ramp; a prompt of its own (not part of prompt 126)]
 
 
+### Red canyon (prompt 146)
+
+`red_canyon` (6.0 km × 4.0 km, a red rock upland cut by a forked canyon
+for twelve players, not symmetric; team 0 west (even players), team 1 east
+(odd players); four steel bridges, three fords in the canyon floor, 14
+descents, every table reached over two ledges; 1v1 player 0 at the west
+edge against player 1 at the east edge, 5.35 km apart) needed no AI
+change; measured on 29.11.2026 on the Mac mini (M1) of the session, battle
+mode, `--max-ticks 36000` (30 min), `--jobs 7`, `--verbose`, sides
+alternating every game (A plays team 0 in even games, team 1 in odd ones),
+equal AIs and equal factions, wins west / east / timeouts:
+
+| Pairing | de | su | us | uk | west share of decided games | mean length of decided games |
+|---|---|---|---|---|---|---|
+| 6v6 normal vs normal, 10 games each (seed 1461) | 0 / 0 / 10 | 1 / 0 / 9 | – | – | 1 decided | 20 min |
+| 3v3 normal vs normal, 10 games each (seed 1463) | 0 / 0 / 10 | 5 / 1 / 4 | – | – | 83 % (6 decided) | 22 min |
+| 1v1 normal vs normal, 20 games each (seed 1465) | 7 / 6 / 7 | 6 / 2 / 12 | 14 / 1 / 5 | 9 / 5 / 6 | **72 %** (50 decided) | 19 min |
+
+The 6v6 and 3v3 series with US and British armies were left out: a series
+of ten games of 6v6 or 3v3 takes six minutes of the machine, which the
+session shared with two others (one lock for heavy work), and with every
+German game of both undecided they would have added timeouts, not balance
+[open]. The AI thinks 35–54 µs per tick on average for all twelve (de /
+su), 13–15 µs for six and 3 µs for two. Five games were traced (`--trace`,
+the living units and every AI's plan every 1–4 minutes;
+`build/red_canyon/perf/`, not in the repository): 6v6 su seed 1461, 3v3 de
+seed 1463, 1v1 su seed 1465, 1v1 us seed 1472 (also its first seven
+minutes every 20 s).
+
+**Most games time out.** 19 of 20 games of 6v6, 14 of 20 of 3v3 and 30 of
+80 of 1v1 run into the 30-minute limit; the decided ones take 16–22
+minutes on average. The camps lie at the edges of a 6 km map and the
+armies move slowly: in the traced 1v1 games each army needs 8–12 minutes
+from its camp table to the island (about 2.2 km: down a ledge, staging, a
+line attack on the enemy's start, then marching towards it); in the traced
+German 3v3 the tanks of the west's first camp covered 1.3 km in 24
+minutes, from minute 16 in the phase `Stage` towards enemy camps 5 km
+away, and no unit of either team crossed the canyon (in all ten German 3v3
+games not one unit stood on the other side at the end, and the teams lost
+12 of 600 units). This is the open point of prompt 143 (twelve AIs on a
+6 km map with the starts at the edges do not meet), here also with six.
+
+**6v6: the teams split and meet at the north and the south bridge.** In
+the traced game every AI attacks the nearest enemy camp, and those are the
+inner camps by the canyon: players 0, 4 and 8 (west) go for camp 9
+(south-east), players 2, 6 and 10 for camp 11 (north-east), the east's
+players for camps 8 and 10 in mirror. So both teams' halves converge on
+the south and the north bridge; from minute 12 the southern halves fight
+round the south bridge (every southern AI's target within 200 m of it for
+the last 18 minutes), the northern halves 350–650 m east of the north
+bridge. Units take the descents (34 of each team on the canyon floor at
+minute 28) and the east reaches the island (20 units). The outer camps are
+never attacked: in the German series the six outer camps 0–5 kept all ten
+units in every game, the losses fell on camps 6–11, the ones nearer the
+north and the south bridge.
+
+**1v1: the west wins 72 % of the decided games**, beyond the 60 % of the
+prompt and opposite to the east bias of the other West-against-East maps.
+The US series (14 / 1 / 5) shows how: 12 of the 14 western wins came after
+14–15 minutes, each with 9–11 of 11 units left against none of the east's
+tanks (two more after 21–23 minutes). In the traced game (seed 1472) both
+armies come down the inner ledge of their camp table; the ledges are
+point-mirrored and free of objects, but the eastern column needs about
+170 s from the top to the foot, the western one about 110 s. After seven
+minutes without contact both AIs send a reconnaissance flight to the
+enemy's start (prompt 033): the west's finds the whole eastern army still
+500–700 m from its camp, the east's only the two rifle squads the west
+left at home, because the western tanks are already 1 km out. From then on
+the western army's front follows the eastern army (phase `Hold`), while
+the eastern one marches on towards the western camp (`Free`) and runs into
+the waiting Shermans on the island south of the summit: nine tanks lost
+against one. The traced Soviet game starts the same way (the west knows
+12 eastern units, the east 2) and ends in a standoff at the west bridge:
+from minute 22 the rest of both armies stand on either side of it (the
+western one partly down on the floor under the bridge, the eastern one on
+the island), neither crosses. So the side bias here comes from the first
+minutes (who is off its table first), multiplied by the reconnaissance
+flight; why the eastern column is slower on its ledge was not found (the
+camp objects on the table, the order in which the tanks take the ledge)
+[open]. The map was not changed for it.
+
+**Ledges, bridges, canyon, edges.** The path search and the AI use every
+way of the map: the armies leave their tables over the ledges, cross all
+four bridges, go down the descents to the terraces and the floor (at the
+end of the nine Soviet 6v6 timeouts 87 units, crews not counted, stood on
+the floor) and cross the island; fights happen at the bridges and on the
+island between the arm bridges, and many timeouts end with the remains of
+both sides facing each other at a bridge head. The AI does not seek the
+edges, the summit or the tables as positions: at the end of all timeouts
+242 units (crews not counted) stood on their own camp table, 41 on an
+enemy camp table they had attacked and none on the summit or a ruin table,
+as on `mesa_desert` and `taunus_fever`. [open: most games undecided after
+30 minutes on this 6 km map (the choice of target of prompt 143, the
+armies' slow staging); 1v1 72 % west (the slower eastern ledge descent and
+the reconnaissance flight that follows it); 6v6 and 3v3 with US and
+British armies not played; the AI does not take the summit, the edges or
+the bridge heads as positions; no AI changes in prompt 146]
+
 ### Twelve players (prompt 143)
 
 `just ai-tournament --teams 6v6` (two teams of six; the default map for
@@ -1757,6 +1855,17 @@ hard vs normal 35 / 65 (us,us for comparison: 57 % and 47 / 52).
   games undecided after 30 minutes, 1v1 decided). The choice of target
   needs to follow the enemy armies a team knows, or split the team's
   targets, before the twelve-player maps (prompts 145–147, 150).
+  `red_canyon` (prompt 146, 6 × 4 km with a canyon and four bridges): 19
+  of 20 games of 6v6, 14 of 20 of 3v3 and 30 of 80 of 1v1 undecided after
+  30 minutes; the halves of the teams meet at the bridges and stand there.
+
+- Red canyon 1v1 west bias (prompt 146): 72 % of the decided 1v1 games for
+  the west (US 14 / 1), the opposite of the east bias below. The eastern
+  column comes down its camp table's ledge slower (about 170 s against
+  110 s on point-mirrored ledges), and the first reconnaissance flight
+  (after seven minutes) then finds the eastern army near its camp and the
+  western one gone, so the west waits for the east on the island. Why the
+  column is slower is open; the map was not changed for it.
 
 - East side bias (since prompt 136): the tournaments on the West-against-East
   maps favor the east start in 1v1 (`iron_tower` 1v1 normal 32 % west and
