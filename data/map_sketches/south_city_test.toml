@@ -1,0 +1,270 @@
+# Map sketch of `south_city_test` (prompt 144): a viewing map of the buildings of a
+# southern city around 1944 after the building types of the template picture
+# docs/.vorlagen/ockerstadt/ (no place copied): an open stadium of the 1930s with its
+# forecourt in the north-west (`[[stadium]]`), a concrete hall beside it, sports grounds
+# and a small ground with one stand in the south-west (`[[sports_ground]]`,
+# `[[stadium]] small = true`), an avenue of stone pines from north to south with a round
+# square and its fountain, six perimeter blocks of the facade family "south" east of the
+# avenue (`[[city_block]] family = "south"`), a palazzo round its court in the north-east
+# (`[[palazzo]]`) and a quarter of palazzine in the south-east (`[[palazzine]]`).
+# Mediterranean biome. Generated with `just gen-sketch south_city_test` (docs/MAPS.md).
+# [provisional]
+name = "south_city_test"
+size_m = [1000, 800]
+biome = "mediterranean"
+weather = "clear"
+seed = 14401
+
+[[start]]
+player = 0
+team = 0
+position_m = [430, -330]
+
+[[start]]
+player = 1
+team = 1
+position_m = [-440, 40]
+
+[[marker]]
+name = "stadium"
+position_m = [-300, -190]
+
+# the stand of the north side the stadium fight breaches (`just block-fight`)
+[[marker]]
+name = "breach"
+position_m = [-300, -275]
+
+# the blocks (the benchmarks' and block-shots' marker)
+[[marker]]
+name = "blocks"
+position_m = [100, -200]
+
+[[marker]]
+name = "village"
+position_m = [100, -200]
+
+[[marker]]
+name = "palazzo"
+position_m = [330, -200]
+
+[[marker]]
+name = "palazzine"
+position_m = [230, 200]
+
+[[marker]]
+name = "sports"
+position_m = [-300, 200]
+
+[[marker]]
+name = "hall"
+position_m = [-300, -40]
+
+# --- Roads -------------------------------------------------------------------
+
+# the avenue of stone pines from north to south (pavements under the trees); it
+# ends at the round square's ring, whose middle stays an island for the fountain
+[[avenue]]
+width_m = 30
+points_m = [[-60, -400], [-60, -36]]
+rows_m = [-11, 11]
+spacing_m = 12
+
+[[avenue]]
+width_m = 30
+points_m = [[-60, 36], [-60, 400]]
+rows_m = [-11, 11]
+spacing_m = 12
+
+# the main street from west to east through the round square
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-500, 0], [-96, 0]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-24, 0], [500, 0]]
+
+[[ring_road]]
+center_m = [-60, 0]
+radius_m = 34
+width_m = 12
+
+[[building]]
+kind = "env_fountain"
+position_m = [-60, 0]
+heading_deg = 0
+
+[[building]]
+kind = "env_kiosk"
+position_m = [-100, -60]
+heading_deg = 90
+
+[[building]]
+kind = "env_kiosk"
+position_m = [-100, 60]
+heading_deg = 270
+
+# the road from the stadium's forecourt to the avenue
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-135, -190], [-76, -190]]
+
+# streets of the blocks east of the avenue
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-45, -260], [250, -260], [400, -260]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-45, -130], [250, -130], [500, -130]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[100, -400], [100, -7]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[250, -400], [250, -7]]
+
+# streets of the palazzine quarter (plots of 22 x 26 m on both sides)
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-44, 70], [490, 70]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-44, 134], [490, 134]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-44, 198], [490, 198]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-44, 262], [490, 262]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-44, 326], [490, 326]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[170, 7], [170, 390]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[350, 7], [350, 390]]
+
+# a road from the west past the hall and the sports grounds
+[[road]]
+class = "road"
+width_m = 10
+points_m = [[-500, 100], [-76, 100]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-250, 7], [-250, 100], [-250, 400]]
+
+# --- The stadium, the hall, the sports grounds --------------------------------
+
+[[stadium]]
+center_m = [-300, -190]
+length_m = 250
+width_m = 190
+turn_deg = 0
+damaged = 0.1
+
+[[building]]
+kind = "env_hall_concrete"
+position_m = [-300, -50]
+heading_deg = 90
+
+[[sports_ground]]
+center_m = [-400, 190]
+field = "football"
+
+[[sports_ground]]
+center_m = [-160, 160]
+field = "tennis"
+courts = 3
+
+[[stadium]]
+center_m = [-400, 315]
+small = true
+length_m = 120
+width_m = 80
+
+[[sports_ground]]
+center_m = [-160, 300]
+field = "tennis"
+courts = 2
+changing = false
+
+# --- Blocks of the facade family "south" east of the avenue --------------------
+
+[[city_block]]
+polygon_m = [[-42, -380], [91, -380], [91, -269], [-42, -269]]
+family = "south"
+
+[[city_block]]
+polygon_m = [[109, -380], [241, -380], [241, -269], [109, -269]]
+family = "south"
+
+[[city_block]]
+polygon_m = [[-42, -251], [91, -251], [91, -139], [-42, -139]]
+family = "south"
+damaged = 0.15
+
+[[city_block]]
+polygon_m = [[109, -251], [241, -251], [241, -139], [109, -139]]
+family = "south"
+
+[[city_block]]
+polygon_m = [[-42, -121], [91, -121], [91, -9], [-42, -9]]
+family = "south"
+
+[[city_block]]
+polygon_m = [[109, -121], [241, -121], [241, -9], [109, -9]]
+family = "south"
+ruined = 0.08
+
+# --- The palazzo -------------------------------------------------------------
+
+[[palazzo]]
+center_m = [330, -200]
+size_m = [107.6, 107.6]
+axis_m = [-1, 0]
+
+# --- The palazzine quarter ----------------------------------------------------
+
+[[palazzine]]
+polygon_m = [[-44, 10], [495, 10], [495, 395], [-44, 395]]
+damaged = 0.05
+
+# --- Green ---------------------------------------------------------------------
+
+# pines on the open ground east of the palazzo and round the stadium
+[[scatter]]
+kind = "mixed"
+spacing_m = 26
+polygon_m = [[400, -395], [495, -395], [495, -10], [400, -10]]
+
+[[scatter]]
+kind = "mixed"
+spacing_m = 30
+polygon_m = [[-495, -395], [-140, -395], [-140, -10], [-495, -10]]

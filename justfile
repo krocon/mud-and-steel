@@ -708,6 +708,26 @@ alpine-town-shots prefix="stage1": build
         echo "comparison pictures: $dir/compare_*.png (template, game)"
     fi
 
+# The southern city viewing map of prompt 144 (needs a window): top, oblique, the stadium, its gate and field, the avenue, the blocks and a street, the palazzo, the palazzine, the hall, the sports grounds and the round square as stills into build/south_city_test/<prefix>/, then the main views beside the template if docs/.vorlagen/ockerstadt/ is there (compare_*.png)
+[group('godot')]
+south-city-shots prefix="stage1": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shots=""
+    for view in top oblique stadium stadium_gate stadium_field avenue blocks block_street palazzo palazzine palazzine_close hall sports rondell; do shots="$shots,survey_south_city_test_${view}"; done
+    bash tools/trailer-shots.sh --stills --only="${shots#,}"
+    dir=build/south_city_test/{{ prefix }}
+    mkdir -p "$dir" && mv build/trailer/stills/survey_south_city_test_*.png "$dir"/
+    ref=docs/.vorlagen/ockerstadt/ockerstadt.webp
+    if [ -f "$ref" ] && command -v magick >/dev/null; then
+        for view in top oblique stadium stadium_field blocks palazzo palazzine sports; do
+            pic=$(ls "$dir"/survey_south_city_test_${view}_0*.png 2>/dev/null | head -1 || true)
+            [ -n "$pic" ] || continue
+            magick \( "$ref" -resize x720 \) \( "$pic" -resize x720 \) +append "$dir/compare_$view.png"
+        done
+        echo "comparison pictures: $dir/compare_*.png (template, game)"
+    fi
+
 # The alpine city map (prompt 142; needs a window): top, oblique, the fortress hill with its serpentine and gate, old town and cathedral, the middle bridges, station, airfield, both viaducts, the north-west mountains, the south pass, the north strip, the west and four parks as stills into build/alpine_city/<prefix>/, then top, oblique, fortress, old town, station, airfield and viaduct beside the template if docs/.vorlagen/alpenstadt/ is there (compare_*.png); `views` picks some
 [group('godot')]
 alpine-city-shots prefix="after" views="top oblique fortress serpentine fortress_gate old_town cathedral bridges station airfield viaduct viaduct_east mountains south north_strip west south_west bend_park south_park west_park": build

@@ -63,7 +63,7 @@ pub(crate) const FIELD_PLOUGHED: u8 = 11;
 /// Folder of the sketches.
 pub const SKETCH_DIR: &str = "data/map_sketches";
 /// The maps made from sketches (`just gen-sketch` without a name).
-pub const ALL: [&str; 32] = [
+pub const ALL: [&str; 33] = [
     "river_fields",
     "river_fields_winter",
     "river_fork",
@@ -96,6 +96,7 @@ pub const ALL: [&str; 32] = [
     "alpine_town_test",
     "alpine_city",
     "test_huge_city",
+    "south_city_test",
 ];
 
 const START_CLEAR_M: f64 = 60.0;
@@ -135,6 +136,7 @@ mod mesa;
 mod plan;
 mod schema;
 mod settlements;
+mod south;
 mod spa_town;
 #[cfg(test)]
 mod tests;
@@ -693,6 +695,8 @@ pub fn generate(options: &Options) -> Result<String, String> {
 
     // Prompt 141: the ground under the viaduct spans (none on older maps).
     let spans = alpine::ground(&sketch.viaducts, &mut heights, &mut terrain, (sx, sy), half);
+    // Prompt 144: the ground of stadiums and sports grounds (none on older maps).
+    south::ground(&sketch, &mut heights, &mut terrain, (sx, sy), half)?;
 
     // Objects.
     let mut objects = Objects::sized_rect(
@@ -784,6 +788,8 @@ pub fn generate(options: &Options) -> Result<String, String> {
     // Prompt 141: viaduct spans, churches, rail yards, airfields (none on
     // older maps).
     let alpine_pieces = alpine::place(&mut objects, &sketch, &spans, seed);
+    // Prompt 144: stadiums, palazzi and sports grounds (none on older maps).
+    let south_pieces = south::place(&mut objects, &sketch, &plan.ways[crossings.len()..], seed);
     // Prompt 134: city blocks, palaces and quadrangles (none on older maps).
     let city_report = city::city(
         &mut objects,
@@ -801,6 +807,7 @@ pub fn generate(options: &Options) -> Result<String, String> {
         seed,
         half,
         (sx, sy),
+        &south::keep_out(&sketch),
     )?;
     // Prompt 139: castle ruins (none on older maps).
     let ruin_pieces = spa_town::castle_ruins(&mut objects, &sketch.castle_ruin, seed);
@@ -883,6 +890,15 @@ pub fn generate(options: &Options) -> Result<String, String> {
         &biome,
         seed,
     )?;
+    // Prompt 144: palazzine quarters (none on older maps).
+    let palazzine = south::palazzine(
+        &mut objects,
+        &object_rules,
+        &sketch.palazzine,
+        &plan.ways[crossings.len()..],
+        &biome,
+        seed,
+    );
     for c in &sketch.camp {
         camp(&mut objects, c, &plan.ways);
     }
@@ -988,6 +1004,11 @@ pub fn generate(options: &Options) -> Result<String, String> {
     if ruin_pieces + terrace_houses + villa_count > 0 {
         summary.push_str(&format!(
             ", {ruin_pieces} castle ruin pieces, {terrace_houses} terrace houses, {villa_count} villas"
+        ));
+    }
+    if south_pieces + palazzine > 0 {
+        summary.push_str(&format!(
+            ", {south_pieces} pieces of stadiums, palazzi and sports grounds, {palazzine} palazzine"
         ));
     }
     if city_report.blocks > 0 || city_report.houses > 0 {

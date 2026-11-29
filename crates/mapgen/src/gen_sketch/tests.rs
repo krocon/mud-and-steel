@@ -2649,3 +2649,78 @@ fn alpine_city_shelling() {
     );
     assert!(sim.object_burnt(house) || sim.object_burning(house));
 }
+
+/// Prompt 144: `south_city_test` carries the compositions of the southern
+/// city: the stadium (a ring of stands, curved pieces and two gate
+/// buildings, the track and the pitch), the small ground with its stand
+/// and banks, the sports grounds, the palazzo round its court with the
+/// gate wing and the fountain, the blocks of the south family and the
+/// palazzine quarter; tanks and squads get onto the stadium's field
+/// through its gate, squads into the palazzo's court and a block's court
+/// (through the gate wing and a gate house), tanks into neither.
+#[test]
+fn south_city_test_has_its_buildings() {
+    let map = load_map("south_city_test");
+    let count = |id: &str, variant: Option<&str>| {
+        map.objects()
+            .iter()
+            .filter(|o| {
+                let k = &map.object_kinds()[usize::from(o.kind)];
+                k.id == id && variant.is_none_or(|v| k.variant == v)
+            })
+            .count()
+    };
+    // the stadium: 3 + 3 + 1 + 1 straight pieces (two of them gates), five
+    // curved pieces in each corner; the small ground: 4 stand pieces, banks
+    assert_eq!(count("env_stadium_gate", None), 2);
+    assert_eq!(count("env_stadium_curve", None), 20);
+    let stands = count("env_stadium_stand", None);
+    let banks = count("env_stadium_stand", Some("Bank"))
+        + count("env_stadium_stand", Some("BankDamaged"))
+        + count("env_stadium_stand", Some("BankRuin"));
+    assert_eq!(stands - banks, 6 + 4, "{stands} stands, {banks} banks");
+    assert_eq!(banks, 4 + 4, "{banks} banks");
+    assert_eq!(count("env_pitch_lines", Some("Track")), 1);
+    assert!(count("env_pitch_lines", Some("Football")) >= 3);
+    assert_eq!(count("env_pitch_lines", Some("Tennis")), 5);
+    assert_eq!(count("env_palazzo_corner", None), 4);
+    let wings = count("env_palazzo_wing", None);
+    let gate_wings = count("env_palazzo_wing", Some("Gate"))
+        + count("env_palazzo_wing", Some("GateDamaged"))
+        + count("env_palazzo_wing", Some("GateRuin"));
+    assert_eq!((wings, gate_wings), (8, 1));
+    assert!(count("env_fountain", None) >= 2);
+    assert_eq!(count("env_hall_concrete", None), 1);
+    let south = [
+        "env_block_south",
+        "env_block_south_b",
+        "env_block_south_c",
+        "env_block_south_corner",
+        "env_block_south_gate",
+    ];
+    let houses: usize = south.iter().map(|id| count(id, None)).sum();
+    assert!(houses >= 100, "{houses} houses of the south family");
+    assert!(count("env_block_south_corner", None) >= 22);
+    assert!(count("env_block_south_gate", None) >= 6);
+    let palazzine = count("env_palazzina", None);
+    assert!(palazzine >= 150, "{palazzine} palazzine");
+    for design in ["Intact", "B", "C"] {
+        assert!(count("env_palazzina", Some(design)) >= 20, "design {design}");
+    }
+    assert!(count("env_railing_iron", Some("Pier")) >= 2 * 150);
+    let grid = tank_and_squad(&map);
+    let at = |x: i32, y: i32| sim::Vec2::from_meters(x, y);
+    for profile in [0, 1] {
+        // through the east gate onto the field
+        assert!(
+            reaches(&grid, at(-100, -190), at(-300, -170), profile),
+            "stadium field {profile}"
+        );
+    }
+    // the palazzo's court through the gate wing, a block's court through
+    // its gate house: infantry only
+    assert!(reaches(&grid, at(250, -200), at(330, -200), 1), "palazzo court");
+    assert!(!reaches(&grid, at(250, -200), at(330, -200), 0), "palazzo court");
+    assert!(reaches(&grid, at(170, -130), at(24, -195), 1), "block court");
+    assert!(!reaches(&grid, at(170, -130), at(24, -195), 0), "block court");
+}

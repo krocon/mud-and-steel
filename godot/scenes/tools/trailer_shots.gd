@@ -1379,6 +1379,80 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(40, 262), "dist": 90.0, "yaw": 300.0}],
 	},
+	# Prompt 144: the southern city viewing map beside the template
+	# (`just south-city-shots`): from above, oblique, the stadium, its gate and
+	# field, the avenue, the blocks and a street, the palazzo, the palazzine,
+	# the hall, the sports grounds and the round square.
+	"survey_south_city_test_top": {
+		"map": "south_city_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 0), "dist": 1100.0, "yaw": 0.0, "pitch": 89.0, "haze": 6000.0}],
+	},
+	"survey_south_city_test_oblique": {
+		"map": "south_city_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 20), "dist": 950.0, "yaw": 0.0, "pitch": 42.0, "haze": 6000.0}],
+	},
+	"survey_south_city_test_stadium": {
+		"map": "south_city_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-300, -190), "dist": 380.0, "yaw": 30.0}],
+	},
+	"survey_south_city_test_stadium_gate": {
+		"map": "south_city_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-165, -190), "dist": 110.0, "yaw": 70.0}],
+	},
+	"survey_south_city_test_stadium_field": {
+		"map": "south_city_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-300, -170), "dist": 150.0, "yaw": 340.0}],
+	},
+	"survey_south_city_test_avenue": {
+		"map": "south_city_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-60, -150), "dist": 200.0, "yaw": 200.0}],
+	},
+	"survey_south_city_test_blocks": {
+		"map": "south_city_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(100, -200), "dist": 260.0, "yaw": 20.0}],
+	},
+	"survey_south_city_test_block_street": {
+		"map": "south_city_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(170, -130), "dist": 80.0, "yaw": 120.0}],
+	},
+	"survey_south_city_test_palazzo": {
+		"map": "south_city_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(330, -200), "dist": 220.0, "yaw": 330.0}],
+	},
+	"survey_south_city_test_palazzine": {
+		"map": "south_city_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(230, 200), "dist": 300.0, "yaw": 15.0}],
+	},
+	"survey_south_city_test_palazzine_close": {
+		"map": "south_city_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(260, 166), "dist": 90.0, "yaw": 60.0}],
+	},
+	"survey_south_city_test_hall": {
+		"map": "south_city_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-300, -50), "dist": 160.0, "yaw": 30.0}],
+	},
+	"survey_south_city_test_sports": {
+		"map": "south_city_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-290, 230), "dist": 300.0, "yaw": 20.0}],
+	},
+	"survey_south_city_test_rondell": {
+		"map": "south_city_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-60, 0), "dist": 110.0, "yaw": 45.0}],
+	},
 	# Prompt 142: the alpine city map beside the template (`just alpine-city-shots`):
 	# from above, oblique, the fortress hill with its serpentine and gate, the old town
 	# and the cathedral, the middle bridges, the station, the airfield, the two viaducts,

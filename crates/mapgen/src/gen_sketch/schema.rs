@@ -208,6 +208,18 @@ pub(super) struct Sketch {
     /// Prompt 141: the viaduct sections cut out of the rails (not read).
     #[serde(skip)]
     pub(super) viaducts: Vec<super::alpine::ViaductRun>,
+    /// Prompt 144: open stadiums of stand pieces round a field and track.
+    #[serde(default)]
+    pub(super) stadium: Vec<super::south::StadiumDef>,
+    /// Prompt 144: palazzi: wings and corner pieces round a court.
+    #[serde(default)]
+    pub(super) palazzo: Vec<super::south::PalazzoDef>,
+    /// Prompt 144: quarters of palazzine on plots along the roads.
+    #[serde(default)]
+    pub(super) palazzine: Vec<super::south::PalazzineDef>,
+    /// Prompt 144: football fields, tennis courts and running tracks.
+    #[serde(default)]
+    pub(super) sports_ground: Vec<super::south::SportsGroundDef>,
 }
 
 impl Sketch {

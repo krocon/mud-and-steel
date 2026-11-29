@@ -40,8 +40,8 @@ pub(super) struct CityBlockDef {
     /// piece, 6: the two long ones; default both).
     #[serde(default)]
     pub(super) storeys: Vec<u32>,
-    /// Facade family: `limestone` (prompt 134, default) or `brick`
-    /// (prompt 137).
+    /// Facade family: `limestone` (prompt 134, default), `brick` (prompt
+    /// 137), `alpine` (prompt 141) or `south` (prompt 144).
     #[serde(default)]
     pub(super) family: Option<String>,
     /// Prompt 137: curved pieces at flat corners (turns up to 65°), outer
@@ -145,14 +145,18 @@ fn style_of(
         None | Some("limestone") => Family::Limestone,
         Some("brick") => Family::Brick,
         Some("alpine") => Family::Alpine,
+        Some("south") => Family::South,
         Some(f) => {
             return Err(format!(
-                "city block: unknown facade family {f:?} (known: limestone, brick, alpine)"
+                "city block: unknown facade family {f:?} (known: limestone, brick, alpine, south)"
             ));
         }
     };
     if family == Family::Alpine && curves == Some(true) {
         return Err("city block: the alpine family has no curved pieces".into());
+    }
+    if family == Family::South && curves == Some(true) {
+        return Err("city block: the south family has no curved pieces".into());
     }
     Ok(BlockStyle {
         family,
@@ -291,6 +295,34 @@ const ALPINE_GATE: Straight = Straight {
     front: 6.2,
     storeys: 4,
 };
+/// Prompt 144: the south family has the plans of the limestone houses:
+/// five, six and four storeys (the 20 m piece's balconies stand out 0.7 m).
+const SOUTH_STRAIGHT: [Straight; 3] = [
+    Straight {
+        kind: "env_block_south",
+        length: 24.0,
+        front: 6.2,
+        storeys: 5,
+    },
+    Straight {
+        kind: "env_block_south_b",
+        length: 20.0,
+        front: 5.8,
+        storeys: 6,
+    },
+    Straight {
+        kind: "env_block_south_c",
+        length: 16.0,
+        front: 5.7,
+        storeys: 4,
+    },
+];
+const SOUTH_GATE: Straight = Straight {
+    kind: "env_block_south_gate",
+    length: 12.0,
+    front: 6.2,
+    storeys: 5,
+};
 /// Prompt 141: alpine houses with an arcade walk, and their variant with
 /// shops instead (`Plain`, `PlainDamaged`, `PlainRuin`).
 const ARCADED: [&str; 5] = [
@@ -324,6 +356,7 @@ enum Family {
     Limestone,
     Brick,
     Alpine,
+    South,
 }
 
 impl Family {
@@ -332,6 +365,7 @@ impl Family {
             Self::Limestone => &STRAIGHT,
             Self::Brick => &BRICK_STRAIGHT,
             Self::Alpine => &ALPINE_STRAIGHT,
+            Self::South => &SOUTH_STRAIGHT,
         }
     }
 
@@ -340,6 +374,7 @@ impl Family {
             Self::Limestone => &GATE,
             Self::Brick => &BRICK_GATE,
             Self::Alpine => &ALPINE_GATE,
+            Self::South => &SOUTH_GATE,
         }
     }
 
@@ -348,6 +383,7 @@ impl Family {
             Self::Limestone => CORNER,
             Self::Brick => "env_block_brick_corner",
             Self::Alpine => "env_block_alpine_corner",
+            Self::South => "env_block_south_corner",
         }
     }
 
@@ -356,6 +392,7 @@ impl Family {
             Self::Limestone => WEDGE,
             Self::Brick => "env_block_brick_wedge",
             Self::Alpine => "env_block_alpine_wedge",
+            Self::South => "env_block_south_wedge",
         }
     }
 
@@ -363,9 +400,12 @@ impl Family {
     /// of its street wall from the model origin along +X (built models).
     fn curve(self, outer: bool) -> (&'static str, f64) {
         match (self, outer) {
-            // the alpine family has none (style_of refuses curves with it)
-            (Self::Limestone | Self::Alpine, true) => ("env_block_city_curve", 6.449),
-            (Self::Limestone | Self::Alpine, false) => ("env_block_city_curve_in", 5.975),
+            // the alpine and south families have none (style_of refuses
+            // curves with them)
+            (Self::Limestone | Self::Alpine | Self::South, true) => ("env_block_city_curve", 6.449),
+            (Self::Limestone | Self::Alpine | Self::South, false) => {
+                ("env_block_city_curve_in", 5.975)
+            }
             (Self::Brick, true) => ("env_block_brick_curve", 6.624),
             (Self::Brick, false) => ("env_block_brick_curve_in", 6.149),
         }
@@ -921,12 +961,15 @@ fn block(placer: &mut Placer, poly: &[V], style: &BlockStyle, biome: &str) {
         }
     }
     if style.court.unwrap_or(true) {
-        court(placer, &poly, biome);
+        court(placer, &poly, biome, style.family);
     }
 }
 
 /// Trees, sheds and a back house in the court of a block.
-fn court(placer: &mut Placer, poly: &[V], biome: &str) {
+fn court(placer: &mut Placer, poly: &[V], biome: &str, family: Family) {
+    // Prompt 144: a southern court has a Mediterranean back house and stone
+    // pines, cypresses and olives (the same draws as the other families).
+    let south = family == Family::South;
     let inner = inset(poly, DEPTH_M + 1.5);
     let a = area(&inner);
     if inner.len() < 3 || a < 150.0 || area(poly) < a {
@@ -975,12 +1018,19 @@ fn court(placer: &mut Placer, poly: &[V], biome: &str) {
             continue;
         }
         let var = placer.variant(0.0, 0.0);
-        if placer.put("env_house_town", var, p, h, (5.0, 6.0), 0.5) {
+        let (back, half) = if south {
+            ("env_house_med_two", (3.7, 4.5))
+        } else {
+            ("env_house_town", (5.0, 6.0))
+        };
+        if placer.put(back, var, p, h, half, 0.5) {
             built += 1;
         }
     }
     let trees: &[&str] = if biome == "winter" {
         &["Bare"]
+    } else if south {
+        &["StonePine", "Cypress", "Olive"]
     } else {
         &["Oak", "Beech", "OakYoung"]
     };
@@ -996,10 +1046,13 @@ fn court(placer: &mut Placer, poly: &[V], biome: &str) {
         }
         let k = ((placer.random.unit() * trees.len() as f64) as usize).min(trees.len() - 1);
         let h = (placer.random.unit() * 360.0) as u16 % 360;
-        if placer
-            .objects
-            .place("env_tree_deciduous", trees[k], p, h, 1.5)
-        {
+        let kind = match trees[k] {
+            "StonePine" => "env_tree_stone_pine",
+            "Cypress" => "env_tree_cypress",
+            "Olive" => "env_tree_olive",
+            _ => "env_tree_deciduous",
+        };
+        if placer.objects.place(kind, trees[k], p, h, 1.5) {
             placed += 1;
         }
     }
@@ -1237,6 +1290,7 @@ pub(super) fn city(
     seed: u64,
     half: (f64, f64),
     samples: (usize, usize),
+    keep_out: &[V],
 ) -> Result<CityReport, String> {
     if blocks.is_empty()
         && quarters.is_empty()
@@ -1263,6 +1317,10 @@ pub(super) fn city(
         };
         for p in quarter_blocks(objects, q, half, samples) {
             let pp: Vec<P> = p.iter().map(|v| [v.0, v.1]).collect();
+            // prompt 144: stadiums, palazzi and sports grounds are no blocks
+            if keep_out.iter().any(|&k| inside(k, &pp)) {
+                continue;
+            }
             let wreck = q
                 .wrecks
                 .iter()

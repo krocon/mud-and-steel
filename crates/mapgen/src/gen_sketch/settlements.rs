@@ -647,7 +647,16 @@ pub(super) fn avenue_trees(
     sketch: &Sketch,
     biome: &str,
 ) {
-    let list = stands("deciduous", biome);
+    // Prompt 144: a southern avenue is lined with stone pines only (no
+    // macchia or olives on the pavement); no older map is Mediterranean.
+    let list = if biome == "mediterranean" {
+        vec![(
+            "env_tree_stone_pine",
+            &["StonePine", "StonePineYoung", "StonePine"][..],
+        )]
+    } else {
+        stands("deciduous", biome)
+    };
     let spacing = a.spacing_m.unwrap_or(12.0);
     for leg in a.points_m.windows(2) {
         let (p0, p1) = ((leg[0][0], leg[0][1]), (leg[1][0], leg[1][1]));
