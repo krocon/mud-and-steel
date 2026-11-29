@@ -182,6 +182,26 @@ pub fn run(map: &Map, png: Option<&Path>, only: &[String]) -> Result<String, Str
             s.cells.len() as f64 * 100.0 / land.max(1) as f64,
             below as f64 * cell_m2 / 1e4
         );
+        // Prompt 147: how far the point sees (the bocage's short sight):
+        // the mean, 90th percentile and largest distance of its visible cells.
+        let mut far: Vec<f64> = s
+            .cells
+            .iter()
+            .map(|&i| {
+                let c = grid.center(i % grid.columns, i / grid.columns);
+                (c - s.position).length().to_num::<f64>()
+            })
+            .collect();
+        if !far.is_empty() {
+            far.sort_by(f64::total_cmp);
+            let mean = far.iter().sum::<f64>() / far.len() as f64;
+            let p90 = far[(far.len() * 9 / 10).min(far.len() - 1)];
+            let _ = write!(
+                line,
+                "; sight mean {mean:.0} m, 90 % {p90:.0} m, max {:.0} m",
+                far[far.len() - 1]
+            );
+        }
         if centers.len() == 2 {
             for (k, (team, own)) in centers.iter().enumerate() {
                 let enemy = centers[1 - k].1;

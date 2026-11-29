@@ -153,7 +153,9 @@ the vision masks); prompt 143 raised the lobbies and the presentation.
 
 Twelve players on maps with fewer starts: the lobby offers as many slots
 as the map has starts, as before. The 6 km test map `test_huge` has twelve
-starts in two teams.
+starts in two teams. The first map to play with twelve is `hedgerow_coast`
+(prompt 147, west against east): its players are numbered so that every
+smaller match (1v1 up to 5v5) uses mirrored camps (docs/MAPS.md).
 
 **Colours [provisional].** By player id: player 1 red, 2 blue, 3 yellow,
 4 orange, 5 purple, 6 cyan, 7 magenta, 8 lime, 9 pink, 10 turquoise, 11

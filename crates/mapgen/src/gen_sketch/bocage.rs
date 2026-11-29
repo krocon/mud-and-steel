@@ -16,16 +16,18 @@
 //!    other banks, and filled with 8 m pieces end to end (overlapping,
 //!    `Short` 4 m pieces for short runs).
 //! 4. **Gaps**: the free ground is labeled on the 4 m path grid (cells a
-//!    piece overlaps are closed, as in the simulation); the parts that
-//!    touch a way or the ground outside the area are the network, every
-//!    other part is a field. Fields are joined to the network one by one,
+//!    piece overlaps are closed, as in the simulation, and so are deep
+//!    water, woods and the map's edge); the parts that touch a way or the
+//!    ground outside the areas are the network, every other part is a
+//!    field. Fields are joined to the network one by one,
 //!    each over a gap to a part already joined (at most two gaps per
 //!    field, three where nothing else is left), then a share of the
 //!    fields with one gap gets a second one; a gap never lies on the
 //!    straight line through the middle of the field from another gap of
 //!    it (the way through the fields zigzags). A gap is the width that
 //!    opens a path cell across the bank (5-9 m, checked on the local
-//!    grid), with a field gate (`env_fence_wood`, blocks nothing) in most.
+//!    grid; a place where no width up to 12 m opens one is not taken),
+//!    with a field gate (`env_fence_wood`, blocks nothing) in most.
 //!
 //! Like every generator: only basic arithmetic and `sqrt`; the same sketch
 //! gives the same files.
@@ -47,12 +49,15 @@ const HALF_WIDTH_M: f64 = 1.0;
 /// Step between the middles of overlapping pieces (m), at most.
 const STEP_M: f64 = 7.6;
 /// A bank beside a way: its middle this far from the way's center line, at
-/// least (lanes keep 11 m between the banks: a tank's path cells fit at
-/// any heading).
-const WAYSIDE_MIN_M: f64 = 6.5;
+/// least, and 2.5 m beyond the way's edge (lanes keep 13 m between the
+/// banks: a chain of 4 m path cells needs a band of 5.7 m at 45°, plus the
+/// corners where pieces meet; with 11 m lanes broke at diagonal headings).
+const WAYSIDE_MIN_M: f64 = 7.5;
 /// The headland: crops start this far inside a field's border, this far
 /// off the edge of a way.
 const HEADLAND_M: f64 = 4.5;
+/// Spacing of the orchard trees (rows along x and y).
+const ORCHARD_M: f64 = 12.0;
 const VERGE_M: f64 = 8.0;
 /// Path cells (m).
 const PATH_CELL_M: f64 = 4.0;
@@ -292,6 +297,8 @@ pub(super) fn lattice(def: &BocageDef, index: usize, seed: u64) -> Result<Lattic
 
 /// Areas that stay out of the bocage: circles and polygons (with a margin).
 pub(super) struct Zones {
+    /// Prompt 147: the woods (vehicles do not pass them).
+    woods: Vec<(Vec<P>, Rect)>,
     circles: Vec<((f64, f64), f64)>,
     /// Outline, margin and the bounds grown by the margin.
     polygons: Vec<(Vec<P>, f64, Rect)>,
@@ -328,7 +335,6 @@ impl Zones {
             circles.push(((w.position_m[0], w.position_m[1]), 40.0));
         }
         for (list, margin) in [
-            (&sketch.wood, 6.0),
             (&sketch.field, 4.0),
             (&sketch.square, 10.0),
             (&sketch.lake, 8.0),
@@ -374,10 +380,40 @@ impl Zones {
                 (poly, m, r)
             })
             .collect();
-        Self { circles, polygons }
+        let woods = sketch
+            .wood
+            .iter()
+            .filter(|a| a.polygon_m.len() >= 3)
+            .map(|a| (a.polygon_m.clone(), bounds(&a.polygon_m)))
+            .collect();
+        Self {
+            woods,
+            circles,
+            polygons,
+        }
     }
 
+    /// Whether `p` stays out of the bocage: in or within 6 m of a wood, or
+    /// in one of the other areas.
     pub(super) fn contains(&self, p: (f64, f64)) -> bool {
+        self.near_wood(p) || self.open(p)
+    }
+
+    /// Within 6 m of a wood (or in it).
+    pub(super) fn near_wood(&self, p: (f64, f64)) -> bool {
+        const MARGIN: f64 = 6.0;
+        self.woods.iter().any(|(poly, r)| {
+            p.0 >= r.x0 - MARGIN
+                && p.0 <= r.x1 + MARGIN
+                && p.1 >= r.y0 - MARGIN
+                && p.1 <= r.y1 + MARGIN
+                && (inside(p, poly) || edge_distance(p, poly) < MARGIN)
+        })
+    }
+
+    /// In an area that stays out other than a wood: places vehicles reach
+    /// (the network of the gap planning).
+    pub(super) fn open(&self, p: (f64, f64)) -> bool {
         self.circles.iter().any(|&(c, r)| dist(p, c) < r)
             || self.polygons.iter().any(|(poly, m, r)| {
                 p.0 >= r.x0
@@ -460,8 +496,8 @@ impl<'a> WayIndex<'a> {
 }
 
 /// Middle of the banks beside `way` from its center line (m).
-fn wayside(way: &Way) -> f64 {
-    (way.half + 1.5).max(WAYSIDE_MIN_M)
+pub(super) fn wayside(way: &Way) -> f64 {
+    (way.half + 2.5).max(WAYSIDE_MIN_M)
 }
 
 /// Distance of every terrain sample to the nearest way sample (road or
@@ -698,6 +734,12 @@ impl Grid {
             .then_some((i as usize, j as usize))
     }
 
+    /// A cell on the map's edge (or beyond the simulation's grid, which
+    /// leaves the last half cell out): closed to vehicles.
+    fn edge(&self, i: usize, j: usize) -> bool {
+        i == 0 || j == 0 || i + 1 >= self.columns || j + 1 >= self.rows
+    }
+
     /// `p` moved into the grid.
     fn clamp(&self, p: (f64, f64)) -> (f64, f64) {
         let (x1, y1) = (
@@ -749,9 +791,10 @@ fn mark(
     pieces: &[Piece],
 ) {
     for p in pieces {
+        // (clamped: a piece near the map's edge counts too)
         let reach = p.len / 2.0 + HALF_WIDTH_M + PATH_CELL_M;
-        let lo = grid.cell((p.at.0 - reach, p.at.1 - reach));
-        let hi = grid.cell((p.at.0 + reach, p.at.1 + reach));
+        let lo = grid.cell(grid.clamp((p.at.0 - reach, p.at.1 - reach)));
+        let hi = grid.cell(grid.clamp((p.at.0 + reach, p.at.1 + reach)));
         let (Some(lo), Some(hi)) = (lo, hi) else {
             continue;
         };
@@ -769,8 +812,9 @@ fn mark(
 #[derive(Default)]
 pub(super) struct Report {
     /// Per field (a part of the ground closed by banks before the gaps):
-    /// a point inside it, its size (m²) and its gaps.
-    pub(super) fields: Vec<((f64, f64), f64, u32)>,
+    /// its free path cell nearest to its middle, its size (m²), its gaps
+    /// and its part id (as in `gaps`).
+    pub(super) fields: Vec<((f64, f64), f64, u32, usize)>,
     /// Middle of every gap, the two parts it joins (`usize::MAX`: the
     /// network of ways and open ground) and its width (m).
     pub(super) gaps: Vec<((f64, f64), usize, usize, f64)>,
@@ -804,15 +848,18 @@ pub(super) fn place(
                 .iter()
                 .any(|d| water((p.0 + d.0, p.1 + d.1)))
     };
-    for l in lattices {
-        let mut random = Random(Rng::new(l.seed ^ 0x6761_7073));
+    // One pass over every area together, so that fields across the
+    // border of two areas are closed by the banks of both.
+    let mut random = Random(Rng::new(lattices[0].seed ^ 0x6761_7073));
+    let first = &lattices[0].def;
+    // --- Lines and runs ------------------------------------------------------
+    // Kinds: 0 field border, 1 wayside, 2 outline; the area of the line.
+    let mut lines: Vec<(Line, u8, Option<usize>, usize)> = Vec::new();
+    for (li, l) in lattices.iter().enumerate() {
         let def = &l.def;
         let area = &def.polygon_m;
-        // --- Lines and runs --------------------------------------------------
-        // Kinds: 0 field border, 1 wayside, 2 outline.
-        let mut lines: Vec<(Line, u8, Option<usize>)> = Vec::new();
         for pts in l.lines() {
-            lines.push((Line::new(pts), 0, None));
+            lines.push((Line::new(pts), 0, None, li));
         }
         let ab = bounds(area);
         for (w, way) in ways.iter().enumerate() {
@@ -836,79 +883,97 @@ pub(super) fn place(
                         way.points[k].1 + side * o * ny,
                     ));
                 }
-                lines.push((Line::new(pts), 1, Some(w)));
+                lines.push((Line::new(pts), 1, Some(w), li));
             }
         }
         if def.edge.unwrap_or(true) {
             let mut pts: Vec<(f64, f64)> = area.iter().map(|p| (p[0], p[1])).collect();
             pts.push(pts[0]);
-            lines.push((Line::new(pts), 2, None));
+            lines.push((Line::new(pts), 2, None, li));
         }
-        let allowed = |p: (f64, f64), kind: u8, own: Option<usize>| -> bool {
-            if kind != 2 && !inside(p, area) {
+    }
+    let allowed = |p: (f64, f64), kind: u8, own: Option<usize>, li: usize| -> bool {
+        if kind != 2 && !inside(p, &lattices[li].def.polygon_m) {
+            return false;
+        }
+        // On the map (areas may reach beyond its edges).
+        if p.0.abs() > half.0 - 3.0 || p.1.abs() > half.1 - 3.0 {
+            return false;
+        }
+        if zones.contains(p) || near_water(p) {
+            return false;
+        }
+        for (w, d) in index.near(p) {
+            let way = &ways[w];
+            let o = wayside(way);
+            let ok = match kind {
+                0 => d >= o - 0.5,
+                1 if Some(w) == own => true,
+                1 => d >= o - 0.5,
+                _ => d >= o + 6.0,
+            };
+            if !ok {
                 return false;
             }
-            if zones.contains(p) || near_water(p) {
-                return false;
-            }
-            for (w, d) in index.near(p) {
-                let way = &ways[w];
-                let o = wayside(way);
-                let ok = match kind {
-                    0 => d >= o - 0.5,
-                    1 if Some(w) == own => true,
-                    1 => d >= o - 0.5,
-                    _ => d >= o + 6.0,
-                };
-                if !ok {
-                    return false;
-                }
-            }
-            true
-        };
-        let mut runs: Vec<Run> = Vec::new();
-        for (k, (line, kind, own)) in lines.iter().enumerate() {
-            let len = line.len();
-            let steps = (len / 1.0).ceil() as usize;
-            let mut start: Option<f64> = None;
-            for i in 0..=steps {
-                let s = (i as f64).min(len);
-                let ok = allowed(line.at(s).0, *kind, *own);
-                match (ok, start) {
-                    (true, None) => start = Some(s),
-                    (false, Some(s0)) => {
-                        if s - 1.0 - s0 >= 3.0 {
-                            runs.push(Run {
-                                line: k,
-                                s0,
-                                s1: s - 1.0,
-                            });
-                        }
-                        start = None;
+        }
+        true
+    };
+    let mut runs: Vec<Run> = Vec::new();
+    for (k, (line, kind, own, li)) in lines.iter().enumerate() {
+        let len = line.len();
+        let steps = (len / 1.0).ceil() as usize;
+        let mut start: Option<f64> = None;
+        for i in 0..=steps {
+            let s = (i as f64).min(len);
+            let ok = allowed(line.at(s).0, *kind, *own, *li);
+            match (ok, start) {
+                (true, None) => start = Some(s),
+                (false, Some(s0)) => {
+                    if s - 1.0 - s0 >= 3.0 {
+                        runs.push(Run {
+                            line: k,
+                            s0,
+                            s1: s - 1.0,
+                        });
                     }
-                    _ => {}
+                    start = None;
                 }
-            }
-            if let Some(s0) = start
-                && len - s0 >= 3.0
-            {
-                runs.push(Run {
-                    line: k,
-                    s0,
-                    s1: len,
-                });
+                _ => {}
             }
         }
-        // Open borders (a share of the field border runs stays without bank).
-        if def.open > 0.0 {
-            runs.retain(|r| lines[r.line].1 != 0 || random.unit() >= def.open);
+        if let Some(s0) = start
+            && len - s0 >= 3.0
+        {
+            runs.push(Run {
+                line: k,
+                s0,
+                s1: len,
+            });
         }
-        let tentative: Vec<Vec<Piece>> = runs
-            .iter()
-            .enumerate()
-            .map(|(k, r)| fill(&lines[r.line].0, k, (r.s0, r.s1)))
-            .collect();
+    }
+    // Open borders (a share of the field border runs stays without bank).
+    runs.retain(|r| {
+        let open = lattices[lines[r.line].3].def.open;
+        lines[r.line].1 != 0 || open <= 0.0 || random.unit() >= open
+    });
+    let tentative: Vec<Vec<Piece>> = runs
+        .iter()
+        .enumerate()
+        .map(|(k, r)| fill(&lines[r.line].0, k, (r.s0, r.s1)))
+        .collect();
+    {
+        let mut ab = bounds(&lattices[0].def.polygon_m);
+        for l in &lattices[1..] {
+            let b = bounds(&l.def.polygon_m);
+            ab = Rect {
+                x0: ab.x0.min(b.x0),
+                y0: ab.y0.min(b.y0),
+                x1: ab.x1.max(b.x1),
+                y1: ab.y1.max(b.y1),
+            };
+        }
         // --- Parts of the ground ----------------------------------------------
+        let closed = |c: (f64, f64)| terrain_at(c.0, c.1) == DEEP_WATER || zones.near_wood(c);
         let lo = grid
             .cell(grid.clamp((ab.x0 - 24.0, ab.y0 - 24.0)))
             .unwrap_or((0, 0));
@@ -925,12 +990,17 @@ pub(super) fn place(
             for i in 0..w {
                 let c = grid.center(i0 + i, j0 + j);
                 let k = j * w + i;
-                if terrain_at(c.0, c.1) == DEEP_WATER {
+                // Deep water and the dense woods with their edge (also
+                // the belts on the banks of brooks; banks end 6 m before a
+                // wood and its edge trees close that) close the ground to
+                // vehicles, and so does the map's edge (the simulation
+                // closes it).
+                if closed(c) || grid.edge(i0 + i, j0 + j) {
                     blocked[k] = true;
                     continue;
                 }
-                if !inside(c, area)
-                    || zones.contains(c)
+                if !lattices.iter().any(|l| inside(c, &l.def.polygon_m))
+                    || zones.open(c)
                     || matches!(terrain_at(c.0, c.1), ROAD | DIRT_TRACK)
                 {
                     network_cell[k] = true;
@@ -981,8 +1051,9 @@ pub(super) fn place(
             let k = (cj - j0) * w + (ci - i0);
             (!blocked[k]).then_some(label[k])
         };
-        // Tiny pockets (under 400 m²) are not fields: they join nothing.
-        let field = |p: usize| !parts[p].0 && parts[p].1 * 16 >= 400;
+        // Pockets under 1 600 m² (a square of 40 m: corners between banks,
+        // woods and water) are not fields: they join nothing.
+        let field = |p: usize| !parts[p].0 && parts[p].1 * 16 >= 1600;
         // Candidate gaps: pieces between two parts.
         let mut candidates: Vec<(usize, usize, usize)> = Vec::new(); // (a, b, piece index in `all`)
         for (pi, p) in all.iter().enumerate() {
@@ -1018,9 +1089,24 @@ pub(super) fn place(
             .iter()
             .map(|&(x, y, n)| (x / n.max(1) as f64, y / n.max(1) as f64))
             .collect();
+        // The cell of each part nearest to its middle, for the report (the
+        // middle of a field round a grove lies in the grove).
+        let mut inner: Vec<((f64, f64), f64)> = middle.iter().map(|&m| (m, f64::MAX)).collect();
+        for j in 0..h {
+            for i in 0..w {
+                let l = label[j * w + i];
+                if l != usize::MAX {
+                    let c = grid.center(i0 + i, j0 + j);
+                    let d = dist(c, middle[l]);
+                    if d < inner[l].1 {
+                        inner[l] = (c, d);
+                    }
+                }
+            }
+        }
         // --- Gaps ------------------------------------------------------------
-        let [gmin, gmax] = def.gaps.unwrap_or([1, 2]);
-        let three = def.three.unwrap_or(0.06);
+        let [gmin, gmax] = first.gaps.unwrap_or([1, 2]);
+        let three = first.three.unwrap_or(0.06);
         let mut degree = vec![0u32; parts.len()];
         let mut joined: Vec<bool> = parts.iter().map(|p| p.0).collect();
         let mut gaps_of: Vec<Vec<(f64, f64)>> = vec![Vec::new(); parts.len()];
@@ -1050,23 +1136,37 @@ pub(super) fn place(
             }
             list
         };
-        let neighbours = |a: usize| -> Vec<usize> {
-            let mut out: Vec<usize> = candidates
+        // Neighbours of every part (over candidate pieces), ascending.
+        let mut adjacent: Vec<Vec<usize>> = vec![Vec::new(); parts.len()];
+        for c in &candidates {
+            adjacent[c.0].push(c.1);
+            adjacent[c.1].push(c.0);
+        }
+        for list in &mut adjacent {
+            list.sort_unstable();
+            list.dedup();
+        }
+        let neighbours = |a: usize| -> Vec<usize> { adjacent[a].clone() };
+        // Whether a gap at candidate piece `pi` opens a path cell across the
+        // bank at some width (a gap beside water, a wood belt or a steep
+        // bank may not: then another place of the border is taken).
+        let gap_widths = [5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 9.0, 10.0, 12.0];
+        let shifts = [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5];
+        let opening = |pi: usize| -> bool {
+            let p = &all[pi];
+            let run = &runs[p.run];
+            let line = &lines[run.line].0;
+            let others: Vec<Piece> = all
                 .iter()
-                .filter_map(|c| {
-                    if c.0 == a {
-                        Some(c.1)
-                    } else if c.1 == a {
-                        Some(c.0)
-                    } else {
-                        None
-                    }
-                })
+                .filter(|q| q.run != p.run && dist(q.at, p.at) < 40.0)
+                .copied()
                 .collect();
-            out.dedup();
-            out.sort_unstable();
-            out.dedup();
-            out
+            gap_widths.iter().any(|&gw| {
+                shifts.iter().any(|&shift| {
+                    let pieces = run_pieces(line, p.run, run, &[(p.s + shift, gw)]);
+                    opens(&grid, &closed, &pieces, &others, p.at, p.dir)
+                })
+            })
         };
         let try_gap = |a: usize,
                        b: usize,
@@ -1090,7 +1190,7 @@ pub(super) fn place(
                 let bad = [a, b]
                     .iter()
                     .any(|&f| field(f) && straight(f, p.at, &gaps_of[f]));
-                if bad {
+                if bad || !opening(pi) {
                     continue;
                 }
                 used_runs[p.run].push(p.s);
@@ -1198,7 +1298,6 @@ pub(super) fn place(
         for &(pi, a, b) in &chosen {
             cuts[all[pi].run].push((all[pi].s, pi, a, b));
         }
-        let gap_widths = [5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 9.0, 10.0, 12.0];
         let mut placed: Vec<Piece> = Vec::new();
         for (r, run) in runs.iter().enumerate() {
             let line = &lines[run.line].0;
@@ -1208,12 +1307,19 @@ pub(super) fn place(
             let mut widths: Vec<(f64, f64)> = list.iter().map(|g| (g.0, gap_widths[0])).collect();
             for g in 0..list.len() {
                 let (s, pi, a, b) = list[g];
+                // The other runs' pieces near the gap, once.
+                let at = all[pi].at;
+                let others: Vec<Piece> = all
+                    .iter()
+                    .filter(|p| p.run != r && dist(p.at, at) < 40.0)
+                    .copied()
+                    .collect();
                 let mut ok = false;
                 for (wi, &gw) in gap_widths.iter().enumerate() {
-                    for shift in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5] {
+                    for shift in shifts {
                         widths[g] = (s + shift, gw);
                         let pieces = run_pieces(line, r, run, &widths);
-                        if opens(&grid, &pieces, &all, r, all[pi].at, all[pi].dir) {
+                        if opens(&grid, &closed, &pieces, &others, all[pi].at, all[pi].dir) {
                             ok = true;
                             break;
                         }
@@ -1251,9 +1357,10 @@ pub(super) fn place(
             }
             placed.extend(run_pieces(line, r, run, &widths));
         }
-        let trees = def.trees.unwrap_or(0.25);
-        let thin = def.thin.unwrap_or(0.05);
         for p in &placed {
+            let def = &lattices[lines[runs[p.run].line].3].def;
+            let trees = def.trees.unwrap_or(0.25);
+            let thin = def.thin.unwrap_or(0.05);
             let variant = if p.len < PIECE_M {
                 "Short"
             } else {
@@ -1286,7 +1393,18 @@ pub(super) fn place(
             }
         }
         report.pieces += placed.len();
-        // --- Fields: haystacks, orchards, single trees -------------------------------
+        // --- The report ----------------------------------------------------------------
+        for (p, part) in parts.iter().enumerate() {
+            if field(p) {
+                report
+                    .fields
+                    .push((inner[p].0, part.1 as f64 * 16.0, degree[p], p));
+            }
+        }
+    }
+    // --- Fields: haystacks, orchards, single trees -------------------------------
+    for l in lattices {
+        let area = &l.def.polygon_m;
         for cell in &l.cells {
             if !inside(cell.center, area) || zones.contains(cell.center) {
                 continue;
@@ -1327,11 +1445,14 @@ pub(super) fn place(
                     } else {
                         ("env_tree_deciduous", &["OakYoung"])
                     };
+                    // 12 m apart in rows along x and y (half a meter
+                    // off): between two rows a full row of 4 m path cells
+                    // stays free, so vehicles cross the orchard.
                     let mut y = r.y0 + 9.0;
                     while y < r.y1 {
                         let mut x = r.x0 + 9.0;
                         while x < r.x1 {
-                            let p = (x + random.range(-1.0, 1.0), y + random.range(-1.0, 1.0));
+                            let p = (x + random.range(-0.5, 0.5), y + random.range(-0.5, 0.5));
                             if deep(p) {
                                 let variant = variants[(random.unit() * variants.len() as f64)
                                     as usize
@@ -1339,9 +1460,9 @@ pub(super) fn place(
                                 let heading = objects.heading();
                                 objects.place(kind, variant, p, heading, 0.5);
                             }
-                            x += 9.0;
+                            x += ORCHARD_M;
                         }
-                        y += 9.0;
+                        y += ORCHARD_M;
                     }
                 }
                 Crop::Meadow => {
@@ -1362,14 +1483,6 @@ pub(super) fn place(
                     }
                 }
                 Crop::Grain | Crop::Green | Crop::Ploughed => {}
-            }
-        }
-        // --- The report ----------------------------------------------------------------
-        for (p, part) in parts.iter().enumerate() {
-            if field(p) {
-                report
-                    .fields
-                    .push((middle[p], part.1 as f64 * 16.0, degree[p]));
             }
         }
     }
@@ -1395,13 +1508,14 @@ fn run_pieces(line: &Line, r: usize, run: &Run, gaps: &[(f64, f64)]) -> Vec<Piec
 
 /// Whether the ground around a gap at `at` (a bank along `dir`) lets a
 /// path cell through from one side to the other: a search over the free
-/// path cells of a 48 m window (the run's new pieces and the other runs'
-/// pieces closed).
+/// path cells of a 48 m window (the run's new pieces and `others`, the
+/// other runs' pieces near it, the map's edge and what `closed` says:
+/// deep water, woods and their edge, closed).
 fn opens(
     grid: &Grid,
+    closed: &dyn Fn((f64, f64)) -> bool,
     run_pieces: &[Piece],
-    all: &[Piece],
-    run: usize,
+    others: &[Piece],
     at: (f64, f64),
     dir: (f64, f64),
 ) -> bool {
@@ -1415,30 +1529,31 @@ fn opens(
     let (w, h) = (hi.0 - lo.0 + 1, hi.1 - lo.1 + 1);
     let mut blocked = vec![false; w * h];
     let near = |p: &&Piece| dist(p.at, at) < HALF_WINDOW + PIECE_M + PATH_CELL_M;
-    let others: Vec<Piece> = all
-        .iter()
-        .filter(|p| p.run != run)
-        .filter(near)
-        .copied()
-        .collect();
     let own: Vec<Piece> = run_pieces.iter().filter(near).copied().collect();
-    mark(&mut blocked, grid, (lo.0, lo.1, w, h), &others);
+    mark(&mut blocked, grid, (lo.0, lo.1, w, h), others);
     mark(&mut blocked, grid, (lo.0, lo.1, w, h), &own);
+    for j in 0..h {
+        for i in 0..w {
+            if grid.edge(lo.0 + i, lo.1 + j) || closed(grid.center(lo.0 + i, lo.1 + j)) {
+                blocked[j * w + i] = true;
+            }
+        }
+    }
     let n = (-dir.1, dir.0);
     let cell = |p: (f64, f64)| {
         let (i, j) = grid.cell(p)?;
         (i >= lo.0 && j >= lo.1 && i < lo.0 + w && j < lo.1 + h)
             .then(|| (j - lo.1) * w + (i - lo.0))
     };
-    let (Some(a), Some(b)) = (
-        cell((at.0 + n.0 * 6.0, at.1 + n.1 * 6.0)),
-        cell((at.0 - n.0 * 6.0, at.1 - n.1 * 6.0)),
-    ) else {
+    // The first free cell on each side (4-10 m off the bank's line).
+    let side = |sign: f64| {
+        [4.0, 6.0, 8.0, 10.0].iter().find_map(|&d| {
+            cell((at.0 + sign * n.0 * d, at.1 + sign * n.1 * d)).filter(|&k| !blocked[k])
+        })
+    };
+    let (Some(a), Some(b)) = (side(1.0), side(-1.0)) else {
         return false;
     };
-    if blocked[a] || blocked[b] {
-        return false;
-    }
     let mut seen = vec![false; w * h];
     let mut stack = vec![a];
     seen[a] = true;

@@ -1,0 +1,1047 @@
+# Map sketch of `hedgerow_coast` ("Heckenküste", prompt 147): a stretch of coast
+# with hedgerow land behind it for twelve players, 6 against 6, west against
+# east, after the template picture docs/.vorlagen/heckenkueste/ (an invented
+# landscape; the bocage of Normandy in 1944 is the model, docs/MAPS.md): a beach
+# with bunkers, obstacles and wire under a dune step with three exits a side,
+# small fields enclosed by hedgerow banks (`[[bocage]]`), sunken lanes, a church
+# village on the axis at a crossroads, a hamlet north and a village south of it,
+# an abbey ruin on a knoll, farmsteads, two brooks with stone bridges and fords,
+# open fields, woods at the edges. Mirror-symmetric (`mirror = "west"`): this
+# sketch draws the west half and the axis. Written by a design script
+# (scratchpad of prompt 147); generated with `just gen-sketch hedgerow_coast`.
+# [provisional]
+name = "hedgerow_coast"
+size_m = [6000, 4000]
+biome = "forest"
+weather = "clear"
+seed = 14702
+mirror = "west"
+water_flow_deg = 0
+sea = true
+
+[[start]]
+player = 0
+team = 0
+position_m = [-780, -1360]
+
+[[start]]
+player = 1
+team = 1
+position_m = [782, -1360]
+
+[[start]]
+player = 2
+team = 0
+position_m = [-900, 1500]
+
+[[start]]
+player = 3
+team = 1
+position_m = [902, 1500]
+
+[[start]]
+player = 4
+team = 0
+position_m = [-2750, -530]
+
+[[start]]
+player = 5
+team = 1
+position_m = [2752, -530]
+
+[[start]]
+player = 6
+team = 0
+position_m = [-2750, 560]
+
+[[start]]
+player = 7
+team = 1
+position_m = [2752, 560]
+
+[[start]]
+player = 8
+team = 0
+position_m = [-2400, -1360]
+
+[[start]]
+player = 9
+team = 1
+position_m = [2402, -1360]
+
+[[start]]
+player = 10
+team = 0
+position_m = [-2400, 1450]
+
+[[start]]
+player = 11
+team = 1
+position_m = [2402, 1450]
+
+[[supply]]
+name = "supply_church"
+position_m = [1, -200]
+
+[[supply]]
+name = "supply_north_hamlet"
+position_m = [1, -850]
+
+[[supply]]
+name = "supply_south_village"
+position_m = [1, 790]
+
+[[supply]]
+name = "supply_abbey_w"
+position_m = [-1500, -1000]
+
+[[supply]]
+name = "supply_abbey_e"
+position_m = [1502, -1000]
+
+[[supply]]
+name = "supply_farm_w"
+position_m = [-1180, -330]
+
+[[supply]]
+name = "supply_farm_e"
+position_m = [1182, -330]
+
+[[supply]]
+name = "supply_mill_w"
+position_m = [-1750, 250]
+
+[[supply]]
+name = "supply_mill_e"
+position_m = [1752, 250]
+
+[[supply]]
+name = "supply_battery_w"
+position_m = [-1000, -1420]
+
+[[supply]]
+name = "supply_battery_e"
+position_m = [1002, -1420]
+
+[[marker]]
+name = "church"
+position_m = [1, -230]
+
+[[marker]]
+name = "exit_axis"
+position_m = [1, -1470]
+
+[[marker]]
+name = "south_field"
+position_m = [1, 250]
+
+[[marker]]
+name = "village"
+position_m = [1, -180]
+
+[[marker]]
+name = "beach_w"
+position_m = [-600, -1580]
+
+[[marker]]
+name = "beach_e"
+position_m = [602, -1580]
+
+[[marker]]
+name = "exit_w"
+position_m = [-1250, -1470]
+
+[[marker]]
+name = "exit_e"
+position_m = [1252, -1470]
+
+[[marker]]
+name = "exit_west_w"
+position_m = [-2250, -1470]
+
+[[marker]]
+name = "exit_west_e"
+position_m = [2252, -1470]
+
+[[marker]]
+name = "abbey_w"
+position_m = [-1500, -1000]
+
+[[marker]]
+name = "abbey_e"
+position_m = [1502, -1000]
+
+[[marker]]
+name = "edge_field_w"
+position_m = [-2450, 120]
+
+[[marker]]
+name = "edge_field_e"
+position_m = [2452, 120]
+
+[[marker]]
+name = "bridge_middle_w"
+position_m = [-1720, 130]
+
+[[marker]]
+name = "bridge_middle_e"
+position_m = [1722, 130]
+
+[[marker]]
+name = "bridge_north_w"
+position_m = [-2234, -391]
+
+[[marker]]
+name = "bridge_north_e"
+position_m = [2236, -391]
+
+[[marker]]
+name = "bridge_coast_w"
+position_m = [-2330, -1300]
+
+[[marker]]
+name = "bridge_coast_e"
+position_m = [2332, -1300]
+
+[[marker]]
+name = "bridge_south_w"
+position_m = [-600, 800]
+
+[[marker]]
+name = "bridge_south_e"
+position_m = [602, 800]
+
+[[marker]]
+name = "bunker_w"
+position_m = [-350, -1430]
+
+[[marker]]
+name = "bunker_e"
+position_m = [352, -1430]
+
+[[marker]]
+name = "bocage_w"
+position_m = [-1343, 1081]
+
+[[marker]]
+name = "bocage_e"
+position_m = [1345, 1081]
+
+[[marker]]
+name = "lane_w"
+position_m = [-1000, -600]
+
+[[marker]]
+name = "lane_e"
+position_m = [1002, -600]
+
+[[marker]]
+name = "view_field_w"
+position_m = [-1335, 1060]
+
+[[marker]]
+name = "view_field_e"
+position_m = [1337, 1060]
+
+[[marker]]
+name = "view_hedge_w"
+position_m = [-1397, 1054]
+
+[[marker]]
+name = "view_hedge_e"
+position_m = [1399, 1054]
+
+[[marker]]
+name = "view_gap_w"
+position_m = [-1387, 997]
+
+[[marker]]
+name = "view_gap_e"
+position_m = [1389, 997]
+
+[[marker]]
+name = "view_lane_w"
+position_m = [-1090, -465]
+
+[[marker]]
+name = "view_lane_e"
+position_m = [1092, -465]
+
+[[marker]]
+name = "view_open_w"
+position_m = [-300, 260]
+
+[[marker]]
+name = "view_open_e"
+position_m = [302, 260]
+
+[[marker]]
+name = "view_bunker_w"
+position_m = [-350, -1438]
+
+[[marker]]
+name = "view_bunker_e"
+position_m = [352, -1438]
+
+[[marker]]
+name = "view_beach_w"
+position_m = [-600, -1580]
+
+[[marker]]
+name = "view_beach_e"
+position_m = [602, -1580]
+
+[[marker]]
+name = "smoke_1"
+position_m = [-1478, -990]
+
+[[marker]]
+name = "smoke_2"
+position_m = [-215, -165]
+
+[[marker]]
+name = "smoke_3"
+position_m = [-1820, -620]
+
+[[marker]]
+name = "smoke_4"
+position_m = [1480, -990]
+
+[[marker]]
+name = "smoke_5"
+position_m = [217, -165]
+
+[[marker]]
+name = "smoke_6"
+position_m = [1822, -620]
+
+[[land]]
+polygon_m = [[-3100, -1645], [-2700, -1655], [-2350, -1680], [-2000, -1660], [-1600, -1645], [-1250, -1660], [-900, -1665], [-500, -1655], [-150, -1650], [1, -1650], [152, -1650], [502, -1655], [902, -1665], [1252, -1660], [1602, -1645], [2002, -1660], [2352, -1680], [2702, -1655], [3102, -1645], [3100, 2100], [-3100, 2100]]
+
+[[paint]]
+terrain = "sand"
+polygon_m = [[-3100, -1645], [-2700, -1655], [-2350, -1680], [-2000, -1660], [-1600, -1645], [-1250, -1660], [-900, -1665], [-500, -1655], [-150, -1650], [1, -1650], [152, -1650], [502, -1655], [902, -1665], [1252, -1660], [1602, -1645], [2002, -1660], [2352, -1680], [2702, -1655], [3102, -1645], [3102, -1492], [2702, -1497], [2302, -1500], [1902, -1492], [1502, -1488], [1102, -1494], [702, -1500], [302, -1494], [1, -1492], [-300, -1494], [-700, -1500], [-1100, -1494], [-1500, -1488], [-1900, -1492], [-2300, -1500], [-2700, -1497], [-3100, -1492]]
+
+[[mesa]]
+name = "dune"
+polygon_m = [[-3700, -1492], [-3100, -1492], [-2700, -1497], [-2300, -1500], [-1900, -1492], [-1500, -1488], [-1100, -1494], [-700, -1500], [-300, -1494], [1, -1492], [302, -1494], [702, -1500], [1102, -1494], [1502, -1488], [1902, -1492], [2302, -1500], [2702, -1497], [3102, -1492], [3702, -1492], [3700, 2800], [-3700, 2800]]
+height_m = 9
+slope_grade = 0.35
+rough_m = 4
+stop_vehicles = true
+ramp_paths_m = [[[1, -1540], [1, -1420]], [[-1250, -1540], [-1250, -1420]], [[1252, -1540], [1252, -1420]], [[-2250, -1540], [-2250, -1420]], [[2252, -1540], [2252, -1420]]]
+ramp_width_m = 18
+center_m = [1, 600]
+
+[[hill]]
+center_m = [-1500, -1000]
+radius_m = 280
+height_m = 17
+
+[[hill]]
+center_m = [-2350, 250]
+radius_m = 300
+height_m = 6
+
+[[hill]]
+center_m = [-650, -620]
+radius_m = 320
+height_m = 8
+
+[[hill]]
+center_m = [-2050, 1350]
+radius_m = 360
+height_m = 12
+
+[[hill]]
+center_m = [-1250, 1050]
+radius_m = 300
+height_m = 9
+
+[[hill]]
+center_m = [-750, 1720]
+radius_m = 260
+height_m = 7
+
+[[hill]]
+center_m = [-2600, -900]
+radius_m = 260
+height_m = 7
+
+[[hill]]
+center_m = [-1900, -50]
+radius_m = 260
+height_m = 6
+
+[[hill]]
+center_m = [1, 2900]
+radius_m = 3600
+height_m = 10
+
+[[river]]
+width_m = 14
+shallow = true
+through_hills = true
+valley_m = 80
+points_m = [[-3060, 1010], [-2730, 950], [-2450, 875], [-2190, 765], [-2020, 640], [-1900, 470], [-1800, 300], [-1730, 190], [-1720, 165], [-1720, 95], [-1760, 20], [-1880, -90], [-2040, -200], [-2160, -290], [-2234, -355], [-2234, -425], [-2280, -560], [-2305, -760], [-2310, -960], [-2325, -1150], [-2330, -1265], [-2330, -1335], [-2340, -1480], [-2350, -1720]]
+
+[[river]]
+width_m = 10
+shallow = true
+through_hills = true
+valley_m = 110
+points_m = [[-900, 420], [-820, 560], [-700, 690], [-620, 765], [-600, 780], [-600, 820], [-560, 900], [-440, 1030], [-300, 1180], [-230, 1350], [-200, 1500], [-180, 1700], [-170, 2060]]
+
+[[lake]]
+kind = "river"
+polygon_m = [[-850, 395], [-859, 430], [-885, 456], [-920, 465], [-955, 456], [-981, 430], [-990, 395], [-981, 360], [-955, 334], [-920, 325], [-885, 334], [-859, 360]]
+
+[[crossing]]
+kind = "stone"
+position_m = [-1720, 130]
+axis = "we"
+
+[[crossing]]
+kind = "stone"
+position_m = [-2234, -391]
+axis = "we"
+
+[[crossing]]
+kind = "stone"
+position_m = [-2330, -1300]
+axis = "we"
+
+[[crossing]]
+kind = "ford"
+position_m = [-2105, 700]
+axis = "ns"
+
+[[crossing]]
+kind = "stone"
+position_m = [-600, 800]
+axis = "we"
+
+[[crossing]]
+kind = "ford"
+position_m = [-195, 1600]
+axis = "we"
+
+[[wood]]
+kind = "deciduous"
+spacing_m = 5
+polygon_m = [[-3062, 999], [-2732, 939], [-2454, 865], [-2195, 755], [-2028, 632], [-1909, 464], [-1809, 294], [-1739, 184], [-1731, 164], [-1731, 98], [-1768, 27], [-1887, -81], [-2046, -191], [-2167, -281], [-2244, -350], [-2245, -423], [-2291, -558], [-2316, -759], [-2321, -959], [-2336, -1149], [-2341, -1265], [-2341, -1334], [-2351, -1479], [-2361, -1720], [-2373, -1719], [-2363, -1479], [-2353, -1334], [-2353, -1264], [-2348, -1148], [-2333, -959], [-2328, -758], [-2303, -555], [-2256, -420], [-2254, -344], [-2174, -272], [-2053, -181], [-1894, -72], [-1777, 35], [-1742, 101], [-1743, 163], [-1750, 178], [-1820, 288], [-1919, 458], [-2036, 624], [-2201, 745], [-2457, 853], [-2735, 928], [-3064, 987]]
+
+[[wood]]
+kind = "deciduous"
+spacing_m = 5
+polygon_m = [[-3058, 1021], [-2728, 961], [-2446, 885], [-2185, 775], [-2012, 648], [-1891, 476], [-1791, 306], [-1721, 196], [-1709, 166], [-1709, 92], [-1752, 13], [-1873, -99], [-2034, -209], [-2153, -299], [-2224, -360], [-2223, -427], [-2269, -562], [-2294, -761], [-2299, -961], [-2314, -1151], [-2319, -1265], [-2319, -1336], [-2329, -1481], [-2339, -1720], [-2327, -1721], [-2317, -1481], [-2307, -1336], [-2307, -1266], [-2302, -1152], [-2287, -961], [-2282, -762], [-2257, -565], [-2212, -430], [-2214, -366], [-2146, -308], [-2027, -219], [-1866, -108], [-1743, 5], [-1698, 89], [-1697, 167], [-1710, 202], [-1780, 312], [-1881, 482], [-2004, 656], [-2179, 785], [-2443, 897], [-2725, 972], [-3056, 1033]]
+
+[[wood]]
+kind = "deciduous"
+spacing_m = 5
+polygon_m = [[-892, 416], [-813, 555], [-694, 684], [-614, 758], [-592, 777], [-591, 817], [-553, 895], [-433, 1024], [-292, 1175], [-221, 1347], [-191, 1499], [-171, 1700], [-161, 2060], [-149, 2059], [-159, 1699], [-179, 1497], [-210, 1344], [-282, 1168], [-425, 1016], [-543, 887], [-580, 813], [-580, 773], [-606, 749], [-685, 675], [-803, 548], [-882, 410]]
+
+[[wood]]
+kind = "deciduous"
+spacing_m = 5
+polygon_m = [[-908, 424], [-827, 565], [-706, 696], [-626, 772], [-608, 783], [-609, 823], [-567, 905], [-447, 1036], [-308, 1185], [-239, 1353], [-209, 1501], [-189, 1700], [-179, 2060], [-191, 2061], [-201, 1701], [-221, 1503], [-250, 1356], [-318, 1192], [-455, 1044], [-577, 913], [-620, 827], [-620, 787], [-634, 781], [-715, 705], [-837, 572], [-918, 430]]
+
+[[road]]
+class = "road"
+width_m = 9
+points_m = [[-3010, -1255], [-2750, -1270], [-2500, -1300], [-2390, -1300], [-2270, -1300], [-2000, -1290], [-1600, -1318], [-1250, -1300], [-900, -1288], [-500, -1310], [-200, -1300], [30, -1300]]
+
+[[road]]
+class = "road"
+width_m = 9
+points_m = [[-3010, -150], [-2700, -165], [-2420, -150], [-2150, -10], [-1950, 100], [-1800, 130], [-1640, 130], [-1480, 60], [-1300, -80], [-1180, -240], [-900, -265], [-600, -235], [-300, -210], [-120, -200], [30, -200]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-3010, 1200], [-2700, 1130], [-2400, 1050], [-2150, 1010], [-1800, 960], [-1450, 930], [-1150, 880], [-860, 830], [-680, 800], [-520, 800], [-300, 840], [-120, 800], [30, 790]]
+
+[[road]]
+class = "road"
+width_m = 9
+points_m = [[1, -1560], [1, -1420], [1, -1300], [1, -850], [1, -200], [1, 250], [1, 790], [1, 2010]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-2750, -530], [-2560, -470], [-2380, -405], [-2300, -391], [-2170, -391], [-1950, -440], [-1760, -580], [-1600, -780], [-1462, -935]]
+
+[[road]]
+class = "track"
+width_m = 6
+points_m = [[-1250, -1570], [-1250, -1420], [-1250, -1300]]
+
+[[road]]
+class = "track"
+width_m = 6
+points_m = [[-2250, -1570], [-2250, -1420], [-2240, -1330], [-2220, -1300]]
+
+[[road]]
+class = "track"
+width_m = 6
+points_m = [[-780, -1360], [-760, -1300]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-780, -1360], [-560, -1390], [-300, -1400], [-120, -1380], [1, -1420]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-900, 1500], [-700, 1350], [-520, 1150], [-420, 1000], [-300, 840]]
+sunken_m = 1.2
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-900, 1500], [-1150, 1420], [-1450, 1250], [-1500, 1000], [-1450, 930]]
+sunken_m = 1.2
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-2750, -530], [-2900, -380], [-2700, -165]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-2750, -530], [-2620, -760], [-2520, -980], [-2470, -1180], [-2440, -1296]]
+sunken_m = 1.2
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-2750, 560], [-2600, 420], [-2550, 200], [-2420, -150]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-2750, 560], [-2500, 700], [-2300, 770], [-2105, 650], [-2105, 750], [-2050, 960], [-2150, 1010]]
+
+[[road]]
+class = "track"
+width_m = 6
+points_m = [[-2400, -1360], [-2390, -1300]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-2400, -1360], [-2150, -1390], [-1800, -1400], [-1500, -1395], [-1250, -1420]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-2400, 1450], [-2250, 1300], [-2150, 1010]]
+sunken_m = 1.2
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-2400, 1450], [-2100, 1600], [-1750, 1550], [-1450, 1450], [-1150, 1420]]
+sunken_m = 1.2
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-1180, -240], [-1180, -330]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-1300, 550], [-1300, 300], [-1480, 60]]
+sunken_m = 1.2
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-1300, 550], [-1150, 700], [-1150, 880]]
+sunken_m = 1.2
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-2100, -700], [-1950, -440]]
+sunken_m = 1.2
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-2000, 1000], [-2050, 960]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-450, 1300], [-520, 1150]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-1462, -935], [-1350, -1050], [-1250, -1300]]
+sunken_m = 1.2
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-1750, 250], [-1640, 130]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-1180, -330], [-1000, -600], [-700, -800], [-350, -860], [1, -850]]
+sunken_m = 1.2
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-600, -235], [-700, 100], [-900, 330]]
+sunken_m = 1.2
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-1800, 130], [-1900, 400], [-2105, 650]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-2620, -760], [-2100, -700]]
+sunken_m = 1.2
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-1600, -1318], [-1700, -1100], [-1600, -780]]
+sunken_m = 1.2
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-900, -1288], [-800, -1000], [-650, -620], [-600, -235]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-1800, 960], [-1700, 1250], [-1750, 1550]]
+sunken_m = 1.2
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[1, 1610], [-90, 1605], [-195, 1600], [-300, 1585], [-400, 1450], [-450, 1300]]
+
+[[square]]
+polygon_m = [[35, -200], [30, -183], [18, -171], [1, -166], [-16, -171], [-28, -183], [-33, -200], [-28, -217], [-16, -229], [1, -234], [18, -229], [30, -217]]
+
+[[building]]
+kind = "env_church"
+variant = "Intact"
+position_m = [1, -262]
+heading_deg = 0
+
+[[town]]
+polygon_m = [[-260, -420], [-30, -430], [-20, 20], [-250, 30], [-330, -200]]
+kinds = ["env_house_stone", "env_house_farm", "env_house_stone", "env_barn"]
+gap_m = 10
+damaged = 0.3
+
+[[village]]
+polygon_m = [[-330, -330], [-170, -330], [-170, -80], [-330, -80]]
+kinds = ["env_house_stone", "env_house_farm"]
+count = 3
+damaged = 1
+walls = 3
+
+[[village]]
+polygon_m = [[-170, -960], [-20, -960], [-20, -760], [-170, -760]]
+kinds = ["env_house_stone", "env_house_farm", "env_barn"]
+count = 4
+damaged = 0.25
+walls = 1
+
+[[village]]
+polygon_m = [[-190, 690], [-20, 690], [-20, 900], [-190, 900]]
+kinds = ["env_house_stone", "env_house_farm", "env_barn"]
+count = 4
+damaged = 0.25
+walls = 1
+
+[[village]]
+polygon_m = [[-1690, 160], [-1560, 160], [-1560, 330], [-1690, 330]]
+kinds = ["env_house_stone", "env_house_farm", "env_barn"]
+count = 5
+damaged = 0.3
+walls = 1
+
+[[castle_ruin]]
+polygon_m = [[-1565, -1065], [-1440, -1070], [-1415, -950], [-1505, -950], [-1590, -985]]
+gate_edge = 2
+palas_m = [-1505, -1020]
+keep_m = [-1450, -975]
+breaches = 0.4
+bastions = false
+damaged = 0.4
+
+[[village]]
+polygon_m = [[-1640, -900], [-1520, -900], [-1520, -820], [-1640, -820]]
+kinds = ["env_house_stone"]
+count = 3
+damaged = 1
+walls = 4
+
+[[farm]]
+center_m = [-1180, -330]
+house = "env_house_farm"
+
+[[farm]]
+center_m = [-1300, 550]
+house = "env_house_farm"
+
+[[farm]]
+center_m = [-2100, -700]
+house = "env_house_farm"
+
+[[farm]]
+center_m = [-2000, 1000]
+house = "env_house_farm"
+
+[[farm]]
+center_m = [-450, 1300]
+house = "env_house_farm"
+
+[[farm]]
+center_m = [-2550, 1700]
+house = "env_house_farm"
+
+[[farm]]
+center_m = [-650, -1050]
+house = "env_house_farm"
+
+[[wood]]
+kind = "mixed"
+spacing_m = 6
+polygon_m = [[-3010, -260], [-2640, -300], [-2560, -60], [-2620, 220], [-3010, 260]]
+
+[[wood]]
+kind = "mixed"
+spacing_m = 6
+polygon_m = [[-3010, 1520], [-2700, 1560], [-2560, 1800], [-2600, 2010], [-3010, 2010]]
+
+[[wood]]
+kind = "mixed"
+spacing_m = 6
+polygon_m = [[-1880, 1650], [-1600, 1600], [-1330, 1700], [-1300, 2010], [-1900, 2010]]
+
+[[wood]]
+kind = "mixed"
+spacing_m = 6
+polygon_m = [[-2450, -980], [-2476, -909], [-2541, -872], [-2615, -885], [-2663, -942], [-2663, -1018], [-2615, -1075], [-2541, -1088], [-2476, -1051]]
+
+[[wood]]
+kind = "mixed"
+spacing_m = 6
+polygon_m = [[-1860, -960], [-1881, -902], [-1934, -871], [-1995, -882], [-2035, -929], [-2035, -991], [-1995, -1038], [-1934, -1049], [-1881, -1018]]
+
+[[wood]]
+kind = "mixed"
+spacing_m = 6
+polygon_m = [[-740, -560], [-763, -503], [-820, -480], [-877, -503], [-900, -560], [-877, -617], [-820, -640], [-763, -617]]
+
+[[wood]]
+kind = "mixed"
+spacing_m = 6
+polygon_m = [[-990, 250], [-1011, 308], [-1064, 339], [-1125, 328], [-1165, 281], [-1165, 219], [-1125, 172], [-1064, 161], [-1011, 192]]
+
+[[wood]]
+kind = "mixed"
+spacing_m = 6
+polygon_m = [[-330, 1080], [-351, 1129], [-400, 1150], [-449, 1129], [-470, 1080], [-449, 1031], [-400, 1010], [-351, 1031]]
+
+[[wood]]
+kind = "mixed"
+spacing_m = 6
+polygon_m = [[-1780, 1320], [-1803, 1384], [-1863, 1418], [-1930, 1407], [-1974, 1354], [-1974, 1286], [-1930, 1233], [-1863, 1222], [-1803, 1256]]
+
+[[wood]]
+kind = "mixed"
+spacing_m = 6
+polygon_m = [[-2310, 760], [-2331, 809], [-2380, 830], [-2429, 809], [-2450, 760], [-2429, 711], [-2380, 690], [-2331, 711]]
+
+[[patchwork]]
+polygon_m = [[-610, 30], [40, 30], [40, 480], [-600, 500]]
+size_m = [140, 90]
+kinds = ["grain", "grain", "ploughed", "green"]
+meadow = 0.1
+axis = [1, 0.1]
+
+[[patchwork]]
+polygon_m = [[-2730, -100], [-2170, -100], [-2170, 350], [-2730, 350]]
+size_m = [130, 85]
+kinds = ["grain", "grain", "ploughed"]
+meadow = 0.1
+axis = [1, -0.15]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 55
+polygon_m = [[-610, 30], [40, 30], [40, 480], [-600, 500]]
+
+[[camp]]
+polygon_m = [[-610, 30], [40, 30], [40, 480], [-600, 500]]
+items = [{ kind = "env_hay_bale", variant = "Rick", count = 14 }, { kind = "env_hay_bale", variant = "Round", count = 10 }]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 55
+polygon_m = [[-2730, -100], [-2170, -100], [-2170, 350], [-2730, 350]]
+
+[[camp]]
+polygon_m = [[-2730, -100], [-2170, -100], [-2170, 350], [-2730, 350]]
+items = [{ kind = "env_hay_bale", variant = "Rick", count = 14 }, { kind = "env_hay_bale", variant = "Round", count = 10 }]
+
+[[camp]]
+polygon_m = [[-875, -1455], [-685, -1455], [-685, -1265], [-875, -1265]]
+items = [{ kind = "env_tent", variant = "Pyramidal", count = 6 }, { kind = "env_tent", variant = "Wall", count = 4 }, { kind = "env_truck_parked", variant = "Tilt", count = 2 }, { kind = "env_crate", variant = "Stack", count = 4 }]
+
+[[camp]]
+polygon_m = [[-995, 1405], [-805, 1405], [-805, 1595], [-995, 1595]]
+items = [{ kind = "env_tent", variant = "Pyramidal", count = 6 }, { kind = "env_tent", variant = "Wall", count = 4 }, { kind = "env_truck_parked", variant = "Tilt", count = 2 }, { kind = "env_crate", variant = "Stack", count = 4 }]
+
+[[camp]]
+polygon_m = [[-2845, -625], [-2655, -625], [-2655, -435], [-2845, -435]]
+items = [{ kind = "env_tent", variant = "Pyramidal", count = 6 }, { kind = "env_tent", variant = "Wall", count = 4 }, { kind = "env_truck_parked", variant = "Tilt", count = 2 }, { kind = "env_crate", variant = "Stack", count = 4 }]
+
+[[camp]]
+polygon_m = [[-2845, 465], [-2655, 465], [-2655, 655], [-2845, 655]]
+items = [{ kind = "env_tent", variant = "Pyramidal", count = 6 }, { kind = "env_tent", variant = "Wall", count = 4 }, { kind = "env_truck_parked", variant = "Tilt", count = 2 }, { kind = "env_crate", variant = "Stack", count = 4 }]
+
+[[camp]]
+polygon_m = [[-2495, -1455], [-2305, -1455], [-2305, -1265], [-2495, -1265]]
+items = [{ kind = "env_tent", variant = "Pyramidal", count = 6 }, { kind = "env_tent", variant = "Wall", count = 4 }, { kind = "env_truck_parked", variant = "Tilt", count = 2 }, { kind = "env_crate", variant = "Stack", count = 4 }]
+
+[[camp]]
+polygon_m = [[-2495, 1355], [-2305, 1355], [-2305, 1545], [-2495, 1545]]
+items = [{ kind = "env_tent", variant = "Pyramidal", count = 6 }, { kind = "env_tent", variant = "Wall", count = 4 }, { kind = "env_truck_parked", variant = "Tilt", count = 2 }, { kind = "env_crate", variant = "Stack", count = 4 }]
+
+[[works]]
+kind = "bridgehead"
+position_m = [-350, -1448]
+facing_m = [0, -1]
+
+[[works]]
+kind = "bridgehead"
+position_m = [-1000, -1448]
+facing_m = [0, -1]
+
+[[works]]
+kind = "bridgehead"
+position_m = [-1800, -1448]
+facing_m = [0, -1]
+
+[[trench]]
+kind = "fire"
+points_m = [[-560, -1440], [-400, -1440]]
+facing_m = [0, -1]
+tooth_m = 10
+depth_m = 3
+nest_every = 3
+
+[[trench]]
+kind = "fire"
+points_m = [[-300, -1440], [-150, -1440]]
+facing_m = [0, -1]
+tooth_m = 10
+depth_m = 3
+nest_every = 3
+
+[[trench]]
+kind = "fire"
+points_m = [[-1200, -1440], [-1060, -1440]]
+facing_m = [0, -1]
+tooth_m = 10
+depth_m = 3
+nest_every = 3
+
+[[trench]]
+kind = "fire"
+points_m = [[-940, -1440], [-800, -1440]]
+facing_m = [0, -1]
+tooth_m = 10
+depth_m = 3
+nest_every = 3
+
+[[trench]]
+kind = "fire"
+points_m = [[-2000, -1440], [-1860, -1440]]
+facing_m = [0, -1]
+tooth_m = 10
+depth_m = 3
+nest_every = 3
+
+[[trench]]
+kind = "fire"
+points_m = [[-1740, -1440], [-1600, -1440]]
+facing_m = [0, -1]
+tooth_m = 10
+depth_m = 3
+nest_every = 3
+
+[[row]]
+kinds = ["fort_hedgehog"]
+variant = "Hedgehog"
+from_m = [-2990, -1600]
+to_m = [-2374, -1600]
+gap_m = -2
+
+[[row]]
+kinds = ["fort_hedgehog"]
+variant = "Hedgehog"
+from_m = [-2326, -1600]
+to_m = [-2274, -1600]
+gap_m = -2
+
+[[row]]
+kinds = ["fort_hedgehog"]
+variant = "Hedgehog"
+from_m = [-2226, -1600]
+to_m = [-1274, -1600]
+gap_m = -2
+
+[[row]]
+kinds = ["fort_hedgehog"]
+variant = "Hedgehog"
+from_m = [-1226, -1600]
+to_m = [-23, -1600]
+gap_m = -2
+
+[[row]]
+kinds = ["fort_hedgehog"]
+variant = "Hedgehog"
+from_m = [-2987, -1585]
+to_m = [-2374, -1585]
+gap_m = -2
+
+[[row]]
+kinds = ["fort_hedgehog"]
+variant = "Hedgehog"
+from_m = [-2323, -1585]
+to_m = [-2274, -1585]
+gap_m = -2
+
+[[row]]
+kinds = ["fort_hedgehog"]
+variant = "Hedgehog"
+from_m = [-2223, -1585]
+to_m = [-1274, -1585]
+gap_m = -2
+
+[[row]]
+kinds = ["fort_hedgehog"]
+variant = "Hedgehog"
+from_m = [-1223, -1585]
+to_m = [-23, -1585]
+gap_m = -2
+
+[[row]]
+kinds = ["fort_dragon_teeth"]
+variant = "Tooth"
+from_m = [-2990, -1522]
+to_m = [-2374, -1522]
+gap_m = -6.3
+
+[[row]]
+kinds = ["fort_dragon_teeth"]
+variant = "Tooth"
+from_m = [-2990, -1519]
+to_m = [-2374, -1519]
+gap_m = -6.3
+
+[[row]]
+kinds = ["fort_dragon_teeth"]
+variant = "Tooth"
+from_m = [-2326, -1522]
+to_m = [-2274, -1522]
+gap_m = -6.3
+
+[[row]]
+kinds = ["fort_dragon_teeth"]
+variant = "Tooth"
+from_m = [-2326, -1519]
+to_m = [-2274, -1519]
+gap_m = -6.3
+
+[[row]]
+kinds = ["fort_dragon_teeth"]
+variant = "Tooth"
+from_m = [-2226, -1522]
+to_m = [-1274, -1522]
+gap_m = -6.3
+
+[[row]]
+kinds = ["fort_dragon_teeth"]
+variant = "Tooth"
+from_m = [-2226, -1519]
+to_m = [-1274, -1519]
+gap_m = -6.3
+
+[[row]]
+kinds = ["fort_dragon_teeth"]
+variant = "Tooth"
+from_m = [-1226, -1522]
+to_m = [-23, -1522]
+gap_m = -6.3
+
+[[row]]
+kinds = ["fort_dragon_teeth"]
+variant = "Tooth"
+from_m = [-1226, -1519]
+to_m = [-23, -1519]
+gap_m = -6.3
+
+[[wire]]
+points_m = [[-2990, -1555], [-20, -1555]]
+gaps_m = [[1, -1555], [-1250, -1555], [-2250, -1555], [-2350, -1555]]
+gap_m = 40
+
+[[pier]]
+points_m = [[-2620, -1652], [-2626, -1700]]
+boat = false
+
+[[pier]]
+points_m = [[-1700, -1652], [-1706, -1700]]
+boat = false
+
+[[pier]]
+points_m = [[-820, -1652], [-826, -1700]]
+boat = false
+
+[[pier]]
+points_m = [[-420, -1652], [-426, -1700]]
+boat = false
+
+[[bocage]]
+polygon_m = [[-3100, -1370], [-2, -1370], [-2, -335], [-300, -355], [-700, -320], [-1100, -350], [-1500, -300], [-1900, -330], [-2300, -365], [-2700, -310], [-3100, -340]]
+size_m = [120, 260]
+axis = [1, 0.12]
+kinds = ["grain", "green", "stubble", "meadow", "ploughed", "green", "meadow", "orchard"]
+trees = 0.32
+
+[[bocage]]
+polygon_m = [[-3100, -340], [-2700, -310], [-2300, -365], [-1900, -330], [-1500, -300], [-1100, -350], [-700, -320], [-300, -355], [-2, -335], [-2, 705], [-400, 730], [-800, 690], [-1200, 715], [-1600, 760], [-2000, 720], [-2400, 690], [-2750, 735], [-3100, 700]]
+size_m = [120, 260]
+axis = [1, -0.22]
+kinds = ["grain", "green", "stubble", "meadow", "ploughed", "green", "meadow", "orchard"]
+edge = false
+trees = 0.32
+
+[[bocage]]
+polygon_m = [[-3100, 700], [-2750, 735], [-2400, 690], [-2000, 720], [-1600, 760], [-1200, 715], [-800, 690], [-400, 730], [-2, 705], [-2, 2100], [-3100, 2100]]
+size_m = [120, 260]
+axis = [1, 0.3]
+kinds = ["grain", "green", "stubble", "meadow", "ploughed", "green", "meadow", "orchard"]
+trees = 0.32

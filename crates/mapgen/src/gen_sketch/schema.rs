@@ -853,6 +853,11 @@ pub(super) struct Row {
     pub(super) gap_m: f64,
     #[serde(default)]
     pub(super) damaged: f64,
+    /// Prompt 147: the model variant of every object of the row (beach
+    /// obstacles: `Hedgehog`, `Tooth`) instead of an intact, damaged or
+    /// ruined building.
+    #[serde(default)]
+    pub(super) variant: Option<String>,
 }
 
 #[derive(Deserialize, Clone)]

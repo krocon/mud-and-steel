@@ -63,7 +63,7 @@ pub(crate) const FIELD_PLOUGHED: u8 = 11;
 /// Folder of the sketches.
 pub const SKETCH_DIR: &str = "data/map_sketches";
 /// The maps made from sketches (`just gen-sketch` without a name).
-pub const ALL: [&str; 33] = [
+pub const ALL: [&str; 34] = [
     "river_fields",
     "river_fields_winter",
     "river_fork",
@@ -97,6 +97,7 @@ pub const ALL: [&str; 33] = [
     "alpine_city",
     "test_huge_city",
     "bocage_test",
+    "hedgerow_coast",
 ];
 
 const START_CLEAR_M: f64 = 60.0;
@@ -847,7 +848,10 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
         let mut k = 0;
         while t <= len {
             let kind = &r.kinds[k % r.kinds.len()];
-            let variant = variant_of(&mut objects, r.damaged);
+            let variant = match &r.variant {
+                Some(v) => v.as_str(),
+                None => variant_of(&mut objects, r.damaged),
+            };
             objects.place(kind, variant, (a.0 + dx * t, a.1 + dy * t), heading, 0.5);
             t += r.gap_m + 8.0;
             k += 1;
@@ -1049,6 +1053,12 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
             bocage_report.wide_gaps
         ));
         if std::env::var_os("BOCAGE_DEBUG").is_some() {
+            for f in &bocage_report.fields {
+                eprintln!(
+                    "field ({:.0}, {:.0}) {:.0} m2 {} gaps",
+                    f.0.0, f.0.1, f.1, f.2
+                );
+            }
             for g in &bocage_report.gaps {
                 eprintln!(
                     "gap ({:.0}, {:.0}) {} {} {:.1} m",

@@ -803,6 +803,15 @@ variants = ["Hedgehog"]
 blocks = "large"
 radius_mm = 800
 
+# Prompt 147: concrete anti-tank teeth as map objects (the beach obstacles of
+# a coast): they stop vehicles, infantry walks between them; they cannot be
+# destroyed (like hedgehogs and bunkers). The engineers' teeth of prompt 052
+# are works, not map objects.
+[[object]]
+id = "fort_dragon_teeth"
+variants = ["Tooth"]
+blocks = "large"
+
 [[object]]
 id = "fort_bunker_mg"
 variants = ["Pillbox"]

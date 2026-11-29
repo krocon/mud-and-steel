@@ -334,12 +334,14 @@ impl Plan<'_> {
             terrain = ROAD;
         }
         // Prompt 147: a sunken lane lies below the ground between its banks
-        // (their middle `(half + 1.5).max(6.5)` m off its line, as the
-        // bocage puts them) and rises to the ground over 5 m beyond them:
-        // under 40 % for a 1.2 m lane, so infantry climbs out anywhere.
+        // (their middle `bocage::wayside` off its line, 7.5 m or more) and
+        // rises to the ground over 5 m beyond them: under 40 % for a 1.2 m
+        // lane, so infantry climbs out anywhere.
+        // Where lanes meet, the deepest one counts (not their sum).
+        let mut sunk: f64 = 0.0;
         for &(k, depth) in &self.sunken {
             let way = &self.ways[k];
-            let o = (way.half + 1.5).max(6.5);
+            let o = super::bocage::wayside(way);
             let reach = o + 4.0;
             let near = way
                 .points
@@ -356,9 +358,10 @@ impl Plan<'_> {
             }
             let d = way.distance(x, y);
             if d < reach {
-                h -= depth * (1.0 - smoothstep(o - 1.0, reach, d));
+                sunk = sunk.max(depth * (1.0 - smoothstep(o - 1.0, reach, d)));
             }
         }
+        h -= sunk;
         for rail in &s.rail {
             let d = polyline_distance(p, &rail.points_m);
             if d < RAIL_SHOULDER_M {
