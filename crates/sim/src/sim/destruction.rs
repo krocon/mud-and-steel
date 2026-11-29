@@ -103,9 +103,13 @@ impl Destruction {
                 let Some(class) = c.map(|c| &rules.classes[c]) else {
                     return ObjectStage::Intact;
                 };
-                if class.ruin_variant.as_deref() == Some(k.variant.as_str()) {
+                // Prompt 141: a kind with several intact variants names their
+                // stages after them (`PlainRuin`, `H19Damaged`).
+                let stage_of =
+                    |v: &Option<String>| v.as_deref().is_some_and(|v| k.variant.ends_with(v));
+                if stage_of(&class.ruin_variant) {
                     ObjectStage::Destroyed
-                } else if class.damaged_variant.as_deref() == Some(k.variant.as_str()) {
+                } else if stage_of(&class.damaged_variant) {
                     ObjectStage::Damaged
                 } else {
                     ObjectStage::Intact
@@ -274,6 +278,15 @@ impl Destruction {
             stage,
             fall_deg: 0,
         }
+    }
+
+    /// The shape object `i` blocks with now: its kind's, or for the ruin of
+    /// a class with `ruin_outline` (prompt 141) the box around its feet.
+    pub(super) fn shape(&self, map: &Map, i: u32) -> Shape {
+        let shape = map.object_kinds()[usize::from(map.objects()[i as usize].kind)].shape;
+        let outline = self.class(map, i).is_some_and(|c| c.ruin_outline)
+            && self.state(map, i).stage == ObjectStage::Destroyed;
+        if outline { shape.outline() } else { shape }
     }
 
     /// How object `i` acts now.
@@ -765,8 +778,12 @@ impl Sim {
                 .into_iter()
                 .map(|i| {
                     let object = map.objects()[i as usize];
-                    let shape = map.object_kinds()[usize::from(object.kind)].shape;
-                    (object, shape, d.effective(&map, i), d.crush_kg(&map, i))
+                    (
+                        object,
+                        d.shape(&map, i),
+                        d.effective(&map, i),
+                        d.crush_kg(&map, i),
+                    )
                 })
                 .chain(bands)
         };

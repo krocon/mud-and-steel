@@ -129,7 +129,9 @@ burn_hp_pct = 100
 # Prompt 139: half-timbered houses burn as readily as the barn (the highest
 # stage of the buildings): timber frame, timber floors, wattle and daub.
 [[class]]
-ids = ["env_barn", "env_house_timber", "env_house_timber_b", "env_house_timber_c", "env_house_timber_corner"]
+ids = ["env_barn", "env_house_timber", "env_house_timber_b", "env_house_timber_c", "env_house_timber_corner",
+       # Prompt 141: the hangar (timber floors, oil, aircraft fuel) burns like the barn.
+       "env_hangar"]
 hit_pct = 30
 catch_pct = 50
 reach_mm = 9000
@@ -138,7 +140,9 @@ burn_hp_pct = 100
 smoke_radius_mm = 12000
 
 [[class]]
-ids = ["env_house_farm", "env_house_log", "env_barracks", "env_house_thatch", "env_shed_wood"]
+ids = ["env_house_farm", "env_house_log", "env_barracks", "env_house_thatch", "env_shed_wood",
+       # Prompt 141: the signal box (timber operating room on a brick ground floor).
+       "env_signal_box"]
 hit_pct = 20
 catch_pct = 35
 reach_mm = 8000
@@ -181,7 +185,12 @@ ids = ["env_house_farm_brick", "env_house_stone", "env_town_hall",
        "env_council_hall", "env_council_hall_end", "env_city_palace", "env_city_palace_wing",
        "env_station_front", "env_power_station",
        # Prompt 139: villas and the spa house (masonry, timber floors and roofs).
-       "env_villa", "env_villa_brick", "env_spa_house"]
+       "env_villa", "env_villa_brick", "env_spa_house",
+       # Prompt 141: alpine town houses, the fortress hall, the control building,
+       # the station building and the engine shed.
+       "env_block_alpine", "env_block_alpine_b", "env_block_alpine_c", "env_block_alpine_corner",
+       "env_block_alpine_wedge", "env_block_alpine_gate", "env_house_arcade", "env_fortress_hall",
+       "env_airfield_tower", "env_station_building", "env_engine_shed"]
 hit_pct = 8
 catch_pct = 10
 reach_mm = 6000
@@ -190,7 +199,9 @@ burn_hp_pct = 55
 smoke_radius_mm = 10000
 
 [[class]]
-ids = ["env_church", "env_church_med", "env_church_large", "env_cathedral", "env_church_brick"]
+ids = ["env_church", "env_church_med", "env_church_large", "env_cathedral", "env_church_brick",
+       # Prompt 141: the pieces of the baroque church and the fortress chapel.
+       "env_cathedral_nave", "env_cathedral_choir", "env_cathedral_tower", "env_fortress_chapel"]
 hit_pct = 5
 catch_pct = 8
 reach_mm = 8000

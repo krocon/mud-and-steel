@@ -818,6 +818,122 @@ capacity = 60
 exposure_pct = 10
 heavy_exposure_pct = 30
 
+# Prompt 141: the alpine town houses like the houses of 134 and 137 by floor area,
+# the narrow old town house 10; the cathedral nave and choir like the cathedral;
+# the fortress hall like the castle range, its towers (lookout posts) and gate
+# with thick masonry, the chapel like the castle chapel; the hangar with little
+# protection (sheet walls); the control building, the station building like the
+# station front, the engine shed (brick, large windows) and the signal box. Not
+# occupied: the cathedral towers, the fortress wall, the platform canopy, the
+# viaduct. [provisional]
+[[building.kind]]
+id = "env_block_alpine"
+capacity = 30
+exposure_pct = 10
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_block_alpine_b"
+capacity = 20
+exposure_pct = 10
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_block_alpine_c"
+capacity = 14
+exposure_pct = 10
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_block_alpine_corner"
+capacity = 20
+exposure_pct = 10
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_block_alpine_wedge"
+capacity = 20
+exposure_pct = 10
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_block_alpine_gate"
+capacity = 12
+exposure_pct = 10
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_house_arcade"
+capacity = 10
+exposure_pct = 10
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_cathedral_nave"
+capacity = 40
+exposure_pct = 10
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_cathedral_choir"
+capacity = 12
+exposure_pct = 10
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_fortress_hall"
+capacity = 32
+exposure_pct = 6
+heavy_exposure_pct = 20
+
+[[building.kind]]
+id = "env_fortress_tower"
+capacity = 12
+exposure_pct = 6
+heavy_exposure_pct = 15
+
+[[building.kind]]
+id = "env_fortress_gate"
+capacity = 16
+exposure_pct = 5
+heavy_exposure_pct = 15
+
+[[building.kind]]
+id = "env_fortress_chapel"
+capacity = 8
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_hangar"
+capacity = 20
+exposure_pct = 30
+heavy_exposure_pct = 55
+
+[[building.kind]]
+id = "env_airfield_tower"
+capacity = 10
+exposure_pct = 10
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_station_building"
+capacity = 48
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_engine_shed"
+capacity = 30
+exposure_pct = 15
+heavy_exposure_pct = 40
+
+[[building.kind]]
+id = "env_signal_box"
+capacity = 6
+exposure_pct = 15
+heavy_exposure_pct = 40
+
 [grenades]
 # Prompt 232: infantry fragmentation and smoke hand grenades.
 # Historical models per faction (docs/SOURCES.md): DE Stielhandgranate 24 /

@@ -59,6 +59,8 @@
 #                stands in it when it falls; objects with hit points in it
 #                are destroyed; prompt 137: a band ends where it reaches
 #                unbridged deep water, a bridge piece it falls on goes down)
+#   ruin_outline prompt 141: the ruin of an object on feet covers its whole box
+#                (the fallen arch of a viaduct span blocks the span)
 #   damaged_variant / ruin_variant  model variants (assets-src/blueprints/
 #                neutral/<id>.toml) a map places for an object that starts
 #                damaged or destroyed; the presentation shows them
@@ -984,3 +986,197 @@ damaged_variant = "Damaged"
 ruin_variant = "Ruin"
 fall_step_deg = 45
 debris = { width_mm = 15000, height_mm = 2500, infantry_speed_pct = 33, cover_pct = 40, soldier_damage = 70, vehicle_damage = 700 }
+
+# --- Prompt 141: buildings of a town in an alpine valley ------------------------------
+# Hit points by mass like the houses of 134 and 137: the alpine houses (plastered
+# masonry) of five storeys 7 500, four 6 000, three 4 500, the gate house 5 000, the
+# narrow old town house 3 500. The cathedral nave twice a church (12 000), each
+# tower like a church (6 000; it falls like the clock tower: a band as long as it
+# is high, twice its width, the lowest quarter stands), the choir 6 000. Fortress
+# masonry is tough like the castle ruin of 139 (rounds below 7.5 cm do nothing):
+# a stretch of wall like a church with a fresh breach for infantry when damaged,
+# tower and gate 9 000; the hall and the chapel like the castle range and chapel
+# of 127. The hangar is weak (2 500) and burns (data/fire.toml); the platform
+# canopy little (800); the station building like a city house (9 000); engine
+# shed 6 000, control building 3 500, signal box 2 500. A viaduct span is masonry
+# like a stone bridge: only heavy fire hurts it (from 10 cm, every burst in its
+# box counts), 9 000; its ruin is a rubble heap that stops vehicles under it.
+# Variants `<height>Damaged` / `<height>Ruin` and `PlainDamaged` / `PlainRuin`
+# are the stages of the variant before them (the game shows them). [provisional]
+[[class]]
+ids = ["env_block_alpine"]
+hp = 7500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_block_alpine_b", "env_block_alpine_corner", "env_block_alpine_wedge"]
+hp = 6000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_block_alpine_c"]
+hp = 4500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_block_alpine_gate"]
+hp = 5000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_house_arcade", "env_airfield_tower"]
+hp = 3500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_cathedral_nave"]
+hp = 12000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 20
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_cathedral_choir", "env_engine_shed"]
+hp = 6000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_cathedral_tower"]
+hp = 6000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+fall_step_deg = 45
+debris = { width_mm = 22000, height_mm = 3000, infantry_speed_pct = 33, cover_pct = 40, soldier_damage = 70, vehicle_damage = 700 }
+
+[[class]]
+ids = ["env_fortress_wall"]
+hp = 6000
+damaged_pct = 50
+damaged_blocks = "large"
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+min_caliber_mm = 75
+
+[[class]]
+ids = ["env_fortress_tower", "env_fortress_gate"]
+hp = 9000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+min_caliber_mm = 75
+
+[[class]]
+ids = ["env_fortress_hall"]
+hp = 7000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_fortress_chapel"]
+hp = 5000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 40
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_hangar"]
+hp = 2500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 20
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_station_building"]
+hp = 9000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_signal_box"]
+hp = 2500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_platform_roof"]
+hp = 800
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_viaduct_arch"]
+hp = 9000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+min_caliber_mm = 100
+shelled = true
+ruin_outline = true

@@ -1273,3 +1273,185 @@ blocks = "all"
 id = "env_spa_house"
 variants = ["Intact", "Damaged", "Ruin"]
 blocks = "all"
+
+# Prompt 141: the buildings of a town in an alpine valley; boxes from the catalog.
+# [provisional]
+# The alpine town houses have the plans of the limestone houses of 134. Their
+# arcade walk (Laubengang) is only drawn: the house blocks up to its street
+# front. `Plain` (and its damage levels) has shops instead of the arcade.
+[[object]]
+id = "env_block_alpine"
+variants = ["Intact", "Damaged", "Ruin", "Plain", "PlainDamaged", "PlainRuin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_alpine_b"
+variants = ["Intact", "Damaged", "Ruin", "Plain", "PlainDamaged", "PlainRuin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_alpine_c"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_alpine_corner"
+variants = ["Intact", "Damaged", "Ruin", "Plain", "PlainDamaged", "PlainRuin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_alpine_wedge"
+variants = ["Intact", "Damaged", "Ruin", "Plain", "PlainDamaged", "PlainRuin"]
+blocks = "all"
+length_mm = 10000
+width_mm = 21000
+
+[[object]]
+id = "env_block_alpine_gate"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "large"
+
+[[object]]
+id = "env_house_arcade"
+variants = ["Intact", "Damaged", "Ruin", "Plain", "PlainDamaged", "PlainRuin"]
+blocks = "all"
+
+# The cathedral in pieces: two towers (each falls on its own), the nave with the
+# crossing dome and the choir.
+[[object]]
+id = "env_cathedral_tower"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_cathedral_nave"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_cathedral_choir"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+# The intact mountain fortress (barracks). The gate stands on its towers like the
+# gate of the castle ruin (feet half its length along the passage, 4 m across):
+# the passage between them is 10 m wide.
+[[object]]
+id = "env_fortress_wall"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_fortress_tower"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_fortress_gate"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+feet_mm = 6000
+feet_width_mm = 4000
+
+[[object]]
+id = "env_fortress_hall"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_fortress_chapel"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+# Airfield: the hangar (`Open`: doors pushed aside; it still blocks like a
+# building) and the control building.
+[[object]]
+id = "env_hangar"
+variants = ["Intact", "Open", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_airfield_tower"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+# Railway. The island platform under its canopy stops vehicles (they do not climb
+# it); infantry walks on it; the canopy hides nothing (not in vision.toml).
+[[object]]
+id = "env_station_building"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_platform_roof"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "large"
+
+[[object]]
+id = "env_engine_shed"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_signal_box"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+# The arch viaduct: a span stands on half piers at its ends (feet 1.5 m along it,
+# 4 m across each, at the corners of the 20 x 8 m box): under the arch it is open
+# for everybody (the lowest arch is 6.9 m high at its crown, the vehicles of the
+# catalog are under 4.5 m). On top it is scenery (no trains): nobody walks
+# on it. Heights per variant (sight, projectiles). A destroyed span is a rubble
+# heap across its whole box that stops vehicles (data/destruction.toml).
+[[object]]
+id = "env_viaduct_arch"
+variants = ["Intact", "Damaged", "Ruin", "H10", "H10Damaged", "H10Ruin", "H13", "H13Damaged", "H13Ruin",
+            "H19", "H19Damaged", "H19Ruin", "H22", "H22Damaged", "H22Ruin", "H25", "H25Damaged", "H25Ruin"]
+blocks = "all"
+feet_mm = 1500
+feet_width_mm = 4000
+
+[object.variant.H10]
+height_mm = 10000
+
+[object.variant.H10Damaged]
+height_mm = 10000
+
+[object.variant.H10Ruin]
+height_mm = 10000
+
+[object.variant.H13]
+height_mm = 13000
+
+[object.variant.H13Damaged]
+height_mm = 13000
+
+[object.variant.H13Ruin]
+height_mm = 13000
+
+[object.variant.H19]
+height_mm = 19000
+
+[object.variant.H19Damaged]
+height_mm = 19000
+
+[object.variant.H19Ruin]
+height_mm = 19000
+
+[object.variant.H22]
+height_mm = 22000
+
+[object.variant.H22Damaged]
+height_mm = 22000
+
+[object.variant.H22Ruin]
+height_mm = 22000
+
+[object.variant.H25]
+height_mm = 25000
+
+[object.variant.H25Damaged]
+height_mm = 25000
+
+[object.variant.H25Ruin]
+height_mm = 25000

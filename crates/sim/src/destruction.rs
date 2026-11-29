@@ -150,6 +150,11 @@ pub struct ClassRule {
     /// as the intact object.
     #[serde(default)]
     pub damaged_blocks: Option<Blocks>,
+    /// Prompt 141: the ruin of an object standing on feet covers its whole
+    /// box, not only the feet (the fallen arch of a viaduct span lies in
+    /// the span).
+    #[serde(default)]
+    pub ruin_outline: bool,
 }
 
 /// The band of debris a falling tower leaves (prompt 135): a strip from the
@@ -592,6 +597,10 @@ impl DestructionRules {
                     Blocks::Large => 2,
                     Blocks::All => 3,
                 });
+            }
+            // Prompt 141; classes without it hash as before.
+            if c.ruin_outline {
+                h.write_u8(7);
             }
         }
     }

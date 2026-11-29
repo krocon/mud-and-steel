@@ -16,7 +16,11 @@ pub(crate) fn collect_events(pending: &mut Vec<(u64, ObjectEvent)>, sim: &Sim) {
 }
 
 /// Model variant that shows object `index` in `stage`: the damaged or ruin
-/// variant of the rules, else the variant the map placed.
+/// variant of the rules, else the variant the map placed. Prompt 141: a
+/// kind with several intact variants (the viaduct's heights, the alpine
+/// houses without arcade) has stage variants named after them
+/// (`H19Damaged`, `PlainRuin`); they are shown when the object rules know
+/// them.
 fn variant_for(sim: &Sim, map: &Map, index: u32, stage: ObjectStage) -> String {
     let object = &map.objects()[index as usize];
     let kind = &map.object_kinds()[usize::from(object.kind)];
@@ -27,7 +31,18 @@ fn variant_for(sim: &Sim, map: &Map, index: u32, stage: ObjectStage) -> String {
         ObjectStage::Damaged => c.damaged_variant.clone(),
         ObjectStage::Destroyed => c.ruin_variant.clone(),
     });
-    wanted.unwrap_or_else(|| kind.variant.clone())
+    let Some(wanted) = wanted else {
+        return kind.variant.clone();
+    };
+    let base = class
+        .into_iter()
+        .flat_map(|c| [&c.damaged_variant, &c.ruin_variant])
+        .flatten()
+        .find_map(|v| kind.variant.strip_suffix(v.as_str()))
+        .unwrap_or(&kind.variant);
+    let own = format!("{base}{wanted}");
+    let known = sim::ObjectRules::builtin_ref().is_ok_and(|r| r.find(&kind.id, &own).is_some());
+    if known { own } else { wanted }
 }
 
 /// Dictionary of an object's state for Godot.

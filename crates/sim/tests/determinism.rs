@@ -483,7 +483,14 @@ fn different_seed_gives_different_hash() {
 /// infantry through: `damaged_blocks`) extend the hashed rules (demo uses none
 /// of them: every unit ends on the same position with the same hit points,
 /// only the hash differs; before `0xf67c_398a_f7e4_46c7`).
-const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0x3707_1995_3cc4_df91;
+/// Prompt 141: the buildings of an alpine town (cathedral pieces, alpine
+/// houses, fortress, airfield, railway buildings, the arch viaduct on its
+/// piers, `ruin_outline` of its class) in `data/objects.toml`,
+/// `data/vision.toml`, `data/infantry.toml`, `data/fire.toml` and
+/// `data/destruction.toml` extend the hashed rules (demo
+/// uses none of them: every unit ends on the same position with the same hit
+/// points, only the hash differs; before `0x3707_1995_3cc4_df91`).
+const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0x0d0e_b707_39d9_ba26;
 
 #[test]
 fn golden_hash() {
