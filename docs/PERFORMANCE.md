@@ -1239,6 +1239,50 @@ vision cell is 750 × 500 at 6 km), the path and vision budgets (rules).
   after 30 minutes; docs/AI.md, "Twelve players"): their choice of target
   needs work before a tournament on such a map.
 
+## Hedgerow coast (prompt 147)
+
+`hedgerow_coast` (6.0 km × 4.0 km sketch map for twelve players, 3 001 ×
+2 001 samples, relief 33 m; 102 470 objects: 33 686 hedgerow bank pieces,
+54 000 trees, 6 436 concrete teeth, 1 888 hedgehogs, 3 884 rocks and
+boulders, 1 444 gate posts, 632 haystacks, 79 buildings and the abbey
+ruin) measured on 29.11.2026 on the Mac mini of the session (Apple M1,
+8 GPU cores; GPU-bound: the bare ground alone stays under 30 FPS), so
+**relative to `test_huge_city` on the same machine** (the other 6 km × 4 km
+map with twelve starts and almost exactly as many objects: 102 462, 6 259
+of them buildings), one right after the other under the machine-wide lock
+of the session, 1280 × 720, high:
+
+| What | Command | `hedgerow_coast` | `test_huge_city` (same machine) | Budget |
+|---|---|---|---|---|
+| Loading | `cli map-info`, the game's log | decode, validate, hash 154 ms, objects 78 ms; in the game 5.8 s (terrain 3.1 s) | 147 ms, 68 ms; 5.1 s (terrain 2.3 s) | – |
+| Grid | `cli scale-bench --players 12` | `Sim::new` 0.46 s (battle) / 1.26 s (base: 24 cost tables, path grid 125 MB) | 0.39 s / 1.14 s (110 MB) | – |
+| Longest way | the same (corner to corner) | tank 27 ticks (123 ms), squad 32 ticks (188 ms: banks cost the squad 15 % speed) | tank 28 ticks (127 ms), squad 20 ticks (103 ms) | 32 768 nodes per tick |
+| All 8 bridges blown | the same | grid update 0.8 ms | 257 ms (up to 89 ms for one bridge) | – |
+| Sight | the same, 480 moving tanks | vision phase mean 0.083 ms (p99 0.24), tick 5.5 ms; fog of a team 0.47 ms | 0.068 ms (p99 0.17), 4.4 ms; 0.45 ms | – |
+| Path search | `cli path-bench --range-m 1800` (200 single orders) | 514 requests (all found), 49 900 nodes per request, planning ticks mean 4.9 ms (p99 6.4, max 6.7), all ticks mean 0.73 ms (p99 5.3, one tick 38.7 ms) | 264 requests (all found), 59 100 nodes per request, planning ticks 4.6 ms (p99 5.7), all ticks 0.61 ms (max 6.0) | 32 768 nodes per tick |
+| Twelve armies | `cli bench`, 984 units (82 per player at the starts: 2 trucks, 40 tanks, 40 squads), AI normal, 3 000 ticks | sim step mean 8.1 ms (p99 10.1, max 11.4); paths 4.2, movement 1.4, projectiles 1.3, AI 0.13 ms | 6.1 ms (p99 7.9, max 8.6); paths 4.7, movement 0.55, projectiles 0.15, AI 0.08 ms | 50 ms per tick |
+| Frame rate, objects | `just objects-bench <map> --markers=…` | near 18.2, middle 16.5, overview 19.8 (1 870 draw calls), bare 28.1, village 25.6; church 24.9, bocage 25.4, beach 26.3, abbey 22.0, sunken lane 17.9, south field 23.2 FPS | near 17.3, middle 15.1, overview 16.8 (3 781 draw calls), bare 25.6, village 23.8; six supply points 19.0–28.8 FPS | 60 FPS (M1 Max) |
+| Frame rate, twelve armies | `just bench-view` with the same 984 units | standing 40 / 150 / 600 m: 19.6 / 17.8 / 19.9; battle: 20.1 / 18.9 / 20.1 FPS | 19.1 / 17.5 / 19.8; battle: 13.3 / 19.7 / 17.8 FPS | 60 FPS (M1 Max) |
+| Generating | `just gen-sketch hedgerow_coast` | about 12 s (release) | – | – |
+
+The tens of thousands of bank pieces cost nothing beyond the other 6 km
+map: every view of the coast lies between 4 % slower and 18 % faster
+(the overview: half the draw calls, the banks are one kind in four
+variants, instanced, with their far meshes beyond 220 m; the battle at
+40 m is 51 % faster, the city's battle was heavier there), the grid is built 15 %
+slower and holds 13 % more, the sight phase costs 22 % more (more solid
+vision cells: the banks), all far below their budgets. The tick with
+twelve armies is 33 % longer (8.1 against 6.1 ms): movement checks the
+infantry's slowing in banks, and the armies of the camps behind the beach,
+1.6 km apart, already shoot at each other within 150 s (projectiles). The
+slowest view is the sunken lane at 150 m (17.9 FPS: 2.3 M triangles of
+banks, trees and orchards). One planning tick of the path bench took
+38.7 ms (single, not repeated in the twelve-army bench: max 11.4 ms).
+Nothing was made longer or thinned: the 8 m pieces and the field sizes
+stay as the prompt asks. On the M1 Max `test_huge_city` was not measured
+either; scaled by the ratio of the other maps (about 3.5–4) the coast is
+expected at 60–100 FPS there [not measured].
+
 ## Alpine city (prompt 142)
 
 `alpine_city` (4.0 km × 2.664 km sketch map for six players, 2 001 × 1 333
