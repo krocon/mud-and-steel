@@ -1026,6 +1026,12 @@ The bocage hedgerow of Normandy in 1944 (sources in the catalog and
 | | `Thin` | 8 × 2 × 2.4 m | a gap in the growth: five low lobes at the ends, the bank bare in the middle |
 | | `Short` | 4 × 2 × 3.8 m | a short piece for runs under 8 m and the ends at gaps |
 
+Every variant has a `<Variant>_Far` mesh (the bank and the hedge as two
+plain lofts, the tree as crossed crown cards; about 110–130 triangles): the
+renderer draws it beyond 220 m and casts the near pieces' shadows with it
+(`map_objects.gd`, as for trees), so the tens of thousands of pieces of a
+bocage map cost little in the distance.
+
 ### Iron tower (prompt 135)
 
 `env_tower_iron` (generator `iron_tower`, `kit/tower.py`): the 312 m lattice

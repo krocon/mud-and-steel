@@ -375,7 +375,10 @@ def hedge_bank(model, name, p, box):
     (a gap in the growth below 1: the `Thin` piece); `tree_m`: an oak growing
     from the middle of the crest, this high (default 0: none); `lobes`,
     `hedge_m`: the top of the hedge (default the box height; the `Tree`
-    piece is as high as its tree); `cards`, `seed`. z = 0 is the ground."""
+    piece is as high as its tree); `cards`, `seed`; `far` (default true):
+    also build `<name>_Far`, a plain bank and hedge for the distance (the
+    renderer swaps to it beyond 220 m and casts the near shadows with it).
+    z = 0 is the ground."""
     from .vegetation import CARD_BROADLEAF, _branch, _cluster, _ellipsoid_point, _trunk
 
     r = rng(p.get("seed", 1))
@@ -466,6 +469,8 @@ def hedge_bank(model, name, p, box):
         mb.style(kind=3, phase=80 + i, wind=True)
         mb.card((x, y, z), (r.uniform(-0.4, 0.4), 1.0, r.uniform(-0.2, 0.2)),
                 (1.0, r.uniform(-0.3, 0.3), r.uniform(0.15, 0.45)), s, s * 0.9, CARD_SHRUB)
+    if p.get("far", True):
+        _hedge_bank_far(model, name, box, bank, H, growth, p.get("tree_m", 0.0))
     # An oak growing from the crest.
     tree = p.get("tree_m", 0.0)
     if tree > 0.0:
@@ -488,6 +493,50 @@ def hedge_bank(model, name, p, box):
             q = _ellipsoid_point(r, c, R * 0.85, R * 0.85, rz * 0.85)
             q.z = max(q.z, cb + size * 0.3)
             _cluster(mb, q, size, r, CARD_BROADLEAF, 400 + i)
+
+
+def _hedge_bank_far(model, name, box, bank, H, growth, tree):
+    """Distant version of a hedgerow bank (prompt 147): the bank and the
+    hedge as two plain lofts (12 faces each along the piece), a tree as
+    three crossed crown cards; under 200 triangles."""
+    from .vegetation import CARD_CROWN
+
+    mb = model.mb(f"{name}_Far")
+    hl, hw = box.hl, box.hw
+    mb.style(kind=0, wind=False)
+    prof = [(-1.0, 0.0), (-0.6, 0.75), (0.0, 1.0), (0.6, 0.75), (1.0, 0.0)]
+    rings = []
+    for y in (-hl, -hl * 0.5, 0.0, hl * 0.5, hl):
+        rings.append([(x * hw, y, z * bank) for x, z in reversed(prof)])
+    mb.loft(rings, "Foliage", cap_start=True, cap_end=True, smooth=True)
+    mb.style(kind=3, wind=True)
+    base = bank * 0.7
+    span = (hl - 0.6) * growth
+    hedge = [(-0.7, 0.0), (-0.75, 0.45), (-0.45, 0.9), (0.0, 1.0), (0.45, 0.9), (0.75, 0.45), (0.7, 0.0)]
+    top = H - base
+    rings = []
+    for y in (-span, -span * 0.5, 0.0, span * 0.5, span):
+        rings.append([(x * hw, y, base + z * top) for x, z in reversed(hedge)])
+    mb.loft(rings, "Foliage", cap_start=True, cap_end=True, smooth=True)
+    foliage = mb.slots.index("Foliage")
+    for f in mb.bm.faces:
+        if not f[mb.uvflag] and f.material_index == foliage:
+            f[mb.uvflag] = 1
+            for loop in f.loops:
+                co = loop.vert.co
+                loop[mb.uv].uv = (CARD_SOLID + ((co.x + co.y) * 0.4 % 1.0), co.z * 0.4 % 1.0)
+    if tree > 0.0:
+        R = tree * 0.36
+        cb = tree * 0.34
+        cz = (cb + tree) / 2
+        mb.style(kind=3, wind=True)
+        mb.cylinder((0, 0, 0), (0, 0, cz), tree * 0.03, tree * 0.02, seg=4, mat="Bark", cap0=False)
+        for i in range(3):
+            a = i * math.pi / 3
+            mb.style(phase=i + 1)
+            mb.card((0, 0, cz), (math.cos(a), math.sin(a), 0), (0, 0, 1), 2 * R, tree - cb, CARD_CROWN)
+        mb.style(phase=9)
+        mb.card((0, 0, cb + (tree - cb) * 0.6), (1, 0, 0), (0, 1, 0.08), 2 * R * 0.9, 2 * R * 0.9, CARD_CROWN)
 
 
 # -- fortifications -----------------------------------------------------------------
