@@ -679,6 +679,23 @@ pub fn generate(options: &Options) -> Result<String, String> {
     };
     for b in &sketch.building {
         let variant = b.variant.clone().unwrap_or_else(|| "Intact".into());
+        // Prompt 135: the iron tower stands over roads (open between its
+        // feet); its whole square stays free of later objects.
+        if let Some(sim::objects::Shape::Feet { half_span, .. }) =
+            object_rules.find(&b.kind, &variant).map(|k| k.shape)
+        {
+            let (x, y) = (b.position_m[0], b.position_m[1]);
+            if objects.place_unchecked(&b.kind, &variant, (x, y), b.heading_deg) {
+                let h = half_span.to_num::<f64>() + 2.0;
+                objects.block(crate::gen_land::Rect {
+                    x0: x - h,
+                    y0: y - h,
+                    x1: x + h,
+                    y1: y + h,
+                });
+            }
+            continue;
+        }
         objects.place(
             &b.kind,
             &variant,

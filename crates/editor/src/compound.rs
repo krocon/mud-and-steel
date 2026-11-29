@@ -419,6 +419,7 @@ pub fn half_extent(rules: &ObjectRules, o: &PlacedObject) -> (i64, i64) {
             half_width,
         } => (mm(half_length), mm(half_width)),
         Shape::Circle { radius } => (mm(radius), mm(radius)),
+        Shape::Feet { half_span, .. } => (mm(half_span), mm(half_span)),
     };
     match o.heading_deg % 180 {
         0 => (across, along),

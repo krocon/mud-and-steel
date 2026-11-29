@@ -119,6 +119,70 @@ impl SimHost {
             .collect()
     }
 
+    /// Every object of catalog id `id` (prompt 135: the iron tower is drawn
+    /// as a node of its own): `{object, variant, position: Vector3 (ground
+    /// height as the objects stand), heading_deg}`, ascending.
+    #[func]
+    fn objects_of(&self, id: GString) -> Array<VarDictionary> {
+        let Some(game) = self.game.as_ref() else {
+            return Array::new();
+        };
+        let map = game.map();
+        let id = id.to_string();
+        let mut out = Array::new();
+        for (i, o) in (0u32..).zip(map.objects()) {
+            let kind = &map.object_kinds()[usize::from(o.kind)];
+            if kind.id != id {
+                continue;
+            }
+            let mut d = VarDictionary::new();
+            d.set("object", i64::from(i));
+            d.set("variant", kind.variant.as_str());
+            d.set(
+                "position",
+                Vector3::new(
+                    fixed_to_f32(o.position.x),
+                    objects::object_height(map, o, kind.shape, &kind.id),
+                    fixed_to_f32(o.position.y),
+                ),
+            );
+            d.set("heading_deg", i64::from(o.heading_deg));
+            out.push(&d);
+        }
+        out
+    }
+
+    /// The debris bands of fallen towers (prompt 135), in the order they
+    /// fell: `{object, center: Vector3 (ground height at the middle),
+    /// heading_deg (fall direction, the band's length), length, width}`.
+    #[func]
+    fn debris_bands(&self) -> Array<VarDictionary> {
+        let Some(game) = self.game.as_ref() else {
+            return Array::new();
+        };
+        let map = game.map();
+        game.sim
+            .debris_bands()
+            .iter()
+            .map(|b| {
+                let mut d = VarDictionary::new();
+                d.set("object", i64::from(b.object));
+                d.set(
+                    "center",
+                    Vector3::new(
+                        fixed_to_f32(b.center.x),
+                        fixed_to_f32(map.height_at(b.center)),
+                        fixed_to_f32(b.center.y),
+                    ),
+                );
+                d.set("heading_deg", i64::from(b.heading_deg));
+                d.set("length", fixed_to_f32(b.half_length * 2));
+                d.set("width", fixed_to_f32(b.half_width * 2));
+                d
+            })
+            .collect()
+    }
+
     /// State of object `index` (empty for an unknown index).
     #[func]
     fn object_state(&self, index: i64) -> VarDictionary {

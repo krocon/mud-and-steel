@@ -620,12 +620,15 @@ fn scripted_production_chain_is_deterministic() {
 /// Prompt 134: ten city houses (block pieces, palace, quadrangle) extend the
 /// hashed object, vision, infantry, destruction and fire rules (skirmish on
 /// `test_small` uses none of them; before `0x3594_0300_9889_f150`).
+/// Prompt 135: the iron tower extends the hashed object, vision and
+/// destruction rules (skirmish on `test_small` uses none of them; before
+/// `0x9057_d0e4_0b35_50ea`).
 #[test]
 fn economy_golden_hash() {
     let sim = run_economy(42, 5000);
     assert_eq!(
         sim.state_hash(),
-        0x9057_d0e4_0b35_50ea,
+        0xbb81_fc6b_deb6_7912,
         "economy golden hash mismatch: got {:#018x}",
         sim.state_hash()
     );

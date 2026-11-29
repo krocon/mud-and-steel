@@ -445,6 +445,12 @@ pub(super) fn distance_to_shape(
     let rel = p - object.position;
     match shape {
         Shape::Circle { radius } => (rel.length() - radius).max(Fixed::ZERO),
+        // The tower's feet (prompt 135): the nearest foot.
+        Shape::Feet { .. } => object
+            .parts(shape)
+            .map(|(o, s)| distance_to_shape(p, &o, s))
+            .min()
+            .unwrap_or(Fixed::ZERO),
         Shape::Box {
             half_length,
             half_width,
@@ -469,6 +475,12 @@ pub(super) fn spots_behind(
 ) {
     match shape {
         Shape::Circle { radius } => out.push(object.position - facing.scale(radius + gap)),
+        // The tower's feet (prompt 135): behind each foot.
+        Shape::Feet { .. } => {
+            for (o, s) in object.parts(shape) {
+                spots_behind(&o, s, facing, gap, spacing, out);
+            }
+        }
         Shape::Box {
             half_length,
             half_width,
@@ -609,6 +621,9 @@ impl Sim {
             let rel = p - o.position;
             match kinds[usize::from(o.kind)].shape {
                 Shape::Circle { radius } => rel.length() <= radius,
+                shape @ Shape::Feet { .. } => o
+                    .parts(shape)
+                    .any(|(f, s)| distance_to_shape(p, &f, s) == Fixed::ZERO),
                 Shape::Box {
                     half_length,
                     half_width,
@@ -1403,6 +1418,7 @@ fn windows(object: &crate::objects::MapObject, shape: Shape, n: usize) -> Vec<Ve
     let (forward, right) = object.axes();
     let (hl, hw) = match shape {
         Shape::Circle { radius } => (radius, radius),
+        Shape::Feet { half_span, .. } => (half_span, half_span),
         Shape::Box {
             half_length,
             half_width,

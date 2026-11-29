@@ -73,7 +73,8 @@ pub use crossings::{
 };
 pub use data::{DEFAULT_FOOTPRINT_MM, DataError, UnitType, unit_types_from_catalog};
 pub use destruction::{
-    DestructionRules, ObjectCause, ObjectEvent, ObjectStage, ObjectState, Remains,
+    DebrisBand, DebrisRule, DestructionRules, ObjectCause, ObjectEvent, ObjectStage, ObjectState,
+    Remains,
 };
 pub use economy::{Cost, EconomyRules, RESOURCE_NAMES, Resources};
 pub use experience::{ExperienceRules, RankRules};

@@ -465,7 +465,12 @@ fn different_seed_gives_different_hash() {
 /// `data/vision.toml`, `data/infantry.toml`, `data/destruction.toml` and
 /// `data/fire.toml` extends the hashed rules (demo uses none of them, battle
 /// unchanged at tick 625; before `0xbcd0_ed12_d711_b075`).
-const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0xea2c_0e3f_ec56_9f4e;
+/// Prompt 135: the iron tower (`env_tower_iron`) in `data/objects.toml`
+/// (four-feet shape), `data/vision.toml` and `data/destruction.toml` (a class
+/// with its own caliber limit, area hits, fall steps and a debris band)
+/// extends the hashed rules (demo uses none of them: every unit ends on the
+/// same position, only the hash differs; before `0xea2c_0e3f_ec56_9f4e`).
+const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0x112c_e949_f4d4_b86e;
 
 #[test]
 fn golden_hash() {

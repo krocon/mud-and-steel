@@ -80,6 +80,14 @@ impl SimHost {
             if kind.blocks != sim::Blocks::All {
                 continue;
             }
+            // The tower's feet (prompt 135): only over a foot.
+            if let sim::objects::Shape::Feet { .. } = kind.shape
+                && o.overlaps_square(kind.shape, p, m.max(sim::Fixed::from_num(1) / 100))
+                && game.sim.object_blocks(i) == Some(sim::Blocks::All)
+            {
+                top = top.max(fixed_to_f32(map.height_at(o.position) + kind.height));
+                continue;
+            }
             let sim::objects::Shape::Box {
                 half_length,
                 half_width,

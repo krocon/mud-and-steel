@@ -515,10 +515,11 @@ fn validate(e: &Entry) -> Vec<String> {
             need("ceiling_m", e.ceiling_m, 1_000, 15_000);
         }
         Group::Environment => {
-            // Up to 300 m: the main arch of a long bridge (prompt 115).
+            // Up to 300 m: the main arch of a long bridge (prompt 115);
+            // 125 m wide and 312 m high: the iron tower (prompt 135).
             need("length_mm", e.length_mm, 10, 300_000);
-            need("width_mm", e.width_mm, 10, 100_000);
-            need("height_mm", e.height_mm, 10, 60_000);
+            need("width_mm", e.width_mm, 10, 130_000);
+            need("height_mm", e.height_mm, 10, 330_000);
         }
     }
 

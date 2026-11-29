@@ -11,7 +11,7 @@ use crate::command::UnitId;
 use crate::hash::StableHasher;
 use crate::map::Map;
 use crate::math::{Fixed, Vec2};
-use crate::objects::Blocks;
+use crate::objects::{Blocks, MapObject, Shape, sin_cos_deg};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fmt;
@@ -128,6 +128,44 @@ pub struct ClassRule {
     /// catalog height (a bare tree: trunk and main branches).
     #[serde(default = "full_height")]
     pub damaged_height_pct: u32,
+    /// Prompt 135: rounds and explosions below this caliber do not hurt
+    /// objects of the class (instead of `[damage] min_caliber_mm`).
+    #[serde(default)]
+    pub min_caliber_mm: Option<u32>,
+    /// Prompt 135: every explosion (shells, bombs, rockets, charges,
+    /// exploding dumps) and every ground hit of direct fire of at least
+    /// the class's caliber inside the object's square damages it like a
+    /// direct hit (the lattice over the ground is hit).
+    #[serde(default)]
+    pub shelled: bool,
+    /// Prompt 135: the fall direction is rounded to multiples of this many
+    /// degrees (0: whole degrees).
+    #[serde(default)]
+    pub fall_step_deg: u16,
+    /// Prompt 135: when it falls, a band of debris in the fall direction.
+    #[serde(default)]
+    pub debris: Option<DebrisRule>,
+}
+
+/// The band of debris a falling tower leaves (prompt 135): a strip from the
+/// object's middle `length_mm` long in the fall direction and `width_mm`
+/// wide. It blocks vehicles, slows infantry and covers it, and blocks
+/// sight up to `height_mm`. Whatever stands in it when it falls takes the
+/// damage: objects with hit points are destroyed, soldiers lose
+/// `soldier_damage` and vehicles `vehicle_damage` hit points.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct DebrisRule {
+    pub length_mm: u32,
+    pub width_mm: u32,
+    pub height_mm: u32,
+    /// Speed of infantry in the band, percent of its speed.
+    pub infantry_speed_pct: u32,
+    /// Chance (percent) that the debris catches a hit on a soldier of a
+    /// squad standing in it.
+    pub cover_pct: u32,
+    pub soldier_damage: u32,
+    pub vehicle_damage: u32,
 }
 
 const fn full_height() -> u32 {
@@ -162,6 +200,20 @@ impl ClassRule {
             .filter(|&kg| kg > 0)
             .min()
             .unwrap_or(0)
+    }
+
+    /// Smallest caliber (mm) that damages objects of this class.
+    pub fn min_caliber(&self, rules: &DamageRules) -> u32 {
+        self.min_caliber_mm.unwrap_or(rules.min_caliber_mm)
+    }
+
+    /// `deg` rounded to the class's fall step (prompt 135).
+    pub const fn round_fall(&self, deg: u16) -> u16 {
+        let step = self.fall_step_deg;
+        if step == 0 {
+            return deg % 360;
+        }
+        ((deg + step / 2) / step * step) % 360
     }
 
     /// Stage of an object with `hp` hit points left.
@@ -284,6 +336,22 @@ impl DestructionRules {
             }
             if (class.stand_radius_mm == 0) != (class.stand_min_objects == 0) {
                 return Err(err("stand_radius_mm and stand_min_objects go together"));
+            }
+            if class.fall_step_deg >= 360 {
+                return Err(err("fall_step_deg must be below 360"));
+            }
+            if let Some(d) = class.debris
+                && (d.length_mm == 0
+                    || d.width_mm == 0
+                    || d.length_mm > 1_000_000
+                    || d.width_mm > 1_000_000
+                    || d.infantry_speed_pct == 0
+                    || d.infantry_speed_pct > 100
+                    || d.cover_pct > 100)
+            {
+                return Err(err(
+                    "debris: sizes 1..=1 000 000 mm, speed 1..=100 %, cover <= 100 %",
+                ));
             }
             if class.remains != Remains::Ruin
                 && (class.ruin_blocks != Blocks::None || class.ruin_height_pct != 0)
@@ -480,7 +548,87 @@ impl DestructionRules {
             }
             h.write_u8(u8::from(c.blast) | u8::from(c.damaged_clear) << 1);
             h.write_u32(c.damaged_height_pct);
+            // Prompt 135; classes without these fields hash as before.
+            if c.min_caliber_mm.is_some() || c.shelled || c.fall_step_deg > 0 || c.debris.is_some()
+            {
+                h.write_u8(5);
+                h.write_u32(c.min_caliber_mm.unwrap_or(u32::MAX));
+                h.write_u8(u8::from(c.shelled));
+                h.write_u32(u32::from(c.fall_step_deg));
+                match c.debris {
+                    None => h.write_u8(0),
+                    Some(d) => {
+                        h.write_u8(1);
+                        for v in [
+                            d.length_mm,
+                            d.width_mm,
+                            d.height_mm,
+                            d.infantry_speed_pct,
+                            d.cover_pct,
+                            d.soldier_damage,
+                            d.vehicle_damage,
+                        ] {
+                            h.write_u32(v);
+                        }
+                    }
+                }
+            }
         }
+    }
+}
+
+/// The band of debris of a fallen tower (prompt 135): a box of the class's
+/// [`DebrisRule`] size from the middle of the tower in
+/// its fall direction.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DebrisBand {
+    /// The tower (index into [`Map::objects`]).
+    pub object: u32,
+    /// Middle of the band.
+    pub center: Vec2,
+    /// Fall direction (the band's length runs along it).
+    pub heading_deg: u16,
+    pub half_length: Fixed,
+    pub half_width: Fixed,
+}
+
+impl DebrisBand {
+    pub fn new(map: &Map, object: u32, heading_deg: u16, rule: DebrisRule) -> Self {
+        let o = &map.objects()[object as usize];
+        let half_length = Fixed::from_num(rule.length_mm) / 2000;
+        let (sin, cos) = sin_cos_deg(heading_deg);
+        Self {
+            object,
+            center: o.position + Vec2::new(sin, -cos).scale(half_length),
+            heading_deg,
+            half_length,
+            half_width: Fixed::from_num(rule.width_mm) / 2000,
+        }
+    }
+
+    /// The band as a map object with a box (the tower's kind).
+    pub fn as_object(&self, map: &Map) -> (MapObject, Shape) {
+        let kind = map.objects()[self.object as usize].kind;
+        (
+            MapObject {
+                kind,
+                position: self.center,
+                heading_deg: self.heading_deg,
+            },
+            Shape::Box {
+                half_length: self.half_length,
+                half_width: self.half_width,
+            },
+        )
+    }
+
+    /// Whether `p` lies in the band.
+    pub fn contains(&self, p: Vec2) -> bool {
+        let rel = p - self.center;
+        let (sin, cos) = sin_cos_deg(self.heading_deg);
+        let along = rel.x * sin - rel.y * cos;
+        let across = rel.x * cos + rel.y * sin;
+        along.abs() <= self.half_length && across.abs() <= self.half_width
     }
 }
 

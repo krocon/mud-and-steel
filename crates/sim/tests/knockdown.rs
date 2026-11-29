@@ -492,6 +492,7 @@ fn thrown_soldiers_never_land_in_water_or_houses() {
             half_width,
         } => (half_length, half_width),
         sim::objects::Shape::Circle { radius } => (radius, radius),
+        sim::objects::Shape::Feet { half_span, .. } => (half_span, half_span),
     };
     let (forward, right) = house.axes();
     let mut thrown = 0;

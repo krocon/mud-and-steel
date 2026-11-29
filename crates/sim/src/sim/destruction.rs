@@ -17,7 +17,8 @@ use crate::combat::Vec3;
 use crate::command::UnitId;
 use crate::data::UnitType;
 use crate::destruction::{
-    ClassRule, DestructionRules, ObjectCause, ObjectEvent, ObjectStage, ObjectState, Remains,
+    ClassRule, DebrisBand, DestructionRules, ObjectCause, ObjectEvent, ObjectStage, ObjectState,
+    Remains,
 };
 use crate::hash::StableHasher;
 use crate::map::Map;
@@ -77,6 +78,13 @@ pub(super) struct Destruction {
     pending_sight: Vec<(Vec2, Vec2)>,
     /// Events of the last tick (derived, not hashed).
     pub(super) events: Vec<ObjectEvent>,
+    /// Bands of debris of fallen towers (prompt 135), in the order they fell.
+    #[serde(default)]
+    debris: Vec<DebrisBand>,
+    /// Bands that fell this tick and have not yet struck what stands in
+    /// them: index into `debris` and who brought the tower down.
+    #[serde(default)]
+    fresh_debris: Vec<(usize, UnitId)>,
 }
 
 impl Destruction {
@@ -128,6 +136,8 @@ impl Destruction {
             pending: Vec::new(),
             pending_sight: Vec::new(),
             events: Vec::new(),
+            debris: Vec::new(),
+            fresh_debris: Vec::new(),
             rules,
         };
         for (i, object) in (0u32..).zip(map.objects()) {
@@ -151,6 +161,13 @@ impl Destruction {
             // grids were built from their kind and are corrected once.
             if d.kind_stage[k] == ObjectStage::Destroyed {
                 d.pending.push(area(object, kind.shape));
+                // A tower placed as a ruin lies along its heading (prompt
+                // 135); what the map put there stays.
+                if let Some(rule) = d.kind_class[k].and_then(|c| d.rules.classes[c].debris) {
+                    let band = DebrisBand::new(map, i, object.heading_deg, rule);
+                    d.pending.push(band_area(&band, map));
+                    d.debris.push(band);
+                }
             } else if d.kind_stage[k] == ObjectStage::Damaged
                 && d.kind_class[k].is_some_and(|c| d.rules.classes[c].damaged_clear)
             {
@@ -325,12 +342,12 @@ impl Destruction {
         at: Vec3,
         shooter: UnitId,
     ) -> u32 {
-        if caliber_mm_x10 < self.rules.damage.min_caliber_mm * 10 || damage == 0 {
-            return 0;
-        }
         let Some(class) = self.class(map, i) else {
             return 0;
         };
+        if caliber_mm_x10 < class.min_caliber(&self.rules.damage) * 10 || damage == 0 {
+            return 0;
+        }
         let mut state = self.state(map, i);
         if class.hp == 0 || state.stage == ObjectStage::Destroyed {
             return 0;
@@ -339,7 +356,7 @@ impl Destruction {
         state.hp -= taken;
         let stage = class.stage_at(state.hp);
         if stage == ObjectStage::Destroyed {
-            state.fall_deg = heading_deg(direction);
+            state.fall_deg = class.round_fall(heading_deg(direction));
         }
         self.set(map, i, state, stage, at, ObjectCause::Hit(shooter));
         taken
@@ -394,6 +411,102 @@ impl Destruction {
         }
     }
 
+    /// An explosion or a ground hit of direct fire `(caliber_mm_x10,
+    /// damage it would do to a vehicle)` at `at`, flying along
+    /// `direction`, inside the square of an object whose class is
+    /// `shelled` (prompt 135: the iron tower) damages it like a direct hit;
+    /// `except` (the object the round struck itself) is left out. Objects
+    /// in index order.
+    pub(super) fn shell_area(
+        &mut self,
+        map: &Map,
+        round: (u32, u32),
+        direction: Vec2,
+        at: Vec3,
+        shooter: UnitId,
+        except: Option<u32>,
+    ) {
+        if !self.any_shelled() {
+            return;
+        }
+        let p = at.ground();
+        let tiny = Fixed::ONE / 1000;
+        for i in self.query(p, p) {
+            if Some(i) == except || !self.class(map, i).is_some_and(|c| c.shelled) {
+                continue;
+            }
+            let object = &map.objects()[i as usize];
+            let shape = match map.object_kinds()[usize::from(object.kind)].shape {
+                Shape::Feet { half_span, .. } => Shape::Box {
+                    half_length: half_span,
+                    half_width: half_span,
+                },
+                other => other,
+            };
+            if object.overlaps_square(shape, p, tiny) {
+                self.hit(map, i, round, direction, at, shooter);
+            }
+        }
+    }
+
+    /// Whether some class takes area hits (prompt 135); a cheap test before
+    /// the object index is asked.
+    fn any_shelled(&self) -> bool {
+        self.kind_class
+            .iter()
+            .any(|c| c.is_some_and(|c| self.rules.classes[c].shelled))
+    }
+
+    /// The debris band that contains `p` (prompt 135), and its rule.
+    pub(super) fn debris_at(
+        &self,
+        map: &Map,
+        p: Vec2,
+    ) -> Option<(&DebrisBand, crate::destruction::DebrisRule)> {
+        self.debris.iter().find(|b| b.contains(p)).and_then(|b| {
+            let rule = self.class(map, b.object)?.debris?;
+            Some((b, rule))
+        })
+    }
+
+    /// Whether any tower has fallen (prompt 135).
+    pub(super) fn has_debris(&self) -> bool {
+        !self.debris.is_empty()
+    }
+
+    /// The debris bands of fallen towers (prompt 135), in the order they
+    /// fell.
+    pub(super) fn debris(&self) -> &[DebrisBand] {
+        &self.debris
+    }
+
+    /// How the debris bands overlapping `low..high` act on paths and sight:
+    /// as boxes that block vehicles and sight up to their height.
+    fn debris_in<'a>(
+        &'a self,
+        map: &'a Map,
+        low: Vec2,
+        high: Vec2,
+    ) -> impl Iterator<Item = (MapObject, Shape, Effective)> + 'a {
+        self.debris.iter().filter_map(move |b| {
+            let rule = self.class(map, b.object)?.debris?;
+            let (o, shape) = b.as_object(map);
+            let (a, z) = area(&o, shape);
+            if a.x > high.x || z.x < low.x || a.y > high.y || z.y < low.y {
+                return None;
+            }
+            Some((
+                o,
+                shape,
+                Effective {
+                    blocks: Blocks::Large,
+                    sight: Sight::Solid,
+                    height: Fixed::from_num(rule.height_mm) / 1000,
+                },
+            ))
+        })
+    }
+
     /// Fire (prompt 041) takes `damage` hit points of object `i`; the
     /// fire was started by `by`. Returns the damage taken.
     pub(super) fn burn(&mut self, map: &Map, i: u32, damage: u32, at: Vec3, by: UnitId) -> u32 {
@@ -441,6 +554,16 @@ impl Destruction {
         let shape = map.object_kinds()[usize::from(object.kind)].shape;
         if stage == ObjectStage::Destroyed {
             self.pending.push(area(object, shape));
+            // A falling tower (prompt 135) leaves its band of debris.
+            if let Some(rule) = self.class(map, i).and_then(|c| c.debris) {
+                let band = DebrisBand::new(map, i, state.fall_deg, rule);
+                self.pending.push(band_area(&band, map));
+                let by = match cause {
+                    ObjectCause::Hit(u) | ObjectCause::Crushed(u) | ObjectCause::Fire(u) => u,
+                };
+                self.fresh_debris.push((self.debris.len(), by));
+                self.debris.push(band);
+            }
         } else if stage == ObjectStage::Damaged
             && self.class(map, i).is_some_and(|c| c.damaged_clear)
         {
@@ -457,7 +580,23 @@ impl Destruction {
             h.write_u8(s.stage.code());
             h.write_u32(u32::from(s.fall_deg));
         }
+        // Prompt 135: only once a tower has fallen.
+        if !self.debris.is_empty() {
+            h.write_u64(self.debris.len() as u64);
+            for b in &self.debris {
+                h.write_u32(b.object);
+                h.write_i64(b.center.x.to_bits());
+                h.write_i64(b.center.y.to_bits());
+                h.write_u32(u32::from(b.heading_deg));
+            }
+        }
     }
+}
+
+/// Axis-aligned ground area of a debris band (prompt 135).
+fn band_area(band: &DebrisBand, map: &Map) -> (Vec2, Vec2) {
+    let (o, shape) = band.as_object(map);
+    area(&o, shape)
 }
 
 /// Axis-aligned ground area of an object.
@@ -600,6 +739,7 @@ impl Sim {
     /// their cells, routes through them, vision cells and the viewsheds
     /// that contain them.
     pub(super) fn apply_destruction(&mut self) {
+        self.fall_debris();
         let areas = merge_areas(std::mem::take(&mut self.destruction.pending));
         let mut sight_areas = std::mem::take(&mut self.destruction.pending_sight);
         if areas.is_empty() && sight_areas.is_empty() {
@@ -610,11 +750,15 @@ impl Sim {
         let map = Arc::clone(&self.map);
         let d = &self.destruction;
         let objects = |low: Vec2, high: Vec2| {
-            d.query(low, high).into_iter().map(|i| {
-                let object = map.objects()[i as usize];
-                let shape = map.object_kinds()[usize::from(object.kind)].shape;
-                (object, shape, d.effective(&map, i), d.crush_kg(&map, i))
-            })
+            let bands = d.debris_in(&map, low, high).map(|(o, s, e)| (o, s, e, 0));
+            d.query(low, high)
+                .into_iter()
+                .map(|i| {
+                    let object = map.objects()[i as usize];
+                    let shape = map.object_kinds()[usize::from(object.kind)].shape;
+                    (object, shape, d.effective(&map, i), d.crush_kg(&map, i))
+                })
+                .chain(bands)
         };
         let grid = &mut self.paths.grid;
         let half_cell = grid.cell_size() / 2;
@@ -647,6 +791,116 @@ impl Sim {
         for rect in cells {
             self.requeue_viewsheds(rect);
         }
+    }
+
+    /// The debris of the towers that fell this tick strikes what stands in
+    /// its band (prompt 135): every other object with hit points or that
+    /// vehicles can crush is destroyed (falling the same way), every
+    /// soldier on the ground loses the class's `soldier_damage` and every
+    /// vehicle its `vehicle_damage`. Objects in index order, units in unit
+    /// order.
+    fn fall_debris(&mut self) {
+        let fresh = std::mem::take(&mut self.destruction.fresh_debris);
+        if fresh.is_empty() {
+            return;
+        }
+        let map = Arc::clone(&self.map);
+        let mut destroyed: Vec<(usize, UnitId, Vec3)> = Vec::new();
+        for (b, by) in fresh {
+            let band = self.destruction.debris[b];
+            let Some(rule) = self
+                .destruction
+                .class(&map, band.object)
+                .and_then(|c| c.debris)
+            else {
+                continue;
+            };
+            let (low, high) = band_area(&band, &map);
+            for i in self.destruction.query(low, high) {
+                if i == band.object {
+                    continue;
+                }
+                let d = &self.destruction;
+                let Some(class) = d.class(&map, i) else {
+                    continue;
+                };
+                let state = d.state(&map, i);
+                if state.stage == ObjectStage::Destroyed
+                    || (class.hp == 0 && class.lightest_crusher_kg() == 0)
+                {
+                    continue;
+                }
+                let object = map.objects()[i as usize];
+                if !band.contains(object.position) {
+                    continue;
+                }
+                let at = Vec3::new(
+                    object.position.x,
+                    object.position.y,
+                    map.height_at(object.position),
+                );
+                let state = ObjectState {
+                    hp: 0,
+                    stage: state.stage,
+                    fall_deg: band.heading_deg,
+                };
+                self.destruction.set(
+                    &map,
+                    i,
+                    state,
+                    ObjectStage::Destroyed,
+                    at,
+                    ObjectCause::Hit(by),
+                );
+            }
+            for j in 0..self.units.len() {
+                let unit = &self.units[j];
+                if !unit.alive()
+                    || super::transport::aboard(unit)
+                    || unit.height > map.height_at(unit.position) + Fixed::from_num(20)
+                {
+                    continue;
+                }
+                let at = Vec3::new(unit.position.x, unit.position.y, unit.height);
+                let unit = &mut self.units[j];
+                match &mut unit.squad {
+                    Some(squad) => {
+                        if squad.garrison.is_some() {
+                            continue;
+                        }
+                        let mut hurt = false;
+                        for s in squad.soldiers.iter_mut().filter(|s| s.alive()) {
+                            if band.contains(s.position) {
+                                s.hp = s.hp.saturating_sub(rule.soldier_damage);
+                                hurt = true;
+                            }
+                        }
+                        if hurt {
+                            unit.hp = squad.soldiers.iter().map(|s| s.hp).sum();
+                        }
+                    }
+                    None => {
+                        if band.contains(unit.position) {
+                            unit.hp = unit.hp.saturating_sub(rule.vehicle_damage);
+                        }
+                    }
+                }
+                if unit.hp == 0 {
+                    destroyed.push((j, by, at));
+                }
+            }
+        }
+        for (j, by, at) in destroyed {
+            if !self.units[j].alive() {
+                self.destroy(j, by, at);
+            }
+        }
+    }
+
+    /// Debris bands of the towers that fell (prompt 135): middle, fall
+    /// direction, half length and half width, and the tower.
+    pub fn debris_bands(&self) -> &[DebrisBand] {
+        self.destruction.debris()
     }
 
     /// Damage stage, hit points and fall direction of map object `index`

@@ -42,6 +42,21 @@
 #                tree is no forest)
 #   damaged_height_pct  a damaged object stops projectiles only up to this
 #                share of its catalog height (default 100)
+#   min_caliber_mm  prompt 135: rounds and explosions below this caliber do
+#                not hurt the class (instead of [damage] min_caliber_mm)
+#   shelled      prompt 135: every explosion (shell, bomb, rocket, charge,
+#                exploding dump) and every ground hit of direct fire of at
+#                least that caliber inside the object's square damages it
+#                like a direct hit of that round
+#   fall_step_deg  prompt 135: the fall direction (the flight direction of
+#                the last hit) is rounded to multiples of this (0: 1 degree)
+#   debris       prompt 135: a band of debris the object leaves in its fall
+#                direction (a table: length_mm, width_mm from the middle of
+#                the object; height_mm it blocks sight up to; vehicles
+#                cannot cross it; infantry_speed_pct, cover_pct for
+#                infantry in it; soldier_damage, vehicle_damage to what
+#                stands in it when it falls; objects with hit points in it
+#                are destroyed)
 #   damaged_variant / ruin_variant  model variants (assets-src/blueprints/
 #                neutral/<id>.toml) a map places for an object that starts
 #                damaged or destroyed; the presentation shows them
@@ -728,3 +743,37 @@ hp = 0
 damaged_pct = 0
 remains = "gone"
 crush_min_mass_kg = 1500
+
+# --- Prompt 135: the iron tower --------------------------------------------------
+# 7 300 t of riveted iron lattice on four masonry bases (catalog): tough and
+# hurt only by heavy explosives. 90 000 hit points are fifteen churches (6 000;
+# the prompt asks for ten to twenty): about 40 hits of 15 cm (2 250 each with
+# the vehicle damage formula), 80 of 10.5 cm (1 102), 36 SC 250 bombs (2 496).
+# Below 10 cm nothing counts: tank guns and machine guns only scratch the
+# paint. Shells, bombs and charges that burst anywhere inside the 125 m
+# square count (`shelled`: the lattice above the ground is hit), direct hits
+# on the bases too. Damaged at half (the top above the second platform
+# breaks off), destroyed at 0: the tower falls in the flight direction of the
+# last hit, rounded to eight directions, in one tick, and leaves the four leg
+# stumps (obstacles like the bases) and a band of twisted lattice 250 m long
+# (the 255 m above the first platform) and 40 m wide (the width of the shaft
+# at the first platform lies between 70 m at the platform and 10 m at the
+# top): no vehicle crosses it, infantry clambers through at a third of its
+# speed and finds cover in it (like rubble), it hides what is lower than 3 m
+# behind it. What stands in the band when it falls: buildings and trees are
+# destroyed, every soldier in it loses 70 of his 100 hit points and every
+# vehicle 700 of its 1 000. Game values: no source gives such numbers.
+# [provisional]
+[[class]]
+ids = ["env_tower_iron"]
+hp = 90000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 100
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+min_caliber_mm = 100
+shelled = true
+fall_step_deg = 45
+debris = { length_mm = 250000, width_mm = 40000, height_mm = 3000, infantry_speed_pct = 33, cover_pct = 40, soldier_damage = 70, vehicle_damage = 700 }

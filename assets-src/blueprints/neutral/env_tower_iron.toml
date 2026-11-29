@@ -1,0 +1,41 @@
+# The iron tower (prompt 135): a 312 m wrought-iron lattice tower on four legs
+# after the published sizes of the Paris tower of 1889, as it stood in 1944
+# (catalog entry, docs/SOURCES.md); in the game only "Iron tower". The lattice
+# between the chords is the see-through `Lattice` slot (env_lattice.gdshader).
+# Generator: iron_tower (tools/blender/kit/tower.py). `Debris` is the band a
+# fallen tower leaves (250 x 40 m, centered; the game lays it into the fall
+# direction beside the stumps of `Ruin`); maps never place it.
+unit = "env_tower_iron"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "iron_tower"
+role = "intact"
+seed = 135
+
+[[variant]]
+name = "Damaged"
+part = "iron_tower"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 135
+
+[[variant]]
+name = "Ruin"
+part = "iron_tower"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 135
+
+[[variant]]
+name = "Debris"
+part = "iron_tower"
+role = "debris"
+dims_m = [250, 40, 10]
+debris = true
+seed = 135

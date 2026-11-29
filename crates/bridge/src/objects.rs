@@ -154,11 +154,20 @@ pub fn ground(map: &Map, x: f32, z: f32) -> f32 {
 /// Cliff walls (`env_rock_cliff`) carry a 3.0 m deep embedded base, so on steep
 /// slopes they anchor up to 2.4 m above the lowest corner (still ≥ 0.6 m below
 /// ground at the valley foot, never floating and never sunk too deep).
-fn object_height(map: &Map, object: &MapObject, shape: Shape, kind_id: &str) -> f32 {
+pub(crate) fn object_height(map: &Map, object: &MapObject, shape: Shape, kind_id: &str) -> f32 {
     let (x, z) = (f(object.position.x), f(object.position.y));
     let tree = kind_id.starts_with("env_tree_");
+    let shape = match shape {
+        // The tower's feet (prompt 135): the lowest ground under the square.
+        Shape::Feet { half_span, .. } => Shape::Box {
+            half_length: half_span,
+            half_width: half_span,
+        },
+        other => other,
+    };
     match shape {
         Shape::Circle { .. } => ground(map, x, z) - if tree { TREE_SINK_M } else { 0.0 },
+        Shape::Feet { .. } => ground(map, x, z),
         Shape::Box {
             half_length,
             half_width,
@@ -322,6 +331,13 @@ impl DecoRasters {
                 } => Shape::Box {
                     half_length: half_length + m,
                     half_width: half_width + m,
+                },
+                Shape::Feet {
+                    half_span,
+                    half_foot,
+                } => Shape::Feet {
+                    half_span: half_span + m,
+                    half_foot: half_foot + m,
                 },
             };
             // Solid rocks' boxes are 0.4 m larger than their foot.

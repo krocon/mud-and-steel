@@ -1610,6 +1610,7 @@ impl Sim {
             .extend(scratch.caps.iter().map(|c| *c == Some(Fixed::ZERO)));
         let grid = &self.paths.grid;
         let crush_slow_pct = self.destruction.crush_slow_pct();
+        let has_debris = self.destruction.has_debris();
         scratch.blocked.clear();
         scratch.stalled.clear();
         scratch.driven.clear();
@@ -1625,6 +1626,14 @@ impl Sim {
                 if speed_pct > 0 {
                     unit.speed_pct = (speed_pct * crush_slow_pct / 100).max(1);
                 }
+            }
+            // Infantry clambers through the debris of a fallen tower (prompt 135).
+            if has_debris
+                && unit.squad.is_some()
+                && unit.speed_pct > 0
+                && let Some((_, rule)) = self.destruction.debris_at(&self.map, unit.position)
+            {
+                unit.speed_pct = (unit.speed_pct * rule.infantry_speed_pct / 100).max(1);
             }
             let cap = scratch.caps.get(index).copied().flatten();
             let moved = if grid.class_of(profile) == crate::path::SizeClass::Boat {

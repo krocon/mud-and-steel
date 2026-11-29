@@ -1194,9 +1194,15 @@ mod tests {
                 .as_array()
                 .unwrap()
                 .iter()
-                // Collapsed long-bridge pieces (prompt 115) are only shown
-                // for a destroyed piece; maps never place them.
-                .filter(|v| v.get("role").and_then(toml::Value::as_str) != Some("collapsed"))
+                // Collapsed long-bridge pieces (prompt 115) and the debris
+                // band of the iron tower (prompt 135) are only shown for a
+                // destroyed object; maps never place them.
+                .filter(|v| {
+                    !matches!(
+                        v.get("role").and_then(toml::Value::as_str),
+                        Some("collapsed" | "debris")
+                    )
+                })
                 .map(|v| v["name"].as_str().unwrap())
                 .collect();
             let mut actual: Vec<&str> = rules

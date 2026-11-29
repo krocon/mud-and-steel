@@ -14,6 +14,9 @@
 #              "none", "small" (infantry), "large" (tanks, trucks) or "all"
 #   radius_mm  circular ground shape (trunks, poles), or
 #   length_mm / width_mm  box (defaults: catalog values when radius_mm is absent)
+#   feet_mm    prompt 135: instead of the (square) box, four square feet of
+#              this edge at its corners (the iron tower: open between them)
+#   height_mm  height of every variant instead of the catalog height
 #   deck       bridges only (needs a box): the drivable roadway along the
 #              length (prompt 014), a table with
 #                width_mm     roadway width between the railings
@@ -1041,3 +1044,18 @@ blocks = "all"
 id = "env_quad_corner"
 variants = ["Intact", "Damaged", "Ruin"]
 blocks = "all"
+
+# --- Prompt 135: the iron tower -------------------------------------------------
+# A lattice tower on four legs at the corners of a 125 m square (catalog box).
+# Only the four masonry pillar bases (25 m square each, the published
+# soubassements) block: everybody, and sight and projectiles up to 8 m (the
+# 4 m bases and the dense foot of each leg; the lattice above hides nothing,
+# data/vision.toml). Between and under them the ground is open: 75 m between
+# the bases, a crossroads under the tower. The ruin keeps the four leg stumps
+# as obstacles. [provisional]
+[[object]]
+id = "env_tower_iron"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+feet_mm = 25000
+height_mm = 8000

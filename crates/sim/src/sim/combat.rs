@@ -489,23 +489,28 @@ impl ObjectIndex {
             let Some(height) = height_of(i) else {
                 continue;
             };
-            let t = match kind.shape {
-                Shape::Circle { radius } => {
-                    segment_circle(a.ground(), d.ground(), object.position, radius)
-                }
-                Shape::Box {
-                    half_length,
-                    half_width,
-                } => {
-                    let (forward, right) = object.axes();
-                    let rel = a.ground() - object.position;
-                    slab_2d(
-                        [dot(rel, forward), dot(rel, right)],
-                        [dot(d.ground(), forward), dot(d.ground(), right)],
-                        [half_length, half_width],
-                    )
-                }
-            };
+            // The tower's feet (prompt 135): the earliest of the four.
+            let t = object
+                .parts(kind.shape)
+                .filter_map(|(part, shape)| match shape {
+                    Shape::Circle { radius } => {
+                        segment_circle(a.ground(), d.ground(), part.position, radius)
+                    }
+                    Shape::Box {
+                        half_length,
+                        half_width,
+                    } => {
+                        let (forward, right) = part.axes();
+                        let rel = a.ground() - part.position;
+                        slab_2d(
+                            [dot(rel, forward), dot(rel, right)],
+                            [dot(d.ground(), forward), dot(d.ground(), right)],
+                            [half_length, half_width],
+                        )
+                    }
+                    Shape::Feet { .. } => None,
+                })
+                .min();
             let Some(t) = t else { continue };
             if best.is_some_and(|(bt, _)| bt <= t) || (t == Fixed::ZERO && skip_inside(i)) {
                 continue;
@@ -1766,6 +1771,16 @@ impl Sim {
                 let w = &self.types[p.shooter_type as usize].weapons[usize::from(p.weapon)];
                 let damage = w.vehicle_damage;
                 self.shell_bridge(point, p.caliber_mm_x10, damage, p.shooter);
+                // ... and on the ground under the iron tower (prompt 135).
+                let map = std::sync::Arc::clone(&self.map);
+                self.destruction.shell_area(
+                    &map,
+                    (p.caliber_mm_x10, damage),
+                    d.ground(),
+                    point,
+                    p.shooter,
+                    None,
+                );
             }
             // Rounds that hit no occupant damage the object (prompt 020).
             if let HitKind::Object(object) = kind {

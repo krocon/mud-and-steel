@@ -2675,3 +2675,25 @@ source = [
 ]
 uncertain = ["length_mm", "width_mm", "height_mm"]
 note = "Square corner piece of a quadrangle, one storey higher than the wings: four storeys of ochre plaster, eaves at 15.9 m, red clay-tile pyramid roof of 42 degrees (top 22.3 m), a chimney to 23.0 m. The wings abut two of its sides. No Red Cross. Judgement sizes."
+
+# Prompt 135: the landmark lattice tower. Its model is the Paris tower of 1889
+# (a structure without protection rights), built from published sizes, as it
+# stood in 1944; in the game it is only "Iron tower".
+[[unit]]
+id = "env_tower_iron"
+faction = "neutral"
+category = "env_building"
+name_de = "Eisenturm"
+name_en = "Iron tower"
+tier = 1
+model = "assets/models/neutral/env_tower_iron.glb"
+length_mm = 125000
+width_mm = 125000
+height_mm = 312000
+source = [
+    { ref = "https://fr.wikipedia.org/wiki/Tour_Eiffel", covers = "312.27 m with the flagstaff in 1889, 300 m without; square base of 125 m (124.90 m between the outer edges of the pillars, 74.24 m between their inner edges); pillar bases (soubassements) 25 m square and 4 m high; legs (arbaletriers) at 54 degrees to the ground; arches between the pillars 74 m across, 39 m high; platforms at 57.63 m (70.69 m square), 115.73 m (40.96 m square) and 276.13 m (18.65 m square, upper level 279.11 m); a German transmitter at the top from 1943" },
+    { ref = "https://toureiffel.paris/en/the-monument/history", covers = "7 300 t of iron, 18 038 metal parts, 2.5 million rivets; 10 100 t in all (press kit)" },
+    { ref = "https://www.toureiffel.paris/en/news/130-years/what-colors-has-tower-sported-over-years", covers = "paint: yellow-brown from the repainting of 1907 on (also 1917, 1924, 1932, 1939, 1947), before the reddish brown of 1954" },
+]
+uncertain = []
+note = "Wrought-iron lattice tower on four legs, as it stood in 1944: four pillars on masonry bases 25 m square at the corners of the 125 m base, decorative arches between them under the first platform, the legs join above the second platform into one shaft, a lantern and the flagstaff on top (no post-war antennas, no advertising). Painted yellow-brown. The simulation uses the four bases as obstacles (data/objects.toml); open between and under them."

@@ -132,6 +132,9 @@ solid = [
     "env_rock_cliff",
     # Prompt 202: rock needles.
     "env_rock_hoodoo",
+    # Prompt 135: the four pillar bases of the iron tower (8 m, data/objects.toml);
+    # its lattice above hides nothing.
+    "env_tower_iron",
 ]
 # Map objects that form forest (see foliage_min_objects / foliage_depth_cells).
 foliage = [

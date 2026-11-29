@@ -167,9 +167,17 @@ impl Sim {
             if d > search {
                 continue;
             }
+            // The tower's feet (prompt 135): the nearest foot.
+            let (part, shape) = object
+                .parts(shape)
+                .min_by_key(|(p, s)| distance_to_shape(target, p, *s))
+                .unwrap_or((*object, shape));
+            let object = &part;
             // Direction from the clicked side across the obstacle's wall.
             let dir = match shape {
-                crate::objects::Shape::Circle { .. } => normalized(object.position - target),
+                crate::objects::Shape::Circle { .. } | crate::objects::Shape::Feet { .. } => {
+                    normalized(object.position - target)
+                }
                 crate::objects::Shape::Box {
                     half_length,
                     half_width,

@@ -368,6 +368,17 @@ impl Sim {
     /// `min_depth_mm` below the loaded map, and the roll for his stance
     /// succeeds.
     pub(super) fn crater_catches(&mut self, j: usize, k: usize) -> bool {
+        // The debris of a fallen tower covers like rubble (prompt 135).
+        if self.destruction.has_debris()
+            && let Some(squad) = &self.units[j].squad
+            && squad.garrison.is_none()
+            && let Some((_, rule)) = self
+                .destruction
+                .debris_at(&self.map, squad.soldiers[k].position)
+            && rule.cover_pct > 0
+        {
+            return self.rng.below(100) < rule.cover_pct;
+        }
         if self.craters.delta_mm.is_empty() {
             return false;
         }

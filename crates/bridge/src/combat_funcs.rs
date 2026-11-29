@@ -129,6 +129,7 @@ impl SimHost {
         let kind = &map.object_kinds()[usize::from(o.kind)];
         let (half_length, half_width) = match kind.shape {
             sim::objects::Shape::Circle { radius } => (radius, radius),
+            sim::objects::Shape::Feet { half_span, .. } => (half_span, half_span),
             sim::objects::Shape::Box {
                 half_length,
                 half_width,
