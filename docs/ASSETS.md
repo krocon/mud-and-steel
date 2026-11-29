@@ -533,7 +533,9 @@ biome variants cost nothing.
   fresh / creosote / charred; Paint field grey (`env_paint`) / warning red /
   white / rust; Metal steel / rust / galvanized / dark; Ground earth / spoil /
   mud / sand; Rock bedrock / scree (prompt 074); Lattice crossed panels /
-  arcade frieze / fine mesh / solid painted iron (prompt 135).
+  arcade frieze / fine mesh / solid painted iron (prompt 135; prompt 137:
+  faces whose U is shifted by 10 000 are dark iron, dark fine mesh is
+  glazing whose panes cover half).
 - **Foliage cards** use a virtual atlas: the integer part of U selects the
   pattern (0 broadleaf, 1 needles, 2 palm frond, 3 grass, 4 flowers, 5 shrub,
   6 twigs, 7 solid hedge core, 8 far crown, 9 far conifer, 10 olive, 11 succulent
@@ -712,6 +714,8 @@ biome variants cost nothing.
   (`kit/blocks.py`), see "Apartment blocks" below.
 - **City houses** (prompt 134): generator `city_house` (`kit/city.py`),
   see "City houses" below.
+- **City landmarks and brick houses** (prompt 137): `city_house` and
+  `kit/city_landmarks.py`, see "City landmarks and brick houses" below.
 - **AO bake per variant** (prompt 059): `bake_env` bakes each variant (a
   child of the root with its parts) on its own; before, all variants
   standing at the origin shaded each other (inner variants came out
@@ -830,6 +834,70 @@ docstring). `[[city_block]]` sets them in rings around courts
   cream plaster, lime plaster; shops, balconies and storeys differ) let a
   block front be filled to within a few meters without repeating a house;
   the plaster fronts take their exact color per house from its position.
+
+### City landmarks and brick houses (prompt 137)
+
+The buildings of a northern European city around 1944 after the building
+types of `docs/.vorlagen/uhrturm/` (no real building copied, neutral names;
+catalog sources are building types). `[[council_hall]]`, `[[city_palace]]`,
+`[[station]]`, `[[power_station]]` and `[[city_block]] family = "brick"`,
+`curves = true` set them ([MAPS.md](MAPS.md#maps-from-picture-sketches-prompt-088)).
+
+| Id | What | Box (L × W × H) |
+|---|---|---|
+| `env_block_brick`, `_b`, `_c`, `_corner`, `_wedge`, `_gate` | brick family of the perimeter blocks: the plans of the limestone houses of 134, one storey lower (five, `_c` four), dark red, yellow and red brick (`[surface] brick`), sandstone sills and bands, two oriels per street front (one on the gate house, over its passage), slate saddle roofs with gables and chimney rows on the party walls | as the limestone pieces, H 24.5 / 21 m |
+| `env_block_city_curve`, `env_block_brick_curve` | curved piece, outer bend: 22 m of street wall on a radius of 120 m on the convex side (a block inside a ring road), radial party walls; the street wall's middle lies 6.45 / 6.62 m along +X | 22.0 × 14.5 / 14.0 × 25 / 24.5 m |
+| `env_block_city_curve_in`, `env_block_brick_curve_in` | curved piece, inner bend: the street on the concave side (a block outside a ring road); street wall middle 5.98 / 6.15 m along +X | 24.4 × 14.5 / 14.1 × 25 / 24.5 m |
+| `env_clock_tower` | neo-gothic clock tower: square ashlar shaft (sand) over corner buttresses, panelling ribs and pointed lancets in stages of 6 m, the clock stage at 58–70 m with a face of 6.6 m on every side, a louvred belfry, gallery with corner pinnacles, a steep slate spire with lucarnes and a finial; `Debris` band 96 × 24 m | 12 × 12 × 96 m |
+| `env_council_hall`, `_end` | 60 m pieces of a neo-gothic hall on a quay: four storeys of 5.0–4.2 m, buttresses between every second window bay rising into pinnacles, a slate roof of 55°; the end piece hipped at +Y with a square tower of 11 m and a spire | 60 × 18 × 32.5 / 51.6 m |
+| `env_city_palace`, `_wing` | classicist palace: middle piece of 50 m with a portico of seven giant columns and a pediment (22 m wide, 4 m deep), side wings of 30 m (symmetric), three storeys of pale ashlar, flat roofs behind a balustrade | 50 × 22 × 19.5 m, 30 × 22 × 17.3 m |
+| `env_station_front` | head building of a terminal station: 66 m of red brick across the end of the shed, three storeys, hipped slate roof, a clock tower over the middle and two corner towers | 66 × 18 × 38.6 m |
+| `env_station_shed` | one 40 m bay of the train shed: brick side walls (12 m, arched windows, pilasters), a segmental barrel roof of 63 m span rising to 30 m, five iron ribs, glazed in the middle (see-through glazing of the `Lattice` slot) and slated near the eaves, three platforms; open at both ends | 40 × 66 × 30 m |
+| `env_power_station` | brick block of a power station of the 1930s: four tall floors (27 m to the parapet) with window strips, a glazed roof monitor of 90 × 14 m | 120 × 60 × 31 m |
+| `env_chimney_tall` | power station chimney: square brick base, round tapering shaft with bands, corbelled crown blackened inside; `Debris` band 95 × 20 m | 10 × 10 × 95 m |
+| `env_big_wheel` | big wheel of about 1900: a 61 m iron spoke wheel (two rims with a deep girder, spoke webs of see-through dark lattice), 30 wagons like small carriages between the rims, two braced A-frames on concrete pads, a boarding platform | 62.7 × 22 × 64.75 m |
+| `env_railing_iron` | forecourt railing: `Segment` (6 m of see-through dark bars on a stone plinth, finials) and `Pier` (stone gate pier with a ball, 1.2 × 1.2 × 3.6 m) | 6 × 0.6 × 2.4 m |
+
+- **`city_house` additions** (backwards compatible, the houses of 134
+  rebuild unchanged): `ends` (roles of the rect plan's -Y / +Y edges: a
+  street end is hipped), plan `curve` (`radius`, `chord`, `depth`, `facets`,
+  `bend` out / in), `oriels` ([depth, bays wide]: a box out of the street
+  wall from the second storey to under the cornice with glazed front and
+  sides, a corbel and a slab), `buttresses` ([width, depth, rise]: between
+  every second bay of the rich fronts, rising above the eaves into
+  pinnacles), `portico` ([width, depth, storeys]: podium, columns,
+  entablature and pediment before the main front; the rect plan steps its
+  front back by the portico), `turrets` ([[x, y, size, top, spire, clock]]:
+  square towers with window columns, a cornice, a slate spire and optional
+  clock faces), `monitor` ([length, width, height] on a flat roof),
+  `chimney_top`. Large ruins keep at most 40 rubble heaps (bigger ones);
+  fronts longer than 40 m take a larger breach.
+- **Fitting:** these houses are built in place: the intact variant fits
+  with `center = "origin"`, and the catalog box is the built extent
+  (`build_env` notes an intact variant that the fit scales), so the damaged
+  variants stay in line.
+- **Big wheel:** the intact wheel is a part of its own whose pivot is the
+  axle (`wheel_axle_m`, `wheel_radius_m`, `wheel_wagons` as extras);
+  `Intact_Wagons` holds all wagons for still pictures, `Intact_Wagon` one at
+  the bottom that the game repeats round the turning wheel
+  (`world/big_wheel.gd`). `Damaged`: the rim bent, three segments and
+  thirteen wagons gone, two wagons on the ground; `Ruin`: three legs of the
+  frames torn, the wheel fallen off and lying tipped towards +X, half of it
+  broken away.
+- **Tall towers:** `Damaged` cuts the clock tower in the clock stage and
+  the chimney at two thirds (a slanted break, shell holes, rubble at the
+  foot); `Ruin` keeps the lowest quarter. `Debris` is the band a fallen
+  tower leaves (centered, foot end at -Y, the spire at +Y): the shaft in
+  pieces, heaps of rubble, torn-up ground; the game lays it into the fall
+  direction (`world/tall_tower.gd`).
+- **Train shed:** `Damaged`: panes and part of a rib gone, glass and rubble
+  on the platforms; `Ruin`: wall stumps, rib stumps at the walls, fallen
+  ribs lying across.
+- **Budget:** 6 000 triangles per variant; the power station, the shed bay
+  and the big wheel at most twice that (12 000). Built: brick houses
+  1 400–2 600, curved pieces up to 3 700, clock tower 1 150, chimney 660,
+  council hall pieces up to 5 700, power station 6 700–10 800 (ruin),
+  shed bay about 3 200, big wheel 3 600.
 
 ### Iron tower (prompt 135)
 
@@ -984,6 +1052,7 @@ optional:
 | `spall` | 0–1 | share of fallen-off plaster; brickwork shows through, more near the ground and at edges, the broken edge darker and 1.5 cm proud |
 | `brick` | `red`, `yellow`, `dark` | brick color under the plaster and of brick walls (Stone kind 3) |
 | `bond` | `stretcher`, `english` | brick bond (English: every other course of headers) |
+| `stone` | `sand`, `pale`, `grey` | prompt 137: tone of ashlar walls (Stone kind 1): golden sandstone, pale limestone, grey (without it as before); packed as tens into the bond component |
 | `roof` | `clay`, `mission`, `beaver`, `spanish`, `slate` | covering of the Roof slot: clay tiles (without the per-house slate swap), monk-and-nun, beaver tail, S pan, slate |
 | `roof_row` | 0–0.6 m | course height (0 = the covering's own: 17, 36, 15, 33, 20 cm) |
 | `roof_missing` | 0–0.4 | share of missing tiles (battens and the dark roof space show) |
@@ -1092,6 +1161,7 @@ the frame ([ARCHITECTURE.md](ARCHITECTURE.md#map-objects-and-decoration-presenta
 | Corner row house / Mediterranean town hall (prompt 120) | ≤ 4 500 / 6 000 | per damage variant; shutters at every window |
 | Apartment block (prompt 078) | ≤ 6 000 | per damage variant; 100-170 windows of about 15 triangles plus roof furniture and, when damaged, interiors; built: 2 600-4 800 |
 | City house, palace wing and pavilion, quadrangle pieces (prompt 134) | ≤ 6 000 | per damage variant; built 1 980–4 690 |
+| City landmarks and brick houses (prompt 137) | ≤ 6 000; power station, train shed bay, big wheel ≤ 12 000 | per damage variant; built 660–10 800 |
 | Iron tower `env_tower_iron` (prompt 135) | ≤ 12 000 (far ≤ 1 200) | twice a large building of prompt 078, per variant; the lattice is quads of the `Lattice` slot, not geometry; built 2 600–5 500 (`Intact` 5 532, far mesh about 1 000) |
 | Bridge | ≤ 3 000 | no budget in the table above; same as a house |
 | Fence, wall, hedge segment; fortification | ≤ 2 000 | |

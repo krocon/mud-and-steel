@@ -404,6 +404,51 @@ city only.
   debris band (250 × 40 m, 3 m sight) and its damage are game rules,
   marked provisional in `data/destruction.toml`.
 
+## City landmarks and brick houses (prompt 137)
+
+Building **types** of a northern European city around 1944, after the
+template picture `docs/.vorlagen/uhrturm/` (an AI-generated city picture,
+not in the repository; looked at for the kinds of buildings only). No
+building is reproduced in its place or in detail; in the game they have
+neutral names ("Uhrturm", "Ratsbau", "Stadtpalast", "Bahnhofshalle",
+"Kraftwerk", "Riesenrad"). No data from other games. The catalog entries
+(`data/catalog/neutral.toml`) name the source per value:
+
+- **Clock tower:** en.wikipedia "Big Ben" (a neo-gothic clock tower of 1859,
+  96 m, about 12 m square, faces on four sides) for the size of the type;
+  en.wikipedia "Gothic Revival architecture" for lancets, buttresses,
+  pinnacles and spires. Stages, the face size (6.6 m), the spire and the
+  lucarnes are judgement.
+- **Council hall:** en.wikipedia "Gothic Revival architecture" (long
+  ranges of public buildings, buttresses with pinnacles, steep roofs,
+  corner towers); piece length, storey heights and roof pitch judgement.
+- **City palace:** en.wikipedia "Neoclassical architecture" and "Portico";
+  sizes judgement (a 110 m front of three storeys).
+- **Train shed:** en.wikipedia "St Pancras railway station" (single span
+  of 73 m, 30 m high, iron ribs, brick walls) and "Train shed"; our bay
+  spans 63 m, judgement within the type.
+- **Station front:** en.wikipedia "St Pancras railway station" (a brick
+  head building with towers across the shed) and "Terminal station".
+- **Power station and chimney:** en.wikipedia "Battersea Power Station"
+  (a brick power station of the 1930s, chimneys of about 100 m) and
+  de.wikipedia "Kraftwerk Klingenberg" (Berlin, 1927: window strips, roof
+  monitor); en.wikipedia "Industrial chimney" for the chimney's form. Our
+  block (120 × 60 × 31 m) and chimney (95 m) are judgement within the type.
+- **Big wheel:** en.wikipedia "Wiener Riesenrad" (1897, 64.75 m high, wheel
+  60.96 m, originally 30 wagons like railway carriages, on steel frames)
+  and "Ferris wheel"; the height and the number of wagons follow the
+  source, the frames and the rim girder are our own drawing. Not the modern
+  observation wheel of the template.
+- **Brick houses:** de.wikipedia "Backsteinbau", en.wikipedia "Oriel
+  window", "Tenement", "Perimeter block", "Storey"; the plans are those of
+  the limestone houses of prompt 134, one storey lower. Curved pieces:
+  en.wikipedia "Ring road" (boulevards lined with perimeter blocks whose
+  fronts follow the curve); the 120 m radius is judgement.
+- **Railing:** en.wikipedia "Railing", "Gate"; judgement sizes.
+- Hit points, occupants, the fall rule and its band (length = height,
+  twice the footprint wide) are game rules, marked provisional in
+  `data/destruction.toml` and `data/infantry.toml`.
+
 ## Maps from real geodata: the river crossing (prompt 116)
 
 The map `river_crossing` (in the game "Flussübergang" / "River crossing")

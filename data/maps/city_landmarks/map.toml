@@ -43,3 +43,7 @@ position_m = [60, -192]
 [[marker]]
 name = "ring"
 position_m = [40, 130]
+
+[[marker]]
+name = "blocks"
+position_m = [-120, -90]

@@ -1,0 +1,42 @@
+# The power station chimney under fire (prompt 137): on `city_landmarks` player
+# 0 has a battery of four 15.2 cm gun-howitzers (ML-20) at its start in the
+# south-west; player 1 a rifle squad (at its start), a T-34 and a truck east
+# of the chimney, where it falls when shelled from the battery (the flight
+# direction rounded to eight directions), the truck beside the band. The
+# first group of a player stands on the map's start. Used by the chimney
+# fight pictures (`just chimney-fight`, scenes/tools/tower_shots.gd).
+# Integers only.
+
+map = "city_landmarks"
+
+[[group]]
+owner = 0
+unit = "su_ml20"
+count = 4
+columns = 4
+spacing_m = 14
+center_m = [-430, 330]
+
+[[group]]
+owner = 1
+unit = "su_inf_rifle_squad"
+count = 1
+columns = 1
+spacing_m = 16
+center_m = [200, -365]
+
+[[group]]
+owner = 1
+unit = "su_t34_76_1943"
+count = 1
+columns = 1
+spacing_m = 16
+center_m = [440, 322]
+
+[[group]]
+owner = 1
+unit = "su_zis5"
+count = 1
+columns = 1
+spacing_m = 16
+center_m = [440, 350]

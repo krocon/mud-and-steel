@@ -1129,6 +1129,27 @@ range); it was not seen to flicker in the stills, not checked in motion
 nothing per tick until it falls; the fall rebuilds the path and vision cells
 of the band (one area, about 250 × 40 m) once, like a few destroyed houses.
 
+## City landmarks (prompt 137)
+
+`city_landmarks` (1.0 × 0.8 km, 911 objects: 320 houses in nine blocks, the
+council hall with the clock tower, palace, station with three shed bays,
+power station with chimney, big wheel, 565 trees), Apple M1 Max, 1920 ×
+1080, frames capped at the display's 120 Hz, 2026-11-29:
+
+| Measure | How | Result | Target |
+|---|---|---|---|
+| Frame rate over the town | `just objects-bench city_landmarks --blocks-bench --quality=…` (marker `blocks` between the hall, the ring and the wheel) at 35 / 110 / 350 m | high 89 / 97 / 93 FPS, medium 115 / 120 / 120, low 120 / 120 / 120; 511 / 1 025 / 3 946 draw calls on high, 1.0–2.5 M triangles | ≥ 60 FPS |
+| Frame rate at the clock tower | `-- --map=city_landmarks --tower-bench --tower-id=env_clock_tower` (high): foot 35 m, behind 110 / 350 m, beside 110 m, overview 600 m | 102 / 120 / 120 / 97 / 102 FPS (worst frame 14.8 ms) | ≥ 60 FPS |
+| Frame rate at the chimney | the same with `--tower-id=env_chimney_tall` | 117 / 108 / 120 / 120 / 120 FPS | ≥ 60 FPS |
+
+The range of `city_quarter` (93–97 on high) and the iron tower. The tall
+towers and the big wheel are nodes of their own (about 1 000 / 700 / 3 600
+triangles); the camera fade of the towers costs a dither discard on their
+surfaces only (`env_tall.gdshader`), every other building keeps
+env.gdshader without it. The turning wheel moves 31 nodes a frame. The
+fall of a tower rebuilds the path and vision cells of its band once (about
+95 × 24 m).
+
 ## Meander valley (prompt 132)
 
 `meander_valley` (4.0 km × 4.0 km sketch map, 2 001 × 2 001 samples,

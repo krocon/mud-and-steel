@@ -1187,6 +1187,10 @@ cannot be destroyed.
 | Apartment blocks (prompt 078): block / long block, tenement | 6000 / 9000 | 50 % | ruin up to 33 / 27 / 30 % (one to two storeys) |
 | City houses (prompt 134): straight pieces of six storeys, corner and wedge house / five-storey piece, quadrangle corner / gate house / palace wing and pavilion / quadrangle wing | 9000 / 7000 / 5500 / 12000 / 9000 | 50 % | ruin up to 25 / 30 / 25 / 35 / 35 % (one to two storeys); every house of a block falls on its own, and its ruin opens the court for infantry and sight |
 | Iron tower (prompt 135; only from 10 cm, also explosions anywhere in its square) | 90000 | 50 % (the top breaks off) | four leg stumps (block everybody) and a band of debris 250 × 40 m in the fall direction (see "Iron tower" below) |
+| City landmarks and brick houses (prompt 137): brick houses five / four storeys, gate house / curved limestone pieces, palace wing / council hall pieces, palace middle, station front / power station | 7500 / 6000 / 5000 / 9000 / 12000 / 18000 | 50 % | ruin up to 25–35 % (one to two storeys, blocks tanks only) |
+| Train shed bay, big wheel (prompt 137; from 7.5 cm, also bursts inside their box) | 4000, 2500 | 50 % | wall stumps (block everybody) / the frames' pads (block tanks) |
+| Clock tower, chimney (prompt 137) | 6000 | 50 % (the top is shot away) | the lowest quarter stands (blocks everybody) and a band of debris as long as the tower is high, 24 / 20 m wide, in the fall direction (see "Tall towers" below) |
+| Iron railing (prompt 137) | 1200 | – | gone (heavy tanks flatten it from 18 t) |
 
 A 7.5 cm round (562 points, the vehicle damage formula of `combat.toml`)
 fells a tree, three bring down a wall segment, a farmhouse is damaged after
@@ -1448,6 +1452,46 @@ objects). Shadow passes draw the whole tower with lines 1.8 times as wide;
 its shadow is long (about 600 m at a low sun) and is cut by the shadow
 distance of the zoom like every other shadow: the shadow range of the
 scene does not change.
+
+### Tall towers (prompt 137)
+
+The clock tower (`env_clock_tower`, 96 m) and the power station chimney
+(`env_chimney_tall`, 95 m) fall by the iron tower's rule, only through their
+`[[class]]` in `data/destruction.toml`: hit points like a church (6 000),
+direct hits from 20 mm as for any building (no `shelled`, no caliber limit),
+`fall_step_deg = 45`, a `[class.debris]` band without `length_mm`, so the
+band is as long as the object is high (`DebrisBand::new`: the kind's
+height), 24 / 20 m wide (twice the footprint), with the iron tower's
+effects on what stands in it and on paths, sight and infantry. The stump
+(`Ruin`, the lowest quarter) blocks everybody.
+
+**Water and bridges.** Before the band strikes (`fall_debris`), its axis is
+walked from the tower's middle in 2 m steps (`DebrisBand::clipped`): where
+it first reaches water terrain that is not passable and no intact map
+bridge covers, the band ends (it lies under water and blocks nothing; boats
+are an open point). Every intact map bridge piece the axis crosses before
+that falls at the end of the tick like a blown one (`Sim::strike_bridge`
+into the crossings' falling list; what stands on it falls with it). The
+iron tower follows the same rule.
+
+**Train shed and big wheel** stand on feet of any size (`Shape::Feet` with
+a length and width of the box and of the feet; `feet_width_mm`): the shed
+bay on its two side walls (40 × 2 m feet at the corners of the 40 × 66 m
+box, 12 m for sight and projectiles), so vehicles and infantry pass through
+the hall from end to end, the big wheel on the four pads of its A-frames
+(the wheel is not in `vision.toml`'s solid list). Both take every burst
+inside their box from 7.5 cm (`shelled`, the glass roof or the wheel over
+the ground is hit).
+
+**Godot.** `world/tall_tower.gd` (the iron tower's node, per kind) draws
+both masonry towers: their surfaces take `env_tall.gdshader` (env.gdshader
+with `ENV_TALL`: the iron tower's camera fade with sizes for a slender
+tower, fading over 14 m, the lowest 12 m always stay; the clip of the
+falling top), the stump at once, the top above 24 m tips over in about
+4 s, then the `Debris` band (laid shorter when the band ends at a river),
+dust and the crash. `world/big_wheel.gd` turns the intact wheel (130 s a
+turn; its wagons hang upright, one node each) and stops it for good at the
+first lost hit point.
 
 ### Decisions
 

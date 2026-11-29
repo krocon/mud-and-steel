@@ -119,35 +119,55 @@ def _holes(mb, r, faces, n, z0, z1, size=(1.6, 2.4)):
         mb.face(mb.verts(pts), "Wood")
 
 
-def _band(model, name, box, r, mat, kind, chunks, spire):
+def _band(model, name, box, r, mat, kind, chunks, spire, round_shaft=False):
     """Debris band of a fallen masonry tower: the shaft broken into
-    `chunks` blocks lying along +Y from the foot end, slewed and sunk,
-    heaps of rubble between and beside them, the spire (a lying pyramid,
-    `spire` = its base half width, 0: none) at the far end."""
+    `chunks` low pieces lying along +Y from the foot end, slewed, tilted
+    and half sunk into heaps of broken masonry, with loose rubble beside
+    them, the spire (a lying pyramid, `spire` = its base half width, 0:
+    none) near the far end. `round_shaft`: the pieces are drums (the
+    chimney), else blocks."""
     mb = model.mb(f"{name}_Debris", parent=name)
     floor = model.mb(f"{name}_Floor", parent=name)
     y0, L, hw = -box.hl, box.length, box.hw
-    core = min(hw * 0.45, 6.0)
-    for k in range(chunks):
-        t0 = (k + 0.15) / chunks
-        ln = L / chunks * r.uniform(0.45, 0.7)
-        y = y0 + L * t0 + ln / 2
-        if y + ln / 2 > box.hl - (8.0 if spire else 1.0):
-            break
-        a = r.uniform(-0.35, 0.35)
+    core = min(hw * 0.4, 4.5)
+    y = y0 + 4.0
+    k = 0
+    while k < chunks and y < box.hl - (14.0 if spire else 6.0):
+        ln = r.uniform(4.0, 9.0) * (1.0 - 0.4 * k / chunks)
+        a = r.uniform(-0.5, 0.5)
+        roll = r.uniform(-0.25, 0.25)
+        x = r.uniform(-hw * 0.25, hw * 0.25)
+        d = Vector((math.sin(a), math.cos(a), r.uniform(-0.12, 0.12)))
+        side = Vector((math.cos(a), -math.sin(a), roll))
         mb.style(kind=kind)
-        c = Vector((r.uniform(-hw * 0.2, hw * 0.2), y, core * 0.5))
-        mb.oriented_box(c, (math.sin(a), math.cos(a), r.uniform(-0.08, 0.08)), (math.cos(a), -math.sin(a), 0.0),
-                        (ln, core * r.uniform(1.1, 1.6), core * r.uniform(0.7, 1.1)), mat)
-    n = max(10, int(L / 4))
+        if round_shaft:
+            rad = core * r.uniform(0.55, 0.7) * (1.0 - 0.35 * k / chunks)
+            c = Vector((x, y + ln / 2, rad * 0.55))
+            mb.cylinder(c - d * (ln / 2), c + d * (ln / 2), rad, rad * 0.95, seg=10, mat=mat, smooth=False)
+        else:
+            c = Vector((x, y + ln / 2, core * 0.25))
+            mb.oriented_box(c, d, side, (ln, core * r.uniform(1.0, 1.4), core * r.uniform(0.4, 0.65)), mat)
+        y += ln + r.uniform(3.0, 9.0)
+        k += 1
+    n = max(14, int(L / 3))
     for k in range(n):
         t = (k + r.uniform(0, 1)) / n
-        y = y0 + t * L
+        yy = y0 + t * L
         w = hw * (0.95 - 0.35 * t)
-        _rubble(mb, r, r.uniform(-w * 0.6, w * 0.6), y, w * 0.45, 3.0, r.uniform(2.0, 4.5), n=1, mat=mat)
+        mb.style(kind=kind if k % 3 else 0)
+        mb.blob((r.uniform(-w * 0.7, w * 0.7), yy, 0.0), (r.uniform(2.0, 4.5), r.uniform(2.5, 5.0),
+                                                          r.uniform(0.9, 2.2)),
+                mat, seg=7, rings=3, rng=r, rough=0.3, flat_bottom=0.0, smooth=False)
+    for k in range(n // 2):
+        t = r.uniform(0, 1)
+        mb.style(kind=kind)
+        q = Vector((r.uniform(-hw * 0.8, hw * 0.8), y0 + t * L, r.uniform(0.3, 1.0)))
+        a = r.uniform(0, math.pi)
+        mb.oriented_box(q, (math.cos(a), math.sin(a), r.uniform(-0.3, 0.3)), (0, 0, 1),
+                        (r.uniform(1.0, 2.4), r.uniform(0.6, 1.4), r.uniform(0.4, 0.8)), mat)
     if spire:
         mb.style(kind=1)
-        m = (Matrix.Translation(Vector((r.uniform(-2, 2), box.hl - 9.0, spire * 0.8)))
+        m = (Matrix.Translation(Vector((r.uniform(-2, 2), box.hl - 9.0, spire * 0.7)))
              @ Matrix.Rotation(math.radians(r.uniform(-25, 25)), 4, "Z") @ Matrix.Rotation(math.radians(-80), 4, "X"))
         first = len(mb.bm.verts)
         _pyramid(mb, 0.0, 0.0, spire, -4.0, 9.0, "Roof")
@@ -156,9 +176,9 @@ def _band(model, name, box, r, mat, kind, chunks, spire):
             v.co = m @ v.co
     floor.style(kind=1)
     for k in range(8):
-        y = y0 + (k + 0.5) * L / 8
+        yy = y0 + (k + 0.5) * L / 8
         x = (hw - 2.0) * (1 if k % 2 else -1) * r.uniform(0.5, 1.0)
-        floor.blob((x, y, 0.2), (2.5 + r.uniform(0, 2), 4.0 + r.uniform(0, 3), 0.8), "Ground", seg=6, rings=2, rng=r,
+        floor.blob((x, yy, 0.2), (2.5 + r.uniform(0, 2), 4.0 + r.uniform(0, 3), 0.8), "Ground", seg=6, rings=2, rng=r,
                    rough=0.3, smooth=False)
     for part in (f"{name}_Debris", f"{name}_Floor"):
         for v in model.parts[part]["mb"].bm.verts:
@@ -182,7 +202,7 @@ def clock_tower(model, name, p, box):
     dmg = p.get("damage", 0)
     model.group(name)
     if p.get("debris", False):
-        _band(model, name, box, r, "Stone", 1, 6, 5.5)
+        _band(model, name, box, r, "Stone", 1, 8, 5.5)
         return
     mb = model.mb(f"{name}_Walls", parent=name)
     rf = model.mb(f"{name}_Roof", parent=name)
@@ -299,7 +319,7 @@ def chimney_tall(model, name, p, box):
     dmg = p.get("damage", 0)
     model.group(name)
     if p.get("debris", False):
-        _band(model, name, box, r, "Stone", 3, 7, 0.0)
+        _band(model, name, box, r, "Stone", 3, 9, 0.0, round_shaft=True)
         return
     mb = model.mb(f"{name}_Walls", parent=name)
     H = box.height

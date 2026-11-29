@@ -17,6 +17,9 @@ extends Node
 ## overview over the tower. `--tower-fight` lets the battery shell the
 ## tower's middle until it falls: a picture every few seconds, at the
 ## damaged stage, during the fall and of the band afterwards.
+## Prompt 137: `--tower-id=<catalog id>` takes the tower of that kind (the
+## chimney or the clock tower of `city_landmarks`, `just chimney-fight`)
+## instead of the marker `tower`; the views scale with its band.
 
 const WARMUP_FRAMES := 90
 const MEASURE_FRAMES := 240
@@ -26,6 +29,8 @@ const ZOOMS: Array[float] = [400.0, 300.0, 200.0, 150.0, 100.0, 75.0, 50.0, 25.0
 
 var main: Node3D
 var _out := "build/tower-shots"
+## Prompt 137: the kind of tower to take ("": the iron tower at `tower`).
+var _tower_id := ""
 
 
 func _ready() -> void:
@@ -38,6 +43,8 @@ func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			_out = arg.trim_prefix("--out=")
+		elif arg.begins_with("--tower-id="):
+			_tower_id = arg.trim_prefix("--tower-id=")
 	DirAccess.make_dir_recursive_absolute(_out)
 	var args := OS.get_cmdline_user_args()
 	await _frames(30)
@@ -51,10 +58,24 @@ func _run() -> void:
 
 
 func _tower() -> Vector3:
+	var node := _tower_node()
+	if _tower_id != "" and node != null:
+		return node.base.origin
 	var at: Variant = main.sim_host.map_marker("tower")
 	var p: Vector3 = at if at != null else Vector3.ZERO
 	p.y = main.sim_host.height_at(p.x, p.z)
 	return p
+
+
+## The tower's node (the one of kind `_tower_id`, else the last one).
+func _tower_node() -> Node3D:
+	var objects: Node3D = main.map_objects
+	var found: Node3D = null
+	for index: int in objects.towers:
+		var node: Node3D = objects.towers[index]
+		if _tower_id == "" or str(node.get("id")) == _tower_id:
+			found = node
+	return found
 
 
 func _distance(pct: float) -> float:
@@ -184,11 +205,14 @@ func _fight() -> void:
 			guns.append(ids[i])
 	host.set_hold_fire(PackedInt64Array(ids), true)
 	main.selection.set_follow(false)
-	var objects: Node3D = main.map_objects
-	var tower_node: Node3D = null
-	for index: int in objects.towers:
-		tower_node = objects.towers[index]
+	var tower_node := _tower_node()
 	var index: int = tower_node.index if tower_node else 0
+	# the views scale with the band (250 m for the iron tower)
+	var k_band := 1.0
+	var radius := 30
+	if tower_node != null and "kind" in tower_node:
+		k_band = clampf(float(tower_node.kind.band_m) / 250.0, 0.4, 1.0)
+		radius = 30 if tower_node.id == "env_tower_iron" else 6
 	print("tower-fight: tower %d, guns %s" % [index, guns])
 	Engine.time_scale = 4.0
 	var shot := 0
@@ -198,7 +222,7 @@ func _fight() -> void:
 		rig.snap_to(tower if at == Vector3.INF else at, d, yaw)
 	for step in 4000:
 		if step % 150 == 0 and stage != "destroyed":
-			host.barrage(PackedInt64Array(guns), tower.x, tower.z, 30, 12, false)
+			host.barrage(PackedInt64Array(guns), tower.x, tower.z, radius, 12, false)
 		await _frames(6)
 		var state: Dictionary = host.object_state(index)
 		var now := str(state.get("stage", ""))
@@ -212,7 +236,7 @@ func _fight() -> void:
 			var k := step - fallen_at
 			if k % 5 == 0 and k <= 60:
 				# From the south-west, flat: it falls to the left.
-				view.call(600.0, -0.785, tower + Vector3(-40, 0, -40))
+				view.call(600.0 * k_band, -0.785, tower + Vector3(-40, 0, -40) * k_band)
 				rig.snap_tilt(rig.tilt_range().x)
 				await _frames(2)
 				get_viewport().get_texture().get_image().save_png(_out.path_join("%03d-falling-%02d.png" % [shot, k / 5]))
@@ -222,13 +246,13 @@ func _fight() -> void:
 			continue
 		if changed and now == "damaged":
 			# The broken top, seen from the side.
-			view.call(600.0, 0.0, tower + Vector3(0, 0, 90))
+			view.call(600.0 * k_band, 0.0, tower + Vector3(0, 0, 90) * k_band)
 			await _frames(SETTLE_FRAMES)
 			get_viewport().get_texture().get_image().save_png(_out.path_join("%03d-damaged-far.png" % shot))
 			shot += 1
 		if changed or step % 60 == 0:
 			var hp: int = state.get("hp", 0)
-			view.call(420.0, 0.9)
+			view.call(420.0 * k_band, 0.9)
 			await _frames(3)
 			get_viewport().get_texture().get_image().save_png(_out.path_join("%03d-%s-hp%d.png" % [shot, now, hp]))
 			print("tower-fight: step %d %s hp %d" % [step, now, hp])
@@ -236,8 +260,15 @@ func _fight() -> void:
 	Engine.time_scale = 1.0
 	rig.snap_tilt(0.0)
 	await _frames(240)
-	for v: Array in [["band-overview", 450.0, 0.9, Vector3.INF], ["band-near", 120.0, 2.4, tower + Vector3(-90, 0, -90)],
-			["stumps", 90.0, 0.5, Vector3.INF], ["band-end", 80.0, 1.4, tower + Vector3(-160, 0, -160)]]:
+	# the band's middle and end, wherever it fell
+	var dir := Vector3(-0.707, 0.0, -0.707)
+	for band: Dictionary in host.debris_bands():
+		if int(band.object) == index:
+			var h := deg_to_rad(float(band.heading_deg))
+			dir = Vector3(sin(h), 0.0, -cos(h))
+	var reach := 250.0 * k_band
+	for v: Array in [["band-overview", 450.0 * k_band, 0.9, tower + dir * reach * 0.5], ["band-near", 120.0 * k_band, 2.4, tower + dir * reach * 0.5],
+			["stumps", 90.0 * k_band, 0.5, Vector3.INF], ["band-end", 80.0 * k_band, 1.4, tower + dir * reach * 0.85]]:
 		view.call(v[1], v[2], v[3])
 		await _frames(SETTLE_FRAMES)
 		get_viewport().get_texture().get_image().save_png(_out.path_join("%03d-%s.png" % [shot, v[0]]))

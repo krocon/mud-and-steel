@@ -1023,6 +1023,11 @@ tower-bench *args: build
 tower-fight dir="build/tower-fight" *args: build
     {{ GODOT }} --path godot --always-on-top res://scenes/main.tscn -- --scenario=tower_fight.toml --tower-fight --out="$(cd "{{ invocation_directory() }}" && mkdir -p "{{ dir }}" && cd "{{ dir }}" && pwd)" {{ args }}
 
+# A battery shells the power station chimney of prompt 137 on city_landmarks until it falls; pictures of the shelling, the fall and the band into a folder (opens a window)
+[group('terrain')]
+chimney-fight dir="build/chimney-fight" *args: build
+    {{ GODOT }} --path godot --always-on-top res://scenes/main.tscn -- --scenario=chimney_fight.toml --tower-fight --tower-id=env_chimney_tall --out="$(cd "{{ invocation_directory() }}" && mkdir -p "{{ dir }}" && cd "{{ dir }}" && pwd)" {{ args }}
+
 # --- Effects (prompt 019) ------------------------------------------------------------
 
 # Show every effect in fixed views and save PNG screenshots into a folder (also desert, winter)

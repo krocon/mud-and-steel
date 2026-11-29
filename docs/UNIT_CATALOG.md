@@ -2061,6 +2061,27 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 | env_quad_wing | Hofbau-Flügel (Ziegeldach) / Quadrangle wing (tiled roof) | 1 | 40.00? × 13.00? × 18.90? | Wing of a quadrangle (barracks, school or hospital): three storeys (4.2, 3.8, 3.… |
 | env_quad_corner | Hofbau-Eckbau / Quadrangle corner piece | 1 | 15.00? × 15.00? × 23.00? | Square corner piece of a quadrangle, one storey higher than the wings: four stor… |
 | env_tower_iron | Eisenturm / Iron tower | 1 | 125.00 × 125.00 × 312.00 | Wrought-iron lattice tower on four legs, as it stood in 1944: four pillars on ma… |
+| env_block_brick | Blockrandhaus (dunkelroter Backstein, Läden) / City block house (dark red brick, shops) | 1 | 24.00? × 14.00? × 24.50? | Straight piece of a perimeter block of the brick family (dark red brick): ground… |
+| env_block_brick_b | Blockrandhaus (gelber Backstein, Läden) / City block house (yellow brick, shops) | 1 | 20.00? × 13.00? × 24.50? | Straight piece of the brick family, 20 m: five storeys of yellow brick with shop… |
+| env_block_brick_c | Blockrandhaus (roter Backstein, vier Geschosse) / City block house (red brick, four storeys) | 1 | 16.00? × 13.00? × 21.00? | Short straight piece of the brick family, 16 m: four storeys of red brick, flats… |
+| env_block_brick_corner | Blockrand-Eckhaus (Backstein) / City block corner house (brick) | 1 | 17.00? × 17.00? × 24.50? | Corner house of the brick family: two street fronts at a right angle joined by a… |
+| env_block_brick_wedge | Spitzes Eckhaus (Backstein) / City block wedge house (brick) | 1 | 24.29? × 25.80? × 24.50? | Wedge house of the brick family at an acute block corner (50 degrees), the tip c… |
+| env_block_brick_gate | Blockrand-Torhaus (Backstein) / City block gate house (brick) | 1 | 12.00? × 14.00? × 24.50? | Gate house of the brick family: a carriage passage 4.2 m wide and 4.0 m high fro… |
+| env_block_brick_curve | Gebogenes Blockrandhaus (Backstein, Außenbogen) / Curved city block house (brick, outer bend) | 1 | 22.03? × 14.05? × 24.50? | Curved piece of the brick family: 22 m of street front on a radius of 120 m, the… |
+| env_block_brick_curve_in | Gebogenes Blockrandhaus (Backstein, Innenbogen) / Curved city block house (brick, inner bend) | 1 | 24.38? × 14.10? × 24.50? | Curved piece of the brick family: 22 m of street front on a radius of 120 m, the… |
+| env_block_city_curve | Gebogenes Blockrandhaus (Kalkstein, Außenbogen) / Curved city block house (limestone, outer bend) | 1 | 22.04? × 14.49? × 25.00? | Curved piece of the limestone family of prompt 134: 22 m of street front on a ra… |
+| env_block_city_curve_in | Gebogenes Blockrandhaus (Kalkstein, Innenbogen) / Curved city block house (limestone, inner bend) | 1 | 24.39? × 14.53? × 25.00? | Curved piece of the limestone family: 22 m of street front on a radius of 120 m,… |
+| env_clock_tower | Uhrturm / Clock tower | 1 | 12.00? × 12.00? × 96.00 | Neo-gothic clock tower: a square ashlar shaft over corner buttresses with lancet… |
+| env_council_hall | Ratsbau (Mittelstück) / Council hall (middle piece) | 1 | 60.00? × 18.00? × 32.50? | Middle piece of a long neo-gothic hall on a quay (parliament or town hall type):… |
+| env_council_hall_end | Ratsbau (Endstück mit Turm) / Council hall (end piece with tower) | 1 | 60.00? × 18.00? × 51.60? | End piece of the neo-gothic hall: as the middle piece, its +Y end a hipped front… |
+| env_city_palace | Stadtpalast (Mittelstück) / City palace (middle piece) | 1 | 50.00? × 22.00? × 19.50? | Middle piece of a classicist city palace: 50 m of three storeys of 5.5-4.5 m on … |
+| env_city_palace_wing | Stadtpalast (Seitenflügel) / City palace (side wing) | 1 | 30.00? × 22.00? × 17.32? | Side wing of the classicist city palace: 30 m, three storeys of pale ashlar on a… |
+| env_station_shed | Bahnhofshalle (Tonnendach, 40-m-Stück) / Station train shed (barrel roof, 40 m bay) | 1 | 40.00? × 66.00? × 30.00? | One 40 m bay of a large train shed: brick side walls 1.4 m thick and 12 m high w… |
+| env_station_front | Bahnhof (Kopfbau) / Station head building | 1 | 66.00? × 18.00? × 38.60? | Head building of a large terminal station: 66 m across the end of the shed, thre… |
+| env_power_station | Kraftwerk / Power station | 1 | 120.00? × 60.00? × 31.00? | Power station of the 1930s: boiler and machine house as one brick block 120 x 60… |
+| env_chimney_tall | Kraftwerksschornstein / Power station chimney | 1 | 10.00? × 10.00? × 95.00? | Brick chimney of a power station: a square base 10 m wide and 9 m high, a round … |
+| env_big_wheel | Riesenrad / Big wheel | 1 | 62.67 × 22.00? × 64.75 | Big wheel of about 1900: an iron spoke wheel with a 2.2 m deep rim girder, 62.5 … |
+| env_railing_iron | Eisengitter mit Torpfeilern / Iron railing with gate piers | 1 | 6.00? × 0.60? × 2.40? | Forecourt railing: a 6 m segment of iron bars 1.6 m high on a 0.6 m stone plinth… |
 
 ### Uncertain values
 
@@ -2213,6 +2234,27 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 - `env_palace_pavilion`: length_mm, width_mm, height_mm
 - `env_quad_wing`: length_mm, width_mm, height_mm
 - `env_quad_corner`: length_mm, width_mm, height_mm
+- `env_block_brick`: length_mm, width_mm, height_mm
+- `env_block_brick_b`: length_mm, width_mm, height_mm
+- `env_block_brick_c`: length_mm, width_mm, height_mm
+- `env_block_brick_corner`: length_mm, width_mm, height_mm
+- `env_block_brick_wedge`: length_mm, width_mm, height_mm
+- `env_block_brick_gate`: length_mm, width_mm, height_mm
+- `env_block_brick_curve`: length_mm, width_mm, height_mm
+- `env_block_brick_curve_in`: length_mm, width_mm, height_mm
+- `env_block_city_curve`: length_mm, width_mm, height_mm
+- `env_block_city_curve_in`: length_mm, width_mm, height_mm
+- `env_clock_tower`: length_mm, width_mm
+- `env_council_hall`: length_mm, width_mm, height_mm
+- `env_council_hall_end`: length_mm, width_mm, height_mm
+- `env_city_palace`: length_mm, width_mm, height_mm
+- `env_city_palace_wing`: length_mm, width_mm, height_mm
+- `env_station_shed`: length_mm, width_mm, height_mm
+- `env_station_front`: length_mm, width_mm, height_mm
+- `env_power_station`: length_mm, width_mm, height_mm
+- `env_chimney_tall`: length_mm, width_mm, height_mm
+- `env_big_wheel`: width_mm
+- `env_railing_iron`: length_mm, width_mm, height_mm
 
 ### Sources
 
@@ -2588,4 +2630,91 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
   - https://fr.wikipedia.org/wiki/Tour_Eiffel (312.27 m with the flagstaff in 1889, 300 m without; square base of 125 m (124.90 m between the outer edges of the pillars, 74.24 m between their inner edges); pillar bases (soubassements) 25 m square and 4 m high; legs (arbaletriers) at 54 degrees to the ground; arches between the pillars 74 m across, 39 m high; platforms at 57.63 m (70.69 m square), 115.73 m (40.96 m square) and 276.13 m (18.65 m square, upper level 279.11 m); a German transmitter at the top from 1943)
   - https://toureiffel.paris/en/the-monument/history (7 300 t of iron, 18 038 metal parts, 2.5 million rivets; 10 100 t in all (press kit))
   - https://www.toureiffel.paris/en/news/130-years/what-colors-has-tower-sported-over-years (paint: yellow-brown from the repainting of 1907 on (also 1917, 1924, 1932, 1939, 1947), before the reddish brown of 1954)
+- `env_block_brick`
+  - https://de.wikipedia.org/wiki/Backsteinbau (brick building in northern Germany, the Netherlands and Britain; tenement fronts of red and yellow brick with sandstone trims)
+  - https://en.wikipedia.org/wiki/Oriel_window (oriel: a bay window projecting from an upper storey, carried on a corbel)
+  - https://en.wikipedia.org/wiki/Tenement (tenements of four to five storeys over shops along city streets, slate roofs with chimney stacks on the party walls)
+  - https://en.wikipedia.org/wiki/Storey (storey (floor-to-floor) height about 3.0 m)
+  - https://en.wikipedia.org/wiki/Perimeter_block (perimeter blocks: closed rows of houses along the streets around an inner courtyard)
+- `env_block_brick_b`
+  - https://de.wikipedia.org/wiki/Backsteinbau (brick building in northern Germany, the Netherlands and Britain; tenement fronts of red and yellow brick with sandstone trims)
+  - https://en.wikipedia.org/wiki/Oriel_window (oriel: a bay window projecting from an upper storey, carried on a corbel)
+  - https://en.wikipedia.org/wiki/Tenement (tenements of four to five storeys over shops along city streets, slate roofs with chimney stacks on the party walls)
+  - https://en.wikipedia.org/wiki/Storey (storey (floor-to-floor) height about 3.0 m)
+  - https://en.wikipedia.org/wiki/Perimeter_block (perimeter blocks: closed rows of houses along the streets around an inner courtyard)
+- `env_block_brick_c`
+  - https://de.wikipedia.org/wiki/Backsteinbau (brick building in northern Germany, the Netherlands and Britain; tenement fronts of red and yellow brick with sandstone trims)
+  - https://en.wikipedia.org/wiki/Oriel_window (oriel: a bay window projecting from an upper storey, carried on a corbel)
+  - https://en.wikipedia.org/wiki/Tenement (tenements of four to five storeys over shops along city streets, slate roofs with chimney stacks on the party walls)
+  - https://en.wikipedia.org/wiki/Storey (storey (floor-to-floor) height about 3.0 m)
+  - https://en.wikipedia.org/wiki/Perimeter_block (perimeter blocks: closed rows of houses along the streets around an inner courtyard)
+- `env_block_brick_corner`
+  - https://de.wikipedia.org/wiki/Backsteinbau (brick building in northern Germany, the Netherlands and Britain; tenement fronts of red and yellow brick with sandstone trims)
+  - https://en.wikipedia.org/wiki/Oriel_window (oriel: a bay window projecting from an upper storey, carried on a corbel)
+  - https://en.wikipedia.org/wiki/Tenement (tenements of four to five storeys over shops along city streets, slate roofs with chimney stacks on the party walls)
+  - https://en.wikipedia.org/wiki/Storey (storey (floor-to-floor) height about 3.0 m)
+  - https://en.wikipedia.org/wiki/Perimeter_block (perimeter blocks: closed rows of houses along the streets around an inner courtyard)
+- `env_block_brick_wedge`
+  - https://de.wikipedia.org/wiki/Backsteinbau (brick building in northern Germany, the Netherlands and Britain; tenement fronts of red and yellow brick with sandstone trims)
+  - https://en.wikipedia.org/wiki/Oriel_window (oriel: a bay window projecting from an upper storey, carried on a corbel)
+  - https://en.wikipedia.org/wiki/Tenement (tenements of four to five storeys over shops along city streets, slate roofs with chimney stacks on the party walls)
+  - https://en.wikipedia.org/wiki/Storey (storey (floor-to-floor) height about 3.0 m)
+  - https://en.wikipedia.org/wiki/Perimeter_block (perimeter blocks: closed rows of houses along the streets around an inner courtyard)
+- `env_block_brick_gate`
+  - https://de.wikipedia.org/wiki/Backsteinbau (brick building in northern Germany, the Netherlands and Britain; tenement fronts of red and yellow brick with sandstone trims)
+  - https://en.wikipedia.org/wiki/Oriel_window (oriel: a bay window projecting from an upper storey, carried on a corbel)
+  - https://en.wikipedia.org/wiki/Tenement (tenements of four to five storeys over shops along city streets, slate roofs with chimney stacks on the party walls)
+  - https://en.wikipedia.org/wiki/Storey (storey (floor-to-floor) height about 3.0 m)
+  - https://en.wikipedia.org/wiki/Perimeter_block (perimeter blocks: closed rows of houses along the streets around an inner courtyard)
+- `env_block_brick_curve`
+  - https://de.wikipedia.org/wiki/Backsteinbau (brick building in northern Germany, the Netherlands and Britain; tenement fronts of red and yellow brick with sandstone trims)
+  - https://en.wikipedia.org/wiki/Oriel_window (oriel: a bay window projecting from an upper storey, carried on a corbel)
+  - https://en.wikipedia.org/wiki/Tenement (tenements of four to five storeys over shops along city streets, slate roofs with chimney stacks on the party walls)
+  - https://en.wikipedia.org/wiki/Storey (storey (floor-to-floor) height about 3.0 m)
+  - https://en.wikipedia.org/wiki/Perimeter_block (perimeter blocks: closed rows of houses along the streets around an inner courtyard)
+- `env_block_brick_curve_in`
+  - https://de.wikipedia.org/wiki/Backsteinbau (brick building in northern Germany, the Netherlands and Britain; tenement fronts of red and yellow brick with sandstone trims)
+  - https://en.wikipedia.org/wiki/Oriel_window (oriel: a bay window projecting from an upper storey, carried on a corbel)
+  - https://en.wikipedia.org/wiki/Tenement (tenements of four to five storeys over shops along city streets, slate roofs with chimney stacks on the party walls)
+  - https://en.wikipedia.org/wiki/Storey (storey (floor-to-floor) height about 3.0 m)
+  - https://en.wikipedia.org/wiki/Perimeter_block (perimeter blocks: closed rows of houses along the streets around an inner courtyard)
+- `env_block_city_curve`
+  - https://en.wikipedia.org/wiki/Haussmann%27s_renovation_of_Paris (apartment houses of dressed stone with a uniform eaves line, shops on the ground floor, continuous balconies on the second and fifth floor, a mansard roof with dormers)
+  - https://en.wikipedia.org/wiki/Ring_road (ring roads (boulevards on the line of former walls) lined with perimeter blocks whose fronts follow the curve)
+  - https://en.wikipedia.org/wiki/Perimeter_block (perimeter blocks: closed rows of houses along the streets around an inner courtyard)
+- `env_block_city_curve_in`
+  - https://en.wikipedia.org/wiki/Haussmann%27s_renovation_of_Paris (apartment houses of dressed stone with a uniform eaves line, shops on the ground floor, continuous balconies on the second and fifth floor, a mansard roof with dormers)
+  - https://en.wikipedia.org/wiki/Ring_road (ring roads (boulevards on the line of former walls) lined with perimeter blocks whose fronts follow the curve)
+  - https://en.wikipedia.org/wiki/Perimeter_block (perimeter blocks: closed rows of houses along the streets around an inner courtyard)
+- `env_clock_tower`
+  - https://en.wikipedia.org/wiki/Big_Ben (type: a neo-gothic clock tower of 1859, 96 m high, about 12 m square, clock faces on all four sides at about 55 m, a belfry above them and a cast-iron spire)
+  - https://en.wikipedia.org/wiki/Gothic_Revival_architecture (neo-gothic: pointed lancet windows, buttresses with pinnacles, steep spires)
+- `env_council_hall`
+  - https://en.wikipedia.org/wiki/Gothic_Revival_architecture (Gothic Revival public buildings of the 19th century: long ranges of ashlar, tall windows between buttresses with pinnacles, steep roofs)
+  - https://en.wikipedia.org/wiki/Storey (storey height about 3 m in housing; public buildings 4-5 m)
+- `env_council_hall_end`
+  - https://en.wikipedia.org/wiki/Gothic_Revival_architecture (Gothic Revival public buildings: corner towers with spires at the ends of long ranges)
+- `env_city_palace`
+  - https://en.wikipedia.org/wiki/Neoclassical_architecture (classicist palaces: symmetrical ashlar fronts, a central projection with a portico of columns and a pediment, flat roofs behind balustrades)
+  - https://en.wikipedia.org/wiki/Portico (portico: a porch of columns with an entablature and a pediment before the entrance)
+- `env_city_palace_wing`
+  - https://en.wikipedia.org/wiki/Neoclassical_architecture (classicist palaces: wings either side of a central block)
+- `env_station_shed`
+  - https://en.wikipedia.org/wiki/St_Pancras_railway_station (type: the single-span iron and glass train shed of 1868, 73 m span, 210 m long, 30 m high, on brick walls; iron ribs about every 9 m)
+  - https://en.wikipedia.org/wiki/Train_shed (train sheds: an iron roof, glazed, over tracks and platforms, open at the ends)
+- `env_station_front`
+  - https://en.wikipedia.org/wiki/St_Pancras_railway_station (type: a brick head building with towers across the end of the train shed)
+  - https://en.wikipedia.org/wiki/Terminal_station (terminal (head) stations: the station building closes the end of the tracks)
+- `env_power_station`
+  - https://en.wikipedia.org/wiki/Battersea_Power_Station (type: a brick power station of the 1930s (boiler and turbine halls in one block about 160 x 170 m, tall narrow windows, chimneys of about 100 m))
+  - https://de.wikipedia.org/wiki/Kraftwerk_Klingenberg (type: a Berlin brick power station of 1927 with long window strips and a roof monitor)
+- `env_chimney_tall`
+  - https://en.wikipedia.org/wiki/Battersea_Power_Station (type: brick and concrete chimneys of about 100 m on power stations of the 1930s)
+  - https://en.wikipedia.org/wiki/Industrial_chimney (industrial chimneys: round tapering brick shafts on a square base, bands and a corbelled crown)
+- `env_big_wheel`
+  - https://en.wikipedia.org/wiki/Wiener_Riesenrad (type: a big wheel of 1897, 64.75 m high, wheel 60.96 m across, originally 30 wagons like railway carriages, on steel frames)
+  - https://en.wikipedia.org/wiki/Ferris_wheel (big wheels of about 1900: iron spoke wheels with gondolas between two rims, turning slowly)
+- `env_railing_iron`
+  - https://en.wikipedia.org/wiki/Railing (iron railings on a stone plinth around forecourts and parks)
+  - https://en.wikipedia.org/wiki/Gate (gate piers of masonry with a cap)
 
