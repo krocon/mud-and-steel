@@ -1984,7 +1984,7 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 | env_house_desert_vault | Gewölbehaus / Barrel-vaulted house | 1 | 10.00? × 5.00? × 4.00? | Two barrel-vaulted rooms side by side, whitewashed; height at the vault crown |
 | env_house_desert_large | Kaufmannshaus / Merchant's house | 1 | 13.00? × 10.00? × 6.80? | Two-storey main block and a one-storey wing, roof terrace with parapet |
 | env_house_desert_shop | Ladenhaus mit Laubengang / Shop house with arcade | 1 | 10.00? × 6.50? × 3.60? | Three small shops behind an arcade of plastered arches (1.5 m deep) on a market … |
-| env_mosque | Dorfmoschee mit Minarett / Village mosque with minaret | 1 | 16.00? × 11.00? × 16.00? | Small whitewashed prayer hall with a low dome and a square minaret (height at th… |
+| env_mosque | Dorfmoschee mit Minarett / Village mosque with minaret | 1 | 15.00? × 11.00? × 16.00? | Small whitewashed prayer hall with a low dome and a square minaret (height at th… |
 | env_police_post | Kolonialer Polizeiposten (Fort) / Colonial police post (fort) | 1 | 16.00? × 12.00? × 9.00? | Two-storey plastered post with crenellated parapet and a corner watchtower (heig… |
 | env_wall_mud | Hofmauer aus Lehm (Segment) / Mud courtyard wall (one segment) | 1 | 3.00? × 0.50? × 2.20? | One 3 m segment of a plastered mud-brick courtyard wall, 0.5 m thick, 2.2 m high… |
 | env_awning | Sonnensegel / Cloth awning | 1 | 3.00? × 2.50? × 2.30? | Woven cloth on four wooden poles (variants: wide cloth, palm-frond shelter) |
@@ -2000,7 +2000,7 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 | env_block_town | Mietshausblock (fünfgeschossig, Durchfahrt) / Tenement block (five-storey, carriage passage) | 1 | 30.00? × 13.00? × 20.00? | Plastered masonry tenement of a European city around 1900-1935: stone plinth 0.6… |
 | env_house_brownstone | Brownstone-Reihenhaus (Freitreppe) / Brownstone row house (stoop) | 1 | 7.60? × 15.00? × 16.50? | Prompt 202 |
 | env_block_tenement | Mietshaus mit Feuertreppen (Backstein, sechsgeschossig) / Tenement with fire escapes (brick, six-storey) | 1 | 15.20? × 20.00? × 21.50? | Prompt 202 |
-| env_loft_iron | Loft mit Gusseisenfassade (fünfgeschossig) / Loft building with a cast-iron front (five-storey) | 1 | 16.00? × 28.00? × 22.50? | Prompt 202 |
+| env_loft_iron | Loft mit Gusseisenfassade (fünfgeschossig) / Loft building with a cast-iron front (five-storey) | 1 | 15.00? × 28.00? × 22.50? | Prompt 202 |
 | env_warehouse_quay | Kai-Lagerhaus (Backstein, fünfgeschossig) / Quay warehouse (brick, five-storey) | 1 | 30.00? × 18.00? × 20.00? | Prompt 202 |
 | env_house_med_small | Kleines Haus (Mittelmeer) / Small house (Mediterranean) | 1 | 8.00? × 6.40? × 5.00? | One-storey plastered stone house with a low gable of monk-and-nun tiles and shut… |
 | env_house_med_two | Dorfhaus, zweigeschossig (Mittelmeer) / Two-storey village house (Mediterranean) | 1 | 9.00? × 7.40? × 7.60? | Two storeys of 3 m, 9 m x 6.6 m plus eaves, low gable (about 20 degrees), ridge … |
@@ -2059,7 +2059,7 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 | env_palace_wing | Palastflügel (gebogen, Kolonnade) / Palace wing (curved, colonnade) | 1 | 58.14? × 22.54? × 18.50? | One piece of a curved palace wing: 15 m deep on a curve of 115 m radius (the bac… |
 | env_palace_pavilion | Palast-Kopfbau / Palace pavilion | 1 | 26.00? × 26.00? × 22.80? | Cubic head of the palace wings: four storeys (5.5-4.0 m) of pale limestone, flat… |
 | env_quad_wing | Hofbau-Flügel (Ziegeldach) / Quadrangle wing (tiled roof) | 1 | 40.00? × 13.00? × 18.90? | Wing of a quadrangle (barracks, school or hospital): three storeys (4.2, 3.8, 3.… |
-| env_quad_corner | Hofbau-Eckbau / Quadrangle corner piece | 1 | 16.00? × 15.00? × 23.00? | Square corner piece of a quadrangle, one storey higher than the wings: four stor… |
+| env_quad_corner | Hofbau-Eckbau / Quadrangle corner piece | 1 | 15.00? × 15.00? × 23.00? | Square corner piece of a quadrangle, one storey higher than the wings: four stor… |
 | env_tower_iron | Eisenturm / Iron tower | 1 | 125.00 × 125.00 × 312.00 | Wrought-iron lattice tower on four legs, as it stood in 1944: four pillars on ma… |
 | env_block_brick | Blockrandhaus (dunkelroter Backstein, Läden) / City block house (dark red brick, shops) | 1 | 24.00? × 14.00? × 24.50? | Straight piece of a perimeter block of the brick family (dark red brick): ground… |
 | env_block_brick_b | Blockrandhaus (gelber Backstein, Läden) / City block house (yellow brick, shops) | 1 | 20.00? × 13.00? × 24.50? | Straight piece of the brick family, 20 m: five storeys of yellow brick with shop… |
