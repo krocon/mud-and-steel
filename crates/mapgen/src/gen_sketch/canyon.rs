@@ -4,15 +4,16 @@
 //! A canyon branch is a center line (the river) with a floor width and a
 //! floor height per point. Away from every branch the ground is lifted to
 //! the plain (`plain_m`); towards a branch it falls in banded rock walls to
-//! the floor: scree at the foot, then bands of a cliff (260 %) and a narrow
-//! ledge each, all steeper than the 60 % the path grid lets through. A
-//! terrace (`[[canyon.terrace]]`, on one side of a stretch of the line) is a
-//! level bench halfway up: the lower wall rises from the floor to it, the
-//! upper wall from it to the plain. Several branches (a fork round an
-//! island) are joined by taking the deepest cut. Ramps for vehicles along
-//! lines (as `ramp_paths_m` of a mesa, prompt 129) lead from a lower level
-//! (the floor, a terrace) to a higher one; their levels are the canyon's at
-//! the first and the last point. Without `[[canyon]]` nothing changes.
+//! the floor: scree at the foot, then bands of at most 20 m that rise in an
+//! S-curve (210 % on average) and ease into a narrow shelf between them,
+//! all steeper than the 60 % the path grid lets through. A terrace
+//! (`[[canyon.terrace]]`, on one side of a stretch of the line) is a level
+//! bench halfway up: the lower wall rises from the floor to it, the upper
+//! wall from it to the plain. Several branches (a fork round an island) are
+//! joined by taking the deepest cut. Ramps for vehicles along lines lead
+//! from a lower level (the floor, a terrace) to a higher one as ledges cut
+//! into the wall (`ledge`); their levels are the canyon's at the first and
+//! the last point. Without `[[canyon]]` nothing changes.
 
 use super::mesa::{PathRamp, RAMP_CUT_GRADE, RAMP_FILL_GRADE, RAMP_SHOULDER_M};
 use super::schema::P;

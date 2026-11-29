@@ -3206,7 +3206,7 @@ fn red_canyon_without_bridges() {
 }
 
 /// Prompt 146: balance of `red_canyon`: a Panzer IV from every camp to
-/// its nearest bridge, to the summit of the island mountain and to its
+/// its own end of the nearest bridge, to the summit of the island mountain and to its
 /// nearest other supply point (all at once, one target per run); the sums
 /// of the two teams differ by at most 15 %.
 #[test]
@@ -3249,8 +3249,14 @@ fn red_canyon_drive_times_of_both_teams() {
     for kind in ["bridge", "summit", "objective"] {
         let targets: Vec<(String, Vec2)> = starts
             .iter()
-            .map(|&(_, _, p)| match kind {
-                "bridge" => nearest(p, &bridges),
+            .map(|&(_, team, p)| match kind {
+                // The own end of the nearest bridge (two tanks would block
+                // each other on the deck).
+                "bridge" => {
+                    let (name, at) = nearest(p, &bridges);
+                    let side = if team == 0 { -140 } else { 140 };
+                    (name, at + Vec2::from_meters(side, 0))
+                }
                 "summit" => ("supply_summit".into(), marker_of(&map, "supply_summit")),
                 _ => nearest(p, &supply),
             })
@@ -3306,10 +3312,28 @@ fn red_canyon_drive_times_of_both_teams() {
                     arrived[i] = Some((sim.tick() - start) / 20);
                 }
             }
-            assert!(
-                sim.tick() - start < 20 * 60 * 30,
-                "{kind}: not all arrived: {arrived:?}"
-            );
+            if sim.tick() - start >= 20 * 60 * 30 {
+                let late: Vec<String> = arrived
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, a)| a.is_none())
+                    .map(|(i, _)| {
+                        let u = snapshot
+                            .units
+                            .iter()
+                            .find(|u| u.id == UnitId(i as u32))
+                            .unwrap();
+                        format!(
+                            "camp {} at ({:.0}, {:.0}) to {}",
+                            starts[i].0,
+                            u.position.x.to_num::<f64>(),
+                            u.position.y.to_num::<f64>(),
+                            targets[i].0
+                        )
+                    })
+                    .collect();
+                panic!("{kind}: not all arrived: {late:?}");
+            }
             sim.step(&[]);
         }
         for (i, &(player, team, _)) in starts.iter().enumerate() {
@@ -3332,4 +3356,215 @@ fn red_canyon_drive_times_of_both_teams() {
         sums[0],
         sums[1]
     );
+}
+
+/// Prompt 146: a halftrack towing a light field howitzer (Sd.Kfz. 251 and
+/// leFH 18) on `red_canyon` drives up the first ledge of the west edge
+/// camp's table, over the top and down its second ledge, then down the
+/// descents `w_b` from the plain to the floor and back up, the gun behind
+/// it all the way.
+#[test]
+fn red_canyon_towing_drive() {
+    use sim::{Command, FireMode, PlayerCommand, PlayerId, Sim, SimConfig, Spawn, UnitId, Vec2};
+    use std::sync::Arc;
+    let map = Arc::new(load_map("red_canyon"));
+    let sketch = red_canyon_sketch();
+    let catalog = sim::Catalog::builtin().unwrap();
+    let scale = sim::Scale::builtin().unwrap();
+    let table = red_canyon_tables(&sketch)
+        .into_iter()
+        .find(|t| t.0 == "camp_w1")
+        .unwrap();
+    let (a, b) = (&table.2[0], &table.2[1]);
+    let ramp = |n: &str| {
+        sketch
+            .canyon_ramp
+            .iter()
+            .find(|r| r.name == n)
+            .unwrap()
+            .points_m
+            .clone()
+    };
+    let (plain, floor) = (ramp("w_b_plain"), ramp("w_b_floor"));
+    let route: Vec<(&str, Vec2)> = vec![
+        ("table top", v2(a[a.len() - 1])),
+        ("table middle", table.1),
+        ("down the second ledge", v2(b[0])),
+    ];
+    let canyon: Vec<(&str, Vec2)> = vec![
+        ("terrace", v2(plain[0])),
+        ("floor", v2(floor[0])),
+        ("terrace again", v2(floor[floor.len() - 1])),
+        ("plain", v2(plain[plain.len() - 1])),
+    ];
+    let spawn = |unit_type: &str, position: Vec2| Spawn {
+        owner: PlayerId(0),
+        unit_type: unit_type.into(),
+        position,
+        fire_mode: FireMode::HoldFire,
+    };
+    for (what, from, legs) in [
+        ("camp table", v2(a[0]), &route),
+        ("canyon", v2(plain[plain.len() - 1]), &canyon),
+    ] {
+        let config = SimConfig {
+            tick_hz: 20,
+            unit_types: sim::unit_types_from_catalog(
+                &catalog,
+                &scale,
+                &["de_inf_rifle_squad", "de_sdkfz251_1", "de_lefh18"],
+            )
+            .unwrap(),
+            spawns: vec![
+                spawn("de_sdkfz251_1", from),
+                spawn("de_lefh18", from + Vec2::from_meters(0, 14)),
+                Spawn {
+                    owner: PlayerId(1),
+                    unit_type: "de_inf_rifle_squad".into(),
+                    position: map.starts()[1].position,
+                    fire_mode: FireMode::HoldFire,
+                },
+            ],
+            map: map.reference(),
+            terrain: sim::TerrainRules::builtin().unwrap(),
+            combat: sim::CombatRules::builtin().unwrap(),
+            vision: sim::VisionRules::builtin().unwrap(),
+            infantry: sim::InfantryRules::builtin().unwrap(),
+            teams: sim::Teams::default(),
+            weather: sim::WeatherSetup::default(),
+            mission: None,
+            variant: None,
+        };
+        let mut sim = Sim::new(&config, Arc::clone(&map), 7).unwrap();
+        assert!(sim.can_tow(UnitId(0), UnitId(1)));
+        sim.step(&[PlayerCommand::new(
+            PlayerId(0),
+            Command::Tow {
+                units: vec![UnitId(0)],
+                gun: UnitId(1),
+            },
+        )]);
+        let start = sim.tick();
+        while !sim
+            .snapshot()
+            .units
+            .iter()
+            .any(|u| u.id == UnitId(1) && u.carrier == Some(UnitId(0)))
+        {
+            assert!(sim.tick() - start < 20 * 120, "{what}: not hitched");
+            sim.step(&[]);
+        }
+        let position = |sim: &Sim, id: UnitId| {
+            sim.snapshot()
+                .units
+                .iter()
+                .find(|u| u.id == id)
+                .unwrap()
+                .position
+        };
+        let mut times = Vec::new();
+        for &(name, target) in legs.iter() {
+            sim.step(&[PlayerCommand::new(
+                PlayerId(0),
+                Command::MoveTo {
+                    units: vec![UnitId(0)],
+                    target,
+                },
+            )]);
+            let start = sim.tick();
+            while (position(&sim, UnitId(0)) - target).length() > sim::Fixed::from_num(15) {
+                assert!(
+                    sim.tick() - start < 20 * 600,
+                    "{what} {name}: not arrived, at {:?}",
+                    position(&sim, UnitId(0))
+                );
+                sim.step(&[]);
+            }
+            let gun = position(&sim, UnitId(1));
+            assert!(
+                (gun - target).length() < sim::Fixed::from_num(40),
+                "{what} {name}: the gun stayed behind at {gun:?}"
+            );
+            times.push((name, (sim.tick() - start) / 20));
+        }
+        eprintln!("red_canyon Sd.Kfz. 251 with leFH 18, {what}: {times:?}");
+    }
+}
+
+/// Prompt 146: nobody goes over the edge of `red_canyon`: twenty tanks
+/// sent from the plain to the floor of the north reach (no way down
+/// there: the target moves to the nearest point they reach, the rim, where
+/// they gather and push each other for 90 s) all stay on the plain.
+#[test]
+fn red_canyon_nobody_falls_over_an_edge() {
+    use sim::{Command, FireMode, PlayerCommand, PlayerId, Sim, SimConfig, Spawn, UnitId, Vec2};
+    use std::sync::Arc;
+    let map = Arc::new(load_map("red_canyon"));
+    let catalog = sim::Catalog::builtin().unwrap();
+    let scale = sim::Scale::builtin().unwrap();
+    // A point on the plain west of the north reach and its floor (north
+    // of the north bridge).
+    for (what, from, target, low) in [(
+        "canyon rim",
+        Vec2::from_meters(-150, -1750),
+        Vec2::from_meters(140, -1800),
+        110,
+    )] {
+        let mut spawns: Vec<Spawn> = (0..20)
+            .map(|i| Spawn {
+                owner: PlayerId(0),
+                unit_type: "de_pz4_h".into(),
+                position: from + Vec2::from_meters((i % 5) * 12 - 24, (i / 5) * 12 - 18),
+                fire_mode: FireMode::HoldFire,
+            })
+            .collect();
+        spawns.push(Spawn {
+            owner: PlayerId(1),
+            unit_type: "de_inf_rifle_squad".into(),
+            position: map.starts()[1].position,
+            fire_mode: FireMode::HoldFire,
+        });
+        let config = SimConfig {
+            tick_hz: 20,
+            unit_types: sim::unit_types_from_catalog(
+                &catalog,
+                &scale,
+                &["de_inf_rifle_squad", "de_pz4_h"],
+            )
+            .unwrap(),
+            spawns,
+            map: map.reference(),
+            terrain: sim::TerrainRules::builtin().unwrap(),
+            combat: sim::CombatRules::builtin().unwrap(),
+            vision: sim::VisionRules::builtin().unwrap(),
+            infantry: sim::InfantryRules::builtin().unwrap(),
+            teams: sim::Teams::default(),
+            weather: sim::WeatherSetup::default(),
+            mission: None,
+            variant: None,
+        };
+        let mut sim = Sim::new(&config, Arc::clone(&map), 7).unwrap();
+        let tanks: Vec<UnitId> = (0..20).map(UnitId).collect();
+        sim.step(&[PlayerCommand::new(
+            PlayerId(0),
+            Command::MoveTo {
+                units: tanks.clone(),
+                target,
+            },
+        )]);
+        let mut lowest = i64::MAX;
+        for _ in 0..20 * 90 {
+            sim.step(&[]);
+            for u in sim
+                .snapshot()
+                .units
+                .iter()
+                .filter(|u| u.owner == PlayerId(0))
+            {
+                lowest = lowest.min(map.height_at(u.position).to_num::<i64>());
+            }
+        }
+        eprintln!("red_canyon {what}: the lowest tank stood at {lowest} m");
+        assert!(lowest >= low, "{what}: a tank went down to {lowest} m");
+    }
 }

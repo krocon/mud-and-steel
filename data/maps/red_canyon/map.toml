@@ -144,6 +144,38 @@ name = "ford_s"
 position_m = [-145, 1634]
 
 [[marker]]
+name = "view_table_edge"
+position_m = [-790, -788]
+
+[[marker]]
+name = "view_table_back"
+position_m = [-790, -862]
+
+[[marker]]
+name = "view_wall_foot"
+position_m = [-790, -738]
+
+[[marker]]
+name = "view_terrace"
+position_m = [-216, -730]
+
+[[marker]]
+name = "view_floor"
+position_m = [47, -1127]
+
+[[marker]]
+name = "view_deck_north"
+position_m = [42, -1439]
+
+[[marker]]
+name = "view_rim"
+position_m = [-65, -1145]
+
+[[marker]]
+name = "view_summit_edge"
+position_m = [250, -554]
+
+[[marker]]
 name = "waterfall_1_top"
 position_m = [10, 539]
 

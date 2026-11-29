@@ -80,6 +80,8 @@ const OBJECT_CLASSES: Array[Dictionary] = [
 	{"prefix": "env_mine_tubs", "range": 600.0, "shadow": true},
 	{"prefix": "env_mine_", "range": 0.0, "shadow": true},
 	{"prefix": "env_spoil_heap", "range": 0.0, "shadow": true},
+	# Prompt 146: the works' water towers and tanks (landmarks seen from afar).
+	{"prefix": "env_water_tower", "range": 0.0, "shadow": true},
 	{"prefix": "env_loading_ramp", "range": 900.0, "shadow": true},
 	{"prefix": "env_truck", "range": 900.0, "shadow": true},
 	{"prefix": "env_gun_parked", "range": 700.0, "shadow": true},

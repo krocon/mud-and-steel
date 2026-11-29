@@ -12,7 +12,8 @@
 //! the positions and from the supply points (forward positions).
 //!
 //! Prompt 136: also from `view_*` markers (views for the sight pictures:
-//! a palace terrace, a side street).
+//! a palace terrace, a side street). Prompt 146: `view_deck_*` see from 2 m
+//! over a bridge deck instead of the ground below it.
 
 use sim::path::PathGrid;
 use sim::vision::{VisionGrid, VisionRules};
@@ -56,8 +57,17 @@ pub fn sights(map: &Map) -> Result<(VisionGrid, Vec<Sight>), String> {
         {
             continue;
         }
-        let cells = grid.sight_from(&rules, m.position, EYE_MM, None);
-        let eye_mm = grid.ground_mm(grid.index_of(m.position)) + EYE_MM;
+        // Prompt 146: `view_deck_*` stand on a bridge deck (see-through
+        // steel bridges keep the ground below as the vision grid's horizon):
+        // the eye is 2 m over the deck, as a unit on it sees.
+        let above = if m.name.starts_with("view_deck_") {
+            let deck = (map.height_at(m.position) * 1000).to_num::<i32>();
+            deck - grid.ground_mm(grid.index_of(m.position)) + EYE_MM
+        } else {
+            EYE_MM
+        };
+        let cells = grid.sight_from(&rules, m.position, above, None);
+        let eye_mm = grid.ground_mm(grid.index_of(m.position)) + above;
         out.push(Sight {
             name: m.name.clone(),
             position: m.position,
