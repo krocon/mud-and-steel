@@ -30,7 +30,7 @@ HUD_WORK_HEDGEHOGS,Obstacles,Hindernisse
 HUD_WORK_FOXHOLE,Foxhole,Schützenloch
 HUD_WORK_TRENCH,Trench,Graben
 HUD_WORK_CLEAR,Clear,Räumen
-HUD_WORK_BRIDGE,Bridge,Brücke
+HUD_WORK_BRIDGE,Blast,Sprengen
 HUD_WORK_COMM_TRENCH,Comm. trench,Verb.-Graben
 HUD_WORK_MG_NEST,MG nest,MG-Nest
 HUD_WORK_DUGOUT,Dugout,Unterstand
@@ -57,7 +57,7 @@ HUD_TIP_LAY_BRIDGE,Bridge-laying tanks: then left click a narrow river or ditch.
 HUD_TIP_TAKE_UP,Bridge-laying tanks take their laid bridge up again once nobody is on it.,"Brückenleger nehmen ihre gelegte Brücke wieder auf, sobald niemand darauf ist."
 HUD_TIP_CAMOUFLAGE,"Vehicles and guns put up branches and nets (takes a while, standing). Standing still they are seen only from close by; driving or firing gives them away.","Fahrzeuge und Geschütze bringen Zweige und Netze an (dauert eine Weile, im Stand). Stehend sind sie nur aus der Nähe zu sehen; Fahren oder Feuern verrät sie."
 HUD_TIP_WORK_CLEAR,"Engineers: then left click an area. They clear known mines, wire and obstacles there.","Pioniere: dann Linksklick auf ein Gebiet. Sie räumen dort bekannte Minen, Stacheldraht und Hindernisse."
-HUD_TIP_WORK_BRIDGE,"Engineers: then left click a bridge. An intact one is blown up, a destroyed one repaired.","Pioniere: dann Linksklick auf eine Brücke. Eine intakte wird gesprengt, eine zerstörte repariert."
+HUD_TIP_WORK_BRIDGE,"Engineers: then left click a bridge, a tunnel portal or a hedgerow, hedge or wall. An intact bridge is blown up, a destroyed one repaired; a hedgerow, hedge or wall gets a gap blown into it (the squad lays the charge and runs back).","Pioniere: dann Linksklick auf eine Brücke, ein Tunnelportal oder eine Wallhecke, Hecke oder Mauer. Eine intakte Brücke wird gesprengt, eine zerstörte repariert; in eine Wallhecke, Hecke oder Mauer wird eine Lücke gesprengt (die Gruppe legt die Ladung und läuft zurück)."
 HUD_TIP_WORK_LINE,Engineers: then two left clicks (start and end of the line).,Pioniere: dann zwei Linksklicks (Anfang und Ende der Linie).
 HUD_TIP_WORK_POINT,Engineers: then a left click.,Pioniere: dann ein Linksklick.
 HUD_TIP_WORK_PRICE,"Each piece: fuel %d, ammo %d, manpower %d, %d s.","Je Stück: Treibstoff %d, Munition %d, Personal %d, %d s."

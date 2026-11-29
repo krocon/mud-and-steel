@@ -182,6 +182,8 @@ solid = [
     "env_signal_box",
     "env_viaduct_arch",
     "env_hedge",
+    # Prompt 147: the hedgerow bank (up to its height; 9 m with a tree).
+    "env_hedge_bank",
     "env_wall_stone",
     # Prompt 074: rock groups and ridge pieces (slabs are flat).
     "env_rock_outcrop",

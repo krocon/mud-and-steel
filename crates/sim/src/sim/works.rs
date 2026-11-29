@@ -34,7 +34,7 @@ use crate::economy::Resources;
 use crate::hash::StableHasher;
 use crate::map::Map;
 use crate::math::{Fixed, Vec2};
-use crate::objects::Blocks;
+use crate::objects::{Blocks, Shape};
 use crate::path::CellRect;
 use crate::rng::Rng;
 use crate::works::{
@@ -146,6 +146,23 @@ enum Job {
         wait: u32,
         tries: u32,
     },
+    /// Prompt 147: lay a charge at the barrier `object`; `left` ticks of
+    /// work.
+    Object {
+        object: u32,
+        left: u32,
+        wait: u32,
+        tries: u32,
+    },
+}
+
+/// Prompt 147: a charge laid at a barrier, going off in `left` ticks.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+struct Charge {
+    object: u32,
+    left: u32,
+    by: UnitId,
+    owner: PlayerId,
 }
 
 impl Job {
@@ -203,6 +220,18 @@ impl Job {
                 h.write_u32(*wait);
                 h.write_u32(*tries);
             }
+            Self::Object {
+                object,
+                left,
+                wait,
+                tries,
+            } => {
+                h.write_u8(4);
+                h.write_u32(*object);
+                h.write_u32(*left);
+                h.write_u32(*wait);
+                h.write_u32(*tries);
+            }
         }
     }
 }
@@ -243,6 +272,9 @@ pub(super) struct Works {
     /// Positions tier 2 (prompt 052).
     #[serde(default)]
     pub(super) positions: super::positions::Positions,
+    /// Prompt 147: charges laid at barriers, in the order they were laid.
+    #[serde(default)]
+    charges: Vec<Charge>,
 }
 
 pub(super) fn mm(v: u32) -> Fixed {
@@ -311,6 +343,7 @@ impl Works {
             pending_digs: Vec::new(),
             sections,
             positions: super::positions::Positions::default(),
+            charges: Vec::new(),
         };
         works.place_map_minefields(map);
         works
@@ -501,6 +534,17 @@ impl Works {
             h.write_u32(*s);
         }
         self.positions.hash_into(h, &self.rules.positions);
+        // Prompt 147: matches without charges hash as before.
+        if !self.charges.is_empty() {
+            h.write_u8(147);
+            h.write_u64(self.charges.len() as u64);
+            for c in &self.charges {
+                h.write_u32(c.object);
+                h.write_u32(c.left);
+                h.write_u32(c.by.0);
+                h.write_u32(u32::from(c.owner.0));
+            }
+        }
     }
 }
 
@@ -1051,6 +1095,97 @@ impl Sim {
         );
     }
 
+    /// Prompt 147: `DemolishObject`: the engineers among `units` lay a
+    /// charge at the barrier `object` (rules `[object]` of
+    /// `data/works.toml`; ignored without them).
+    pub(super) fn order_object(&mut self, player: PlayerId, units: &[UnitId], object: u32) {
+        let Some(rules) = self.works.rules.object else {
+            return;
+        };
+        if object as usize >= self.map.objects().len()
+            || !self.destruction.is_barrier(&self.map, object)
+        {
+            self.reject(player, super::RejectReason::NotShellable, None);
+            return;
+        }
+        if !self.economy.can_pay(player, rules.demolish_cost) {
+            self.reject(player, super::RejectReason::CannotAfford, None);
+            return;
+        }
+        let squads = self.engineer_indices(player, units);
+        if squads.is_empty() {
+            self.reject(player, super::RejectReason::NoEngineers, None);
+            return;
+        }
+        let left = self.works.ticks(rules.demolish_s);
+        self.assign_job(
+            &squads,
+            &Job::Object {
+                object,
+                left,
+                wait: 0,
+                tries: 0,
+            },
+        );
+    }
+
+    /// Prompt 147: the point beside barrier `object` on the side of `from`
+    /// `out` beyond its long side, and the unit vector out of it on that
+    /// side.
+    fn barrier_side(&self, object: u32, from: Vec2, out: Fixed) -> (Vec2, Vec2) {
+        let o = &self.map.objects()[object as usize];
+        let shape = self.map.object_kinds()[usize::from(o.kind)].shape;
+        let half_width = match shape {
+            Shape::Circle { radius } => radius,
+            Shape::Box { half_width, .. } | Shape::Feet { half_width, .. } => half_width,
+        };
+        let (_, right) = o.axes();
+        let side = if dot(from - o.position, right) >= Fixed::ZERO {
+            right
+        } else {
+            Vec2::ZERO - right
+        };
+        (o.position + side.scale(half_width + out), side)
+    }
+
+    /// Prompt 147: counts the laid charges down; a charge that is due goes
+    /// off on its barrier (an explosion and the breach, see
+    /// [`Self::order_object`]).
+    fn fire_charges(&mut self) {
+        if self.works.charges.is_empty() {
+            return;
+        }
+        let Some(rules) = self.works.rules.object else {
+            self.works.charges.clear();
+            return;
+        };
+        let mut due = Vec::new();
+        self.works.charges.retain_mut(|c| {
+            if c.left == 0 {
+                due.push(*c);
+                false
+            } else {
+                c.left -= 1;
+                true
+            }
+        });
+        for c in due {
+            let p = self.map.objects()[c.object as usize].position;
+            let at = Vec3::new(p.x, p.y, self.map.height_at(p));
+            let map = Arc::clone(&self.map);
+            self.destruction.breach(
+                &map,
+                at,
+                mm(rules.breach_mm),
+                rules.caliber_mm_x10,
+                c.by,
+            );
+            let id = self.next_projectile;
+            self.next_projectile = self.next_projectile.wrapping_add(1);
+            self.detonate(id, c.by, c.owner, at, at, rules.caliber_mm_x10);
+        }
+    }
+
     /// Orders that give an engineer something else to do end its job.
     pub(super) fn drop_work_jobs(&mut self, command: &PlayerCommand) {
         if !matches!(
@@ -1120,6 +1255,7 @@ impl Sim {
             self.detect_mines();
         }
         self.crush_wire();
+        self.fire_charges();
         self.destroy_blasted_works();
         self.fit_tracks();
         self.update_positions();
@@ -1350,6 +1486,65 @@ impl Sim {
                     });
                 }
                 self.finish_tunnel(tunnel as usize, p, clear, self.units[i].id, owner);
+                None
+            }
+            Job::Object {
+                object,
+                left,
+                mut wait,
+                mut tries,
+            } => {
+                let rules = self.works.rules.object?;
+                if !self.destruction.is_barrier(&self.map, object) {
+                    return None;
+                }
+                let at = self.units[i].position;
+                let (spot, side) = self.barrier_side(object, at, Fixed::ONE);
+                if !self.walk_to(i, spot, &mut wait, &mut tries)? {
+                    return Some(Job::Object {
+                        object,
+                        left,
+                        wait,
+                        tries,
+                    });
+                }
+                if left > 0 {
+                    return Some(Job::Object {
+                        object,
+                        left: left - 1,
+                        wait,
+                        tries,
+                    });
+                }
+                let owner = self.units[i].owner;
+                if !self.economy.pay(owner, rules.demolish_cost) {
+                    // Waits for the money.
+                    return Some(Job::Object {
+                        object,
+                        left,
+                        wait,
+                        tries,
+                    });
+                }
+                // The charge is laid: the squad runs back on its side and
+                // it goes off after the fuse.
+                let by = self.units[i].id;
+                self.works.charges.push(Charge {
+                    object,
+                    left: self.works.ticks(rules.fuse_s),
+                    by,
+                    owner,
+                });
+                let back = self.units[i].position + side.scale(mm(rules.stand_off_mm));
+                let edge = self.map.size().scale(Fixed::ONE / 2) - Vec2::new(
+                    Fixed::from_num(8),
+                    Fixed::from_num(8),
+                );
+                let back = Vec2::new(
+                    back.x.clamp(-edge.x, edge.x),
+                    back.y.clamp(-edge.y, edge.y),
+                );
+                self.request_group_path(&[(i, back)], back);
                 None
             }
         }
@@ -2438,6 +2633,7 @@ impl Sim {
             Job::Clear { .. } => "clear",
             Job::Bridge { .. } => "bridge",
             Job::Tunnel { .. } => "tunnel",
+            Job::Object { .. } => "object",
         })
     }
 

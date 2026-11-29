@@ -240,6 +240,11 @@ pub enum Command {
         tunnel: u32,
         portal: u8,
     },
+    /// Engineer squads blow a gap in the barrier `object` (index into
+    /// [`crate::Map::objects`]: a hedgerow bank, hedge, wall or railing,
+    /// prompt 147): they lay a charge at it, run back and it goes off.
+    /// Ignored for other objects and destroyed ones.
+    DemolishObject { units: Vec<UnitId>, object: u32 },
 }
 
 impl Command {
@@ -279,7 +284,8 @@ impl Command {
             | Self::ThrowSmokeGrenade { units, .. }
             | Self::TakeCover { units, .. }
             | Self::DemolishTunnel { units, .. }
-            | Self::ClearTunnel { units, .. } => units,
+            | Self::ClearTunnel { units, .. }
+            | Self::DemolishObject { units, .. } => units,
             Self::Surrender
             | Self::Build { .. }
             | Self::Produce { .. }

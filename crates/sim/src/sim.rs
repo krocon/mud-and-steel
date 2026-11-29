@@ -1616,6 +1616,12 @@ impl Sim {
         let grid = &self.paths.grid;
         let crush_slow_pct = self.destruction.crush_slow_pct();
         let has_debris = self.destruction.has_debris();
+        // Prompt 147: maps with objects that slow infantry (hedgerow banks).
+        let slow_objects = self
+            .map
+            .object_kinds()
+            .iter()
+            .any(|k| k.infantry_speed_pct < 100);
         scratch.blocked.clear();
         scratch.stalled.clear();
         scratch.driven.clear();
@@ -1639,6 +1645,14 @@ impl Sim {
                 && let Some((_, rule)) = self.destruction.debris_at(&self.map, unit.position)
             {
                 unit.speed_pct = (unit.speed_pct * rule.infantry_speed_pct / 100).max(1);
+            }
+            // Infantry clambers over a hedgerow bank (prompt 147).
+            if slow_objects
+                && unit.squad.is_some()
+                && unit.speed_pct > 0
+                && let Some(pct) = self.destruction.infantry_slow_at(&self.map, unit.position)
+            {
+                unit.speed_pct = (unit.speed_pct * pct / 100).max(1);
             }
             let cap = scratch.caps.get(index).copied().flatten();
             let moved = if grid.class_of(profile) == crate::path::SizeClass::Boat {
@@ -1743,6 +1757,7 @@ impl Sim {
                 | Command::RepairBridge { .. }
                 | Command::DemolishTunnel { .. }
                 | Command::ClearTunnel { .. }
+                | Command::DemolishObject { .. }
                 | Command::ThrowGrenade { .. }
                 | Command::ThrowSmokeGrenade { .. }
                 | Command::TakeCover { .. }
@@ -1783,6 +1798,7 @@ impl Sim {
             | Command::RepairBridge { units, .. }
             | Command::DemolishTunnel { units, .. }
             | Command::ClearTunnel { units, .. }
+            | Command::DemolishObject { units, .. }
             | Command::ThrowGrenade { units, .. }
             | Command::ThrowSmokeGrenade { units, .. }
             | Command::TakeCover { units, .. } => units,
@@ -1817,6 +1833,7 @@ impl Sim {
                 | Command::RepairBridge { .. }
                 | Command::DemolishTunnel { .. }
                 | Command::ClearTunnel { .. }
+                | Command::DemolishObject { .. }
                 | Command::ThrowGrenade { .. }
                 | Command::ThrowSmokeGrenade { .. }
                 | Command::TakeCover { .. }
@@ -2045,6 +2062,9 @@ impl Sim {
                 portal,
             } => {
                 self.order_tunnel(command.player, units, *tunnel, *portal, true);
+            }
+            Command::DemolishObject { units, object } => {
+                self.order_object(command.player, units, *object);
             }
             Command::FormationMove {
                 units,
