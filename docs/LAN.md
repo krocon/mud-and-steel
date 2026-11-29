@@ -19,7 +19,9 @@ just lan            # on every machine: opens the LAN lobby
   same machine plus its LAN address); every entry leads to the same game.
 - **Host:** *Start match* is enabled once everyone is ready.
 
-The demo scenario has two players, so a game takes one host and one client. The
+The demo scenario has two players, so a game takes one host and one client.
+Since prompt 037 the slots follow the map's starts, since prompt 143 up to
+twelve (`test_huge`), in up to six teams ([TEAMS.md](TEAMS.md)). The
 host picks the map in the lobby (or with `just lan --map=test_large`); every peer
 must have the same map files (checked by content hash).
 
@@ -92,7 +94,14 @@ port, so several searching clients can run on one machine. A second host on the 
 machine cannot bind it and is only reachable by address.
 
 Timeouts: ENet disconnects a peer that did not answer for 3 to 10 s; pings every
-250 ms measure the round trip for the dynamic input delay.
+250 ms measure the round trip for the dynamic input delay. **While the match
+loads** (prompt 143) every peer gets 180 s: from the start message until the
+first lockstep packet of a peer arrives (it has loaded), `LobbyNode` keeps
+that peer on `Link::set_loading`, then the 3 to 10 s apply again. Before,
+a large map that blocked one peer's loading longer than the other's for
+about 3 s dropped the connection right after loading ("peer disconnected",
+`alpine_city` with six slots and `battery_heights` with four, prompt 142; reproduced
+and fixed in prompt 143). Steam has its own, longer timeouts (ONLINE.md).
 
 ## Latency, disconnects, desyncs
 
@@ -125,8 +134,9 @@ the host starts, and the `StartInfo` carries the result in its
 mission** instead of a battle (`LanLobby.set_mission(id, level)`, mode
 `mission`; [MISSIONS.md](MISSIONS.md#seat-cooperative-missions)): the
 seats are the open slots, the mission's computers run on the host.
-`PROTOCOL_VERSION` is 9 (older clients are rejected with "protocol version
-8, the host has 9"); the self-tests take `--variant=<name>`,
+`PROTOCOL_VERSION` is 10 since prompt 148 (older clients are rejected with
+"protocol version 9, the host has 10"; prompt 143's twelve slots did not
+change the wire format); the self-tests take `--variant=<name>`,
 `--lan-mission=<id>` and `--level=<level>`. `just lan-selftest` plays a
 second round in the mission `two_bridges` (`LAN_MISSION=` skips it).
 
@@ -135,7 +145,7 @@ second round in the mission `two_bridges` (`LAN_MISSION=` skips it).
 | Command | What it does |
 |---------|--------------|
 | `just check` | includes `crates/net/tests/lan.rs` (two and three peers over UDP on localhost, rejection, lost peer, discovery) and `crates/cli/tests/lan.rs` (two `cli` processes; the client finds the host by search; end hash equals the single-process `run_demo`; a provoked desync is reported by both, with replays) |
-| `just lan-selftest` | two headless Godot instances: host, search, join, ready, start, both hold fire and order their tanks until tick 400 is confirmed by both. Since prompt 037 a 2 vs 2 on `twin_meadow`: the two humans against two computer players the host runs; the client surrenders (the match goes on), then the host, and both must show the computers' team winning at a confirmed tick (`LAN_COMPUTERS=0 just lan-selftest`: the old 1 vs 1 with host victory and client defeat; prompt 142: `LAN_MAP=<map> LAN_COMPUTERS=4` plays a map of six starts, the two humans against four computers: `desert_lagoon` passes; on the 4 km maps `alpine_city` and `battery_heights` the lobby fills and both peers load, but the connection drops right after loading ("peer disconnected", probably ENet's 3–10 s timeout against the blocking load, not traced; `taunus_fever`, 3.6 km, passes) [open]). Logs in `build/lan-selftest/` |
+| `just lan-selftest` | two headless Godot instances: host, search, join, ready, start, both hold fire and order their tanks until tick 400 is confirmed by both. Since prompt 037 a 2 vs 2 on `twin_meadow`: the two humans against two computer players the host runs; the client surrenders (the match goes on), then the host, and both must show the computers' team winning at a confirmed tick (`LAN_COMPUTERS=0 just lan-selftest`: the old 1 vs 1 with host victory and client defeat; prompt 142: `LAN_MAP=<map> LAN_COMPUTERS=4` plays a map of six starts, the two humans against four computers; prompt 143: `alpine_city` and `battery_heights` pass now, see "Timeouts" above). Prompt 143: `LAN_CLIENTS=<n>` lets n clients join, so n + 1 humans play against the computers; every client surrenders, then the host, and every instance must see the computers' team win with every player listed on its result screen: `LAN_MAP=test_huge LAN_CLIENTS=3 LAN_COMPUTERS=8 LAN_MISSION= just lan-selftest` plays four instances, twelve players. `LAN_MISSION=` (or `none`) skips the mission round. Each instance prints how long it took from the start in the lobby to its first tick. Logs in `build/lan-selftest/` |
 | `just lan-host` / `just lan-join [address]` | headless CLI peers playing the demo, e.g. one per machine |
 
 ## Testing with two machines

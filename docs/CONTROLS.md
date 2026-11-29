@@ -292,6 +292,15 @@ top bar. Everything else appears when there is something to do with it.
   matches, which cannot pause), and, only while the camera control is
   switched off, **north** (the needle turns with the camera and shows
   where north is on the screen; a click or N turns the camera back).
+  In matches of more than two players (prompt 143) every player's start
+  carries the player's number on a disc in its colour (by side or, with
+  the setting *Unit colours: by player*, the player's own colour).
+- **Player list** (prompt 143): in matches of more than two players the
+  pause menu (Esc) lists every player: colour and number, faction, team,
+  units, and for your own team the resources (fuel / ammunition / men). The
+  result screen shows the same table with losses and kills. Settings →
+  Interface → *Unit colours*: *by side* (own, allies, enemies, the
+  default) or *by player* (twelve colours, always with the numbers).
 - **Camera control** (above the minimap, prompt 096): a dark dial with a
   compass rose that lies on the ground as the camera sees it. Its gold
   "N" always points to the map's north on the screen, and the tilt

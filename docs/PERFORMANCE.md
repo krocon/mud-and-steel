@@ -1066,6 +1066,179 @@ As on the other sketch maps the shadows of the dense conifer stands keep
 the wood views under 60 FPS on "high" [open, as `archipelago`]; medium
 stays above 60 everywhere.
 
+## Very large maps and twelve players (prompt 143)
+
+What a map of **6 km × 4 km** (24 km², 1.5 times `test_large`) and
+**twelve players** cost, measured on 29.11.2026 on the Mac mini of the
+session (Apple M1, 8 cores, 16 GB; its GPU is far below the M1 Max of the
+tables above: bare ground under 30 FPS). Simulation numbers come from
+release builds and depend on one CPU core, where the M1 and the M1 Max are
+alike (`just bench` on `test_large`: 3.12 ms mean here, 3.0–3.5 ms in the
+M1 Max tables above); **frame rates are only compared with `test_large` on
+the same machine**, and the M1 Max is estimated from that ratio [not
+measured on the M1 Max].
+
+Test maps (docs/MAPS.md, "Test maps of prompt 143"): `test_huge` (the
+generator of `test_large` on 6 km × 4 km, 102 503 objects, twelve starts in
+two teams) and `test_huge_city` (the dense variant: `river_city` scaled by
+5/3, 6 259 buildings, 94 759 trees, twelve starts west against east). New
+tools: `just scale-bench <map> <players>` (`cli scale-bench`: loading,
+memory, longest paths, blown bridges, vision with shared sight), `cli bench
+--teams 2 --units N` (twelve armies of `data/scenarios/bench_huge.toml`
+thinned to N units, the map's teams with shared vision; the report adds the
+size of the lockstep frames), `cli save-bench --teams --units`.
+
+### Stage 1: measurements
+
+| Quantity | `test_large`, 6 players | `test_huge`, 12 players | `test_huge_city`, 12 players | Budget / judgement |
+|---|---|---|---|---|
+| Rasters (heights `i32`, terrain `u8`) | 19.1 MB | 28.6 MB | 28.6 MB | × 1.5 with the area |
+| Objects | 90 091, 2.1 MB | 102 503, 2.3 MB | 102 462, 2.3 MB | |
+| Path grid, battle (6 unit types: 3 cost tables, 2 region grids) | 27.9 MB | 47.5 MB | 41.8 MB | |
+| Path grid, base building (50 unit types: 23 cost tables, 4 region grids) | 74.0 MB | 116.6 MB | 110.9 MB | the largest part of the simulation's memory |
+| Vision grid (8 m cells) | 3.9 MB (500 × 500) | 5.8 MB (750 × 500) | 5.8 MB | |
+| Vision per player (counts and explored bits) | 0.98 MB, 5.9 MB for 6 | 1.48 MB, **17.7 MB for 12** | 17.7 MB | per player, not per team: who sees which unit and camouflage need it |
+| Simulation process after `Sim::new` (base building) | 155 MB | 248 MB | 225 MB | |
+| Whole game (Godot, debug bridge, window; max. resident set over the first 600–900 frames) | 1 148 MB (demo), 1 402 MB (`bench_large`, 504 units) | 1 345 MB (demo), **1 839 MB** (`bench_huge`, 3 024 units, 12 players) | 1 517 MB (demo) | fine on 16 GB |
+| Load: files + decode + hash + objects (release) | 3 + 124 + 54 ms | 2 + 149 + 74 ms | 4 + 145 + 70 ms | |
+| Load: `Sim::new` battle / base | 270 / 813 ms | 449 / 1 317 ms | 403 / 1 177 ms | the cost tables of 50 unit types |
+| Load: the whole game until the first frame (debug bridge; simulation, terrain mesh, objects, rest) | 3.04 s (0.86 / 1.39 / 0.25 / 0.55) | 4.27 s (1.34 / 1.98 / 0.32 / 0.63); 4.71 s with 12 players and 3 024 units | 4.64 s (1.33 / 2.19 / 0.46 / 0.66) | + 45 %, no import step (maps are read at run time) |
+| Longest path, tank (corner to corner, 32 768 nodes per tick) | 26 ticks (1.3 s game time), 833 000 nodes, 90 ms | **40 ticks (2.0 s), 1.31 M nodes**, 153 ms | 28 ticks, 899 000 nodes, 132 ms | budget per tick unchanged: no tick slower than 6 ms |
+| Longest path, infantry | 18 ticks, 570 000 nodes | 35 ticks, 1.13 M nodes | 20 ticks, 640 000 nodes | |
+| Blowing a bridge (grid update in its tick) | 4 bridges: 1–14 ms each; both routes planned again within 51 ticks | 4 bridges: 1–12 ms each, 77 ticks | **8 bridges: 1–93 ms each** (the last ones split the city in two: the region grids are flooded over half the map) | over the 20 ms of the worst tick on `river_city` already (32 ms, its last bridge); a one-off hitch [open] |
+| Vision, 40 moving tanks per player, shared vision in two teams | vision phase 0.15 ms per tick (6 players) | 0.12 ms (12 players) | 0.08 ms | budgeted by ray steps; no cost of the size |
+| Fog of the local team (`Sim::vision_states`, what the bridge uploads when it changes, about every tick) | 0.82 ms (team of 3) | **2.43 ms** (team of 6) | 2.44 ms | before stage 2 |
+| Minimap and fog texture | 500 × 500 pixels (one per vision cell) | 750 × 500 | 750 × 500 | grow with the area; not measured on their own, the frame rates below include them |
+| State at the start (snapshot, compressed; what a saved game holds besides the replay), battle / base building | 5.0 / 20.8 MB, written in 99 / 353 ms | **7.9 / 35.6 MB**, 146 / 561 ms | 6.5 / 23.7 MB | grows with the path grid (23 cost tables in base building) |
+
+**Ticks** (`cli bench --scenario data/scenarios/bench_huge.toml --teams 2
+--units N`: twelve hard AIs in two teams with shared vision, 6000 ticks;
+`bench_large` for comparison, ms per tick):
+
+| Units (soldiers) | sim step mean | p99 | max | of it: path search mean | AI think, all mean (max) | snapshot | lockstep frames of all players per tick, mean (most) |
+|---|---|---|---|---|---|---|---|
+| `bench_large`: 504 (2 250), 2 players | 3.12 | 6.36 | 46.7 (one path search) | 1.26 | 0.26 (5.9) | 0.05 | 12 B (578) |
+| 24 (0): only the trucks at the starts | 0.05 | 0.16 | 3.3 | 0.00 | 0.006 | 0.001 | 59 B (92) |
+| 524 (2 268) | 5.46 | 6.94 | 9.6 | 3.92 | 0.14 (0.5) | 0.06 | 63 B (274) |
+| 1 524 (6 804) | 7.70 | 9.78 | 14.3 | 4.12 | 0.51 (3.4) | 0.15 | 67 B (651) |
+| 3 024 (13 500), minimum of 2 runs | 10.48 | 12.63 | 15.4 | 4.20 | 1.41 (8.3) | 0.30 | 74 B (1 152) |
+
+None of the bench armies met within the 6000 ticks (as in `bench_large`
+on this build: no shots), so the ticks are marching, path search and
+vision; a fight adds combat, projectiles and destruction on top. **The path search runs at its
+budget every tick** on the 6 km map with twelve AIs (3.9–4.5 ms, 32 768
+nodes per tick shared by all players): long ways need 1 M nodes and more,
+the queue never empties, and 1 900–4 500 of 3 400–6 600 requests were
+dropped (a newer order of the same unit replaced them before they were
+planned). The tick time stays bounded, but routes come late: the main cost
+of twelve players on a large map is the waiting for paths, not CPU time.
+
+**Network** (lockstep frames, postcard): with twelve players 59–74 bytes
+of commands per tick for all of them together (an empty frame is 4–5
+bytes, the largest single frame 577 bytes), plus a 14-byte hash report per
+player every 20 ticks. A host relays every client's frame to the other ten
+clients: about 13–16 KB/s up at 20 ticks per second, against 0.2 KB/s for
+two players; fine for a LAN and for Steam. **Time to the first tick in the
+LAN lobby** (`just lan-selftest`, from *Start* to tick 1 on each
+instance, all on this machine): 3.9 s on `alpine_city` (two instances, six
+players), 6.3 s on `test_huge` (four instances, twelve players; each
+loads in 4.6 s, all four at the same time on one machine).
+
+**Saved games and replays** (`cli save-bench`: two or twelve hard AIs
+play 6000 ticks, then the match is written and loaded):
+
+| | `bench_large` (`test_large`, 2 players, 504 units) | `bench_huge --units 1500` (`test_huge`, 12 players in 2 teams, 1 524 units) |
+|---|---|---|
+| Saved game (replay, snapshot, AI state) | 7.2 MB, written in 141 ms, loaded in 115 ms | 18.2 MB, 285 / 226 ms |
+| Replay (commands only) | 33.5 KB | 99.6 KB |
+| Re-simulating the replay | 3.1 ms per tick (an hour of match in 224 s) | 7.6 ms per tick (an hour in 550 s) |
+
+The rules hash (state layout) is the same as before prompt 143
+(`0xd3b7224ebce05fce`): saved games and replays of earlier builds load.
+
+**Frame rate** (debug bridge, 1280 × 720, high, this Mac mini; FPS, frame
+time in brackets):
+
+| View | `test_large` | `test_huge` | `test_huge_city` | `test_huge` / `test_large` |
+|---|---|---|---|---|
+| `objects-bench` densest wood, near (15 m) | 18.6 (53.9 ms) | 15.6 (64.1 ms) | 17.5 (57.2 ms) | −16 % |
+| `objects-bench` wood, middle (120 m) | 17.2 (58.1 ms) | 15.5 (64.6 ms) | 15.2 (65.6 ms) | −10 % |
+| `objects-bench` overview (600 m) | 20.8 (48.0 ms) | 19.7 (50.8 ms) | 17.3 (57.7 ms, 3 781 draw calls) | −5 %, city −17 % |
+| `objects-bench` bare ground (600 m) | 26.1 (38.4 ms) | 25.7 (39.0 ms) | 26.2 (38.2 ms) | −2 % |
+| `objects-bench` village / city centre (150 m) | 17.7 (56.4 ms) | 16.9 (59.0 ms) | 24.4 (41.0 ms) | −5 % |
+| `terrain-bench` near / middle / overview | 22.8 / 20.9 / 21.0 | 21.9 / 18.6 / 18.8 | – | −4 / −11 / −10 % (more chunks: 47 × 32 instead of 32 × 32) |
+| `bench-view` standing, 40 / 150 / 600 m (`bench_large`: 2 players, 504 units; `bench_huge`: 12 players, 3 024 units; the own army in view) | 20.9 / 20.1 / 19.8 | 19.7 / 20.0 / 18.7 | – | −6 / 0 / −6 % |
+| `bench-view` "battle", 40 / 150 / 600 m | 23.7 / 20.9 / 20.8 (no shot within 150 s: the armies only advance) | 19.0 / 19.5 / 17.1 (twelve players each on its own in Godot's `--scenario` start: shots at once) | – | −20 / −7 / −18 % |
+| Simulation and AIs per frame in `bench-view` (`SimHost.process_usec`, one tick in about every frame at 20 FPS) | 2.6–7.3 ms | **15.9–21.2 ms** | – | × 3–7 |
+| Whole game, max. resident set in `bench-view` | 1 614 MB | 1 950 MB | – | |
+
+### Judgement
+
+- **Size: 6 km × 4 km stays in the budget.** Memory grows with the area
+  (×1.5: rasters, path grid, vision) and stays small against the 1.3–1.8 GB
+  of the whole game; loading grows by 1.2–1.7 s to 4.3–4.7 s; the frame
+  rate over the same kind of ground is 2–16 % lower than on `test_large`
+  (more terrain chunks and decoration in view, the debug bridge), within the
+  ±15 % between runs on the M1 Max. On the M1 Max, where `test_large` runs
+  at 55–100 FPS in these views, a 6 km map is expected at 50–95 FPS [not
+  measured there]. The fixed point has room to spare (squares of the
+  longest distance 52 million m² against 2.1 billion). So the limit is
+  **6 km on a side and 24 km²** (docs/MAPS.md).
+- **Units: about 1 000 in all (80 per player) for twelve players.** The
+  tick stays within p99 ≤ 10 ms and max ≤ 20 ms up to 1 500 units (9.8 /
+  14.3 ms); the mean (≤ 5 ms) is above budget from 500 units on because
+  the path search uses its whole budget every tick (about 4 ms); 3 000
+  units need 10.5 ms on average and 12.6 ms at p99 in the bench (more in
+  the game: 16–21 ms of simulation and AIs per frame in `bench-view`):
+  beyond the budget. Twelve hard AIs think 0.14–0.51 ms per tick up to
+  1 500 units (budget 0.5 ms), 1.4 ms at 3 000.
+- **The three largest costs:** (1) the **path search**: at its budget in
+  every tick, with long waits for routes on a 6 km map with twelve players
+  (1–2 s for the longest single route alone; with twelve AIs most
+  requests are dropped by newer orders before they are planned; faster
+  only with a rule change: hierarchical search or a larger budget); (2)
+  **memory of the path grid** in base building (117 MB, 69 MB of it the
+  23 cost tables of 50 unit types) and the **saved game** that carries it
+  (36 MB compressed); (3) the **bridge that splits the map**: up to 93 ms
+  in one tick on the dense city (one-off). Smaller: the fog of a team of
+  six (2.4 ms per change, fixed in stage 2), the vision of twelve players
+  (17.7 MB; kept per player because rules need it).
+
+### Stage 2: what changed
+
+Only what the measurement asked for, without rule changes (golden hash and
+rules hash unchanged):
+
+| What | Before | After |
+|---|---|---|
+| Fog of the local team (`Sim::vision_states`, merged player by player instead of cell by cell; the same states, `merging_players_gives_the_best_state_of_the_team`) | `test_large`, team of 3: 0.82 ms; `test_huge`, team of 6: 2.43 ms | 0.16 ms; 0.48 ms |
+| LAN: a peer that loads the match longer than the other one for about 3 s (large maps) | "peer disconnected" right after loading (`alpine_city`, `battery_heights`) | 180 s for every peer until its first lockstep packet (docs/LAN.md); `alpine_city` with six slots, `battery_heights` with four and `test_huge` with twelve players and four instances pass |
+| Map size | sim up to 16 km, sketches 4 km, editor 8 km | 6 km a side and 24 km² everywhere |
+| Lobby, colours, teams, AI tournament | six slots, colours by relation | twelve slots, six teams, twelve player colours with numbers (TEAMS.md) |
+
+Kept as they are: the path grid (no bottleneck; memory per unit-type
+group), the vision per player (rules need it), the minimap (one pixel per
+vision cell is 750 × 500 at 6 km), the path and vision budgets (rules).
+
+### Recommendation for prompt 145 (twelve players on 6 km × 4 km)
+
+- **Size:** 6.0 km × 4.0 km, the limit.
+- **Buildings:** up to about 6 000 (as `test_huge_city`: 6 259 buildings
+  and 95 000 trees cost 5–17 % frame rate against `test_large` on the same
+  machine, the overview the most); measure the map itself before going
+  beyond.
+- **Units:** at most **80 per player** for twelve players (about 1 000 in
+  all; the unit limit of base matches is 80 already): the tick then stays
+  near 6–8 ms (p99 under 10 ms, worst under 15 ms), the AIs under 0.5 ms.
+  Battle scenarios for twelve: 40–60 units per player. Expect routes to
+  wait for the path search on long ways (its budget runs full with twelve
+  players); avoid a single river whose last bridge splits the map in two
+  (a 30–90 ms hitch when it is blown).
+- **AI:** with the starts at the edges of a 6 km map, twelve AIs in two
+  teams miss each other (`test_huge_city`: 20 of 20 games 6v6 undecided
+  after 30 minutes; docs/AI.md, "Twelve players"): their choice of target
+  needs work before a tournament on such a map.
+
 ## Alpine city (prompt 142)
 
 `alpine_city` (4.0 km × 2.664 km sketch map for six players, 2 001 × 1 333
@@ -1619,3 +1792,11 @@ vision, traffic and blast checks:
 - **Godot's process-time monitor** (`TIME_PROCESS`) reported more time
   than whole frames took and is not used; the bench measures the systems
   itself.
+- **Twelve players on 6 km maps** (prompt 143): the path search runs at its
+  budget in every tick and many requests wait (a rule change would help:
+  hierarchical search or a larger budget); blowing the last bridge that
+  joins two halves of a map costs up to 93 ms in one tick on
+  `test_huge_city` (32 ms on `river_city`); the frame rate of 6 km maps is
+  measured only on the M1 mini (relative to `test_large`), not on the M1
+  Max; `bench-view` had no fight in its "battle" views on `test_large`
+  (the armies only advanced within 150 s).

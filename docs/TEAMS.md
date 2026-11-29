@@ -2,7 +2,7 @@
 
 Prompt 037. Two or three players per side (2 against 2, 3 against 3),
 humans and computer players mixed, in single player, on the LAN and over
-Steam. Decisions marked **[provisional]** still need the user's
+Steam; since prompt 143 up to twelve players in up to six teams. Decisions marked **[provisional]** still need the user's
 confirmation; the reasons are in `prompts/done/037-teams-ki-slots.md`.
 
 ## Rules (simulation)
@@ -70,7 +70,10 @@ take the team's color.
 Slot *i* is player *i* (start position and colour stay stable). A slot is
 **open**, **human**, **computer** (with difficulty) or **closed**, with a
 team and a faction (empty: the scenario's). The number of slots is the
-map's number of starts (at most 6).
+map's number of starts (at most 12 since prompt 143, before 6). Every slot
+can be on one of **six teams** (Team 1 to Team 6, e.g. 4 × 3 or 3 × 4); the
+map's `[[start]]` `team` is the suggestion. Each slot row shows the
+player's colour with its number (see [Twelve players](#twelve-players-prompt-143)).
 
 - **Single player** (setup screen): *Players* 1 vs 1 (the old options:
   your side, enemy, opponent) or 2 vs 2 / 3 vs 3 on maps with enough
@@ -130,12 +133,55 @@ points enemies hold before random points. Details and numbers:
 | `just editor-selftest` | a third start with its team, changed from the panel |
 | `just ai-tournament --teams 2v2` | team tournaments (A plays one team, B the other) |
 
+## Twelve players (prompt 143)
+
+Matches take up to **twelve players in up to six teams**. The simulation
+had room for 64 players before (`sim::MAX_PLAYERS`, one bit per player in
+the vision masks); prompt 143 raised the lobbies and the presentation.
+
+| What | Since prompt 143 |
+|---|---|
+| Lobby slots | `team_funcs::MAX_SLOTS` and `MatchSetup.MAX_PLAYERS` 12, the Steam lobby 12 members; the lobby wire format did not change (`LobbySetup::slots` was a list already), so `PROTOCOL_VERSION` stays 10 |
+| Teams | a slot picks Team 1 to 6 (`MatchSetup.MAX_TEAMS`); the victory rule, shared vision, pings and allies' units were already per team and work with three and four teams (tests below) |
+| Single player | *Players* offers 1 vs 1 up to 6 vs 6 on a map of twelve starts; any slot can change its team |
+| Map editor | start tools for players 1 to 12, start teams 1 to 6, a new map of 6 km × 4 km |
+| Colours **[provisional]** | twelve player colours with numbers (`RelationColors.PLAYER_COLORS`, proposal sheet `tools/player_colors.py`): every slot row, the player list and the result screen show the colour with the player's number; the minimap marks every start with the player's number in matches of more than two players; the setting *Unit colours* (`unit_colors`: by side, the default, or by player) tints units, health bars and minimap dots by player |
+| Player list | the pause menu (Esc) lists every player of a match of more than two: colour and number, faction, team, units, and for the own team the resources (fuel / ammunition / men); enemies' resources stay hidden |
+| Result screen | with more than two players a table of the same kind with losses and kills instead of a line per player |
+| Computer players | twelve AIs think in turns already (`Ai::wants_think`: player p at ticks where `(tick + 3 p)` is a multiple of the interval), at most two hard AIs in the same tick; see [PERFORMANCE.md](PERFORMANCE.md#very-large-maps-and-twelve-players-prompt-143) |
+| Tournament | `just ai-tournament --teams 6v6` or `--teams 4x3` (four teams of three), `3x4`; A plays the team of player 0 or 1, B all other teams |
+
+Twelve players on maps with fewer starts: the lobby offers as many slots
+as the map has starts, as before. The 6 km test map `test_huge` has twelve
+starts in two teams.
+
+**Colours [provisional].** By player id: player 1 red, 2 blue, 3 yellow,
+4 orange, 5 purple, 6 cyan, 7 magenta, 8 lime, 9 pink, 10 turquoise, 11
+white, 12 maroon (the even ids, team 1 of the maps, get red, yellow, purple,
+magenta, pink and white). The smallest distance between two of them is
+ΔE 29 (CIELAB) with normal vision and every one is at least ΔE 41 from the
+ground colours; with protanopia, deuteranopia and tritanopia some pairs fall
+to ΔE 4–8, so the number always goes with the colour. The default stays
+*by side* (own green, allies blue, enemies red, with the palettes for colour
+vision deficiencies), which matters more in a fight than who exactly it is.
+
+Tests: `crates/ai/tests/twelve_players.rs` (twelve hard AIs on `test_huge`
+in two, three and four teams fight until one team has won, nobody attacks
+an ally; the same match twice gives the same hashes),
+`crates/net/tests/lobby_slots.rs` (twelve slots, three humans, nine
+computers, five teams), `just selftest` (the setup offers 6 vs 6 with
+twelve slots and six teams; the 2 vs 2 match shows the start numbers and
+the player list), `LAN_MAP=test_huge LAN_CLIENTS=3 LAN_COMPUTERS=8 just
+lan-selftest` (four instances, twelve players; [LAN.md](LAN.md#tests)).
+
 ## Open
 
 Team chat, giving resources or units to allies, reconnect, spectators,
-more than six players, a host changing the map after hosting (leave and
+more than twelve players, a host changing the map after hosting (leave and
 host again), tuning the AI for the larger maps (see AI.md), a real Steam
-test with more than two accounts.
+test with more than two accounts (prompt 143: twelve slots over Steam are
+tested only through the in-process lobby), names of the players in the
+player list (it shows numbers and factions).
 
 ## Factions in teams (prompt 117)
 

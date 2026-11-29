@@ -339,7 +339,9 @@ average, at most a few milliseconds (the free-spot search of the view).
 
 `just ai-tournament --teams 2v2` (map `twin_meadow`) or `--teams 3v3`
 (`test_large`): A plays every slot of one team, B the other's; A plays
-team 0 (players 0, 2, …) in even games, team 1 in odd ones. Results
+team 0 (players 0, 2, …) in even games, team 1 in odd ones. Since prompt
+143 also `4v4` to `6v6` (`test_huge`) and more than two teams (`4x3`,
+`3x4`, see [Twelve players](#twelve-players-prompt-143)). Results
 (seeds 1–20 or 1–10, Apple M1 Max, release):
 
 | Pairing (A vs B) | Mode, factions | Games | A wins | B wins | timeouts |
@@ -1191,6 +1193,57 @@ spread over the basins. [open: using heights for guns and observers,
 attacking up a ramp; a prompt of its own (not part of prompt 126)]
 
 
+### Twelve players (prompt 143)
+
+`just ai-tournament --teams 6v6` (two teams of six; the default map for
+more than six players is `test_huge`), `--teams 4x3` (four teams of three)
+or `--teams 3x4`: player p is on team p % teams, A plays the team of player
+0 (even games) or 1 (odd games), B every other team; `--verbose` names the
+winning team per game. No AI change was needed: twelve AIs already think
+in turns (`Ai::wants_think`, player p when `tick + 3 p` is a multiple of
+the interval: at most two of twelve hard AIs in the same tick, normal ones
+never), and the allies, homes and barrages work per team. Measured on
+29.11.2026 on the Mac mini (M1), release, normal against normal, all
+Soviet (`--factions su,su,su,su,su,su`), `--max-ticks 36000`, `--jobs 6`:
+
+| Map, teams | Games | Wins by team (team of the map's starts) | Timeouts | Mean length | AI per tick, all twelve |
+|---|---|---|---|---|---|
+| `test_huge` 6v6 (seed 1001) | 20 | south (players 0, 2, …) 14, north 6 | 0 | 295 s | 89 µs |
+| `test_huge` 4x3 (seed 1101) | 20 | team 1 (0, 4, 8) 2, team 2 (1, 5, 9) 2, team 3 (2, 6, 10) 8, team 4 (3, 7, 11) 5 | 3 | 593 s | 43 µs |
+| `test_huge` 3x4 (seed 1201) | 20 | team 1 (0, 3, 6, 9) 1, team 2 (1, 4, 7, 10) 4, team 3 (2, 5, 8, 11) 15 | 0 | 309 s | 61 µs |
+| `test_huge` 6v6, hard against hard (seed 1401) | 10 | south 2, north 8 | 0 | 241 s | 156 µs |
+| `test_huge_city` 6v6, west against east (seed 1301) | 20 | – | **20** (after 30 min, almost no losses) | – | 51 µs |
+| `test_huge_city` 1v1 (seed 1501, for comparison) | 4 | east 4 | 0 | 713 s | 7 µs |
+
+**Reading the numbers.** `test_huge` is a measuring map: all twelve starts
+lie within 150 m of the center (six per side in two rows), so the demo
+armies meet at once. Every game but the timeouts ended with one team left
+and no AI ordered an attack on an ally (`crates/ai/tests/twelve_players.rs`
+plays twelve hard AIs to a win in two, three and four teams). Who wins
+follows the starts, not the teams: with four teams of three, teams 3 and 4
+(the second rows) won 13 of 17 decided games, because the front rows
+fight first; with three teams of four the team with players on both rows
+of both sides (2, 5, 8, 11) won 15 of 20. The south side of `test_huge`
+won 14 of 20 in 6v6: the map is generated, not mirrored (the river and the
+woods differ north and south of the meadow); nothing was changed for it
+[open: a twelve-player map for play needs its own balance, prompt 145].
+The AI thinks 43–156 µs per tick for all twelve on average, peaks of a
+few milliseconds when several plan at once (the tournament ran beside
+other work, so the peaks are not clean).
+
+**Twelve AIs on a 6 km map with the starts at the edges do not meet.** On
+`test_huge_city` (six starts at the west edge, six at the east edge, 5 km
+apart) all 20 games of 6v6 ran into the 30-minute limit with almost every
+unit alive, while 1v1 on the same map is decided within 8–22 minutes. A
+traced game (`--games 1 --trace 6000`) shows why: every AI of a team
+heads for the same nearest enemy home (team west for the south-east
+corner, team east for the north-west), so the two masses cross the map on
+different ways, miss each other, find the enemy starts empty and turn to
+the next home. This is the AI's choice of target, not the time budget or
+the path search [open, before prompt 145: on a large map the AIs of a
+team should go for the enemy armies they know, or the team should split
+its targets; prompt 145 also asks for a tournament].
+
 ### Alpine city (prompt 142)
 
 `alpine_city` (4.0 km × 2.664 km, a town in an alpine valley for six
@@ -1657,6 +1710,9 @@ lost engineers rebuilt again and again).
 - `crates/ai/tests/economy.rs` (prompt 023): every level builds barracks
   and depot and produces units against the passive enemy; base matches
   between two AIs are reproducible and both sides build.
+- `crates/ai/tests/twelve_players.rs` (prompt 143): twelve hard AIs on
+  `test_huge` in two, three and four teams fight until one team has won,
+  never attack an ally; the same match twice gives the same hashes.
 - `crates/ai/src/support.rs` and `crates/ai/tests/support.rs` (prompt
   195): support vehicles hold behind their escorts, back off from the
   front, drive back without escorts, spare lone squads, fire at squads in
@@ -1694,6 +1750,13 @@ Mirror tournament `--factions uk,uk`: hard vs passive 82 % (3 timeouts),
 hard vs normal 35 / 65 (us,us for comparison: 57 % and 47 / 52).
 
 ## Open
+
+- Twelve players on large maps (prompt 143): with the starts at the edges
+  of a 6 km map the two teams miss each other (every AI of a team marches
+  to the same enemy home on its own way; `test_huge_city` 6v6: 20 of 20
+  games undecided after 30 minutes, 1v1 decided). The choice of target
+  needs to follow the enemy armies a team knows, or split the team's
+  targets, before the twelve-player maps (prompts 145–147, 150).
 
 - East side bias (since prompt 136): the tournaments on the West-against-East
   maps favor the east start in 1v1 (`iron_tower` 1v1 normal 32 % west and

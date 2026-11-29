@@ -122,6 +122,20 @@ layout pair that is even.
 Height of a sample: `height_base_mm + png_value * height_step_mm` millimeters. All
 heights must stay within ±10 km.
 
+**Size limit (prompt 143):** a map is at most **6 km on a side and 24 km² in
+area** (6 km × 4 km, 4 km × 6 km, 4.8 km × 5 km; `sim::map::MAX_SIDE_M`,
+`MAX_AREA_M2`, `sim::map::check_extent`). `Map::load` refuses larger maps,
+and the sketch generator (before: 4 km per side), the map editor (before: 8
+km) and `just map-check` use the same check. The limit comes from the
+measurements in
+[PERFORMANCE.md](PERFORMANCE.md#very-large-maps-and-twelve-players-prompt-143):
+memory, loading, path search and frame rate of a 6 km × 4 km map with
+twelve players stay in budget; larger maps are not part of the plan.
+Fixed-point values stay far from overflow at that size (squares of
+distances across the map are at most 52 000 000 m² against the 2.1 billion
+of `Fixed`; `crates/sim/tests/huge_maps.rs` drives units across the corners
+of the largest map in the debug build, where an overflow panics).
+
 ### Coordinates
 
 The map is centered on the origin. Pixel `(i, j)` of both PNGs is the sample at
@@ -598,6 +612,49 @@ touching the simulation.
 If 8 km maps ever come: 80 MB with this layout. Then store heights as `u16` + base and
 step in memory too (half), or as tiles; prompt 016 covers large maps.
 
+### Measurements of `test_huge` (6 km × 4 km, prompt 143)
+
+`just map-info test_huge` on the Mac mini (M1, release); `test_large` on
+the same machine for comparison:
+
+| Quantity | `test_large` (4 km × 4 km) | `test_huge` (6 km × 4 km) | `test_huge_city` (6 km × 4 km, dense) |
+|---|---|---|---|
+| Samples | 2001 × 2001 = 4.0 M | 3001 × 2001 = 6.0 M | 3001 × 2001 = 6.0 M |
+| Files | 6.5 MB | 8.7 MB | 8.6 MB |
+| Memory of the rasters | 19.1 MB | 28.6 MB | 28.6 MB |
+| Decode + validate + hash | 128 ms | 146 ms | 145 ms |
+| Objects | 90 091 (2.1 MB), 55 ms | 102 503 (2.3 MB), 70 ms | 102 462 (2.3 MB, 6 259 buildings), 69 ms |
+| `height_at` | 38 ns | 67 ns | 64 ns |
+
+The rest of the costs (path grid, vision, ticks, frame rate, network,
+saved games) are in PERFORMANCE.md.
+
+### Test maps of prompt 143
+
+- **`test_huge`** (6 km × 4 km, twelve starts in two teams): `cli gen-map
+  --name test_huge --size-m 6000 --depth-m 4000 --seed 11 --players 12`
+  (`just gen-map test_huge 6000 11 120 --depth-m 4000 --players 12`), the
+  generator of `test_large` on a 6 km square of which only the middle 4 km
+  are kept (`--depth-m`, new: objects and markers within 12 m of the cut
+  edges are dropped). Starts: the even players south, the odd ones north,
+  six per side in two rows on the start meadow (`start_positions`, now for
+  up to twelve players), 120 m between the teams like the other test maps;
+  supply points at the village, the landmark hill, the ford and three on
+  the meadow. 102 503 objects (woods, hedges, 22 buildings), the river in
+  the east with four bridges and a ford.
+- **`test_huge_city`** (6 km × 4 km, twelve starts, west against east): the
+  dense variant, `river_city` scaled by 5/3 (`tools/scale_sketch.py`:
+  coordinates and radii × 5/3, the building counts of `[[village]]` × 25/9,
+  widths and spacings unchanged) with twelve starts at the west and east
+  edges; 6 259 buildings (`river_city`: 3 042 on 8.6 km², so about three
+  quarters of its density over the larger area: the streets keep their
+  number, the blocks between them grow), 94 759 trees, eight bridges.
+  `just gen-sketch test_huge_city`.
+
+Both are measuring maps, not maps to play (no names in the menu, no
+balance). Bench scenario: `data/scenarios/bench_huge.toml` (twelve armies
+of 125 tanks and 125 rifle squads).
+
 ## Generator
 
 `cli gen-map` (`crates/cli/src/gen_map.rs`) builds a map from a seed:
@@ -624,6 +681,10 @@ step in memory too (half), or as tiles; prompt 016 covers large maps.
   east edge. Markers `bridge_stone`, `bridge_wood` and `ford`.
 - **Start meadow:** flat at height 0 around the origin (radius 0.38 × half size, at
   most 160 m), blended into the surroundings; the demo scenario stands on it.
+  `--players` 2 to 12 (prompt 143; odd numbers round up) puts up to six
+  starts per team on it, in two rows, all within 150 m of the center.
+- **Depth (prompt 143):** `--depth-m D` keeps the middle `D` meters of the
+  square map (north–south), for maps wider than deep.
 - **Village squares:** flat road-covered circles at the natural height (marker
   `village`), one per 1.5 km of map size.
 - **Field tracks** from the meadow to the edges, the villages, the hill foot and across
@@ -2268,7 +2329,7 @@ origin in the map center):
 
 | Table | Content |
 |---|---|
-| top level | `name`, `size_m` (multiples of 4 m, at most 4 km), `biome`, `look` (prompt 122, written to `map.toml`), `weather`, `seed`, `water_flow_deg`; `base` = another sketch this one only changes (biome, look, weather, seed, size); `mirror = "north"` (prompt 123): the north half is generated and copied mirrored onto the south half, see below; `mirror = "point"` (prompt 124): the north half is turned by 180° onto the south half (point symmetry, below); `mirror = "west"` (prompt 130): the west half is generated and copied mirrored onto the east half (west against east, below) |
+| top level | `name`, `size_m` (multiples of 4 m, at most 6 km × 4 km or 24 km², prompt 143; before 4 km), `biome`, `look` (prompt 122, written to `map.toml`), `weather`, `seed`, `water_flow_deg`; `base` = another sketch this one only changes (biome, look, weather, seed, size); `mirror = "north"` (prompt 123): the north half is generated and copied mirrored onto the south half, see below; `mirror = "point"` (prompt 124): the north half is turned by 180° onto the south half (point symmetry, below); `mirror = "west"` (prompt 130): the west half is generated and copied mirrored onto the east half (west against east, below) |
 | `[[start]]` | player, team, position (60 m kept flat and free) |
 | `[[supply]]`, `[[marker]]` | supply point markers (`supply_*`, kept free and flat) and other markers; `flat_m` (prompt 123): kept flat over that radius and free of objects (gun positions) |
 | `[[river]]` | center line and width; banks cut 3 m into a 40 m valley, deep water in the middle, shallow at the edges, sand on the banks; `shallow = true` (prompt 124): a brook shallow over its whole width (no channel); `through_hills = true` (prompt 125): the river runs through hills in a valley: its water keeps the level of the plain ground (the ground noise without bumps and hills, as a `[[lake]] kind = "river"`) and the banks fall to it over `valley_m` (default 40 m, wider where the hills are high: a 30 m hill over 140 m stays passable) instead of the water climbing over the hills; rivers without it are unchanged; `widths_m` (prompt 136): a width per point of the line, interpolated along it (an island's widening); `quay = true` (prompt 136): quay walls instead of banks: the land keeps its height to the water's edge, the bed lies 3.5 m below it at the wall (the water about 0.9 m above that, so the wall shows about 2.6 m, steeper than anybody climbs) and deep water reaches the wall, no beach, no shallow margin; islands in it get walls too |
@@ -4186,7 +4247,8 @@ loads maps for the simulation (reasons and data flow:
 
 Every stroke (mouse down to up) is one undo step (**Ctrl+Z**, **Ctrl+Y** or
 **Ctrl+Shift+Z**; up to 100 steps). `[` / `]` change the radius, **Ctrl+S**
-saves. **New** creates a flat grass map of 256 m to 4 km in a biome, **Open**
+saves. **New** creates a flat grass map of 256 m to 4 km, or (prompt 143) of
+6 km × 4 km, in a biome, **Open**
 loads any map of `data/maps/`, **Save** writes `data/maps/<name>/` (names:
 lowercase letters, digits, `_`, `-`); `test_small` and `test_large` cannot be
 overwritten (the golden hash and the benchmarks depend on them; regenerate them

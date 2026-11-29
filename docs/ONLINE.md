@@ -92,7 +92,7 @@ delay of the LAN applies unchanged (`ceil((rtt + variance) / 2 / 50 ms) + 1`,
 | Start layout | the host picks it like in the LAN lobby (`SteamLobby.set_variant`, prompt 182) |
 | Cooperative mission | `SteamLobby.set_mission(id, level)` like the LAN lobby (prompt 190; protocol 9): the host's screen offers **Cooperative mission** and **Difficulty**; the clients do not see the briefing there yet (the LAN lobby shows it) |
 | Lobby data | `game = mud-and-steel`, `protocol = <net::lobby::PROTOCOL_VERSION>`, `name = <host's Steam name>`, `started = 1` once the match runs (the lobby is then also set not joinable) |
-| Lobby size | 6 members (prompt 037: the slots follow the map's starts, [TEAMS.md](TEAMS.md)) |
+| Lobby size | 12 members (prompt 143, before 6; prompt 037: the slots follow the map's starts, [TEAMS.md](TEAMS.md)) |
 | Lobby list | filter `game`, distance worldwide; incompatible protocol versions are shown and refused by the host |
 | Rich presence | `status` ("In a lobby" / "In a match"), `connect = +connect_lobby <code>` while the host waits for players, `steam_player_group = <code>` |
 | Invites | overlay invite dialog (when Steam started the game), *Join game* in the friends list (`GameRichPresenceJoinRequested`), lobby invitations (`GameLobbyJoinRequested`), the code |
@@ -175,7 +175,13 @@ friends list. Different networks are fine: that is the point of the test.
 - Slots, teams and computer players as on the LAN (prompt 037,
   [TEAMS.md](TEAMS.md)); tested without Steam only (the lobby protocol over
   memory links and ENet), a real test with three or more accounts is open.
-  No spectators, no reconnect.
+  Since prompt 143 the lobby takes twelve members (twelve slots, up to six
+  teams); tested with twelve slots over in-process links
+  (`crates/net/tests/lobby_slots.rs`) and four LAN instances, not over
+  Steam. `Link::set_loading` (prompt 143: the LAN's 180 s while a match
+  loads) does nothing on Steam; whether a long load (4–5 s for a 6 km map on
+  an M1) can break a Steam session is untested [open]. No spectators, no
+  reconnect.
 - No kick: Steam lobbies cannot remove a member; a refused peer leaves by
   itself after the host's rejection.
 - Lobby membership is not enforced for sessions (anyone in contact with the
