@@ -88,14 +88,14 @@ EOF
         fi
     fi
     if [ "$stills" = 1 ]; then
-        "$godot" --path godot --always-on-top --disable-vsync --fixed-fps 60 "${res_args[@]}" \
+        "$godot" --path godot --always-on-top --disable-vsync --fixed-fps 60 ${res_args[@]+"${res_args[@]}"} \
             res://scenes/main.tscn -- "--trailer=$shot" "--trailer-stills=$out/stills" \
             | grep '^trailer:' || true
         continue
     fi
     command -v ffmpeg >/dev/null || { echo "ffmpeg is needed to cut the recordings" >&2; exit 1; }
     log="$out/raw/$shot.log"
-    "$godot" --path godot --always-on-top --fixed-fps 60 "${res_args[@]}" \
+    "$godot" --path godot --always-on-top --fixed-fps 60 ${res_args[@]+"${res_args[@]}"} \
         --write-movie "$out/raw/$shot.avi" \
         res://scenes/main.tscn -- "--trailer=$shot" >"$log" 2>&1 || { tail -n 20 "$log" >&2; exit 1; }
     cleanup_override

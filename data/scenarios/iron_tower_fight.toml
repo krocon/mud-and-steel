@@ -1,0 +1,52 @@
+# The iron tower of the city map `iron_tower` under fire (prompt 136, the
+# destruction probe): player 0 has a battery of four 15.2 cm gun-howitzers
+# (ML-20) in the south-east start park, 1.3 km from the tower; player 1 a
+# rifle squad and a T-34 in the park north-west of the tower (where it falls
+# when shelled from the battery: the flight direction rounded to eight
+# directions). The first group of each player is an unarmed truck on its
+# start, so every other group stands where it is written (the groups move by
+# the offset between the start and the first group). Used by
+# `just tower-fight build/iron_tower/tower-fight --scenario=iron_tower_fight.toml`
+# (scenes/tools/tower_shots.gd). Integers only.
+
+map = "iron_tower"
+
+[[group]]
+owner = 0
+unit = "su_zis5"
+count = 1
+columns = 1
+spacing_m = 16
+center_m = [-1550, -900]
+
+[[group]]
+owner = 0
+unit = "su_ml20"
+count = 4
+columns = 4
+spacing_m = 14
+center_m = [1450, 950]
+
+[[group]]
+owner = 1
+unit = "su_zis5"
+count = 1
+columns = 1
+spacing_m = 16
+center_m = [1552, 902]
+
+[[group]]
+owner = 1
+unit = "su_inf_rifle_squad"
+count = 1
+columns = 1
+spacing_m = 16
+center_m = [420, -110]
+
+[[group]]
+owner = 1
+unit = "su_t34_76_1943"
+count = 1
+columns = 1
+spacing_m = 16
+center_m = [450, -80]

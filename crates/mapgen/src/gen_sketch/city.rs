@@ -80,6 +80,21 @@ pub(super) struct CityQuarterDef {
     pub(super) gates: Option<u32>,
     #[serde(default)]
     pub(super) court: Option<bool>,
+    /// Prompt 136: blocks with other shares of damaged and ruined houses
+    /// (the block that holds `at_m`).
+    #[serde(default)]
+    pub(super) wrecks: Vec<WreckDef>,
+}
+
+/// Prompt 136: a block of a quarter in ruins (`at_m` lies in it).
+#[derive(Deserialize, Clone, Default)]
+#[serde(deny_unknown_fields)]
+pub(super) struct WreckDef {
+    pub(super) at_m: P,
+    #[serde(default)]
+    pub(super) damaged: f64,
+    #[serde(default)]
+    pub(super) ruined: f64,
 }
 
 /// Switches of a block.
@@ -765,6 +780,8 @@ fn quarter_blocks(
         seen[start] = true;
         let mut cells = Vec::new();
         let mut edge = false;
+        // Prompt 136: areas at the water (islands, quays) are no blocks.
+        let mut shore = false;
         while let Some(k) = stack.pop() {
             cells.push(k);
             let (i, j) = (k % w, k / w);
@@ -794,12 +811,14 @@ fn quarter_blocks(
                     let p = pos(m % w, m / w);
                     if !inside(p, poly) {
                         edge = true;
+                    } else if matches!(objects.terrain_at(p.0, p.1), SHALLOW_WATER | DEEP_WATER) {
+                        shore = true;
                     }
                 }
             }
         }
         let a = cells.len() as f64 * CELL_M * CELL_M;
-        if edge || a < min_area || a > 60_000.0 {
+        if edge || shore || a < min_area || a > 60_000.0 {
             continue;
         }
         // hull of the cell squares (their corners one sample apart)
@@ -933,7 +952,20 @@ pub(super) fn city(
             q.court,
         )?;
         for p in quarter_blocks(objects, q, half, samples) {
-            found.push((p, style.clone()));
+            let pp: Vec<P> = p.iter().map(|v| [v.0, v.1]).collect();
+            let wreck = q
+                .wrecks
+                .iter()
+                .find(|w| inside((w.at_m[0], w.at_m[1]), &pp));
+            let style = match wreck {
+                Some(w) => BlockStyle {
+                    damaged: w.damaged,
+                    ruined: w.ruined,
+                    ..style.clone()
+                },
+                None => style.clone(),
+            };
+            found.push((p, style));
         }
     }
     let mut placer = Placer {

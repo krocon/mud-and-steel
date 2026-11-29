@@ -1,7 +1,9 @@
 //! Settlement rows, villages, towns, patchwork fields, bays and mirroring.
 
 use super::CELL_M;
-use super::plan::{BridgeRow, LONG_PIECE_M, bounds, inside, segment_distance};
+use super::plan::{
+    BridgeRow, Crossing, CrossingKind, LONG_PIECE_M, bounds, inside, segment_distance, stands,
+};
 use super::schema::*;
 use super::works::Mirror;
 use crate::gen_land::{Objects, Way, dist, heading_of};
@@ -69,10 +71,14 @@ pub(super) fn mirror_bridges(bridges: Vec<BridgeRow>, m: Mirror) -> Result<Vec<B
 /// wholly in the north half and its copy mirrored about `axis` (heading
 /// mirrored too); objects reaching over the axis are left out, so no copy
 /// overlaps its original.
+///
+/// Prompt 136: objects for which `unmirrored` holds stay as they are (in
+/// both halves, without an image), and no image is made there.
 pub(super) fn mirror_rows(
     rows: Vec<String>,
     rules: &ObjectRules,
     m: Mirror,
+    unmirrored: &dyn Fn((f64, f64)) -> bool,
 ) -> Result<Vec<String>, String> {
     let axis_mm = (m.axis() * 1000.0).round() as i64;
     // Point symmetry (prompt 124): an object standing on the center point
@@ -97,7 +103,8 @@ pub(super) fn mirror_rows(
             y_mm: y_mm as i32,
             heading_deg: heading as u16,
         };
-        if center_mm == Some((x_mm, y_mm)) {
+        let at = |x: i64, y: i64| unmirrored((x as f64 / 1000.0, y as f64 / 1000.0));
+        if center_mm == Some((x_mm, y_mm)) || at(x_mm, y_mm) {
             north.push(row);
             continue;
         }
@@ -120,10 +127,12 @@ pub(super) fn mirror_rows(
             } else {
                 (360 - heading) % 360
             };
-            south.push(format!(
-                "{kind},{variant},{},{y_mm},{mirrored_heading}",
-                2 * axis_mm - x_mm,
-            ));
+            if !at(2 * axis_mm - x_mm, y_mm) {
+                south.push(format!(
+                    "{kind},{variant},{},{y_mm},{mirrored_heading}",
+                    2 * axis_mm - x_mm,
+                ));
+            }
             north.push(row);
             continue;
         }
@@ -132,7 +141,7 @@ pub(super) fn mirror_rows(
             continue;
         }
         match center_mm {
-            None => {
+            None if !at(x_mm, 2 * axis_mm - y_mm) => {
                 let mirrored_heading = if kind == "env_rock_cliff" {
                     // Asymmetric +X valley face: reflect rt across y = axis.
                     (360 - heading) % 360
@@ -144,12 +153,15 @@ pub(super) fn mirror_rows(
                     2 * axis_mm - y_mm,
                 ));
             }
-            Some((cx_mm, _)) => south.push(format!(
-                "{kind},{variant},{},{},{}",
-                2 * cx_mm - x_mm,
-                2 * axis_mm - y_mm,
-                (heading + 180) % 360
-            )),
+            Some((cx_mm, _)) if !at(2 * cx_mm - x_mm, 2 * axis_mm - y_mm) => {
+                south.push(format!(
+                    "{kind},{variant},{},{},{}",
+                    2 * cx_mm - x_mm,
+                    2 * axis_mm - y_mm,
+                    (heading + 180) % 360
+                ));
+            }
+            _ => {}
         }
         north.push(row);
     }
@@ -566,4 +578,106 @@ pub(super) fn unit_circle(k: u32, n: u32) -> (f64, f64) {
         (c, s) = (c * cos - s * sin, c * sin + s * cos);
     }
     (c, s)
+}
+
+/// Prompt 136: Czech hedgehogs (`fort_hedgehog`, they stop vehicles, not
+/// infantry) in a row of three across the axis 2.5 m beyond both ends of
+/// every chain of a footbridge (`infantry_only`, long stone bridges only)
+/// and of its image (turned like the mirror turns objects).
+pub(super) fn footbridge_stops(
+    bridges: &[BridgeRow],
+    crossings: &[Crossing],
+    defs: &[CrossingDef],
+    mirror: Option<Mirror>,
+) -> Result<Vec<String>, String> {
+    // crossing, position across the axis (mm), first and last piece along it
+    let mut chains: Vec<(usize, i64, f64, f64)> = Vec::new();
+    for b in bridges.iter().filter(|b| defs[b.crossing].infantry_only) {
+        let c = &crossings[b.crossing];
+        if c.kind != CrossingKind::StoneLong {
+            return Err(format!(
+                "the footbridge at ({:.0}, {:.0}) must be a stone_long crossing",
+                c.x, c.y
+            ));
+        }
+        let (along, across) = if c.ns { (b.y, b.x) } else { (b.x, b.y) };
+        let key = (across * 1000.0).round() as i64;
+        match chains.iter_mut().find(|k| k.0 == b.crossing && k.1 == key) {
+            Some(k) => {
+                k.2 = k.2.min(along);
+                k.3 = k.3.max(along);
+            }
+            None => chains.push((b.crossing, key, along, along)),
+        }
+    }
+    let mut rows = Vec::new();
+    for (crossing, key, first, last) in chains {
+        let c = &crossings[crossing];
+        let ns = c.ns;
+        // the drawn chain or the mirror's image of it
+        let drawn = key == (if ns { c.x } else { c.y } * 1000.0).round() as i64;
+        let heading = match mirror {
+            Some(Mirror::North(_) | Mirror::Point(..)) if !drawn => 180,
+            _ => 0,
+        };
+        for u in [
+            first - LONG_PIECE_M / 2.0 - 2.5,
+            last + LONG_PIECE_M / 2.0 + 2.5,
+        ] {
+            for side in [-3000, 0, 3000] {
+                let (u_mm, v_mm) = ((u * 1000.0).round() as i64, key + side);
+                let (x, y) = if ns { (v_mm, u_mm) } else { (u_mm, v_mm) };
+                rows.push(format!("fort_hedgehog,Hedgehog,{x},{y},{heading}"));
+            }
+        }
+    }
+    Ok(rows)
+}
+
+/// Prompt 136: the trees of an avenue: rows at `rows_m` across its line,
+/// `spacing_m` apart along every leg (centered on it), on the road itself
+/// or beside it; none within 3 m of another way, on a square or a ring
+/// road, on water or too close to another object.
+pub(super) fn avenue_trees(
+    objects: &mut Objects,
+    a: &AvenueDef,
+    own: &Way,
+    ways: &[Way],
+    sketch: &Sketch,
+    biome: &str,
+) {
+    let list = stands("deciduous", biome);
+    let spacing = a.spacing_m.unwrap_or(12.0);
+    for leg in a.points_m.windows(2) {
+        let (p0, p1) = ((leg[0][0], leg[0][1]), (leg[1][0], leg[1][1]));
+        let len = dist(p0, p1);
+        if len < spacing {
+            continue;
+        }
+        let (dx, dy) = ((p1.0 - p0.0) / len, (p1.1 - p0.1) / len);
+        let n = (len / spacing).floor();
+        let start = (len - n * spacing) / 2.0;
+        for k in 0..=n as usize {
+            let t = start + k as f64 * spacing;
+            for &off in &a.rows_m {
+                let p = (p0.0 + dx * t - dy * off, p0.1 + dy * t + dx * off);
+                let roll = objects.random.unit();
+                let h = objects.heading();
+                if ways
+                    .iter()
+                    .any(|w| !std::ptr::eq(w, own) && w.distance(p.0, p.1) < w.half + 3.0)
+                    || sketch.square.iter().any(|q| inside(p, &q.polygon_m))
+                    || sketch.ring_road.iter().any(|r| {
+                        (dist(p, (r.center_m[0], r.center_m[1])) - r.radius_m).abs()
+                            < r.width_m / 2.0 + 3.0
+                    })
+                {
+                    continue;
+                }
+                let (kind, variants) = list[((roll * 7.0) as usize) % list.len()];
+                let v = variants[((roll * 997.0) as usize) % variants.len()];
+                objects.place_on_road(kind, v, p, h, 0.8);
+            }
+        }
+    }
 }

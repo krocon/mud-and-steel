@@ -606,9 +606,34 @@ impl<'a> Objects<'a> {
         &mut self,
         kind: &str,
         variant: &str,
+        p: (f64, f64),
+        heading: u16,
+        margin: f64,
+    ) -> bool {
+        self.place_on(kind, variant, p, heading, margin, false)
+    }
+
+    /// As [`Self::place`], but also on roads and tracks (prompt 136: the
+    /// trees of a boulevard stand on its sidewalks).
+    pub(crate) fn place_on_road(
+        &mut self,
+        kind: &str,
+        variant: &str,
+        p: (f64, f64),
+        heading: u16,
+        margin: f64,
+    ) -> bool {
+        self.place_on(kind, variant, p, heading, margin, true)
+    }
+
+    fn place_on(
+        &mut self,
+        kind: &str,
+        variant: &str,
         (x, y): (f64, f64),
         heading: u16,
         margin: f64,
+        roads: bool,
     ) -> bool {
         let (x_mm, y_mm) = ((x * 1000.0).round() as i32, (y * 1000.0).round() as i32);
         let object = PlacedObject {
@@ -645,10 +670,9 @@ impl<'a> Objects<'a> {
             (rect.x1, rect.y1),
             (x, y),
         ] {
-            if matches!(
-                self.terrain_at(cx, cy),
-                DIRT_TRACK | ROAD | SHALLOW_WATER | DEEP_WATER
-            ) {
+            let t = self.terrain_at(cx, cy);
+            if matches!(t, SHALLOW_WATER | DEEP_WATER) || (!roads && matches!(t, DIRT_TRACK | ROAD))
+            {
                 return false;
             }
         }
@@ -702,8 +726,22 @@ impl<'a> Objects<'a> {
         &mut self,
         kind: &str,
         variant: &str,
+        p: (f64, f64),
+        heading: u16,
+    ) -> bool {
+        self.place_unchecked_on(kind, variant, p, heading, true)
+    }
+
+    /// As [`Self::place_unchecked`]; `reserved` false also stands in
+    /// reserved circles (prompt 136: the iron tower over a supply point
+    /// between its feet).
+    pub(crate) fn place_unchecked_on(
+        &mut self,
+        kind: &str,
+        variant: &str,
         (x, y): (f64, f64),
         heading: u16,
+        reserved: bool,
     ) -> bool {
         let (x_mm, y_mm) = ((x * 1000.0).round() as i32, (y * 1000.0).round() as i32);
         let object = PlacedObject {
@@ -719,10 +757,11 @@ impl<'a> Objects<'a> {
         if x - hx < -lx || x + hx > lx || y - hy < -ly || y + hy > ly {
             return false;
         }
-        if self
-            .reserved
-            .iter()
-            .any(|&(c, r)| dist((c.0.clamp(x - hx, x + hx), c.1.clamp(y - hy, y + hy)), c) < r)
+        if reserved
+            && self
+                .reserved
+                .iter()
+                .any(|&(c, r)| dist((c.0.clamp(x - hx, x + hx), c.1.clamp(y - hy, y + hy)), c) < r)
         {
             return false;
         }

@@ -143,6 +143,7 @@ MAP_MESA_DESERT,Mesas,Tafelberge
 MAP_KESSEL_LAKE,Kessel lake,Kesselsee
 MAP_PIT_HILL,Pit hill,Grubenhügel
 MAP_OMEGA_BEND,Omega bend,Omegaschleife
+MAP_IRON_TOWER,Iron tower,Eisenturm
 MATCH_SLOT_OPEN,Open,Offen
 MATCH_SLOT_CLOSED,Closed,Geschlossen
 MATCH_SLOT_COMPUTER,Computer: %s,Computer: %s

@@ -647,6 +647,26 @@ river-fork-front-shots prefix="after": build
         echo "comparison pictures: $dir/compare_*.png (template, mud look, plain forest)"
     fi
 
+# The iron tower map (prompt 136; needs a window): top, oblique, middle bridge, palace, tower, a star square, a side street, an island, the north bridge, a block in ruins and the quadrangle as stills into build/iron_tower/<prefix>/, then top and oblique beside the template (turned by 37° so that its axis runs west-east like the map's) if docs/.vorlagen/eisenturm/ is there (compare_*.png)
+[group('godot')]
+iron-tower-shots prefix="after": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shots=""
+    for view in top oblique middle palace tower star street island bridge ruins quad; do shots="$shots,survey_iron_tower_${view}"; done
+    bash tools/trailer-shots.sh --stills --only="${shots#,}"
+    dir=build/iron_tower/{{ prefix }}
+    mkdir -p "$dir" && mv build/trailer/stills/survey_iron_tower_*.png "$dir"/
+    ref=docs/.vorlagen/eisenturm/eisenturm.webp
+    if [ -f "$ref" ] && command -v magick >/dev/null; then
+        for view in top oblique; do
+            pic=$(ls "$dir"/survey_iron_tower_${view}_0*.png 2>/dev/null | head -1 || true)
+            [ -n "$pic" ] || continue
+            magick \( "$ref" -background '#3a4a30' -rotate -37 +repage -gravity center -crop 70%x64%+0+0 +repage -resize x720 \) \( "$pic" -resize x720 \) +append "$dir/compare_$view.png"
+        done
+        echo "comparison pictures: $dir/compare_*.png (template turned, game)"
+    fi
+
 # The desert plateau map (prompt 133; needs a window): top, oblique, middle plateau, a ramp, a wadi ford, a bridge, an oasis, a fort and a derrick as stills into build/desert_plateau/<prefix>/, then top and oblique beside the template if docs/.vorlagen/wuestenplateau/ is there (compare_*.png)
 [group('godot')]
 desert-plateau-shots prefix="after": build

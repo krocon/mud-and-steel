@@ -2264,15 +2264,15 @@ origin in the map center):
 | top level | `name`, `size_m` (multiples of 4 m, at most 4 km), `biome`, `look` (prompt 122, written to `map.toml`), `weather`, `seed`, `water_flow_deg`; `base` = another sketch this one only changes (biome, look, weather, seed, size); `mirror = "north"` (prompt 123): the north half is generated and copied mirrored onto the south half, see below; `mirror = "point"` (prompt 124): the north half is turned by 180° onto the south half (point symmetry, below); `mirror = "west"` (prompt 130): the west half is generated and copied mirrored onto the east half (west against east, below) |
 | `[[start]]` | player, team, position (60 m kept flat and free) |
 | `[[supply]]`, `[[marker]]` | supply point markers (`supply_*`, kept free and flat) and other markers; `flat_m` (prompt 123): kept flat over that radius and free of objects (gun positions) |
-| `[[river]]` | center line and width; banks cut 3 m into a 40 m valley, deep water in the middle, shallow at the edges, sand on the banks; `shallow = true` (prompt 124): a brook shallow over its whole width (no channel); `through_hills = true` (prompt 125): the river runs through hills in a valley: its water keeps the level of the plain ground (the ground noise without bumps and hills, as a `[[lake]] kind = "river"`) and the banks fall to it over `valley_m` (default 40 m, wider where the hills are high: a 30 m hill over 140 m stays passable) instead of the water climbing over the hills; rivers without it are unchanged |
-| `[[island]]`, `[[lake]]` | islands in rivers, lakes and (prompt 122) the bays of sea maps (circle, or since prompt 123 `polygon_m`); lakes and sea (polygon, `deep` or `shallow`); `kind = "river"` (prompt 123): a broad river drawn as a polygon, its water 3 m below the plain ground (the ground noise without bumps and hills), so hills beside it fall to the water over a steep bank within 45 m instead of lifting it; islands in it slope to the bank level within 25 m of their shore; shoals in it stay shallow |
-| `[[crossing]]` | `stone` or `wood` bridge or `ford` at a point of a river, `axis` `ns` or `we`: the axis is moved onto a path cell center line, the water narrowed to what the longest bridge of the kind spans (stone 21 m, timber 7 m), a straight approach and embankments with 12 % ramps are made, and the shortest fitting variant is placed (as `gen_map`). `stone_long` (prompt 122): the water is not narrowed; high stone arches (`env_bridge_stone` `ArchHigh`, 20 m each) are laid end to end over the whole width (water within 150 m of the point along the axis plus 4 m of bank on each side, at least two pieces) and form one deck (see "Long bridges"); 125 m straight approach; `reach_m` (reworked `river_front`): water counts only within that distance of the point along the axis (default 150 m), so a bridge keeps to its own channel where a small island carries the road on to the next bridge (leave at least `rise_m` / 12 % + 10 m of island between the ends of two bridges, or the second deck is measured from the first one's ramp). `rise_m`: deck height above the bank (default 3 m stone, 1.5 m timber, 6 m long stone), ramps 12 % |
+| `[[river]]` | center line and width; banks cut 3 m into a 40 m valley, deep water in the middle, shallow at the edges, sand on the banks; `shallow = true` (prompt 124): a brook shallow over its whole width (no channel); `through_hills = true` (prompt 125): the river runs through hills in a valley: its water keeps the level of the plain ground (the ground noise without bumps and hills, as a `[[lake]] kind = "river"`) and the banks fall to it over `valley_m` (default 40 m, wider where the hills are high: a 30 m hill over 140 m stays passable) instead of the water climbing over the hills; rivers without it are unchanged; `widths_m` (prompt 136): a width per point of the line, interpolated along it (an island's widening); `quay = true` (prompt 136): quay walls instead of banks: the land keeps its height to the water's edge, the bed lies 3.5 m below it at the wall (the water about 0.9 m above that, so the wall shows about 2.6 m, steeper than anybody climbs) and deep water reaches the wall, no beach, no shallow margin; islands in it get walls too |
+| `[[island]]`, `[[lake]]` | islands in rivers, lakes and (prompt 122) the bays of sea maps (circle, or since prompt 123 `polygon_m`); lakes and sea (polygon, `deep` or `shallow`); `kind = "river"` (prompt 123): a broad river drawn as a polygon, its water 3 m below the plain ground (the ground noise without bumps and hills), so hills beside it fall to the water over a steep bank within 45 m instead of lifting it; islands in it slope to the bank level within 25 m of their shore; shoals in it stay shallow; `kind = "basin"` (prompt 136): a walled pool (a garden's): deep water to its rim, the bed 1.2–1.7 m below it, no bank |
+| `[[crossing]]` | `stone` or `wood` bridge or `ford` at a point of a river, `axis` `ns` or `we`: the axis is moved onto a path cell center line, the water narrowed to what the longest bridge of the kind spans (stone 21 m, timber 7 m), a straight approach and embankments with 12 % ramps are made, and the shortest fitting variant is placed (as `gen_map`). `stone_long` (prompt 122): the water is not narrowed; high stone arches (`env_bridge_stone` `ArchHigh`, 20 m each) are laid end to end over the whole width (water within 150 m of the point along the axis plus 4 m of bank on each side, at least two pieces) and form one deck (see "Long bridges"); 125 m straight approach; `reach_m` (reworked `river_front`): water counts only within that distance of the point along the axis (default 150 m), so a bridge keeps to its own channel where a small island carries the road on to the next bridge (leave at least `rise_m` / 12 % + 10 m of island between the ends of two bridges, or the second deck is measured from the first one's ramp). `rise_m`: deck height above the bank (default 3 m stone, 1.5 m timber, 6 m long stone), ramps 12 %; `infantry_only = true` (prompt 136, long stone bridges only): a footbridge: three Czech hedgehogs (`fort_hedgehog`, they stop vehicles, not infantry) across the axis 2.5 m beyond both ends of the chain (and of its image on symmetric maps) |
 | `[[road]]` | `road` or `track` with width and points |
 | `[[ring_road]]`, `[[square]]` | a ring track (a rondel) and paved squares |
 | `[[wood]]`, `[[scatter]]` | woods (`mixed`, `deciduous`, `conifer`, `birch`, `palm`, `grove`: palms with bushes between them, `rock`: rock outcrops and boulders between conifers, `crag` (prompt 122): rock massifs and outcrops between a few conifers, for mountain tops and islets, `shattered` (prompt 124): a shot-up wood of bare and broken trees, stumps and fallen trunks; trees on a jittered grid, 6 m off ways, none on fields or water) and scattered single trees in loose clumps; the biome picks the species (winter: conifers, birches and bare oaks; desert: palms) |
 | `[[field]]` | `grain`, `green` or `ploughed` polygons, with a 2.5 m strip of grass inside the outline |
 | `[[patchwork]]` | a patchwork of fields: plots of about `size_m` (each side varied by up to a third) in a grid turned along `axis`, 6 m of grass between them, kinds drawn from `kinds`, a share `meadow` left as grass; plots whose middle lies outside the polygon are left out (own random stream) |
-| `[[row]]`, `[[ring]]`, `[[farm]]`, `[[building]]` | rows of huts or barracks across a line, rings of huts on an ellipse (walls, fences and hedges as touching segments: a walled height), farmsteads (`gen_land`), single buildings (catalog kinds and variants; prompt 135: an object with feet, the iron tower, stands over roads and keeps its whole square free of later objects) |
+| `[[row]]`, `[[ring]]`, `[[farm]]`, `[[building]]` | rows of huts or barracks across a line, rings of huts on an ellipse (walls, fences and hedges as touching segments: a walled height), farmsteads (`gen_land`), single buildings (catalog kinds and variants; prompt 135: an object with feet, the iron tower, stands over roads and keeps its whole square free of later objects; prompt 136: also over a supply point between its feet) |
 | `[[hill]]` | bumps added to the ground noise; `kind = "peak"` (prompt 122): a rock mountain, height × ((1 − d)^1.75 · 0.96 + 0.07 · (1 − d)^0.75 · ridge²), d = distance / radius, ridge from a 70 m ridged noise: pointed top, steep upper flanks over 60 % with crags, gentle foot. Relief over 60 m is stored with coarser height steps (`height_step_mm` = relief / 65 535, 3 mm on `archipelago`); maps under 60 m keep 1 mm |
 | `[[rail]]` | a railway line: a 7 m ballast bed (terrain `dirt_track`, open to everybody) on an embankment (`embankment_m`, default 0.8 m) with telegraph poles beside it; only presentation, no rails or trains yet. A railway bridge is a `stone` crossing on the line |
 | `[[paint]]` | any terrain of `terrain.toml` inside a polygon; with `noise_m` and `cover` only in blotches (two octaves of noise, denser along ways, thinning out towards the outline): trampled sand between ruins |
@@ -2282,9 +2282,11 @@ origin in the map center):
 | `[[works]]` | prompt 123: prepared field works facing `facing_m` (a direction): `battery` = four sandbag gun pits (`fort_sandbag_position`) 15 m apart across the facing and a trench section (`fort_trench_section`) on each flank; `bridgehead` = an MG bunker (`fort_bunker_mg`), three trench sections beside it and a sandbag position. Pieces that do not fit (roads, water, objects) are named in the generator's report. Prompt 202: a `battery` also gets a parked gun (`env_gun_parked`) 7.5 m behind each pit |
 | `[[town]]` | street building: inside the polygon, buildings of `kinds` line both sides of every road and track of the sketch, long side along the street, `setback_m` (default 3 m) behind its edge, `gap_m` (default 4 m) apart on average, a share `damaged` damaged or ruined; back lots are filled with a `[[village]]` over the same polygon |
 | `[[city_block]]` | prompt 134: a street block of city houses: `polygon_m` runs along the house fronts (the street wall line), four to six corners, also skewed. A corner house (`env_block_city_corner`) stands at corners of 70°–115°, a wedge house (`env_block_city_wedge`) at acute corners of 38°–70°, other corners leave the fronts short so the backs do not cross; the fronts between are filled without gaps from the straight pieces of 24, 20 and 16 m (the longest sum that fits, small joints spread between them), one gate house (`gates`, at most 2) in the middle of the longest front(s). The court gets trees, one or two sheds and, from 1 400 m², back houses (`env_house_town`, one per 4 000 m², at most three); `court = false` leaves it empty. Switches: `storeys` (storey counts of the straight pieces that may be used: 6 = the 24 and 20 m pieces, 5 = the 16 m piece; default both), `family` (facade family, only `limestone`), `damaged` and `ruined` (shares of houses that start `Damaged` or `Ruin`). Houses touch, so they are written without the placer's overlap test and block later objects with small boxes along their footprints; pieces on roads or water are left out (the report counts them) |
-| `[[city_quarter]]` | prompt 134: blocks found between the roads of the sketch: inside `polygon_m` every connected area off roads, tracks and water that the roads close (areas cut by the polygon are left out) of `min_area_m2` (default 1 600) to 60 000 m² becomes a block: its convex hull, corners within 2.5 m of a straight line dropped, short edges (rounded junctions) closed, set back `setback_m` (default 2 m) from the road edge; then as `[[city_block]]` with the same switches. Turned grids, diagonals and ring roads (the concave side of a block along a ring loses the pieces that would stand on the road) all work |
+| `[[city_quarter]]` | prompt 134: blocks found between the roads of the sketch: inside `polygon_m` every connected area off roads, tracks and water that the roads close (areas cut by the polygon are left out) of `min_area_m2` (default 1 600) to 60 000 m² becomes a block: its convex hull, corners within 2.5 m of a straight line dropped, short edges (rounded junctions) closed, set back `setback_m` (default 2 m) from the road edge; then as `[[city_block]]` with the same switches. Turned grids, diagonals and ring roads (the concave side of a block along a ring loses the pieces that would stand on the road) all work. Prompt 136: areas that touch water (islands, promenades between a quay road and the river) are no blocks; `wrecks` (`at_m`, `damaged`, `ruined`): the block that holds the point gets these shares instead (a block in ruins). The road cells next to a block must lie inside the polygon (its outline beyond the bounding roads) |
 | `[[palace]]` | prompt 134: a palace of two curved wings around a terrace: `center_m` (the center of the curve, 115 m as the wing model), `facing_m` (the direction it opens to), `pieces` (wing pieces per wing, default 3); a pavilion in the middle of the back, the wings to both sides and a pavilion at each end; `damaged`. Paint the terrace with a `[[square]]` |
 | `[[quad]]` | prompt 134: a quadrangle around `center_m`: corner pieces at the corners of `size_m` (outer walls; 28.2 m plus a multiple of 40 m fills a side), 40 m wings between them, an entrance of at least 8 m in the middle of the first side (`axis_m`, default east); `damaged` |
+| `[[avenue]]` | prompt 136: a paved road (`width_m`, `points_m`) with rows of trees at the offsets `rows_m` across its line (positive to the right of its direction), `spacing_m` apart (default 12 m), centered on every leg; the trees stand on the road itself (a boulevard's sidewalks) or beside it, not within 3 m of another way, on a square, a ring road or water, nor where another object stands. Avenues that end at a rondel stop at its paving in the sketch, so the middle stays an island for a monument |
+| `[[unmirrored]]` | prompt 136, symmetric maps: areas (`polygon_m`) the mirror leaves as drawn: heights and terrain inside keep the sketch's own samples (heights blend into the mirrored ground within 30 m of the outline), objects inside stay as placed in both halves without an image, and no image is made inside. For landmarks that differ between the halves (`iron_tower`: the garden with the palace in the west, the park with the tower in the east); list each area and its image. `check_symmetry` leaves them (and 4 m around) out. Maps without it are unchanged |
 | `[[waterfall]]` | prompt 122: `top_m` (the rock edge) and `foot_m` (in the water); the generator writes the markers `waterfall_<n>_top` / `_foot`; Godot (`world/waterfalls.gd`) draws a ribbon of falling water over the ground between them with streaks running down, mist at the foot (`waterfall_mist`) and the river sound of the ambience as a 3D loop. Presentation only: no rule reads the markers, ground and water stay as they are |
 | `[[pier]]` | prompt 122: a timber pier from the first point (shore) along the line: `env_pier_wood` segments of 10 m (`Span`), the last one `Boat` (two rowing boats moored beside it) unless `boat = false`. Written beside the object placer (it keeps out of water); the presentation stands piers on the water level (`map_objects.gd` `FLOATING_KINDS`). They block nothing and cannot be destroyed (scenery) |
 | `[[rapids]]` | prompt 122: `count` stones (`env_rock` `Small`/`Medium`, block nothing) in the water within `width_m` of the line, not within 16 m of a bridge piece; the water foams around them. Deep water stays deep (no ford) |
@@ -2332,6 +2334,7 @@ sketch map twice and compares the files.
 | `meander_valley` ("Mäandertal", prompt 132) | an own design after a template picture (below): a river in tight loops from the north-east to the south-west corner (100 m, peninsulas that belong alternately to either side), seven long stone bridges, two fords; five mesas a side (45–80 m, rock walls, grass tops) with 22 winding ramps (2–4 legs, rounded hairpins, 10.5 %, every mesa at least two on different sides, a track over the top), a gun ring and a bunker on every top, rock massifs without ramps in the corners and at the edges, conifers round the feet; a manor with a chapel on a peninsula, a riverside village with a jetty, a church village, a hamlet, farms, patchwork fields, short trenches at the bridge heads and a neck. Point-symmetric, for 2 against 2 | 4.0 × 4.0 km | forest, clear | team 0 north-west (players 0, 2), team 1 south-east (1, 3) | the middle bridge, the manors, two bridges a side, the valley edge of the big mesa, the church villages |
 | `desert_plateau` ("Wüstenplateau", prompt 133) | an own design after a template picture (below): a sand plain with nine plateaus (35–50 m, rock bands, two or four winding ramps each, ruins and forts of desert houses and broken walls), two dry wadis (`[[wadi]]`: gravel beds, boulders on the rims stop vehicles) with six long stone bridges and two fords each, oases with ponds, palms and mud-brick houses, a depot with a tower and two derricks (headframes) by the middle plateau, mountains at the edges, four camps on a ring track. Point-symmetric, for 2 against 2 | 4.0 × 4.0 km | desert, clear | team 0 west (players 0, 2), team 1 east (1, 3) | the middle plateau, the derricks, the oasis villages, the two big forts a side, the middle bridges |
 | `river_city` | a city of about 3000 buildings: street quarters in turned grids (traced as clipped grid lines), avenues radiating from a central place with church and town hall, a river in a great loop around the centre with eight bridges (six stone), a park with ponds and a rondel in the north-east, a canal and a park in the south, a railway with a station yard across the south, a quarry with halls in the west, fields at the edges; lighter than the picture | 3.6 × 2.4 km | forest, clear | team 0 west (players 0, 2), team 1 east (1, 3) | central place, station, park rondel, loop village, quarry, north quarter, south-east quarter, south park |
+| `iron_tower` ("Eisenturm", prompt 136) | a dense city of perimeter blocks after a template picture, turned by 45° (below): a broad river from north to south with quay walls, quay roads and tree rows, two wooded islands reached over footbridges for infantry only, five long stone bridges; on the axis y = 1 a palace with curved wings over a garden with lawn and two pools (west), the middle bridge, the iron tower on a paved square in a park with lawns, ponds and a quadrangle (east); boulevard rings round garden and park with four star squares, cross boulevards, street grids turned against each other, 160 blocks, 14 of them in ruins, four start parks in the corners. Point-symmetric except the two landmark areas (`[[unmirrored]]`) | 3.6 × 2.4 km | forest, clear | team 0 west (players 0 north-west, 2 south-west), team 1 east (1 south-east, 3 north-east); 1v1 player 0 against 1 | the middle bridge, the two islands, the garden, the tower square, the two bridge squares, the four star squares |
 | `tower_test` (prompt 135) | a viewing map of the iron tower (`env_tower_iron`) in the middle of a park: two roads cross under it between its feet on a paved square, diagonal tracks, loose clumps of trees on the lawns, city houses of prompt 134 along a street in the north, a church and town houses in the east, an apartment block and a farmhouse in the south as a measure of size. Used by `just tower-shots`, `just tower-bench` and `just tower-fight` (scenario `tower_fight`: a battery shells the tower from the south-east until it falls north-west); tests do not depend on it | 0.6 × 0.6 km | forest, clear | player 0 south-east, player 1 north-west | none (marker `tower`) |
 | `city_quarter` (prompt 134) | a viewing map of the city houses after the house types of `docs/.vorlagen/eisenturm/`: about 740 m of town inside a ring boulevard, fifteen perimeter blocks from `[[city_quarter]]` between a street grid of 120 × 240 m, a diagonal avenue from the palace terrace over the paved square to the quadrangle and a slanted street (acute corners with wedge houses), a curved palace (`[[palace]]`, two pieces per wing) in the north-west, a quadrangle (`[[quad]]` 110 × 170 m) in the south-east; 12 % of the houses damaged, 6 % ruins. Tests and benchmarks do not depend on it | 0.9 × 0.9 km | forest, clear | player 0 south, player 1 north | square, palace terrace, quadrangle |
 
@@ -3405,6 +3408,140 @@ test. `just stuck-audit --map desert_plateau`: 115 group orders, 368
 units, all arrived. Pictures: `just desert-plateau-shots <prefix>`. AI
 and frame rate: [AI.md](AI.md#the-desert-plateau-prompt-133),
 [PERFORMANCE.md](PERFORMANCE.md#desert-plateau-prompt-133).
+
+#### `iron_tower` ("Eisenturm", prompt 136)
+
+A city map after the template `docs/.vorlagen/eisenturm/` (an AI picture
+loosely after the area round the Paris tower; an invented city with a
+neutral name, no place names), 3.6 km × 2.4 km, forest, clear, for 2
+against 2 (also 1 against 1). The template's axis palace – bridge – tower
+runs from north-west to south-east; bridges must run along the path grid,
+so the map is turned by about 45°: the river flows from north to south
+through the middle and the axis runs west–east on y = 1. The sketch was
+written by a design script (offset curves of the river for the quays,
+clipped street grids) and is edited like any other.
+
+**Symmetry.** Point-symmetric about (1, 1) (`mirror = "point"`) for river,
+quays, islands, bridges, streets, blocks, ruins, starts and markers. The
+named exception are the two landmark areas (`[[unmirrored]]`, new, above):
+the garden with the palace (x −1 172 … −135 along the quay road, y −402 …
+404) and its image, the park with the tower and the quadrangle. Test
+`iron_tower_is_point_symmetric` (heights, terrain, objects, markers, open
+path cells and path costs within 2 % outside the landmarks).
+
+**River.** 150 m wide in a flat S-curve through (200, −899), (124, −551),
+(1, 1) and the images, widened to 300 m at the two islands (`widths_m`),
+with quay walls (`quay`, new): the land keeps its height to the water, the
+wall shows about 2.6 m, deep water to the wall; vehicles cross only on
+bridges. A quay road (16 m) with a row of trees on the promenade on both
+banks. The islands (340 × 110 m, lens-shaped, wooded, a cross path) lie
+28 m towards their home bank: the north island (supply point at (96, −285))
+nearer the east bank, the south island at the image. Each has two
+footbridges (`infantry_only`, long stone arches 1.5 m above the quay,
+three Czech hedgehogs beyond each end): the short one to its home bank, a
+long one to the other bank. So the islands are springboards for infantry
+only; with the five main bridges down infantry still crosses over them,
+tanks do not (test `iron_tower_islands_are_for_infantry_only`).
+
+**Bridges.** Five long stone bridges (`stone_long`, 8–10 arches over the
+full width, deck 2.5 m above the quay, ramps 12 %) on y = −899, −551, 1,
+553, 901: the outer pair at the prompt's places, the middle pair moved
+from y = ±500 to the ring boulevard (±551), the middle bridge on the axis
+with a paved square at each head and two pavilions of the palace
+(`env_palace_pavilion`) beside each square, which watch it. The middle
+bridge is not wider than the others (one 5.1 m deck like every stone
+bridge). Every main bridge is seen from at least two blocks on each bank
+(test `iron_tower_bridges_and_ranges`: houses north and south of the
+approach in sight of a man at the end of the deck).
+
+**Axis.** West: the palace (`[[palace]]`, three pieces a wing, the model's
+115 m radius) round a paved terrace at (−1 030, 1), opening east; the
+garden from x −955 to the quay: a lawn 160 m wide on the axis with two
+walled pools (`[[lake]] kind = "basin"`, new: x −900 … −640 and −400 …
+−232, 50 m wide, deep water), alleys with tree rows along the lawn, a
+cross path at x −519 with the supply point between the pools and two
+rondels, curved paths through dense bosquets (deciduous wood, 15 m).
+East: the iron tower (`env_tower_iron`, Intact) at (521, 1) on a paved
+square of 160 m, the supply point between its feet; a lawn with alleys
+from the square to the quadrangle, a ring path of 180 m round the tower,
+diagonal and curved paths, two ponds with a domed pavilion each
+(`env_observatory`) at (300, ±220), bosquets; the quadrangle (`[[quad]]`,
+148 × 188 m, red roofs, entrance towards the park) at (1 085, 1). Garden
+and park are the open ground of the map: a long field of fire on the axis,
+cover under the trees.
+
+**City.** Boulevards (`[[avenue]]`, new: 30 m with a tree row on each
+sidewalk): the ring 150 m round garden and park (its north side y = −551
+runs over the bridge to the other bank, its south side y = 553 likewise),
+its sides x = −1 190 / 1 192, the axis west and east of the landmarks,
+the cross boulevard x = −500 north of the ring and its image; four star
+squares (rondels of 46 m with a column monument, `env_column_monument`,
+six roads each) at (−1 190, −551), (1 192, −551) and the images;
+diagonals from the stars to the start parks, to the north edge (45°) and
+to the north bridge (a grid along it in the north-east quarter); the bridge
+square (−300, −700) with roads to the two northern bridges and a grid along
+the river; axis-aligned grids west and east of the rings; streets of 12 m
+and a frame street along the map edges. The blocks are found between the
+roads (`[[city_quarter]]`, north half, min 4 000 m², 2 m sidewalk): 160
+blocks of about 150–190 m with 4 800 city houses (six and five storeys),
+gate houses, courts with trees, sheds and back houses; 5 % of the houses
+damaged, 1.5 % ruins, and seven blocks per half in ruins or half ruins
+(`wrecks`, new) at the bridgeheads, beside the axis and on the diagonals.
+The garden-edge roads (y = −410 / 412) close the band of blocks between
+ring and garden.
+
+**Starts and supply points.** Team 0 west (player 0 (−1 550, −900),
+player 2 (−1 550, 902)), team 1 east at the images (player 1 (1 552, 902),
+player 3 (1 552, −900)); 1v1 player 0 against 1. Each start in a wooded
+park of 420 × 410 m in its corner. Supply points (11): the middle bridge
+(1, 1, on the deck), the islands, the garden (−519, 1) and the tower
+square (521, 1) (landmark pair), the bridge squares (−300, −700) and image,
+the four star squares (on the paving 29 m beside the column).
+
+**Ways.** Test `iron_tower_two_ways_to_every_target`: from the first two
+starts every supply point (tanks all but the islands) has a second way:
+the first path's last 150 m and two cells beside it cost ten times as
+much, and a second path still arrives using hardly any of them. Test
+`iron_tower_ways_after_the_tower_falls`: with the tower's ruin and its
+band laid in each of the eight directions every start still reaches every
+supply point and the quadrangle. `just map-reach iron_tower`: 73.4 % of
+the land open to vehicles and infantry, 4.1 % to infantry only (courts,
+islands), 0.3 % to nobody (quay walls), 22.2 % under buildings and
+objects; every start and supply point in the main part (the islands for
+infantry). `just stuck-audit --map=iron_tower --no-ai`: 352 of 352 units
+arrived.
+
+**Sight** (`just map-sight iron_tower`, `--only=<point>` for one picture;
+markers `view_palace`, `view_street_nw/se`): the tower square 12.6 ha (a
+cross: the feet hide the diagonals), the palace terrace 12.7 ha (a half
+disc to the east), the garden 19.1 ha, a star square 3.7–5.2 ha (a star
+along its six roads), a side street 0.1–0.6 ha (a line along it). Sight is
+250 m everywhere (the game's rule); streets narrow it, boulevards, river,
+garden and park do not. The middle bridge's 14.5 ha are measured from the
+river bed under the deck (the tool knows no decks). In streets 16 m wide
+the 2 m offset of the 8 m vision grid against the symmetry decides whole
+cells: the street views of the two halves see 0.6 and 0.1 ha [open: the
+vision grid cannot be symmetric together with the path grid, prompt 123].
+
+**Ranges** (game range = real range × 1/8; test
+`iron_tower_bridges_and_ranges`):
+
+| From | Reaches | Does not reach |
+|---|---|---|
+| a start (the park's middle) | the own bank's two nearest bridgeheads at 1 268–1 666 m: the near ones with light field howitzers (1 409–1 541 m), all with the Hummel (1 666 m) | the other side's starts (3.1 km and more): no divisional gun |
+| the park's inner corner (−1 365, −775) and images | the own two nearest bridgeheads at 1 088–1 486 m: light field howitzers | the other side's starts |
+| the garden (−519, 1) / the tower square | the middle bridge (520 m: heavy mortars from 725 m range, self-propelled guns, rocket launchers, howitzers), the other bank's bridgeheads of the ring bridges (about 925 m: from the 15 cm Lorraine, 1 075 m, on), the tower square / garden (1 040 m: the same) | the other side's starts (2.26 km) |
+
+Pictures: `just iron-tower-shots <prefix>` (top and oblique beside the
+template turned by 37°, middle bridge, palace, tower, star square, side
+street, island, north bridge, ruins, quadrangle); the tower under fire:
+`godot --path godot res://scenes/main.tscn -- --scenario=iron_tower_fight.toml
+--tower-fight --out=<dir>` (a battery in the south-east park brings the
+tower down towards the north-west, the band strikes the T-34 and the squad
+standing there); a block shot at: `just block-fight <dir> iron_tower` (the
+house nearest the marker `blocks`, south of the north-west start park).
+AI and frame rate: [AI.md](AI.md#the-iron-tower-prompt-136),
+[PERFORMANCE.md](PERFORMANCE.md#iron-tower-prompt-136).
 
 ### Models of prompt 202, group E on the maps
 

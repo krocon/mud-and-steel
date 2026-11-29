@@ -10,6 +10,9 @@
 //! enemy points see it, and which supply points, bridges, fords and enemy
 //! positions lie in range of which indirect weapons of the catalog, from
 //! the positions and from the supply points (forward positions).
+//!
+//! Prompt 136: also from `view_*` markers (views for the sight pictures:
+//! a palace terrace, a side street).
 
 use sim::path::PathGrid;
 use sim::vision::{VisionGrid, VisionRules};
@@ -48,7 +51,8 @@ pub fn sights(map: &Map) -> Result<(VisionGrid, Vec<Sight>), String> {
         if !(m.name.starts_with("supply")
             || m.name.starts_with("height")
             || m.name.starts_with("battery")
-            || m.name.starts_with("front_"))
+            || m.name.starts_with("front_")
+            || m.name.starts_with("view_"))
         {
             continue;
         }
@@ -1140,6 +1144,121 @@ mod tests {
                     );
                 }
             }
+        }
+    }
+
+    /// Prompt 136: `iron_tower`. Every main bridge is seen from at least
+    /// two blocks on each bank (a city house beside the approach north and
+    /// one south of it within the sight of a man at the end of the deck);
+    /// from the start parks the heaviest divisional guns reach the own
+    /// bank's bridgeheads of the two nearest bridges, and no gun of a start
+    /// park, the garden or the park reaches a start of the other side.
+    #[test]
+    fn iron_tower_bridges_and_ranges() {
+        let map = load("iron_tower");
+        let rules = sim::VisionRules::builtin().unwrap();
+        let mut grid = sim::vision::VisionGrid::new(&map, &rules, &[]);
+        let kinds = map.object_kinds();
+        let houses: Vec<sim::Vec2> = map
+            .objects()
+            .iter()
+            .filter(|o| {
+                let id = &kinds[usize::from(o.kind)].id;
+                id.starts_with("env_block_city") || id == "env_palace_pavilion"
+            })
+            .map(|o| o.position)
+            .collect();
+        let fx = |v: sim::Fixed| v.to_num::<f64>();
+        let d = |a: (f64, f64), b: (f64, f64)| ((a.0 - b.0).powi(2) + (a.1 - b.1).powi(2)).sqrt();
+        // The bank ends of the main bridges (lines y = -899, -551, 1, ...).
+        type Head = (i32, (f64, f64), (f64, f64));
+        let mut heads: Vec<Head> = Vec::new();
+        for line in [-899, -551, 1, 553, 901] {
+            let xs: Vec<f64> = map
+                .bridges()
+                .iter()
+                .filter(|b| (fx(b.center.y) - f64::from(line)).abs() < 2.5)
+                .map(|b| fx(b.center.x))
+                .collect();
+            let (lo, hi) = (
+                xs.iter().copied().fold(f64::MAX, f64::min) - 10.0,
+                xs.iter().copied().fold(f64::MIN, f64::max) + 10.0,
+            );
+            let y = f64::from(line);
+            heads.push((line, (lo - 4.0, y), (hi + 4.0, y)));
+        }
+        for &(line, west, east) in &heads {
+            for (bank, at) in [("west", west), ("east", east)] {
+                let p = sim::Vec2::new(sim::Fixed::from_num(at.0), sim::Fixed::from_num(at.1));
+                let mut seen = grid.sight_from(&rules, p, super::EYE_MM, None);
+                seen.sort_unstable();
+                // a cell of the house or one beside it (8 m cells)
+                let sees = |h: &sim::Vec2| {
+                    [(0, 0), (8, 0), (-8, 0), (0, 8), (0, -8)]
+                        .iter()
+                        .chain(&[(16, 0), (-16, 0), (0, 16), (0, -16)])
+                        .any(|&(dx, dy)| {
+                            let q = *h + sim::Vec2::from_meters(dx, dy);
+                            seen.binary_search(&grid.index_of(q)).is_ok()
+                        })
+                };
+                let north = houses
+                    .iter()
+                    .filter(|h| fx(h.y) < f64::from(line) && sees(h))
+                    .count();
+                let south = houses
+                    .iter()
+                    .filter(|h| fx(h.y) > f64::from(line) && sees(h))
+                    .count();
+                println!(
+                    "bridge y = {line}, {bank} end: {north} houses north, {south} south in sight"
+                );
+                assert!(
+                    north >= 1 && south >= 1,
+                    "bridge y = {line}, {bank} end: {north} / {south}"
+                );
+            }
+        }
+        let (weapons, _) = divisional_indirect_weapons();
+        let farthest = weapons.last().unwrap();
+        let starts = map.starts();
+        let pos = |v: sim::Vec2| (fx(v.x), fx(v.y));
+        for s in starts {
+            let p = pos(s.position);
+            let west = p.0 < 0.0;
+            // the park's inner corner (towards the middle of the map)
+            let corner = (p.0.signum() * 1365.0, p.1.signum() * 775.0);
+            let mut own: Vec<(f64, (f64, f64))> = heads
+                .iter()
+                .map(|&(_, w, e)| if west { w } else { e })
+                .map(|h| (d(p, h), h))
+                .collect();
+            own.sort_by(|a, b| a.0.total_cmp(&b.0));
+            for (dist, h) in &own[..2] {
+                let from_corner = d(corner, *h);
+                println!(
+                    "start {} {:?}: own bridgehead {:?} at {dist:.0} m, {from_corner:.0} m from the park corner {:?}",
+                    s.player, p, h, corner
+                );
+                assert!(
+                    from_corner <= farthest.1,
+                    "{} m > {}",
+                    from_corner,
+                    farthest.1
+                );
+            }
+            for e in starts.iter().filter(|e| e.team != s.team) {
+                let q = pos(e.position);
+                for from in [p, corner, (-519.0, 1.0), (521.0, 1.0)] {
+                    let own_half = (from.0 < 0.0) == west;
+                    if own_half {
+                        assert!(d(from, q) > farthest.1, "{from:?} -> start {}", e.player);
+                    }
+                }
+            }
+        }
+        for w in &weapons {
+            println!("{} {:.0} m ({})", w.0, w.1, w.2);
         }
     }
 

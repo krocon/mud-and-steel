@@ -877,6 +877,235 @@ fn omega_bend_north_only_over_bridges() {
     }
 }
 
+/// Prompt 136: `iron_tower` is point-symmetric about (1, 1): river,
+/// quays, islands, bridges, footbridges, streets, blocks, starts and
+/// markers; the two landmark areas (garden with palace, park with tower
+/// and quadrangle, `[[unmirrored]]`) are the named exception.
+#[test]
+fn iron_tower_is_point_symmetric() {
+    check_symmetry("iron_tower", Sym::Point, &|n: &str| {
+        if let Some(north) = n.strip_suffix("_image") {
+            return north.to_string();
+        }
+        if n == "blocks" {
+            return "blocks_image".into();
+        }
+        let swap =
+            |n: &str, a: &str, b: &str| n.replace(a, "\u{1}").replace(b, a).replace('\u{1}', b);
+        let n = swap(n, "_nw", "_se");
+        let n = swap(&n, "_ne", "_sw");
+        swap(&n, "island_n", "island_s")
+    });
+}
+
+/// Prompt 136: the path grid of `map` for a Panzer IV (profile 0) and a
+/// rifle squad (profile 1), and whether a path from `a` ends within 20 m
+/// of `b`.
+fn tank_and_squad(map: &Map) -> sim::path::PathGrid {
+    let catalog = sim::Catalog::builtin().unwrap();
+    let scale = sim::Scale::builtin().unwrap();
+    let types = sim::unit_types_from_catalog(&catalog, &scale, &["de_pz4_h", "de_inf_rifle_squad"])
+        .unwrap();
+    sim::path::PathGrid::new(map, &sim::TerrainRules::builtin().unwrap(), &types)
+}
+
+fn reaches(grid: &sim::path::PathGrid, a: sim::Vec2, b: sim::Vec2, profile: usize) -> bool {
+    grid.find_path(a, b, profile)
+        .is_some_and(|p| (p.goal - b).length() < sim::Fixed::from_num(20))
+}
+
+fn marker_of(map: &Map, name: &str) -> sim::Vec2 {
+    map.markers()
+        .iter()
+        .find(|m| m.name == name)
+        .unwrap_or_else(|| panic!("{name}"))
+        .position
+}
+
+/// Prompt 136: on `iron_tower` the islands are reached by infantry only
+/// (footbridges with hedgehogs at both ends), from both banks; with the
+/// five main bridges down infantry still crosses over the islands, tanks
+/// do not; with every bridge down nobody crosses.
+#[test]
+fn iron_tower_islands_are_for_infantry_only() {
+    let map = load_map("iron_tower");
+    let grid = tank_and_squad(&map);
+    let islands = ["supply_island_n", "supply_island_s"];
+    for s in map.starts() {
+        for name in islands {
+            let to = marker_of(&map, name);
+            assert!(
+                !reaches(&grid, s.position, to, 0),
+                "tank start {} -> {name}",
+                s.player
+            );
+            assert!(
+                reaches(&grid, s.position, to, 1),
+                "squad start {} -> {name}",
+                s.player
+            );
+        }
+    }
+    // Main bridges: on the lines y = -899, -551, 1, 553, 901.
+    let line = |i: usize| map.bridges()[i].center.y.to_num::<i32>();
+    let main = |i: usize| {
+        [-899, -551, 1, 553, 901]
+            .iter()
+            .any(|&l| (line(i) - l).abs() <= 2)
+    };
+    let n = map.bridges().len();
+    for l in [-899, -551, 1, 553, 901] {
+        let arches = (0..n).filter(|&i| (line(i) - l).abs() <= 2).count();
+        assert!(arches >= 8, "the bridge on y = {l} has {arches} arches");
+    }
+    let mut main_down = map.clone();
+    let mut all_down = map.clone();
+    for i in 0..n {
+        all_down.set_bridge_intact(i, false);
+        if main(i) {
+            main_down.set_bridge_intact(i, false);
+        }
+    }
+    let starts = map.starts();
+    let (west, east) = (starts[0].position, starts[1].position);
+    let grid = tank_and_squad(&main_down);
+    assert!(reaches(&grid, west, east, 1), "infantry over the islands");
+    assert!(
+        !reaches(&grid, west, east, 0),
+        "tanks without the main bridges"
+    );
+    let grid = tank_and_squad(&all_down);
+    assert!(
+        !reaches(&grid, west, east, 1),
+        "infantry without any bridge"
+    );
+}
+
+/// Prompt 136: on `iron_tower` every start reaches every supply point
+/// (tanks all but the islands) on two ways: the path's last 150 m (but
+/// the final 30 m) and a band of two cells beside it avoided at ten times
+/// the cost, a second path still arrives and uses hardly any of them.
+#[test]
+fn iron_tower_two_ways_to_every_target() {
+    let map = load_map("iron_tower");
+    let grid = tank_and_squad(&map);
+    let (w, h) = (map.samples().0 / 2, map.samples().1 / 2);
+    let mut single = Vec::new();
+    for s in &map.starts()[..2] {
+        for m in map
+            .markers()
+            .iter()
+            .filter(|m| m.name.starts_with("supply_"))
+        {
+            let island = m.name.starts_with("supply_island_");
+            for profile in usize::from(island)..2 {
+                let first = grid.find_path(s.position, m.position, profile).unwrap();
+                let near = |c: u32| {
+                    let (x, y) = (c % w, c / w);
+                    let p = sim::Vec2::new(
+                        sim::Fixed::from_num(x * 4) - sim::Fixed::from_num(w * 2) + sim::Fixed::ONE,
+                        sim::Fixed::from_num(y * 4) - sim::Fixed::from_num(h * 2) + sim::Fixed::ONE,
+                    );
+                    let d = (p - m.position).length();
+                    d > sim::Fixed::from_num(30) && d < sim::Fixed::from_num(150)
+                };
+                let mut avoid: Vec<u32> = Vec::new();
+                for &c in first.cells.iter().filter(|&&c| near(c)) {
+                    let (x, y) = ((c % w) as i32, (c / w) as i32);
+                    for dy in -2..=2 {
+                        for dx in -2..=2 {
+                            let (nx, ny) = (x + dx, y + dy);
+                            if nx >= 0 && ny >= 0 && (nx as u32) < w && (ny as u32) < h {
+                                avoid.push(ny as u32 * w + nx as u32);
+                            }
+                        }
+                    }
+                }
+                avoid.sort_unstable();
+                avoid.dedup();
+                let second = grid
+                    .find_path_avoiding(s.position, m.position, profile, avoid.clone())
+                    .unwrap();
+                let used = second
+                    .cells
+                    .iter()
+                    .filter(|c| avoid.binary_search(c).is_ok())
+                    .count();
+                let arrived = (second.goal - m.position).length() < sim::Fixed::from_num(20);
+                if !arrived || used * 10 > avoid.len() {
+                    single.push(format!(
+                        "start {} -> {} (profile {profile}): {used} of {} avoided cells",
+                        s.player,
+                        m.name,
+                        avoid.len()
+                    ));
+                }
+            }
+        }
+    }
+    assert!(single.is_empty(), "{single:#?}");
+}
+
+/// Prompt 136: wherever the iron tower of `iron_tower` falls (its ruin
+/// laid in each of eight directions, the band of debris closed to
+/// vehicles), every start still reaches every supply point and the
+/// landmarks, tanks all but the islands.
+#[test]
+fn iron_tower_ways_after_the_tower_falls() {
+    use sim::{Catalog, Scale, Sim, SimConfig, TerrainRules, VisionRules};
+    use std::sync::Arc;
+    let dir = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/maps"))
+        .join("iron_tower");
+    let read = |f: &str| std::fs::read(dir.join(f)).unwrap();
+    let csv = String::from_utf8(read("objects.csv")).unwrap();
+    let tower = "env_tower_iron,Intact,521000,1000,0";
+    assert!(csv.contains(tower));
+    let catalog = Catalog::builtin().unwrap();
+    let scale = Scale::builtin().unwrap();
+    let names = ["de_pz4_h", "de_inf_rifle_squad"];
+    for heading in (0..360).step_by(45) {
+        let toml = String::from_utf8(read("map.toml")).unwrap();
+        let mut map = Map::load(&toml, &read("height.png"), &read("terrain.png")).unwrap();
+        map.add_objects(&csv.replace(tower, &format!("env_tower_iron,Ruin,521000,1000,{heading}")))
+            .unwrap();
+        let map = Arc::new(map);
+        let config = SimConfig {
+            tick_hz: 20,
+            unit_types: sim::unit_types_from_catalog(&catalog, &scale, &names).unwrap(),
+            spawns: Vec::new(),
+            map: map.reference(),
+            terrain: TerrainRules::builtin().unwrap(),
+            combat: sim::CombatRules::builtin().unwrap(),
+            vision: VisionRules::builtin().unwrap(),
+            infantry: sim::InfantryRules::builtin().unwrap(),
+            teams: sim::Teams::default(),
+            weather: sim::WeatherSetup::default(),
+            mission: None,
+            variant: None,
+        };
+        let sim = Sim::new(&config, Arc::clone(&map), 1).unwrap();
+        assert_eq!(sim.debris_bands()[0].heading_deg, heading);
+        let grid = sim.path_grid();
+        for s in map.starts() {
+            for m in map
+                .markers()
+                .iter()
+                .filter(|m| m.name.starts_with("supply_") || m.name == "quad")
+            {
+                let island = m.name.starts_with("supply_island_");
+                for profile in usize::from(island)..2 {
+                    assert!(
+                        reaches(grid, s.position, m.position, profile),
+                        "tower fallen to {heading}°: start {} -> {} (profile {profile})",
+                        s.player,
+                        m.name
+                    );
+                }
+            }
+        }
+    }
+}
+
 /// How a map is symmetric: mirrored about y = 1 m, turned by 180°
 /// about (1, 1), or (prompt 130) mirrored about x = 1 m.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -906,6 +1135,24 @@ fn check_symmetry(name: &str, sym: Sym, image_name: &dyn Fn(&str) -> String) {
     map.add_objects(&String::from_utf8(read("objects.csv")).unwrap())
         .unwrap();
     let (sx, sy) = map.samples();
+    // Prompt 136: landmarks drawn whole (`[[unmirrored]]` areas of the
+    // sketch) and what lies within 4 m of them are left out.
+    let sketches = std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../data/map_sketches"
+    ));
+    let sketch = super::load(sketches, name).unwrap();
+    let half = (f64::from(sx - 1), f64::from(sy - 1));
+    let landmark = |p: (f64, f64)| sketch.unmirrored_at(p) > -4.0;
+    let landmark_at = |p: Vec2| {
+        let q = (p.x.to_num::<f64>(), p.y.to_num::<f64>());
+        let m = match sym {
+            Sym::Point => (2.0 - q.0, 2.0 - q.1),
+            Sym::North => (q.0, 2.0 - q.1),
+            Sym::West => (2.0 - q.0, q.1),
+        };
+        landmark(q) || landmark(m)
+    };
     // Samples 2 m apart from the edge: column i mirrors sx - i (point
     // symmetry, west), row j mirrors sy - j (point symmetry, north).
     for j in u32::from(!west)..sy {
@@ -914,6 +1161,10 @@ fn check_symmetry(name: &str, sym: Sym, image_name: &dyn Fn(&str) -> String) {
                 if point || west { sx - i } else { i },
                 if west { j } else { sy - j },
             );
+            let at = |i: u32, j: u32| (-half.0 + 2.0 * f64::from(i), -half.1 + 2.0 * f64::from(j));
+            if landmark(at(i, j)) || landmark(at(mi, mj)) {
+                continue;
+            }
             assert_eq!(
                 map.sample_height_mm(i, j),
                 map.sample_height_mm(mi, mj),
@@ -941,6 +1192,9 @@ fn check_symmetry(name: &str, sym: Sym, image_name: &dyn Fn(&str) -> String) {
         .collect();
     keys.sort_unstable();
     for o in map.objects() {
+        if landmark_at(o.position) {
+            continue;
+        }
         let kind = &map.object_kinds()[usize::from(o.kind)];
         let bridge = kind.deck.is_some();
         let cliff = kind.id == "env_rock_cliff";
@@ -974,7 +1228,7 @@ fn check_symmetry(name: &str, sym: Sym, image_name: &dyn Fn(&str) -> String) {
         );
     }
     let markers = map.markers();
-    for m in markers {
+    for m in markers.iter().filter(|m| !landmark_at(m.position)) {
         let other = image_name(&m.name);
         let t = markers
             .iter()
@@ -1044,6 +1298,15 @@ fn check_symmetry(name: &str, sym: Sym, image_name: &dyn Fn(&str) -> String) {
             for x in u32::from(point || west)..w {
                 let mx = if point || west { w - x } else { x };
                 let my = if west { y } else { h - y };
+                let center = |x: u32, y: u32| {
+                    (
+                        -half.0 + 1.0 + 4.0 * f64::from(x),
+                        -half.1 + 1.0 + 4.0 * f64::from(y),
+                    )
+                };
+                if landmark(center(x, y)) || landmark(center(mx, my)) {
+                    continue;
+                }
                 if grid.passable(class, x, y) != grid.passable(class, mx, my) {
                     odd.push((profile, x, y));
                 }
@@ -1071,17 +1334,20 @@ fn check_symmetry(name: &str, sym: Sym, image_name: &dyn Fn(&str) -> String) {
             .unwrap();
         // Prompt 126: `needle_*` markers stand on mesas without a ramp
         // (no path on purpose).
-        for m in markers
-            .iter()
-            .filter(|m| source(m.position) && !m.name.starts_with("needle_"))
-        {
+        for m in markers.iter().filter(|m| {
+            source(m.position) && !m.name.starts_with("needle_") && !landmark_at(m.position)
+        }) {
             let other = markers
                 .iter()
                 .find(|t| t.name == image_name(&m.name))
                 .unwrap();
             // Prompt 128: climb tops and rim points are open to infantry
             // only (boulders stop vehicles on the climbs).
-            let infantry_only = m.name.starts_with("climb_") || m.name.contains("_rim");
+            // Prompt 136: the islands of `iron_tower` (footbridges with
+            // hedgehogs) too.
+            let infantry_only = m.name.starts_with("climb_")
+                || m.name.contains("_rim")
+                || m.name.starts_with("supply_island_");
             for profile in usize::from(infantry_only)..2 {
                 let a = grid.find_path(n.position, m.position, profile);
                 let b = grid.find_path(s.position, other.position, profile);

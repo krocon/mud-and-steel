@@ -34,7 +34,7 @@
 //! arithmetic and `sqrt`, so the same sketch gives the same files on every
 //! platform. No real place names.
 
-use crate::gen_land::{Garden, Objects, Way, dist, heading_of, noise};
+use crate::gen_land::{Garden, Objects, Way, dist, heading_of, noise, smoothstep};
 use crate::gen_map::{Random, write_png_rect};
 use sim::objects::CSV_HEADER;
 use sim::prepared::PreparedWorkKind;
@@ -59,7 +59,7 @@ pub(crate) const FIELD_PLOUGHED: u8 = 11;
 /// Folder of the sketches.
 pub const SKETCH_DIR: &str = "data/map_sketches";
 /// The maps made from sketches (`just gen-sketch` without a name).
-pub const ALL: [&str; 24] = [
+pub const ALL: [&str; 25] = [
     "river_fields",
     "river_fields_winter",
     "river_fork",
@@ -84,6 +84,7 @@ pub const ALL: [&str; 24] = [
     "bocage_village",
     "autumn_village",
     "city_quarter",
+    "iron_tower",
 ];
 
 const START_CLEAR_M: f64 = 60.0;
@@ -94,6 +95,14 @@ const WATERLINE_M: f64 = 0.15;
 const SHALLOW_DEPTH_M: f64 = 0.5;
 const CHANNEL_DEPTH_M: f64 = 1.3;
 const FORD_HALF_WIDTH_M: f64 = 7.0;
+/// Prompt 136: the bed at the foot of a quay wall below the land (the
+/// water stands 0.9 m above it, so the wall shows about 2.6 m).
+const QUAY_M: f64 = 3.5;
+/// Prompt 136: the bed of a walled basin below its rim.
+const BASIN_M: f64 = 1.2;
+/// Prompt 136: heights inside an `[[unmirrored]]` area blend into the
+/// mirrored ground over this distance from its outline.
+const UNMIRRORED_BLEND_M: f64 = 30.0;
 /// Water narrowed within this distance of a crossing, tapering out.
 const NARROW_M: f64 = 18.0;
 const TAPER_M: f64 = 70.0;
@@ -213,6 +222,12 @@ pub fn generate(options: &Options) -> Result<String, String> {
         let id = if r.class == "road" { ROAD } else { DIRT_TRACK };
         ways.push(Way::new(&points, r.width_m / 2.0, id));
     }
+    // Prompt 136: avenues are paved roads (their trees come later).
+    let avenue_ways = ways.len();
+    for a in &sketch.avenue {
+        let points: Vec<(f64, f64)> = a.points_m.iter().map(|p| (p[0], p[1])).collect();
+        ways.push(Way::new(&points, a.width_m / 2.0, ROAD));
+    }
     // Prompt 148: short approach ways outside each tunnel portal so roads/rails
     // connect cleanly to the portal mouth.
     for tun in &sketch.tunnel {
@@ -330,12 +345,41 @@ pub fn generate(options: &Options) -> Result<String, String> {
             terrain.push(t);
         }
     }
+    // Prompt 136: samples inside `[[unmirrored]]` areas keep what the
+    // sketch draws there; their heights blend into the mirrored ground
+    // within `UNMIRRORED_BLEND_M` of the outline.
+    let unmirrored: Vec<(usize, f64)> = if mirror.is_some() && !sketch.unmirrored.is_empty() {
+        (0..sx * sy)
+            .filter_map(|k| {
+                let (x, y) = (
+                    -half.0 + (k % sx) as f64 * CELL_M,
+                    -half.1 + (k / sx) as f64 * CELL_M,
+                );
+                let depth = sketch.unmirrored_at((x, y));
+                (depth > 0.0).then(|| (k, smoothstep(0.0, UNMIRRORED_BLEND_M, depth)))
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+    let keep_unmirrored = |heights: &mut [f64], terrain: &mut [u8], own: &(Vec<f64>, Vec<u8>)| {
+        for &(k, s) in &unmirrored {
+            heights[k] = s * own.0[k] + (1.0 - s) * heights[k];
+            terrain[k] = own.1[k];
+        }
+    };
+    let own = if unmirrored.is_empty() {
+        (Vec::new(), Vec::new())
+    } else {
+        (heights.clone(), terrain.clone())
+    };
     if let Some(Mirror::Point(cx, cy)) = mirror {
         blend_axis(&mut heights, sx, half, (cx, cy));
     }
     if let Some(m) = mirror {
         mirror_raster(&mut heights, sx, half, m);
         mirror_raster(&mut terrain, sx, half, m);
+        keep_unmirrored(&mut heights, &mut terrain, &own);
     }
     let dry_bed = |x: f64, y: f64| sketch.wadi.iter().any(|w| w.in_bed((x, y)));
     let mut bridges = place_bridges(
@@ -348,8 +392,14 @@ pub fn generate(options: &Options) -> Result<String, String> {
     )?;
     if let Some(m) = mirror {
         // Again, for the embankments of the bridges in the north.
+        let own = if unmirrored.is_empty() {
+            (Vec::new(), Vec::new())
+        } else {
+            (heights.clone(), terrain.clone())
+        };
         mirror_raster(&mut heights, sx, half, m);
         mirror_raster(&mut terrain, sx, half, m);
+        keep_unmirrored(&mut heights, &mut terrain, &own);
         bridges = mirror_bridges(bridges, m)?;
         // Prompt 126: under point symmetry the first column has no image;
         // on maps with mesas it would keep the north half's ground beside
@@ -680,12 +730,13 @@ pub fn generate(options: &Options) -> Result<String, String> {
     for b in &sketch.building {
         let variant = b.variant.clone().unwrap_or_else(|| "Intact".into());
         // Prompt 135: the iron tower stands over roads (open between its
-        // feet); its whole square stays free of later objects.
+        // feet); its whole square stays free of later objects. Prompt 136:
+        // also over a supply point between its feet.
         if let Some(sim::objects::Shape::Feet { half_span, .. }) =
             object_rules.find(&b.kind, &variant).map(|k| k.shape)
         {
             let (x, y) = (b.position_m[0], b.position_m[1]);
-            if objects.place_unchecked(&b.kind, &variant, (x, y), b.heading_deg) {
+            if objects.place_unchecked_on(&b.kind, &variant, (x, y), b.heading_deg, false) {
                 let h = half_span.to_num::<f64>() + 2.0;
                 objects.block(crate::gen_land::Rect {
                     x0: x - h,
@@ -716,6 +767,10 @@ pub fn generate(options: &Options) -> Result<String, String> {
         half,
         (sx, sy),
     )?;
+    // Prompt 136: the trees of the avenues.
+    for (a, way) in sketch.avenue.iter().zip(&plan.ways[avenue_ways..]) {
+        avenue_trees(&mut objects, a, way, &plan.ways, &sketch, &biome);
+    }
     for f in &sketch.farm {
         objects.farmstead((f.center_m[0], f.center_m[1]), &garden, &f.house, false);
     }
@@ -869,6 +924,12 @@ pub fn generate(options: &Options) -> Result<String, String> {
             b.heading
         ));
     }
+    rows.extend(footbridge_stops(
+        &bridges,
+        &crossings,
+        &sketch.crossing,
+        mirror,
+    )?);
     let mut object_rows = std::mem::take(&mut objects.rows);
     drop(objects);
     let scenery = scenery_rows(&sketch, seed, &bridges, &|x, y| {
@@ -925,7 +986,9 @@ pub fn generate(options: &Options) -> Result<String, String> {
         );
     }
     if let Some(m) = mirror {
-        object_rows = mirror_rows(object_rows, &object_rules, m)?;
+        object_rows = mirror_rows(object_rows, &object_rules, m, &|p| {
+            sketch.unmirrored_at(p) > 0.0
+        })?;
         summary = format!(
             "{summary} (objects in the {} half), {} object rows after mirroring",
             if m.across_y() { "north" } else { "west" },

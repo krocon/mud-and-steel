@@ -1073,6 +1073,65 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(800, -230), "dist": 300.0, "yaw": 0.0}],
 	},
+	# Prompt 136: the iron tower map beside the template (`just iron-tower-shots`):
+	# from above, oblique, the middle bridge, the palace, the tower, a star
+	# square, a side street, an island, the north bridge, a block in ruins
+	# and the quadrangle.
+	"survey_iron_tower_top": {
+		"map": "iron_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1, 1), "dist": 4800.0, "yaw": 0.0, "pitch": 89.0, "haze": 9000.0}],
+	},
+	"survey_iron_tower_oblique": {
+		"map": "iron_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 250), "dist": 3600.0, "yaw": 0.0, "pitch": 40.0, "haze": 8000.0}],
+	},
+	"survey_iron_tower_middle": {
+		"map": "iron_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1, 1), "dist": 420.0, "yaw": 0.0}],
+	},
+	"survey_iron_tower_palace": {
+		"map": "iron_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1000, 1), "dist": 450.0, "yaw": 0.0}],
+	},
+	"survey_iron_tower_tower": {
+		"map": "iron_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(521, 1), "dist": 520.0, "yaw": 0.0}],
+	},
+	"survey_iron_tower_star": {
+		"map": "iron_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1190, -551), "dist": 360.0, "yaw": 0.0}],
+	},
+	"survey_iron_tower_street": {
+		"map": "iron_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1490, -276), "dist": 220.0, "yaw": 0.0}],
+	},
+	"survey_iron_tower_island": {
+		"map": "iron_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(96, -285), "dist": 380.0, "yaw": 0.0}],
+	},
+	"survey_iron_tower_bridge": {
+		"map": "iron_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(200, -899), "dist": 380.0, "yaw": 0.0}],
+	},
+	"survey_iron_tower_ruins": {
+		"map": "iron_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-150, -620), "dist": 300.0, "yaw": 0.0}],
+	},
+	"survey_iron_tower_quad": {
+		"map": "iron_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1085, 1), "dist": 380.0, "yaw": 0.0}],
+	},
 	# Prompt 133: the desert plateau map beside the template
 	# (`just desert-plateau-shots`).
 	"survey_desert_plateau_top": {

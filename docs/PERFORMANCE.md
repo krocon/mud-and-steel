@@ -1066,6 +1066,31 @@ As on the other sketch maps the shadows of the dense conifer stands keep
 the wood views under 60 FPS on "high" [open, as `archipelago`]; medium
 stays above 60 everywhere.
 
+## Iron tower (prompt 136)
+
+`iron_tower` (3.6 km × 2.4 km city sketch map, 1 801 × 1 201 samples,
+relief 12 m; 17 980 objects: 160 perimeter blocks with 4 800 city houses,
+446 back houses and 320 sheds, 12 380 trees (garden, park, islands,
+avenues, start parks), the palace, the quadrangle, the iron tower, 64
+pieces of long stone bridges) measured on 29.11.2026, Apple M1 Max, no
+other game window open.
+
+| What | Command | iron_tower | Budget |
+|---|---|---|---|
+| Loading and files | `just map-check iron_tower` | 2.26 MB files, checked in 1.5 s | – |
+| Grid | `Sim::new` (path-bench "built in") | 0.21 s | – |
+| Path search | `cli path-bench --map data/maps/iron_tower --range-m 1400` (200 single orders) | 428 requests (317 found, 19 failed, 92 dropped: targets in houses, courts and the river), 12 700 nodes per request, planning ticks mean 4.2 ms (p99 5.6, max 11.4), all ticks mean 0.28 ms (p99 4.2) | 32 768 nodes per tick |
+| Frame rate, high | `just objects-bench iron_tower --markers=supply_bridge,supply_tower,view_palace,supply_star_nw,blocks,supply_square_nw` (1280 × 720) | near (garden wood) 90.0, middle 80.4, overview 83.4 (6 301 draw calls), bare 101.9, middle bridge 93.2, tower 98.3, palace terrace 95.0, star square 82.7, side street 91.9, bridge square 105.9 FPS | 60 FPS |
+| Frame rate over the blocks | `just objects-bench iron_tower --blocks-bench --quality=…` at 35 / 110 / 350 m | high 119.8 / 103.1 / 89.6 FPS, medium 119.9 / 120.0 / 118.9 (vsync) | 60 FPS |
+| Generating | `just gen-sketch iron_tower` | about 4 s (release) | – |
+
+160 blocks instead of the prompt's 110–130 (blocks of 150–190 m, the
+prompt's 80–160 m would have given more): the camera sees at most about
+40 blocks, so the frame rate stays in the range of `city_quarter`
+(prompt 134: 93–97 FPS) and the map was neither shrunk nor thinned.
+`just stuck-audit --map=iron_tower --no-ai`: 110 group orders, 352 units,
+all arrived.
+
 ## Desert plateau (prompt 133)
 
 `desert_plateau` (4.0 km × 4.0 km sketch map, 2 001 × 2 001 samples,

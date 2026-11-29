@@ -1191,6 +1191,39 @@ spread over the basins. [open: using heights for guns and observers,
 attacking up a ramp; a prompt of its own (not part of prompt 126)]
 
 
+### The iron tower (prompt 136)
+
+`iron_tower` (3.6 km × 2.4 km city map, point-symmetric but for the
+landmarks: palace and garden in the west, tower, park and quadrangle in the
+east; team 0 west, team 1 east; 1v1 player 0 north-west against player 1
+south-east) needed no AI change; measured on 29.11.2026, battle mode,
+`--max-ticks 36000` (30 min; at 18 000 nearly every game timed out),
+`--jobs 4`, `--verbose`, sides alternating. Equal AIs and equal factions,
+wins west / east / timeouts:
+
+| Pairing | de | su | us | uk | west share of decided games |
+|---|---|---|---|---|---|
+| 1v1 normal vs normal, 20 games each (seed 101) | 12 / 6 / 2 | 6 / 11 / 3 | 1 / 18 / 1 | 5 / 15 / 0 | 32 % (74 decided) |
+| 1v1 hard vs hard, 10 games each (seed 301) | 1 / 9 / 0 | 2 / 8 / 0 | 5 / 1 / 4 | 7 / 3 / 0 | 42 % (36 decided) |
+| 2v2 normal vs normal, 10 games each (seed 201) | 1 / 7 / 2 | 4 / 2 / 4 | 5 / 1 / 4 | 4 / 3 / 3 | 52 % (27 decided) |
+| 1v1 normal on a fully symmetric variant (no `[[unmirrored]]`: the north halves of garden and park turned onto the south), 20 games each | 0 / 19 / 1 | 0 / 17 / 3 | 0 / 13 / 7 | 8 / 11 / 1 | 12 % (68 decided) |
+
+2v2 is even. In 1v1 the east start wins about two thirds, more than the
+60 % the prompt allows; but on the variant without the landmark exception
+(every part of the map the image of another) the east wins 88 %, so the
+east's edge does not come from the tower and the park: the landmarks even
+narrow it. The 1v1 armies do not meet in the middle: both take their ring
+boulevard over a ring bridge (north army y = −551, south army y = 553),
+pass each other on the far bank and drive round the rings to the other
+start; the side whose army turns back first fights at home (traced, us
+seed 102: the west army arrived 570 m earlier at the east start, the east
+army turned back and won in its own quarter). [open: the 1v1 side bias
+lies outside the map (player order, the vision grid's 2 m offset against
+the symmetry in narrow streets); the AI does not fight for the middle
+bridge, the islands or the landmarks in battle mode, and its squads did
+not take houses (they stay in the start parks, no house within 30 m); no
+AI changes in prompt 136]
+
 ### The desert plateau (prompt 133)
 
 `desert_plateau` (4 km × 4 km, point-symmetric, nine plateaus with ramps,

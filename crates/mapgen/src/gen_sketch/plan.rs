@@ -4,9 +4,9 @@ use super::mesa::{Fray, MesaPlan};
 use super::schema::*;
 use super::settlements::peak_profile;
 use super::{
-    BANK_CUT_M, BRIDGE_LAND_M, CELL_M, CHANNEL_DEPTH_M, DEEP_WATER, DIRT_TRACK,
+    BANK_CUT_M, BASIN_M, BRIDGE_LAND_M, CELL_M, CHANNEL_DEPTH_M, DEEP_WATER, DIRT_TRACK,
     EMBANKMENT_SIDE_GRADE, FIELD_EDGE_M, FIELD_GRAIN, FIELD_GREEN, FIELD_PLOUGHED,
-    FORD_HALF_WIDTH_M, GRASS, MUD, NARROW_M, RAIL_BED_M, RAIL_SHOULDER_M, RAMP_GRADE,
+    FORD_HALF_WIDTH_M, GRASS, MUD, NARROW_M, QUAY_M, RAIL_BED_M, RAIL_SHOULDER_M, RAMP_GRADE,
     RIVER_VALLEY_M, ROAD, SAND, SEA_COAST_M, SHALLOW_DEPTH_M, SHALLOW_WATER, TAPER_M, WATERLINE_M,
 };
 use crate::gen_land::{Way, dist, smoothstep};
@@ -257,7 +257,7 @@ impl Plan<'_> {
 
     /// Half width of `river` near `p` (narrowed at crossings).
     pub(super) fn river_half(&self, river: &RiverDef, p: (f64, f64)) -> f64 {
-        let w = river.width_m / 2.0;
+        let w = river.width_at(p) / 2.0;
         self.crossings.iter().fold(w, |acc, c| {
             let hw = c.kind.half_water();
             if hw >= w {
@@ -345,7 +345,7 @@ impl Plan<'_> {
         for river in &s.river {
             let valley = river.valley_m.unwrap_or(RIVER_VALLEY_M);
             let d = polyline_distance(p, &river.points_m);
-            if d > river.width_m / 2.0 + valley {
+            if d > river.max_width() / 2.0 + valley {
                 continue;
             }
             let w = self.river_half(river, p);
@@ -369,6 +369,16 @@ impl Plan<'_> {
                             (y - c.y).abs() < FORD_HALF_WIDTH_M && (x - c.x).abs() < 60.0
                         }
                 });
+            // Prompt 136: quay walls: deep water up to the wall, the land
+            // (also of islands) keeps its height to the edge, no beach.
+            if river.quay {
+                if d < w && island > 0.0 {
+                    let wall = island.min(w - d);
+                    h = h.min(base) - QUAY_M - CHANNEL_DEPTH_M * smoothstep(0.0, 12.0, wall);
+                    return (h, DEEP_WATER);
+                }
+                continue;
+            }
             if d < w && island > 0.0 {
                 let channel = if ford { 0.0 } else { 1.0 };
                 let h_bank = h.min(base) - BANK_CUT_M - WATERLINE_M;
@@ -474,6 +484,16 @@ impl Plan<'_> {
                         h = nh;
                         terrain = nt;
                     }
+                }
+                continue;
+            }
+            // Prompt 136: a walled basin (a garden's pool): deep water to
+            // its rim, no bank around it.
+            if lake.kind == "basin" {
+                if inside(p, &lake.polygon_m) {
+                    let e = edge_distance(p, &lake.polygon_m);
+                    let h = h - BASIN_M - SHALLOW_DEPTH_M * smoothstep(0.0, 4.0, e);
+                    return (h, DEEP_WATER);
                 }
                 continue;
             }

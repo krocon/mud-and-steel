@@ -170,6 +170,46 @@ pub(super) struct Sketch {
     /// Prompt 134: quadrangles of wings and corner pieces.
     #[serde(default)]
     pub(super) quad: Vec<super::city::QuadDef>,
+    /// Prompt 136: roads with rows of trees on them (boulevards, quays).
+    #[serde(default)]
+    pub(super) avenue: Vec<AvenueDef>,
+    /// Prompt 136: areas a symmetric map leaves as drawn (landmarks that
+    /// differ between the halves), see [`Self::unmirrored_at`].
+    #[serde(default)]
+    pub(super) unmirrored: Vec<Area>,
+}
+
+impl Sketch {
+    /// Prompt 136: how far `p` lies inside an `[[unmirrored]]` area (m);
+    /// negative outside every one (`NEG_INFINITY` without any).
+    pub(super) fn unmirrored_at(&self, p: (f64, f64)) -> f64 {
+        self.unmirrored
+            .iter()
+            .map(|a| {
+                if inside(p, &a.polygon_m) {
+                    edge_distance(p, &a.polygon_m)
+                } else {
+                    -edge_distance(p, &a.polygon_m)
+                }
+            })
+            .fold(f64::NEG_INFINITY, f64::max)
+    }
+}
+
+/// Prompt 136: a road (`width_m`, `points_m`, always paved) with rows of
+/// trees at `rows_m` (offsets across the line, positive to the right of
+/// its direction), `spacing_m` apart along it (default 12 m). Trees stand
+/// on the road's own surface (a boulevard's sidewalks) or beside it, but
+/// not within 3 m of another way, on water or on squares.
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub(super) struct AvenueDef {
+    pub(super) width_m: f64,
+    pub(super) points_m: Vec<P>,
+    #[serde(default)]
+    pub(super) rows_m: Vec<f64>,
+    #[serde(default)]
+    pub(super) spacing_m: Option<f64>,
 }
 
 /// A tunnel through an impassable mountain ridge (prompt 148).
@@ -580,6 +620,49 @@ pub(super) struct RiverDef {
     /// waterline (a ford nobody drew).
     #[serde(default)]
     pub(super) joins: bool,
+    /// Prompt 136: the width at each point of `points_m` (interpolated
+    /// along the line); empty: `width_m` everywhere (then the widest).
+    #[serde(default)]
+    pub(super) widths_m: Vec<f64>,
+    /// Prompt 136: quay walls instead of sloping banks: the land keeps its
+    /// height up to the water, which is deep to the wall (no beach, no
+    /// shallow margin); islands in it get walls too.
+    #[serde(default)]
+    pub(super) quay: bool,
+}
+
+impl RiverDef {
+    /// The widest the river gets (m).
+    pub(super) fn max_width(&self) -> f64 {
+        self.widths_m.iter().copied().fold(self.width_m, f64::max)
+    }
+
+    /// Prompt 136: the width at `p` (m): `widths_m` interpolated along the
+    /// line at its nearest point to `p`, or `width_m`.
+    pub(super) fn width_at(&self, p: (f64, f64)) -> f64 {
+        if self.widths_m.len() != self.points_m.len() {
+            return self.width_m;
+        }
+        let mut best = (f64::INFINITY, self.width_m);
+        for (k, s) in self.points_m.windows(2).enumerate() {
+            let (a, b) = ((s[0][0], s[0][1]), (s[1][0], s[1][1]));
+            let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+            let len2 = dx * dx + dy * dy;
+            let t = if len2 > 0.0 {
+                (((p.0 - a.0) * dx + (p.1 - a.1) * dy) / len2).clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            let d = dist(p, (a.0 + t * dx, a.1 + t * dy));
+            if d < best.0 {
+                best = (
+                    d,
+                    self.widths_m[k] + (self.widths_m[k + 1] - self.widths_m[k]) * t,
+                );
+            }
+        }
+        best.1
+    }
 }
 
 /// An island: a circle (`center_m`, `radius_m`) or (prompt 123) a polygon.
@@ -640,6 +723,10 @@ pub(super) struct CrossingDef {
     /// to the next bridge (`river_front`).
     #[serde(default)]
     pub(super) reach_m: Option<f64>,
+    /// Prompt 136: a footbridge: a Czech hedgehog (`fort_hedgehog`) on the
+    /// axis beyond each end of the deck stops vehicles, not infantry.
+    #[serde(default)]
+    pub(super) infantry_only: bool,
 }
 
 #[derive(Deserialize, Clone)]
