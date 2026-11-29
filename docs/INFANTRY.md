@@ -487,6 +487,13 @@ any house (the occupation bar over the building). The muzzle height
 stays capped at 4 m and the eye height is the block height + 0.5 m, so
 occupants see far over the neighbouring houses.
 
+**City houses** (prompt 134, [provisional]): the straight limestone piece
+`env_block_city` 36 like the tenement, `env_block_city_b`, the corner and
+the wedge house 30, the five-storey piece and the quadrangle corner 24,
+the narrow gate house 18, the palace wing 48 (58 m long), its pavilion and
+the quadrangle wing 36; exposure 8 % (heavy 25 %). Every house of a block
+is a building of its own: a squad holds one house, not the block.
+
 **Building condition** comes from the destruction of prompt 020
 (`Sim::building_condition`: intact, damaged, destroyed = ruin; a placed
 `Ruin` variant is a ruin from the start):

@@ -44,6 +44,9 @@ const OBJECT_CLASSES: Array[Dictionary] = [
 	# Prompt 202, group E: landmarks and the buildings of station and pit;
 	# scenery of camps, tracks and shores.
 	{"prefix": "env_palace", "range": 0.0, "shadow": true},
+	# Prompt 134: quadrangle wings and corner pieces (city houses and palace
+	# wings match env_block / env_palace).
+	{"prefix": "env_quad", "range": 0.0, "shadow": true},
 	{"prefix": "env_cathedral", "range": 0.0, "shadow": true},
 	{"prefix": "env_station", "range": 0.0, "shadow": true},
 	{"prefix": "env_observatory", "range": 0.0, "shadow": true},

@@ -166,7 +166,11 @@ ids = ["env_house_farm_brick", "env_house_stone", "env_town_hall",
        # Prompt 202, group E: stone houses of the castle rock, the station.
        "env_block_tenement_stone", "env_house_georgian", "env_palace", "env_station", "env_observatory",
        # Prompt 224: Dutch/Flemish stepped-gable houses.
-       "env_house_stepped_cottage", "env_house_stepped_brick", "env_house_stepped_plaster"]
+       "env_house_stepped_cottage", "env_house_stepped_brick", "env_house_stepped_plaster",
+       # Prompt 134: city houses (stone or plastered masonry, timber floors and roof).
+       "env_block_city", "env_block_city_b", "env_block_city_c", "env_block_city_corner",
+       "env_block_city_wedge", "env_block_city_gate", "env_palace_wing", "env_palace_pavilion",
+       "env_quad_wing", "env_quad_corner"]
 hit_pct = 8
 catch_pct = 10
 reach_mm = 6000

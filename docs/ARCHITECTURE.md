@@ -1185,6 +1185,7 @@ cannot be destroyed.
 | Mud house, barn, farmhouse (brick, stone) | 1800, 2000, 2500 (3000, 3500) | 50 % | ruin: blocks tanks only, stops projectiles up to 40 % of the height |
 | Church | 6000 | 50 % | ruin up to 30 % (the tower falls) |
 | Apartment blocks (prompt 078): block / long block, tenement | 6000 / 9000 | 50 % | ruin up to 33 / 27 / 30 % (one to two storeys) |
+| City houses (prompt 134): straight pieces of six storeys, corner and wedge house / five-storey piece, quadrangle corner / gate house / palace wing and pavilion / quadrangle wing | 9000 / 7000 / 5500 / 12000 / 9000 | 50 % | ruin up to 25 / 30 / 25 / 35 / 35 % (one to two storeys); every house of a block falls on its own, and its ruin opens the court for infantry and sight |
 
 A 7.5 cm round (562 points, the vehicle damage formula of `combat.toml`)
 fells a tree, three bring down a wall segment, a farmhouse is damaged after
@@ -1217,7 +1218,9 @@ The map stays as loaded. Per object the simulation knows hit points, stage
 objects that differ from their start are stored (`BTreeMap` by index, in
 the state hash), so 100 000 objects cost nothing until they are hit. The map
 variant gives the start: `Damaged` and `Ruin` variants start damaged or
-destroyed (a placed ruin acts as a ruin from `Sim::new` on). How an object
+destroyed (a placed ruin acts as a ruin from `Sim::new` on; prompt 134's
+city blocks use this for houses that start in ruins, tested in
+`crates/sim/tests/city_blocks.rs`). How an object
 acts follows from its stage (`effective`: blocking class, sight, height):
 
 1. After the movement, vehicles at least as heavy as `crush_min_mass_kg`

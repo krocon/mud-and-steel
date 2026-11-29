@@ -979,3 +979,65 @@ blocks = "all"
 id = "env_fence_picket"
 variants = ["Segment", "End", "Corner"]
 blocks = "none"
+
+# Prompt 134: houses of a city of the 19th century (box from the catalog; a Ruin
+# blocks vehicles only, through data/destruction.toml). Every house of a block
+# is an object of its own. [provisional]
+
+[[object]]
+id = "env_block_city"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_city_b"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_city_c"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_city_corner"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_city_wedge"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+# The kite plan fills only half of its bounds: a box 10 m (across the
+# bisector) by 21 m (along it) around the middle keeps the streets at the
+# tip open and covers the body of the house.
+length_mm = 10000
+width_mm = 21000
+
+[[object]]
+id = "env_block_city_gate"
+variants = ["Intact", "Damaged", "Ruin"]
+# The carriage passage (4.2 m) is narrower than a path cell can resolve for
+# vehicles: the gate house stops vehicles only, infantry walks through it
+# into the courtyard.
+blocks = "large"
+
+[[object]]
+id = "env_palace_wing"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_palace_pavilion"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_quad_wing"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_quad_corner"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"

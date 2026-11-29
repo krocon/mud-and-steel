@@ -493,6 +493,68 @@ ruin_height_pct = 30
 damaged_variant = "Damaged"
 ruin_variant = "Ruin"
 
+# --- Prompt 134: houses of a city of the 19th century --------------------------------
+# Every house of a perimeter block is an object of its own and falls on its own;
+# a destroyed piece opens the courtyard (its ruin blocks vehicles only). Hit
+# points from the tenement block of prompt 078 (9 000, the cap): the straight
+# pieces of six storeys, the corner and the wedge as much (about 7 000 m3
+# each); the five-storey piece and the corner of the quadrangle by volume
+# (about 3 500 m3: 7 000), the narrow gate house 5 500. The palace wing (about
+# 13 000 m3 of stone) and its pavilion stand above the cap at 12 000, as the
+# prompt asks for them by their size. Ruins keep one to two storeys of jagged
+# walls (5-8 m): ruin_height_pct of the catalog height (mansard and chimneys
+# included). [provisional]
+
+[[class]]
+ids = ["env_block_city", "env_block_city_b", "env_block_city_corner", "env_block_city_wedge"]
+hp = 9000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_block_city_c", "env_quad_corner"]
+hp = 7000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_block_city_gate"]
+hp = 5500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_palace_wing", "env_palace_pavilion"]
+hp = 12000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_quad_wing"]
+hp = 9000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
 # --- Prompt 120: Mediterranean village -----------------------------------------------
 # Plastered field-stone masonry, a little more than the brick farmhouse per
 # storey: small house 2 800, two storeys 3 200, row houses 3 500 / 4 200

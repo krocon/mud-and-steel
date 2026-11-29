@@ -617,12 +617,15 @@ fn scripted_production_chain_is_deterministic() {
 /// `data/vision.toml`, `data/infantry.toml`, `data/destruction.toml` and
 /// `data/fire.toml` extends the hashed rules (skirmish on `test_small` uses
 /// none of them; before `0xdfe5_7153_fbe1_5491`).
+/// Prompt 134: ten city houses (block pieces, palace, quadrangle) extend the
+/// hashed object, vision, infantry, destruction and fire rules (skirmish on
+/// `test_small` uses none of them; before `0x3594_0300_9889_f150`).
 #[test]
 fn economy_golden_hash() {
     let sim = run_economy(42, 5000);
     assert_eq!(
         sim.state_hash(),
-        0x3594_0300_9889_f150,
+        0x9057_d0e4_0b35_50ea,
         "economy golden hash mismatch: got {:#018x}",
         sim.state_hash()
     );

@@ -442,6 +442,12 @@ fn different_seed_gives_different_hash() {
 /// If this test fails, the simulation is no longer deterministic across
 /// platforms, or its rules changed. Only update the value for an intentional
 /// rule change, and say so in the commit message.
+/// Prompt 134: ten city houses (perimeter block pieces, palace wing and
+/// pavilion, quadrangle wing and corner) in `data/objects.toml`,
+/// `data/vision.toml`, `data/infantry.toml`, `data/destruction.toml` and
+/// `data/fire.toml` extend the hashed rules (demo uses none of them: every
+/// unit ends on the same position, only the hash differs; before
+/// `0xd1f6_3967_3567_4504`).
 /// Prompt 234: new `[retreat]` rule section in `data/tactics.toml` hashed in
 /// `TacticsRules::hash_into` (demo battle itself unchanged, still decided at
 /// tick 625; before `0x187e_58b0_2c2c_39fe`).
@@ -459,7 +465,7 @@ fn different_seed_gives_different_hash() {
 /// `data/vision.toml`, `data/infantry.toml`, `data/destruction.toml` and
 /// `data/fire.toml` extends the hashed rules (demo uses none of them, battle
 /// unchanged at tick 625; before `0xbcd0_ed12_d711_b075`).
-const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0xd1f6_3967_3567_4504;
+const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0xea2c_0e3f_ec56_9f4e;
 
 #[test]
 fn golden_hash() {
