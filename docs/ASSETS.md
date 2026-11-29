@@ -945,6 +945,72 @@ Building types of a small German spa town in the low mountains around 1944
   the intact fit scales by at most 2 %; rubble heaps are cut flat at the
   ground (`_heap`), or `env.ground` would lift a damaged variant.
 
+### Alpine town buildings (prompt 141)
+
+Building types of a town in an alpine valley around 1944 after
+`docs/.vorlagen/alpenstadt/` (no real building copied, neutral names; catalog
+sources are building types, `docs/SOURCES.md`). Module `kit/alpine.py` plus
+`city_house`, `house` and `church` blueprints. `[[cathedral]]`,
+`[[castle_ruin]] intact = true`, `[[airfield]]`, `[[rail_yard]]`, `[[rail]]
+viaduct_m` and `[[city_block]] family = "alpine"` set them
+([MAPS.md](MAPS.md#maps-from-picture-sketches-prompt-088)).
+
+| Id | Generator | Box (L × W × H) | Notes |
+|---|---|---|---|
+| `env_block_alpine`, `_b`, `_c`, `_corner`, `_wedge`, `_gate` | `city_house` | the plans of the limestone houses of 134; H 23 / 20 / 16.8 / 21 / 22 / 20.5 m | five, four, three storeys of ochre, pink, light green and white plaster (`[surface] plaster`), an arcade walk on the street fronts (`arcade`), oriels, red clay or beaver-tail hip roofs with dormers (`hip_dormers`), gables on the party walls; `Plain`, `PlainDamaged`, `PlainRuin` with shops instead of the arcade (not `_c`, `_gate`) |
+| `env_house_arcade` | `city_house` | 7 × 18 × 20 m | narrow old town house: two window axes, four storeys over two round arches, deep plot; `Plain` likewise |
+| `env_cathedral_tower` | `cathedral_tower` | 11 × 11 × 56 m | one tower of the twin-tower front (two are placed): plastered shaft with stone pilasters and cornices in three stages, clock faces, louvred belfry, octagonal drum, green copper onion helm, lantern, small onion and cross; `Debris` band 56 × 22 m |
+| `env_cathedral_nave` | `cathedral_nave` | 44 × 35 × 48 m | nave (19 m wide, eaves 20 m) with the west front between the towers (portal, pediment), transept across the full width, crossing dome on an octagonal drum with a copper roof and lantern |
+| `env_cathedral_choir` | `cathedral_choir` | 16 × 19 × 27 m | straight bay and semicircular apse under red tiles |
+| `env_fortress_wall` | `fortress_wall` | 20 × 4 × 12 m | intact curtain wall (2.6 m of grey dressed stone) with a roofed wall walk on posts; `Damaged` a fresh breach, `Ruin` a rubble bank |
+| `env_fortress_tower` | `fortress_tower` | 12 × 12 × 26 m | round tower: stone shaft with slits, plastered top storey, conical tiled roof; door to the court (+Y) |
+| `env_fortress_gate` | `fortress_gate` | 12 × 18 × 20 m | two towers beside a 10 m vaulted passage (as the ruin's gate), gate storey, hip roof |
+| `env_fortress_hall`, `env_fortress_chapel` | `house`, `church` | 32 × 14 × 19 m, 20 × 10 × 26 m | the hall (barracks), the chapel with its tower |
+| `env_hangar` | `hangar` | 40 × 30 × 13 m | corrugated cladding on a brick plinth, segmental roof on ribs, six sliding door leaves on the front (+X); `Open` with the leaves pushed aside |
+| `env_airfield_tower` | `airfield_tower` | 14 × 10 × 13 m | control building of the 1930s: two storeys, flat roof, octagonal glazed control room, mast |
+| `env_station_building` | `station_building` | 90 × 18 × 21 m | middle part (three storeys) and wings (two) by `house`, merged into one variant; platform with a canopy on the track side (-X), clock over the street door |
+| `env_platform_roof` | `platform_roof` | 30 × 8 × 5 m | island platform (6 m, 0.55 m high) with an umbrella canopy on a row of columns; pieces join along Y |
+| `env_engine_shed` | `engine_shed` | 50 × 22 × 13 m | brick shed for three tracks, arched doorways at +Y, smoke hoods on the slate roof |
+| `env_signal_box` | `signal_box` | 10 × 6 × 10 m | brick ground floor, operating room with a window band, slate hip roof, outside stair |
+| `env_viaduct_arch` | `viaduct_arch` | 20 × 8 × 16 m | one span of a masonry railway viaduct (rubble stone, the Rock slot; ashlar voussoirs, pier caps, cornice), half piers at both ends (spans share them), ballast and two tracks on top, the piers 6 m into the ground (`env_embed_m`); heights `Intact` 16 m, `H10`, `H13`, `H19`, `H22`, `H25`, each with `<height>Damaged` (broken parapet, holes) and `<height>Ruin` (the arch fallen: pier stumps, a rubble heap under the span, hanging rails) |
+
+- **Arcade walk** (`city_house` `arcade = [depth, arch width]`): the ground
+  floor openings of the street fronts are through-arches with round heads
+  (spandrels in both faces of the wall and the soffit, six segments); behind
+  them the walk's floor and ceiling and its back wall `depth` behind the
+  street face with a shop window or (every third) a door behind every
+  arch. The back walls of two fronts meet at the corner (the offset plan);
+  at the party walls the walk runs on into the neighbour's. Not in the
+  ruins. Only drawn: the house blocks up to its street front.
+- **Variants with and without arcade:** the destruction tables swap to fixed
+  variant names; a kind with several intact variants names their stages
+  after them (`PlainDamaged`, `H19Ruin`). The simulation reads a placed
+  variant ending in the class's damaged or ruin name as that stage, and
+  `variant_for` (`crates/bridge`) shows `<map variant><stage>` when the
+  object rules know it.
+- **Green copper** (helms, the dome) is the Roof slot's kind 3 with the new
+  `[surface] copper = 1` (`env_surface_c.w`, `roof_copper` in
+  `env_surface.gdshaderinc`: standing seams every 0.6 m, patchy verdigris,
+  darker streaks); the other roof faces keep their covering.
+- **Camera at the cathedral** (the rule of prompt 078: the camera stays
+  1.5 m above every building within 2 m): the towers are drawn by
+  `world/tall_tower.gd` with the camera fade of `env_tall.gdshader` like the
+  clock tower: when a tower stands between the camera and the ground it
+  looks at, its upper part dissolves and the units at its foot stay
+  visible (`--tower-shots --tower-id=env_cathedral_tower` on
+  `alpine_town_test`, camera heights in `camera_heights.txt`).
+- **Viaduct placement:** a span stands at the ground of its middle (not the
+  lowest corner, `crates/bridge/src/objects.rs`); the map generator lays
+  that ground so that the track runs straight (`gen_sketch/alpine.rs`
+  `ground`).
+- Narrow houses (fronts under 10 m) keep the rubble and the partition of a
+  damaged variant inside their plan (`city_house`; longer fronts build as
+  before).
+- Budgets: houses 6 000 (built 1 460–3 190), cathedral nave 12 000 (twice a
+  city house; built 1 120), tower and choir 6 000 (912, 455), fortress hall
+  and chapel 5 000 (4 630, 2 310), hangar and engine shed 6 000 (1 570,
+  1 640), station building 12 000 (11 740), the other pieces 3 000 (210–1 960).
+
 ### Iron tower (prompt 135)
 
 `env_tower_iron` (generator `iron_tower`, `kit/tower.py`): the 312 m lattice
@@ -1105,6 +1171,7 @@ optional:
 | `moss` | 0–3 | factor on moss and lichen (1 = as before) |
 | `timber` | `dark`, `brown`, `red`, `grey` | prompt 139: half-timbering drawn on the Plaster walls (timber color) |
 | `timber_from`, `timber_storey` | 0–12 m, 2–4.5 m | prompt 139: height of the lowest sill plate (top of the masonry ground floor) and storey height of the framing |
+| `copper` | 0–1 | prompt 141: 1 = the Roof faces of kind 3 are green copper sheet (helms, domes; `env_surface_c.w`) |
 
 **Transport:** `build_env.py` checks the table (`kit/env.py`,
 `surface_props`: unknown keys and values are errors) and stores it as the
@@ -1211,6 +1278,7 @@ the frame ([ARCHITECTURE.md](ARCHITECTURE.md#map-objects-and-decoration-presenta
 | City house, palace wing and pavilion, quadrangle pieces (prompt 134) | ≤ 6 000 | per damage variant; built 1 980–4 690 |
 | City landmarks and brick houses (prompt 137) | ≤ 6 000; power station, train shed bay, big wheel ≤ 12 000 | per damage variant; built 660–10 800 |
 | Spa town buildings (prompt 139) | houses ≤ 3 000, villas ≤ 4 500, great hall ≤ 5 000, spa house ≤ 12 000, castle wall ≤ 2 000 | per damage variant; built 420–11 750 |
+| Alpine town buildings (prompt 141) | alpine houses, cathedral tower and choir, hangar, engine shed ≤ 6 000; cathedral nave and station building ≤ 12 000 (the cathedral at most twice a large building); fortress hall and chapel ≤ 5 000; other pieces ≤ 3 000 | per damage variant; built 210–11 740 |
 | Iron tower `env_tower_iron` (prompt 135) | ≤ 12 000 (far ≤ 1 200) | twice a large building of prompt 078, per variant; the lattice is quads of the `Lattice` slot, not geometry; built 2 600–5 500 (`Intact` 5 532, far mesh about 1 000) |
 | Bridge | ≤ 3 000 | no budget in the table above; same as a house |
 | Fence, wall, hedge segment; fortification | ≤ 2 000 | |

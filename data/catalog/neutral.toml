@@ -3489,7 +3489,7 @@ source = [
     { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "houses at acute block corners" },
 ]
 uncertain = ["length_mm", "width_mm", "height_mm"]
-note = "Wedge house at an acute block corner of 50 degrees, alpine family: red-ochre plaster, four storeys over an arcade walk, the tip cut 5 m wide, red clay hip roof. Variant Plain: shops instead of the arcade. Same plan as env_block_city_wedge. Judgement sizes."
+note = "Wedge house at an acute block corner of 50 degrees, alpine family: ochre plaster, four storeys over an arcade walk, the tip cut 5 m wide, red clay hip roof. Variant Plain: shops instead of the arcade. Same plan as env_block_city_wedge. Judgement sizes."
 
 [[unit]]
 id = "env_block_alpine_gate"

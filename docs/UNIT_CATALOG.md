@@ -1984,7 +1984,7 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 | env_house_desert_vault | Gewölbehaus / Barrel-vaulted house | 1 | 10.00? × 5.00? × 4.00? | Two barrel-vaulted rooms side by side, whitewashed; height at the vault crown |
 | env_house_desert_large | Kaufmannshaus / Merchant's house | 1 | 13.00? × 10.00? × 6.80? | Two-storey main block and a one-storey wing, roof terrace with parapet |
 | env_house_desert_shop | Ladenhaus mit Laubengang / Shop house with arcade | 1 | 10.00? × 6.50? × 3.60? | Three small shops behind an arcade of plastered arches (1.5 m deep) on a market … |
-| env_mosque | Dorfmoschee mit Minarett / Village mosque with minaret | 1 | 15.00? × 11.00? × 16.00? | Small whitewashed prayer hall with a low dome and a square minaret (height at th… |
+| env_mosque | Dorfmoschee mit Minarett / Village mosque with minaret | 1 | 16.00? × 11.00? × 16.00? | Small whitewashed prayer hall with a low dome and a square minaret (height at th… |
 | env_police_post | Kolonialer Polizeiposten (Fort) / Colonial police post (fort) | 1 | 16.00? × 12.00? × 9.00? | Two-storey plastered post with crenellated parapet and a corner watchtower (heig… |
 | env_wall_mud | Hofmauer aus Lehm (Segment) / Mud courtyard wall (one segment) | 1 | 3.00? × 0.50? × 2.20? | One 3 m segment of a plastered mud-brick courtyard wall, 0.5 m thick, 2.2 m high… |
 | env_awning | Sonnensegel / Cloth awning | 1 | 3.00? × 2.50? × 2.30? | Woven cloth on four wooden poles (variants: wide cloth, palm-frond shelter) |
@@ -2000,7 +2000,7 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 | env_block_town | Mietshausblock (fünfgeschossig, Durchfahrt) / Tenement block (five-storey, carriage passage) | 1 | 30.00? × 13.00? × 20.00? | Plastered masonry tenement of a European city around 1900-1935: stone plinth 0.6… |
 | env_house_brownstone | Brownstone-Reihenhaus (Freitreppe) / Brownstone row house (stoop) | 1 | 7.60? × 15.00? × 16.50? | Prompt 202 |
 | env_block_tenement | Mietshaus mit Feuertreppen (Backstein, sechsgeschossig) / Tenement with fire escapes (brick, six-storey) | 1 | 15.20? × 20.00? × 21.50? | Prompt 202 |
-| env_loft_iron | Loft mit Gusseisenfassade (fünfgeschossig) / Loft building with a cast-iron front (five-storey) | 1 | 15.00? × 28.00? × 22.50? | Prompt 202 |
+| env_loft_iron | Loft mit Gusseisenfassade (fünfgeschossig) / Loft building with a cast-iron front (five-storey) | 1 | 16.00? × 28.00? × 22.50? | Prompt 202 |
 | env_warehouse_quay | Kai-Lagerhaus (Backstein, fünfgeschossig) / Quay warehouse (brick, five-storey) | 1 | 30.00? × 18.00? × 20.00? | Prompt 202 |
 | env_house_med_small | Kleines Haus (Mittelmeer) / Small house (Mediterranean) | 1 | 8.00? × 6.40? × 5.00? | One-storey plastered stone house with a low gable of monk-and-nun tiles and shut… |
 | env_house_med_two | Dorfhaus, zweigeschossig (Mittelmeer) / Two-storey village house (Mediterranean) | 1 | 9.00? × 7.40? × 7.60? | Two storeys of 3 m, 9 m x 6.6 m plus eaves, low gable (about 20 degrees), ridge … |
@@ -2059,7 +2059,7 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 | env_palace_wing | Palastflügel (gebogen, Kolonnade) / Palace wing (curved, colonnade) | 1 | 58.14? × 22.54? × 18.50? | One piece of a curved palace wing: 15 m deep on a curve of 115 m radius (the bac… |
 | env_palace_pavilion | Palast-Kopfbau / Palace pavilion | 1 | 26.00? × 26.00? × 22.80? | Cubic head of the palace wings: four storeys (5.5-4.0 m) of pale limestone, flat… |
 | env_quad_wing | Hofbau-Flügel (Ziegeldach) / Quadrangle wing (tiled roof) | 1 | 40.00? × 13.00? × 18.90? | Wing of a quadrangle (barracks, school or hospital): three storeys (4.2, 3.8, 3.… |
-| env_quad_corner | Hofbau-Eckbau / Quadrangle corner piece | 1 | 15.00? × 15.00? × 23.00? | Square corner piece of a quadrangle, one storey higher than the wings: four stor… |
+| env_quad_corner | Hofbau-Eckbau / Quadrangle corner piece | 1 | 16.00? × 15.00? × 23.00? | Square corner piece of a quadrangle, one storey higher than the wings: four stor… |
 | env_tower_iron | Eisenturm / Iron tower | 1 | 125.00 × 125.00 × 312.00 | Wrought-iron lattice tower on four legs, as it stood in 1944: four pillars on ma… |
 | env_block_brick | Blockrandhaus (dunkelroter Backstein, Läden) / City block house (dark red brick, shops) | 1 | 24.00? × 14.00? × 24.50? | Straight piece of a perimeter block of the brick family (dark red brick): ground… |
 | env_block_brick_b | Blockrandhaus (gelber Backstein, Läden) / City block house (yellow brick, shops) | 1 | 20.00? × 13.00? × 24.50? | Straight piece of the brick family, 20 m: five storeys of yellow brick with shop… |
@@ -2095,6 +2095,28 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 | env_villa | Villa / Villa | 1 | 16.26? × 13.05? × 15.50? | Plastered villa of about 1900: main block 12.5 x 11.5 m of two storeys and a liv… |
 | env_villa_brick | Backsteinvilla / Brick villa | 1 | 16.26? × 13.05? × 15.50? | The villa in red brick with stone-framed windows: two storeys and a lived-in roo… |
 | env_spa_house | Kurhaus / Spa house | 1 | 70.19? × 18.10? × 19.00? | Spa house 70 x 18 m: a middle pavilion of three storeys (22 m) between two wings… |
+| env_cathedral_tower | Domturm (barock, Kupferhaube) / Cathedral tower (baroque, copper helm) | 1 | 11.00? × 11.00? × 56.00? | One tower of the twin-tower west front of a baroque town church (two are placed)… |
+| env_cathedral_nave | Domlanghaus mit Vierungskuppel / Cathedral nave with crossing dome | 1 | 44.00? × 35.00? × 48.00? | Nave of 19 m width with the west front between the towers (portal, pediment), a … |
+| env_cathedral_choir | Domchor / Cathedral choir | 1 | 16.00? × 19.00? × 27.00? | Choir of the baroque church east of the crossing: a straight bay and a semicircu… |
+| env_block_alpine | Blockrandhaus (Alpenstadt, Ocker, Laubengang) / City block house (alpine town, ochre, arcade) | 1 | 24.00? × 14.00? × 23.00? | Straight piece of a perimeter block of the alpine family: ochre plaster, an arca… |
+| env_block_alpine_b | Blockrandhaus (Alpenstadt, Rosa, Laubengang) / City block house (alpine town, pink, arcade) | 1 | 20.00? × 13.00? × 20.00? | Second straight piece of the alpine family: pink plaster, four storeys over an a… |
+| env_block_alpine_c | Blockrandhaus (Alpenstadt, Hellgrün) / City block house (alpine town, light green) | 1 | 16.00? × 13.00? × 16.80? | Third straight piece of the alpine family: light green plaster, three storeys wi… |
+| env_block_alpine_corner | Eckhaus (Alpenstadt, Weiß, Laubengang) / Corner house (alpine town, white, arcade) | 1 | 17.00? × 17.00? × 21.00? | Corner house of the alpine family: two street fronts at a right angle joined by … |
+| env_block_alpine_wedge | Keilhaus (Alpenstadt, Ocker, Laubengang) / Wedge house (alpine town, ochre, arcade) | 1 | 24.29? × 25.80? × 22.00? | Wedge house at an acute block corner of 50 degrees, alpine family: ochre plaster… |
+| env_block_alpine_gate | Torhaus (Alpenstadt, Rosa) / Gate house (alpine town, pink) | 1 | 12.00? × 14.00? × 20.50? | Gate house of the alpine family: a 4.2 x 4.0 m carriage passage from the street … |
+| env_house_arcade | Altstadthaus mit Laubengang / Old town house with arcade | 1 | 7.00? × 18.00? × 20.00? | Narrow old town house of an alpine market street: two window axes (7 m front), 1… |
+| env_fortress_wall | Festungsmauer (gedeckter Wehrgang) / Fortress wall (roofed wall walk) | 1 | 20.00? × 4.00? × 12.00? | Intact curtain wall of a mountain fortress used as barracks: 20 m piece, 2.6 m o… |
+| env_fortress_tower | Rundturm einer Festung / Fortress round tower | 1 | 12.00? × 12.00? × 26.00? | Round tower 12 m across: a stone shaft with slits to 15.6 m, a plastered top sto… |
+| env_fortress_gate | Torbau einer Festung / Fortress gate building | 1 | 12.00? × 18.00? × 20.00? | Gate building 18 m wide: two stone towers 4 m wide beside a vaulted passage 10 m… |
+| env_fortress_hall | Wohnbau einer Festung (Kaserne) / Fortress hall (barracks) | 1 | 32.00? × 14.00? × 19.00? | Hall of the fortress, used as barracks in 1944: 32 x 14 m, three storeys (4.0, 3… |
+| env_fortress_chapel | Festungskapelle mit Turm / Fortress chapel with tower | 1 | 20.00? × 10.00? × 26.00? | Chapel of the fortress: a white plastered nave with three windows a side, a choi… |
+| env_hangar | Flugzeughalle / Aircraft hangar | 1 | 40.00? × 30.00? × 13.00? | Hangar 40 x 30 m: corrugated cladding on a steel frame and a brick plinth, a seg… |
+| env_airfield_tower | Flugleitungsgebäude / Airfield control building | 1 | 14.00? × 10.00? × 13.00? | Control building of a 1930s airfield: two plastered storeys (14 x 10 m, flat roo… |
+| env_station_building | Bahnhofsempfangsgebäude / Station building | 1 | 90.00? × 18.00? × 21.00? | Station building 90 m long: a middle part of three storeys (26 x 14 m, hip roof … |
+| env_platform_roof | Bahnsteigdach / Platform canopy | 1 | 30.00? × 8.00? × 5.00? | 30 m piece of an island platform (6 m wide, 0.55 m high) with an umbrella canopy… |
+| env_engine_shed | Lokschuppen / Engine shed | 1 | 50.00? × 22.00? × 13.00? | Rectangular engine shed for three tracks: 50 x 22 m of red brick, eaves at 8 m, … |
+| env_signal_box | Stellwerk / Signal box | 1 | 10.00? × 6.00? × 10.00? | Signal box 8.8 x 4.8 m: a brick ground floor, the operating room above with a ba… |
+| env_viaduct_arch | Bogenviadukt (ein Bogen) / Arch viaduct (one span) | 1 | 20.00? × 8.00? × 16.00? | One 20 m span of a masonry railway viaduct, 8 m wide (double track): half piers … |
 
 ### Uncertain values
 
@@ -2281,6 +2303,28 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 - `env_villa`: length_mm, width_mm, height_mm
 - `env_villa_brick`: length_mm, width_mm, height_mm
 - `env_spa_house`: length_mm, width_mm, height_mm
+- `env_cathedral_tower`: length_mm, width_mm, height_mm
+- `env_cathedral_nave`: length_mm, width_mm, height_mm
+- `env_cathedral_choir`: length_mm, width_mm, height_mm
+- `env_block_alpine`: length_mm, width_mm, height_mm
+- `env_block_alpine_b`: length_mm, width_mm, height_mm
+- `env_block_alpine_c`: length_mm, width_mm, height_mm
+- `env_block_alpine_corner`: length_mm, width_mm, height_mm
+- `env_block_alpine_wedge`: length_mm, width_mm, height_mm
+- `env_block_alpine_gate`: length_mm, width_mm, height_mm
+- `env_house_arcade`: length_mm, width_mm, height_mm
+- `env_fortress_wall`: length_mm, width_mm, height_mm
+- `env_fortress_tower`: length_mm, width_mm, height_mm
+- `env_fortress_gate`: length_mm, width_mm, height_mm
+- `env_fortress_hall`: length_mm, width_mm, height_mm
+- `env_fortress_chapel`: length_mm, width_mm, height_mm
+- `env_hangar`: length_mm, width_mm, height_mm
+- `env_airfield_tower`: length_mm, width_mm, height_mm
+- `env_station_building`: length_mm, width_mm, height_mm
+- `env_platform_roof`: length_mm, width_mm, height_mm
+- `env_engine_shed`: length_mm, width_mm, height_mm
+- `env_signal_box`: length_mm, width_mm, height_mm
+- `env_viaduct_arch`: length_mm, width_mm, height_mm
 
 ### Sources
 
@@ -2777,4 +2821,71 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 - `env_spa_house`
   - https://de.wikipedia.org/wiki/Kurhaus (spa houses of German spa towns: long representative buildings with a middle part, wings and a colonnade or veranda to the park)
   - https://en.wikipedia.org/wiki/Kurhaus (the building type: assembly rooms, restaurant, hotel; often used as hospitals or schools in wartime)
+- `env_cathedral_tower`
+  - https://de.wikipedia.org/wiki/Doppelturmfassade (twin-tower facades of baroque churches: two towers framing the west front)
+  - https://en.wikipedia.org/wiki/Onion_dome (onion domes and baroque helms of copper on church towers in Bavaria, Austria and Tyrol; green patina)
+  - https://en.wikipedia.org/wiki/Baroque_architecture (baroque churches: pilasters, cornices, volutes, domes over the crossing)
+- `env_cathedral_nave`
+  - https://en.wikipedia.org/wiki/Baroque_architecture (baroque churches: nave, transept and a dome on a drum over the crossing with a lantern)
+  - https://en.wikipedia.org/wiki/Crossing_(architecture) (crossing of nave and transept, often crowned by a dome or tower)
+  - https://de.wikipedia.org/wiki/Doppelturmfassade (the west front between the towers with the portal and a gable)
+- `env_cathedral_choir`
+  - https://en.wikipedia.org/wiki/Choir_(architecture) (the choir east of the crossing, ending in an apse)
+  - https://en.wikipedia.org/wiki/Apse (semicircular apse with a half-conical roof)
+- `env_block_alpine`
+  - https://en.wikipedia.org/wiki/Arcade_(architecture) (arcades: a row of arches on piers; arcaded walks under the houses of old towns (Lauben))
+  - https://en.wikipedia.org/wiki/Oriel_window (oriel: a bay window projecting from an upper storey, carried on a corbel)
+  - https://en.wikipedia.org/wiki/Hip_roof (hipped and half-hipped roofs)
+  - https://en.wikipedia.org/wiki/Dormer (dormers on pitched roofs)
+  - https://en.wikipedia.org/wiki/Perimeter_block (perimeter blocks: closed rows of houses along the streets around an inner courtyard)
+- `env_block_alpine_b`
+  - https://en.wikipedia.org/wiki/Arcade_(architecture) (arcaded walks under the houses of old towns)
+  - https://en.wikipedia.org/wiki/Hip_roof (hipped roofs)
+- `env_block_alpine_c`
+  - https://en.wikipedia.org/wiki/Hip_roof (hipped roofs)
+  - https://en.wikipedia.org/wiki/Storey (storey (floor-to-floor) height about 3.0 m)
+- `env_block_alpine_corner`
+  - https://en.wikipedia.org/wiki/Arcade_(architecture) (arcaded walks under the houses of old towns)
+  - https://en.wikipedia.org/wiki/Perimeter_block (corner houses of perimeter blocks)
+- `env_block_alpine_wedge`
+  - https://en.wikipedia.org/wiki/Arcade_(architecture) (arcaded walks under the houses of old towns)
+  - https://en.wikipedia.org/wiki/Perimeter_block (houses at acute block corners)
+- `env_block_alpine_gate`
+  - https://en.wikipedia.org/wiki/Perimeter_block (gate houses with a carriage passage into the courtyard)
+- `env_house_arcade`
+  - https://en.wikipedia.org/wiki/Arcade_(architecture) (arcaded walks under the narrow houses of old market streets)
+  - https://en.wikipedia.org/wiki/Burgage (narrow, deep medieval town plots along the market street)
+- `env_fortress_wall`
+  - https://de.wikipedia.org/wiki/Ringmauer (curtain walls of castles and fortresses: rubble or dressed masonry 1.5-3 m thick, 6-10 m high)
+  - https://de.wikipedia.org/wiki/Wehrgang (wall walks behind a parapet, often roofed in the Alps and southern Germany)
+- `env_fortress_tower`
+  - https://de.wikipedia.org/wiki/Wehrturm (towers in the curtain wall of castles and town walls, round or square, with a conical or pyramid roof)
+  - https://de.wikipedia.org/wiki/Rondell_(Festungsbau) (round towers and rondels of the 15th-16th century, 10-25 m across)
+- `env_fortress_gate`
+  - https://de.wikipedia.org/wiki/Torhaus (gate buildings: a vaulted passage under a gate storey between towers)
+- `env_fortress_hall`
+  - https://de.wikipedia.org/wiki/Palas (the residential hall of a castle, two to three storeys)
+  - https://en.wikipedia.org/wiki/Barracks (castles and fortresses used as barracks)
+- `env_fortress_chapel`
+  - https://de.wikipedia.org/wiki/Burgkapelle (castle chapels: a small nave with a choir, often with a tower or ridge turret)
+- `env_hangar`
+  - https://en.wikipedia.org/wiki/Hangar (aircraft hangars: steel or timber frames with sheet cladding, large sliding doors)
+  - https://de.wikipedia.org/wiki/Flugzeughalle (hangars of German airfields of the 1930s: steel truss or timber roofs, sliding doors along one side)
+- `env_airfield_tower`
+  - https://en.wikipedia.org/wiki/Air_traffic_control_tower (early control buildings of the 1920s-30s: a small building with a glazed control room on top)
+- `env_station_building`
+  - https://de.wikipedia.org/wiki/Empfangsgeb%C3%A4ude (station buildings: a middle part with the booking hall between wings, the platform canopy on the track side)
+  - https://en.wikipedia.org/wiki/Train_station (through stations of middling towns: a station building beside the tracks)
+- `env_platform_roof`
+  - https://de.wikipedia.org/wiki/Bahnsteigdach (platform canopies: umbrella roofs on a middle row of columns over island platforms)
+  - https://de.wikipedia.org/wiki/Bahnsteig (platform heights of 0.38-0.76 m and widths of 6-10 m)
+- `env_engine_shed`
+  - https://de.wikipedia.org/wiki/Lokomotivschuppen (engine sheds: rectangular sheds for several tracks or roundhouses, brick, with smoke vents)
+  - https://en.wikipedia.org/wiki/Motive_power_depot (straight sheds with doors at one or both ends)
+- `env_signal_box`
+  - https://de.wikipedia.org/wiki/Stellwerk (signal boxes: the operating room with windows on all sides over the ground floor with the linkage)
+  - https://en.wikipedia.org/wiki/Signal_box (two-storey signal boxes of brick and timber)
+- `env_viaduct_arch`
+  - https://de.wikipedia.org/wiki/Viadukt (viaducts: bridges of many arches on piers across valleys, masonry for railways in the 19th century)
+  - https://en.wikipedia.org/wiki/Viaduct (masonry arch railway viaducts with spans of 10-30 m)
 

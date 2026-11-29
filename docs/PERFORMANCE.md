@@ -1183,6 +1183,36 @@ range); it was not seen to flicker in the stills, not checked in motion
 nothing per tick until it falls; the fall rebuilds the path and vision cells
 of the band (one area, about 250 × 40 m) once, like a few destroyed houses.
 
+## Alpine town (prompt 141)
+
+`alpine_town_test` (1.0 × 0.8 km, 2 234 objects: 102 alpine houses in four
+blocks and 23 narrow old town houses round the cathedral square, the
+cathedral in four pieces, the fortress of 29 pieces, two hangars, the
+station with its buildings, seven viaduct spans, 1 624 trees, 386 fence
+pieces). Measured on the Mac mini of the session (Apple M1, 8 GPU cores;
+the tables above are an M1 Max), 1280 × 720, high, 2026-11-29, beside
+`spa_town_test` on the same machine:
+
+| Measure | How | `alpine_town_test` | `spa_town_test` (same machine) | Target |
+|---|---|---|---|---|
+| Over the old town (marker `village`, the square) | `just objects-bench <map> --roofs-bench` at 35 / 110 / 350 m | 22.0 / 24.9 / 22.7 FPS; 622 / 1 013 / 3 083 draw calls, 1.29 / 0.85 / 0.61 M triangles | 30.9 / 25.2 / 21.6 FPS; 574 / 893 / 2 354 draw calls | ≥ 60 FPS (M1 Max) |
+| Wood, village, overview | `just objects-bench <map>` | near 20.0, middle 19.3, overview (600 m) 26.4 (2 792 draw calls), village (150 m) 22.4; bare ground 29.4 | near 22.7, middle 17.7, overview 31.8, village 25.5; bare ground 36.4 | ≥ 60 FPS (M1 Max) |
+
+The machine is GPU-bound (render CPU 0.9–1.4 ms per frame; the bare
+ground alone stays under 40 FPS on both maps), so the absolute numbers are
+far below the targets measured on the M1 Max; relative to the spa town on
+the same machine the alpine town is in the same range (−29 % at 35 m over
+the square with the cathedral and the arcaded blocks, −15 % / −17 % in the
+overview and on bare ground, which covers 67 % more map; middle view +9 %).
+Scaled by the spa town's own ratio (M1 Max / M1 about 3.9 at 35 m, 4 at
+110 m) the alpine town is expected at about 85 / 100 / 90 FPS on the M1
+Max; not measured there. Nothing was merged or thinned: the arcade walk is
+about 30 triangles per arch and the copper roofs a few instructions in the
+Roof branch, only for surfaces with `[surface] copper`. Every height and
+stage variant of a kind is a MultiMesh of its own (`Plain` beside `Intact`,
+six viaduct heights); the 35 m view has 48 draw calls more than the spa
+town's.
+
 ## Spa town (prompt 139)
 
 `spa_town_test` (0.8 × 0.6 km, 1 756 objects: 143 half-timbered houses in

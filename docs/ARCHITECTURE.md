@@ -1523,6 +1523,46 @@ the villas and the spa house are left out of the storey collapse of prompt
 storeys of about 3 m, so the collapse would stretch faces between a fallen
 band and a standing one; they turn into their ruin at once like a wall.
 
+### Alpine town buildings (prompt 141)
+
+The cathedral is four objects: two towers that fall each on its own (the
+clock tower's rule: a band 56 m long, twice their width; drawn by
+`world/tall_tower.gd` with the camera fade of `env_tall.gdshader`), the
+nave (12 000 hit points, twice a church) and the choir. The intact
+fortress has the castle ruin's tough masonry (from 7.5 cm; a damaged
+curtain wall has a fresh breach for infantry, `damaged_blocks`), its gate
+stands on its towers like the ruin's (10 m passage). The hangar is weak and
+burns like the barn; the platform canopy stops vehicles (the platform), not
+infantry, and hides nothing.
+
+- **Several intact variants:** the destruction rules swap to one damaged
+  and one ruin variant per class. The alpine houses also exist without the
+  arcade (`Plain`), the viaduct in six heights (`H10` … `H25`); their
+  stages are named after them (`PlainDamaged`, `H19Ruin`).
+  `Destruction::new` reads a placed variant that ends in the class's
+  damaged or ruin name as that stage, and `variant_for`
+  (`crates/bridge/src/destruction_funcs.rs`) shows `<map variant><stage>`
+  when `data/objects.toml` knows it, else the class's variant.
+- **Viaduct:** a span (`env_viaduct_arch`, 20 × 8 m) stands on half piers at
+  its ends (`Shape::Feet`, 1.5 m along and 4 m across at its corners): under
+  the arch everybody passes at any heading; the lowest arch is 6.9 m high at
+  its crown, every vehicle of the catalog is under 4.5 m, the clearance 115
+  proposed for underpasses. The top is scenery: no trains, nobody walks on
+  it (a walkable top needs a deck, and decks are axis-parallel and close the
+  ground under them: one level per path cell). Only heavy fire hurts a span
+  (from 10 cm, every burst in its box, `shelled`; 9 000 hit points like
+  castle masonry); destroyed, its arch lies in the span: the class's
+  `ruin_outline` makes the ruin block its whole box instead of the feet
+  (`Destruction::shape`), so vehicles no longer pass under it, infantry
+  does. The presentation places a span at the ground of its middle
+  (`crates/bridge/src/objects.rs`); the sketch generator lays that ground
+  so that the track runs straight. Engineers cannot blow up a span (their
+  charges are for bridge decks; an object demolition order is open).
+- Airfield and rail yard are ground and buildings: the runway, taxiway and
+  apron are paved road, the tracks the ballast bed of `[[rail]]` (open to
+  everybody, the speed of a field track); no rule of their own (no bonus
+  for air support, no trains).
+
 ### Decisions
 
 | Question | Decision | Why |
@@ -1541,6 +1581,12 @@ band and a standing one; they turn into their ruin at once like a wall.
 
 ### Open
 
+- Prompt 141: engineers cannot demolish viaduct spans (a demolition order
+  for map objects); nobody walks on a viaduct (no deck, no second path
+  level: an underpass under a deck stays open from prompt 115); the arcade
+  walk is drawn only (the house blocks to its street front); airfields give
+  no air support bonus; parked aircraft and freight wagons as scenery
+  (no models yet).
 - Bridges cannot be shot down yet (`Sim::set_bridge_intact` exists; what
   happens to units on the deck is open); blast damage to houses, walls,
   hedges, fences and bridges (only trees take it, prompt 085); rubble

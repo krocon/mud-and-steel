@@ -52,6 +52,9 @@ extends Node
 ## change of the block.
 ## Prompt 139: on `spa_town_test` the fight is the storm on the castle ruin
 ## around its great hall (the marker `castle`).
+## Prompt 141: on `alpine_town_test` the alpine houses: every one in all
+## damage levels, the fight around the arcaded house nearest to the marker
+## `blocks` on the main street.
 ## Prompt 134: on a map with the city houses (`city_quarter`) both use them:
 ## every city house in all damage levels, the forest by day, low sun and
 ## night and winter; the fight around the limestone straight piece nearest
@@ -602,6 +605,11 @@ const BRICK_IDS: Array[String] = ["env_block_brick", "env_block_brick_b", "env_b
 ## Prompt 139: the great hall of the castle ruin (map `spa_town_test`):
 ## the fight is the storm on the castle ruin.
 const RUIN_IDS: Array[String] = ["env_ruin_palas"]
+## Prompt 141: the alpine town houses (map `alpine_town_test`); used when the
+## map has them and no limestone or brick houses: the fight around the
+## arcaded straight piece nearest to the marker `blocks`.
+const ALPINE_IDS: Array[String] = ["env_block_alpine", "env_block_alpine_b", "env_block_alpine_c",
+	"env_block_alpine_corner", "env_block_alpine_wedge", "env_block_alpine_gate", "env_house_arcade"]
 const BLOCK_DISTANCES: Array[float] = [15.0, 35.0, 110.0, 350.0]
 const BLOCK_CONDITIONS: Array = [
 	["desert", "day"], ["desert", "evening"], ["desert", "night"], ["forest", "day"], ["winter", "day"],
@@ -639,6 +647,9 @@ func _find_block_points() -> void:
 		elif kind_id == "env_ruin_palas" and _block_ids == BLOCK_IDS:
 			_block_ids = RUIN_IDS
 			_block_main = "env_ruin_palas"
+		elif kind_id == "env_block_alpine" and _block_ids == BLOCK_IDS:
+			_block_ids = ALPINE_IDS
+			_block_main = "env_block_alpine"
 	for group: Dictionary in host.object_groups(128.0):
 		var id: String = kinds[group.kind].get_slice(":", 0)
 		if not id in _block_ids:
@@ -692,7 +703,7 @@ func _block_shots() -> void:
 	# The street in front of the long block (its entrance side; city houses:
 	# their +X front).
 	var street := Vector3(block.x, 0.0, block.z + signf(block.z - quarter.z) * 10.0)
-	if _block_ids == CITY_IDS or _block_ids == BRICK_IDS:
+	if _block_ids == CITY_IDS or _block_ids == BRICK_IDS or _block_ids == ALPINE_IDS:
 		street = block + _points["front"] * 14.0
 	street.y = main.sim_host.height_at(street.x, street.z)
 	for d in BLOCK_DISTANCES:
@@ -786,7 +797,7 @@ func _block_fight() -> void:
 		host.move_units(PackedInt64Array(tanks), stand.x, stand.z)
 		host.move_units(PackedInt64Array(others), castle.x - out_dir.x * 8.0, castle.z - out_dir.z * 8.0)
 		yaw = atan2(out_dir.x, out_dir.z) + 0.4
-	elif _block_ids == CITY_IDS or _block_ids == BRICK_IDS:
+	elif _block_ids == CITY_IDS or _block_ids == BRICK_IDS or _block_ids == ALPINE_IDS:
 		# Prompt 134: the tanks stand in the street in front of the house
 		# (its +X front), the others drive along the street past it.
 		var front: Vector3 = _points["front"]

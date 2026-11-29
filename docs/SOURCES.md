@@ -489,6 +489,50 @@ source per value:
   masonry, the breach rule and the fall bands are game rules, marked
   provisional in `data/destruction.toml` and `data/infantry.toml`.
 
+## Alpine town buildings (prompt 141)
+
+Building **types** of a town in an alpine valley around 1944, after the
+template picture `docs/.vorlagen/alpenstadt/` (an AI-generated map picture,
+not in the repository; looked at for the kinds of buildings only). No
+church, fortress, airfield or station is reproduced in its place or in
+detail; in the game they have neutral names ("Domturm", "Domlanghaus",
+"Laubenhaus", "Festungsmauer", "Flugzeughalle", "Flugleitungsgebäude",
+"Bahnhofsempfangsgebäude", "Bogenviadukt"). The modern control tower,
+stadium and motorway of the template are left out (after 1945). No data
+from other games. The catalog entries (`data/catalog/neutral.toml`) name the
+source per value:
+
+- **Baroque church:** de.wikipedia "Doppelturmfassade" (two towers framing
+  the west front), en.wikipedia "Onion dome" (copper helms of the churches
+  of Bavaria, Austria and Tyrol), "Baroque architecture", "Crossing
+  (architecture)", "Choir (architecture)", "Apse". Towers 56 m, the whole
+  church 71 × 35 m and the dome to 48 m are judgement within the type
+  (towers of 50–60 m in the prompt).
+- **Alpine town houses:** en.wikipedia "Arcade (architecture)" (arcaded walks
+  under the houses of old towns), "Oriel window", "Hip roof", "Dormer",
+  "Perimeter block", "Burgage" (narrow, deep plots of the market street).
+  The plans are those of the limestone houses of prompt 134; storeys, the
+  3.2 m walk and the 2.4 m arches are judgement.
+- **Mountain fortress:** de.wikipedia "Ringmauer", "Wehrgang" (roofed wall
+  walks in the Alps and southern Germany), "Wehrturm", "Rondell
+  (Festungsbau)", "Torhaus", "Palas", "Burgkapelle"; en.wikipedia
+  "Barracks". The 10 m gate passage is the game decision of prompt 139.
+- **Airfield:** en.wikipedia "Hangar", de.wikipedia "Flugzeughalle"
+  (steel or timber halls with sliding doors along one side), en.wikipedia
+  "Air traffic control tower" (early control buildings with a glazed room
+  on the roof). 40 × 30 m and 14 × 10 m are judgement; the runway width
+  (50 m) is a sketch value.
+- **Railway:** de.wikipedia "Empfangsgebäude", "Bahnsteigdach",
+  "Bahnsteig" (heights 0.38–0.76 m), "Lokomotivschuppen", "Stellwerk";
+  en.wikipedia "Train station", "Motive power depot", "Signal box". Sizes
+  judgement.
+- **Viaduct:** de.wikipedia and en.wikipedia "Viadukt" / "Viaduct"
+  (masonry railway viaducts of many arches on piers, spans of 10–30 m);
+  20 m spans of 10–25 m height are judgement.
+- Hit points, occupants, the fall bands, the caliber limits and the
+  `ruin_outline` of the viaduct are game rules, marked provisional in
+  `data/destruction.toml`, `data/infantry.toml` and `data/objects.toml`.
+
 ## Maps from real geodata: the river crossing (prompt 116)
 
 The map `river_crossing` (in the game "Flussübergang" / "River crossing")

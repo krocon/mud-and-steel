@@ -9,7 +9,7 @@ unit = "env_block_alpine_wedge"
 assembly = "env"
 
 [surface]
-plaster = "ochre_red"
+plaster = "ochre"
 roof = "clay"
 
 [[variant]]
