@@ -1527,6 +1527,80 @@ mod tests {
         }
     }
 
+    /// Prompt 146: `red_canyon`. No divisional indirect gun (up to the
+    /// Hummel) reaches a camp of the other team from any camp; from the
+    /// summit of the island mountain a light howitzer (the 105 mm M2A1)
+    /// reaches the west and the east bridge (whoever holds the island holds
+    /// two of the four bridges) and the fords north of the fork and in the
+    /// east arm. Prints the distances of the range table in docs/MAPS.md.
+    #[test]
+    fn red_canyon_ranges() {
+        let map = load("red_canyon");
+        let (weapons, _) = divisional_indirect_weapons();
+        let light = weapons.iter().find(|w| w.0 == "us_m2a1_105").unwrap().1;
+        let farthest = weapons.last().unwrap().1;
+        let marker = |n: &str| map.markers().iter().find(|m| m.name == n).unwrap().position;
+        let d = |a: sim::Vec2, b: sim::Vec2| (a - b).length().to_num::<f64>();
+        let mut closest = f64::MAX;
+        for a in map.starts().iter().filter(|s| s.team == Some(0)) {
+            for b in map.starts().iter().filter(|s| s.team == Some(1)) {
+                let r = d(a.position, b.position);
+                closest = closest.min(r);
+                assert!(
+                    r > farthest,
+                    "camp {} -> camp {}: {r:.0} m",
+                    a.player,
+                    b.player
+                );
+            }
+        }
+        println!(
+            "closest camps of the two teams: {closest:.0} m (farthest divisional gun {farthest:.0} m)"
+        );
+        let summit = marker("supply_summit");
+        for t in ["bridge_west", "bridge_east", "ford_n", "ford_e"] {
+            let r = d(summit, marker(t));
+            assert!(r <= light, "summit -> {t}: {r:.0} m");
+        }
+        let targets = [
+            "bridge_north",
+            "bridge_west",
+            "bridge_east",
+            "bridge_south",
+            "ford_n",
+            "ford_e",
+            "ford_s",
+            "supply_summit",
+            "supply_mine",
+            "supply_works",
+        ];
+        let tables = [
+            "supply_summit",
+            "supply_ruin_wn",
+            "supply_ruin_ws",
+            "supply_ruin_en",
+            "supply_ruin_es",
+        ];
+        for from in tables {
+            let row: Vec<String> = targets
+                .iter()
+                .filter(|t| **t != from)
+                .map(|t| format!("{t} {:.0}", d(marker(from), marker(t))))
+                .collect();
+            println!("{from}: {}", row.join(", "));
+        }
+        for s in map.starts() {
+            let row: Vec<String> = targets
+                .iter()
+                .map(|t| format!("{t} {:.0}", d(s.position, marker(t))))
+                .collect();
+            println!("camp {}: {}", s.player, row.join(", "));
+        }
+        for w in &weapons {
+            println!("{} {:.0} m ({})", w.0, w.1, w.2);
+        }
+    }
+
     /// Prompt 113: from every start towed guns reach at least two gun
     /// positions on the heights that look down into a valley towards the
     /// enemy.

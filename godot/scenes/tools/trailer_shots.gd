@@ -1483,6 +1483,101 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(-370, -540), "dist": 460.0, "yaw": 0.0}],
 	},
+	# Prompt 146: the red canyon map beside the template (`just red-canyon-shots`):
+	# from above, oblique, the island mountain, the fork, the north bridge, the
+	# confluence with the falls, the south bridge's narrows, the floor, a
+	# terrace, the walls, a camp, a ruin table, the mine, the works, the summit,
+	# the west and the east upland.
+	"survey_red_canyon_top": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 0), "dist": 7600.0, "yaw": 0.0, "pitch": 89.0, "haze": 14000.0}],
+	},
+	"survey_red_canyon_oblique": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 400), "dist": 6200.0, "yaw": 0.0, "pitch": 38.0, "haze": 12000.0}],
+	},
+	"survey_red_canyon_island": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(250, -250), "dist": 1900.0, "yaw": 0.0, "pitch": 45.0, "haze": 7000.0}],
+	},
+	"survey_red_canyon_fork": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(190, -900), "dist": 1000.0, "yaw": 20.0, "pitch": 38.0, "haze": 5000.0}],
+	},
+	"survey_red_canyon_north_bridge": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(42, -1440), "dist": 650.0, "yaw": 340.0, "pitch": 28.0, "haze": 4000.0}],
+	},
+	"survey_red_canyon_confluence": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(30, 540), "dist": 650.0, "yaw": 330.0, "pitch": 32.0, "haze": 4000.0}],
+	},
+	"survey_red_canyon_south": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-260, 1350), "dist": 1500.0, "yaw": 0.0, "pitch": 42.0, "haze": 6000.0}],
+	},
+	"survey_red_canyon_narrows": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-300, 1100), "dist": 500.0, "yaw": 20.0, "pitch": 22.0, "haze": 3000.0}],
+	},
+	"survey_red_canyon_floor": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(140, -1150), "dist": 320.0, "yaw": 200.0}],
+	},
+	"survey_red_canyon_terrace": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-520, -470), "dist": 380.0, "yaw": 120.0}],
+	},
+	"survey_red_canyon_walls": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(60, -1250), "dist": 420.0, "yaw": 250.0, "pitch": 18.0, "haze": 3000.0}],
+	},
+	"survey_red_canyon_camp": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-2650, 260), "dist": 520.0, "yaw": 0.0}],
+	},
+	"survey_red_canyon_ruin": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-790, -940), "dist": 520.0, "yaw": 0.0}],
+	},
+	"survey_red_canyon_mine": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1200, -100), "dist": 520.0, "yaw": 0.0}],
+	},
+	"survey_red_canyon_works": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1820, -80), "dist": 520.0, "yaw": 0.0}],
+	},
+	"survey_red_canyon_summit": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(250, -430), "dist": 620.0, "yaw": 0.0}],
+	},
+	"survey_red_canyon_west": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1900, 0), "dist": 2600.0, "yaw": 0.0, "pitch": 50.0, "haze": 8000.0}],
+	},
+	"survey_red_canyon_east": {
+		"map": "red_canyon", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1900, 0), "dist": 2600.0, "yaw": 0.0, "pitch": 50.0, "haze": 8000.0}],
+	},
 	# Prompt 140: the taunus fever map beside the template
 	# (`just taunus-fever-shots`): from above, oblique, the mountain with the
 	# serpentine and its summit, the castle hill and its gate, the rock ridge,

@@ -728,6 +728,26 @@ alpine-city-shots prefix="after" views="top oblique fortress serpentine fortress
         echo "comparison pictures: $dir/compare_*.png (template, game)"
     fi
 
+# The red canyon map (prompt 146; needs a window): top, oblique, island, fork, north bridge, confluence, south, narrows, floor, terrace, walls, camp, ruin, mine, works, summit, west and east as stills into build/red_canyon/<prefix>/, then top, oblique, island and south beside the template if docs/.vorlagen/canyon/ is there (compare_*.png); `views` picks some
+[group('godot')]
+red-canyon-shots prefix="after" views="top oblique island fork north_bridge confluence south narrows floor terrace walls camp ruin mine works summit west east": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shots=""
+    for view in {{ views }}; do shots="$shots,survey_red_canyon_${view}"; done
+    bash tools/trailer-shots.sh --stills --only="${shots#,}"
+    dir=build/red_canyon/{{ prefix }}
+    mkdir -p "$dir" && mv build/trailer/stills/survey_red_canyon_*.png "$dir"/
+    ref=docs/.vorlagen/canyon/canyon.webp
+    if [ -f "$ref" ] && command -v magick >/dev/null; then
+        for view in top oblique island south; do
+            pic=$(ls "$dir"/survey_red_canyon_${view}_0*.png 2>/dev/null | head -1 || true)
+            [ -n "$pic" ] || continue
+            magick \( "$ref" -resize x720 \) \( "$pic" -resize x720 \) +append "$dir/compare_$view.png"
+        done
+        echo "comparison pictures: $dir/compare_*.png (template, game)"
+    fi
+
 # The taunus fever map (prompt 140; needs a window): top, oblique, the mountain with its serpentine and summit, the castle hill and its gate, the rock ridge, the meadow valley, market, old town, spa quarter, station, the villa quarters south, north and east and the street village as stills into build/taunus_fever/<prefix>/, then top, oblique, mountain, castle and old town beside the template if docs/.vorlagen/taunusfieber/ is there (compare_*.png); `views` picks some
 [group('godot')]
 taunus-fever-shots prefix="after" views="top oblique mountain serpentine summit castle castle_gate ridge valley market old_town spa station south north east village_sw": build
