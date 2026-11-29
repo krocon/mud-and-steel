@@ -195,6 +195,11 @@ static func build_model(id: String, biome := BIOME) -> Node3D:
 		var variants := EnvLook.variants(model)
 		if not variants.is_empty():
 			EnvLook.show_variant(model, variants[0].name)
+			# The near mesh only: show_variant shows the far mesh too (it
+			# would wrap the near one, prompt 147).
+			var far := EnvLook.variant_node(model, str(variants[0].name) + "_Far")
+			if far:
+				far.visible = false
 	else:
 		UnitCamo.apply(model, UnitCamo.palette_for(faction, biome, UnitCamo.catalog_values(model)))
 		UnitCamo.add_markings(model, faction, 101)
