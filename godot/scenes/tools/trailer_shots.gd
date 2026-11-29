@@ -1379,6 +1379,110 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(40, 262), "dist": 90.0, "yaw": 300.0}],
 	},
+	# Prompt 142: the alpine city map beside the template (`just alpine-city-shots`):
+	# from above, oblique, the fortress hill with its serpentine and gate, the old town
+	# and the cathedral, the middle bridges, the station, the airfield, the two viaducts,
+	# the north-west mountains, the south pass, the north strip, the west, the parks.
+	"survey_alpine_city_top": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 0), "dist": 5400.0, "yaw": 0.0, "pitch": 89.0, "haze": 10000.0}],
+	},
+	"survey_alpine_city_oblique": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 4300.0, "yaw": 0.0, "pitch": 40.0, "haze": 9000.0}],
+	},
+	"survey_alpine_city_fortress": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-190, -930), "dist": 1150.0, "yaw": 0.0, "pitch": 42.0, "haze": 6000.0}],
+	},
+	"survey_alpine_city_serpentine": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-420, -980), "dist": 430.0, "yaw": 250.0}],
+	},
+	"survey_alpine_city_fortress_gate": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-270, -1010), "dist": 200.0, "yaw": 80.0}],
+	},
+	"survey_alpine_city_old_town": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(480, -60), "dist": 1000.0, "yaw": 330.0, "pitch": 45.0, "haze": 6000.0}],
+	},
+	"survey_alpine_city_cathedral": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(420, 20), "dist": 320.0, "yaw": 290.0}],
+	},
+	"survey_alpine_city_bridges": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(80, -230), "dist": 1300.0, "yaw": 300.0, "pitch": 45.0, "haze": 6000.0}],
+	},
+	"survey_alpine_city_station": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1120, -100), "dist": 1000.0, "yaw": 20.0, "pitch": 45.0, "haze": 6000.0}],
+	},
+	"survey_alpine_city_airfield": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1000, -180), "dist": 1300.0, "yaw": 0.0, "pitch": 42.0, "haze": 6000.0}],
+	},
+	"survey_alpine_city_viaduct": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(626, 846), "dist": 420.0, "yaw": 200.0}],
+	},
+	"survey_alpine_city_viaduct_east": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1600, 410), "dist": 520.0, "yaw": 200.0}],
+	},
+	"survey_alpine_city_mountains": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1450, -850), "dist": 1700.0, "yaw": 140.0, "pitch": 30.0, "haze": 8000.0}],
+	},
+	"survey_alpine_city_south": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(250, 900), "dist": 1500.0, "yaw": 180.0, "pitch": 32.0, "haze": 8000.0}],
+	},
+	"survey_alpine_city_north_strip": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1250, -1000), "dist": 1000.0, "yaw": 0.0, "pitch": 45.0, "haze": 6000.0}],
+	},
+	"survey_alpine_city_west": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1550, 150), "dist": 1000.0, "yaw": 0.0, "pitch": 45.0, "haze": 6000.0}],
+	},
+	"survey_alpine_city_south_west": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1250, 470), "dist": 460.0, "yaw": 0.0}],
+	},
+	"survey_alpine_city_bend_park": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(800, -630), "dist": 460.0, "yaw": 0.0}],
+	},
+	"survey_alpine_city_south_park": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(470, 630), "dist": 460.0, "yaw": 0.0}],
+	},
+	"survey_alpine_city_west_park": {
+		"map": "alpine_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-370, -540), "dist": 460.0, "yaw": 0.0}],
+	},
 	# Prompt 140: the taunus fever map beside the template
 	# (`just taunus-fever-shots`): from above, oblique, the mountain with the
 	# serpentine and its summit, the castle hill and its gate, the rock ridge,

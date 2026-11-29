@@ -1498,6 +1498,35 @@ mod tests {
         );
     }
 
+    /// Prompt 142: `alpine_city`. From the fortress a light howitzer (the
+    /// 105 mm M2A1, the shortest-ranged of the divisional field howitzers)
+    /// reaches the three middle bridges and the cathedral square, no
+    /// divisional gun (up to the Hummel; the corps' 152 mm ML-20 reaches
+    /// farther) a camp of the east.
+    #[test]
+    fn alpine_city_ranges() {
+        let map = load("alpine_city");
+        let (weapons, _) = divisional_indirect_weapons();
+        let light = weapons.iter().find(|w| w.0 == "us_m2a1_105").unwrap().1;
+        let farthest = weapons.last().unwrap().1;
+        let marker = |n: &str| map.markers().iter().find(|m| m.name == n).unwrap().position;
+        let d = |a: sim::Vec2, b: sim::Vec2| (a - b).length().to_num::<f64>();
+        let fortress = marker("supply_fortress");
+        for target in [
+            "bridge_middle",
+            "bridge_cathedral",
+            "bridge_fortress",
+            "supply_cathedral_square",
+        ] {
+            let r = d(fortress, marker(target));
+            assert!(r <= light, "fortress -> {target}: {r:.0} m");
+        }
+        for s in map.starts().iter().filter(|s| s.team == Some(1)) {
+            let r = d(fortress, s.position);
+            assert!(r > farthest, "fortress -> start {}: {r:.0} m", s.player);
+        }
+    }
+
     /// Prompt 113: from every start towed guns reach at least two gun
     /// positions on the heights that look down into a valley towards the
     /// enemy.

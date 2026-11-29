@@ -2140,3 +2140,512 @@ fn alpine_town_test_has_its_buildings() {
         );
     }
 }
+
+/// Prompt 142: `alpine_city` carries its compositions (the cathedral, the
+/// intact fortress, the airfield, the rail yard, the viaducts, the alpine
+/// blocks and villas); every start reaches every supply point and start by
+/// tank; the fortress court is reached over the west serpentine and the
+/// north drive, its log steps from the south only on foot; the mountains
+/// are closed to everybody; a tank crosses the rail yard.
+#[test]
+fn alpine_city_has_its_buildings_and_ways() {
+    let map = load_map("alpine_city");
+    let count = |id: &str, variant: Option<&str>| {
+        map.objects()
+            .iter()
+            .filter(|o| {
+                let k = &map.object_kinds()[usize::from(o.kind)];
+                k.id == id && variant.is_none_or(|v| k.variant == v)
+            })
+            .count()
+    };
+    assert_eq!(count("env_cathedral_tower", None), 2);
+    assert_eq!(count("env_cathedral_nave", None), 1);
+    assert_eq!(count("env_cathedral_choir", None), 1);
+    assert_eq!(count("env_fortress_gate", None), 1);
+    assert_eq!(count("env_fortress_hall", None), 1);
+    assert_eq!(count("env_fortress_chapel", None), 1);
+    assert_eq!(count("env_fortress_tower", None), 6);
+    assert_eq!(count("env_hangar", None), 2);
+    assert_eq!(count("env_airfield_tower", None), 1);
+    assert_eq!(count("env_station_building", None), 1);
+    assert_eq!(count("env_engine_shed", None), 1);
+    assert_eq!(count("env_signal_box", None), 1);
+    assert!(count("env_platform_roof", None) >= 12);
+    assert!(count("env_viaduct_arch", None) >= 20);
+    assert!(count("env_warehouse", None) >= 7);
+    let alpine: usize = [
+        "env_block_alpine",
+        "env_block_alpine_b",
+        "env_block_alpine_c",
+        "env_block_alpine_corner",
+        "env_block_alpine_wedge",
+        "env_block_alpine_gate",
+    ]
+    .iter()
+    .map(|id| count(id, None))
+    .sum();
+    assert!(alpine >= 900, "{alpine} alpine houses");
+    let villas = count("env_villa", None) + count("env_villa_brick", None);
+    assert!(villas >= 200, "{villas} villas");
+    assert_eq!(map.starts().len(), 6);
+    let grid = tank_and_squad(&map);
+    for s in map.starts() {
+        for m in map
+            .markers()
+            .iter()
+            .filter(|m| m.name.starts_with("supply_"))
+        {
+            assert!(
+                reaches(&grid, s.position, m.position, 0),
+                "tank from start {} to {}",
+                s.player,
+                m.name
+            );
+        }
+    }
+    let camp = map.starts()[0].position;
+    for e in &map.starts()[1..] {
+        assert!(
+            reaches(&grid, camp, e.position, 0),
+            "tank to start {}",
+            e.player
+        );
+    }
+    for (from, to) in [
+        ("serpentine_foot", "fortress_court"),
+        ("north_drive_foot", "fortress_court"),
+        ("supply_cathedral_square", "supply_station"),
+    ] {
+        for profile in [0, 1] {
+            assert!(
+                reaches(&grid, marker_of(&map, from), marker_of(&map, to), profile),
+                "{from} -> {to} (profile {profile})"
+            );
+        }
+    }
+    // the log steps from the south: a squad climbs them, a tank goes round
+    // over the serpentine (several times as far)
+    let steps = marker_of(&map, "fortress_steps_foot");
+    let top = marker_of(&map, "fortress_steps_top");
+    let on_foot = grid.find_path(steps, top, 1).expect("squad up the steps");
+    let by_tank = grid.find_path(steps, top, 0).expect("tank to the plateau");
+    assert!(
+        by_tank.cells.len() > 3 * on_foot.cells.len(),
+        "tank {} cells, squad {} cells",
+        by_tank.cells.len(),
+        on_foot.cells.len()
+    );
+    for at in [(-1800, -1230), (-1950, -860), (-1100, 1290), (1700, 1290)] {
+        let p = sim::Vec2::from_meters(at.0, at.1);
+        for profile in [0, 1] {
+            assert!(
+                !reaches(&grid, camp, p, profile),
+                "mountain at {at:?} open (profile {profile})"
+            );
+        }
+    }
+}
+
+/// Prompt 142: the drive test of `alpine_city`. The heaviest tank
+/// (Jagdtiger) and a halftrack towing a light field howitzer drive up the
+/// fortress's west serpentine into the court and down the north drive, and
+/// along the mountain road under the main line's viaduct; a Panzer IV
+/// drives from the nearest camp of each side to the fortress, the middle
+/// bridge and the cathedral square (the table of docs/MAPS.md): the sums of
+/// both sides lie within 20 % of each other.
+#[test]
+fn alpine_city_drive_test() {
+    use sim::{Command, FireMode, PlayerCommand, PlayerId, Sim, SimConfig, Spawn, UnitId, Vec2};
+    use std::sync::Arc;
+    let map = Arc::new(load_map("alpine_city"));
+    let catalog = sim::Catalog::builtin().unwrap();
+    let scale = sim::Scale::builtin().unwrap();
+    let marker = |n: &str| marker_of(&map, n);
+    let config = |spawns: Vec<Spawn>| SimConfig {
+        tick_hz: 20,
+        unit_types: sim::unit_types_from_catalog(
+            &catalog,
+            &scale,
+            &[
+                "de_inf_rifle_squad",
+                "de_jagdtiger",
+                "de_sdkfz251_1",
+                "de_lefh18",
+                "de_pz4_h",
+            ],
+        )
+        .unwrap(),
+        spawns,
+        map: map.reference(),
+        terrain: sim::TerrainRules::builtin().unwrap(),
+        combat: sim::CombatRules::builtin().unwrap(),
+        vision: sim::VisionRules::builtin().unwrap(),
+        infantry: sim::InfantryRules::builtin().unwrap(),
+        teams: sim::Teams::default(),
+        weather: sim::WeatherSetup::default(),
+        mission: None,
+        variant: None,
+    };
+    let spawn = |owner: u8, unit_type: &str, position: Vec2| Spawn {
+        owner: PlayerId(owner),
+        unit_type: unit_type.into(),
+        position,
+        fire_mode: FireMode::HoldFire,
+    };
+    let far = Vec2::from_meters(1950, -1300);
+    let position = |sim: &Sim, id: UnitId| {
+        sim.snapshot()
+            .units
+            .iter()
+            .find(|u| u.id == id)
+            .unwrap()
+            .position
+    };
+    // Drives `unit` to each target in turn: seconds per leg and the
+    // closest the unit came to `watch` (m).
+    let drive = |sim: &mut Sim, unit: UnitId, targets: &[(&str, Vec2)], watch: Vec2| {
+        let mut times = Vec::new();
+        let mut closest = f64::MAX;
+        for &(name, target) in targets {
+            sim.step(&[PlayerCommand::new(
+                PlayerId(0),
+                Command::MoveTo {
+                    units: vec![unit],
+                    target,
+                },
+            )]);
+            let start = sim.tick();
+            loop {
+                let p = position(sim, unit);
+                closest = closest.min((p - watch).length().to_num::<f64>());
+                if (p - target).length() <= sim::Fixed::from_num(15) {
+                    break;
+                }
+                assert!(
+                    sim.tick() - start < 20 * 900,
+                    "{name}: not arrived, at {p:?}"
+                );
+                sim.step(&[]);
+            }
+            times.push((sim.tick() - start) / 20);
+        }
+        (times, closest)
+    };
+    let route = [
+        ("fortress court", marker("fortress_court")),
+        ("north drive foot", marker("north_drive_foot")),
+    ];
+    let top = marker("north_drive_top");
+    // The heaviest tank.
+    let mut sim = Sim::new(
+        &config(vec![
+            spawn(0, "de_jagdtiger", marker("serpentine_foot")),
+            spawn(1, "de_inf_rifle_squad", far),
+        ]),
+        Arc::clone(&map),
+        7,
+    )
+    .unwrap();
+    let (tank, near_top) = drive(&mut sim, UnitId(0), &route, top);
+    eprintln!(
+        "alpine_city Jagdtiger: up the serpentine into the court {} s, down the north drive {} s",
+        tank[0], tank[1]
+    );
+    assert!(
+        near_top < 25.0,
+        "the tank kept {near_top:.0} m from the north drive's top"
+    );
+    // A halftrack towing a light field howitzer.
+    let foot = marker("serpentine_foot");
+    let mut sim = Sim::new(
+        &config(vec![
+            spawn(0, "de_sdkfz251_1", foot),
+            spawn(0, "de_lefh18", foot + Vec2::from_meters(0, 14)),
+            spawn(1, "de_inf_rifle_squad", far),
+        ]),
+        Arc::clone(&map),
+        7,
+    )
+    .unwrap();
+    assert!(sim.can_tow(UnitId(0), UnitId(1)));
+    sim.step(&[PlayerCommand::new(
+        PlayerId(0),
+        Command::Tow {
+            units: vec![UnitId(0)],
+            gun: UnitId(1),
+        },
+    )]);
+    let start = sim.tick();
+    while !sim
+        .snapshot()
+        .units
+        .iter()
+        .any(|u| u.id == UnitId(1) && u.carrier == Some(UnitId(0)))
+    {
+        assert!(sim.tick() - start < 20 * 120, "not hitched");
+        sim.step(&[]);
+    }
+    let (towed, _) = drive(&mut sim, UnitId(0), &route[..1], top);
+    let gun = position(&sim, UnitId(1));
+    eprintln!(
+        "alpine_city halftrack with howitzer: up the serpentine into the court {} s",
+        towed[0]
+    );
+    assert!(
+        (gun - marker("fortress_court")).length() < sim::Fixed::from_num(40),
+        "the gun stayed behind at {gun:?}"
+    );
+    let (towed_down, _) = drive(&mut sim, UnitId(0), &route[1..], top);
+    eprintln!(
+        "alpine_city halftrack with howitzer: down the north drive {} s",
+        towed_down[0]
+    );
+    // Along the mountain road under the main line's viaduct, and from the
+    // south-east camp under the branch's viaduct.
+    for (passage, from, to) in [
+        (
+            "passage_mountain_road",
+            Vec2::from_meters(668, 600),
+            Vec2::from_meters(600, 990),
+        ),
+        (
+            "passage_south_east",
+            marker("supply_station"),
+            map.starts()[3].position,
+        ),
+    ] {
+        let mut sim = Sim::new(
+            &config(vec![
+                spawn(0, "de_jagdtiger", from),
+                spawn(1, "de_inf_rifle_squad", far),
+            ]),
+            Arc::clone(&map),
+            7,
+        )
+        .unwrap();
+        let (t, closest) = drive(&mut sim, UnitId(0), &[(passage, to)], marker(passage));
+        eprintln!(
+            "alpine_city Jagdtiger under the viaduct ({passage}): {} s",
+            t[0]
+        );
+        assert!(
+            closest < 12.0,
+            "{passage}: the tank kept {closest:.0} m away"
+        );
+    }
+    // The nearest camp of each side to the fortress, the middle bridge and
+    // the cathedral square (players: 4 north-west, 5 north-east, 0 west,
+    // 1 east).
+    let mut sums = [0u64; 2];
+    for (target, west, east) in [
+        ("fortress_court", 4usize, 5usize),
+        ("supply_middle_bridge", 0, 1),
+        ("supply_cathedral_square", 0, 1),
+    ] {
+        let mut times = [0u64; 2];
+        for (side, player) in [(0usize, west), (1, east)] {
+            let camp = map.starts()[player].position;
+            let mut sim = Sim::new(
+                &config(vec![
+                    spawn(0, "de_pz4_h", camp),
+                    spawn(1, "de_inf_rifle_squad", far),
+                ]),
+                Arc::clone(&map),
+                7,
+            )
+            .unwrap();
+            times[side] = drive(&mut sim, UnitId(0), &[(target, marker(target))], camp).0[0];
+            sums[side] += times[side];
+        }
+        eprintln!(
+            "alpine_city Panzer IV to {target}: west {} s, east {} s",
+            times[0], times[1]
+        );
+    }
+    eprintln!(
+        "alpine_city Panzer IV, all three targets: west {} s, east {} s",
+        sums[0], sums[1]
+    );
+    let (lo, hi) = (sums[0].min(sums[1]), sums[0].max(sums[1]));
+    assert!(
+        hi * 100 <= lo * 120,
+        "west {} s, east {} s",
+        sums[0],
+        sums[1]
+    );
+}
+
+/// Prompt 142: with all seven bridges of `alpine_city` blown every start
+/// still reaches at least two supply points, by tank and on foot (the river
+/// cannot be waded anywhere).
+#[test]
+fn alpine_city_without_bridges() {
+    let map = load_map("alpine_city");
+    let mut down = map.clone();
+    assert_eq!(map.bridges().len(), 42, "seven chains of six arches");
+    for i in 0..map.bridges().len() {
+        down.set_bridge_intact(i, false);
+    }
+    let grid = tank_and_squad(&down);
+    for s in map.starts() {
+        for profile in [0, 1] {
+            let reached: Vec<&str> = map
+                .markers()
+                .iter()
+                .filter(|m| m.name.starts_with("supply_"))
+                .filter(|m| reaches(&grid, s.position, m.position, profile))
+                .map(|m| m.name.as_str())
+                .collect();
+            eprintln!(
+                "alpine_city without bridges: start {} (profile {profile}) reaches {reached:?}",
+                s.player
+            );
+            assert!(reached.len() >= 2, "start {}: {reached:?}", s.player);
+        }
+    }
+}
+
+/// Prompt 142: shelling `alpine_city`. Rockets bring down the arch of the
+/// main line's viaduct over the mountain road: its box is closed to
+/// vehicles, infantry climbs through, and a tank drives on under the next
+/// arch; a tower of the cathedral falls and the square stays open; a house
+/// of the old town set on fire burns down and the fire spreads.
+#[test]
+fn alpine_city_shelling() {
+    use sim::path::SizeClass;
+    use sim::{
+        Command, FireMode, ObjectStage, PlayerCommand, PlayerId, Sim, SimConfig, Spawn, UnitId,
+        Vec2,
+    };
+    use std::sync::Arc;
+    let map = Arc::new(load_map("alpine_city"));
+    let catalog = sim::Catalog::builtin().unwrap();
+    let scale = sim::Scale::builtin().unwrap();
+    let nearest = |id: &str, p: Vec2| {
+        map.objects()
+            .iter()
+            .enumerate()
+            .filter(|(_, o)| map.object_kinds()[usize::from(o.kind)].id.starts_with(id))
+            .min_by_key(|(_, o)| (o.position - p).length())
+            .map(|(i, o)| (i as u32, o.position))
+            .unwrap()
+    };
+    let tank_at = Vec2::from_meters(668, 600);
+    let new_sim = || {
+        let spawn = |owner: u8, unit_type: &str, position: Vec2| Spawn {
+            owner: PlayerId(owner),
+            unit_type: unit_type.into(),
+            position,
+            fire_mode: FireMode::HoldFire,
+        };
+        let config = SimConfig {
+            tick_hz: 20,
+            unit_types: sim::unit_types_from_catalog(
+                &catalog,
+                &scale,
+                &["de_inf_rifle_squad", "de_pz4_h"],
+            )
+            .unwrap(),
+            spawns: vec![
+                spawn(0, "de_pz4_h", tank_at),
+                spawn(1, "de_inf_rifle_squad", Vec2::from_meters(640, 120)),
+            ],
+            map: map.reference(),
+            terrain: sim::TerrainRules::builtin().unwrap(),
+            combat: sim::CombatRules::builtin().unwrap(),
+            vision: sim::VisionRules::builtin().unwrap(),
+            infantry: sim::InfantryRules::builtin().unwrap(),
+            teams: sim::Teams::default(),
+            weather: sim::WeatherSetup::default(),
+            mission: None,
+            variant: None,
+        };
+        Sim::new(&config, Arc::clone(&map), 11).unwrap()
+    };
+    let shell = |sim: &mut Sim, object: u32, at: Vec2| {
+        for _ in 0..60 {
+            if sim.object_stage(object) == Some(ObjectStage::Destroyed) {
+                return;
+            }
+            assert!(sim.debug_rocket(UnitId(1), at, 1500));
+            for _ in 0..200 {
+                sim.step(&[]);
+            }
+        }
+        panic!("object {object} still stands");
+    };
+    // The arch over the mountain road.
+    let passage = marker_of(&map, "passage_mountain_road");
+    let (span, at) = nearest("env_viaduct_arch", passage);
+    let (along, _) = map.objects()[span as usize].axes();
+    let mut sim = new_sim();
+    // the bursts at one end of the arch (as in crates/sim/tests/alpine_town.rs)
+    shell(&mut sim, span, at - along.scale(sim::Fixed::from_num(7)));
+    let grid = sim.path_grid();
+    let rubble = at + along.scale(sim::Fixed::from_num(4));
+    assert!(
+        !grid.passable_at(SizeClass::Large, rubble),
+        "rubble open to tanks"
+    );
+    assert!(
+        grid.passable_at(SizeClass::Small, rubble),
+        "rubble closed to infantry"
+    );
+    let south = Vec2::from_meters(600, 990);
+    sim.step(&[PlayerCommand::new(
+        PlayerId(0),
+        Command::MoveTo {
+            units: vec![UnitId(0)],
+            target: south,
+        },
+    )]);
+    let start = sim.tick();
+    while (sim.snapshot().units[0].position - south).length() > sim::Fixed::from_num(15) {
+        assert!(
+            sim.tick() - start < 20 * 600,
+            "the tank did not get past the fallen arch"
+        );
+        sim.step(&[]);
+    }
+    eprintln!(
+        "alpine_city: past the fallen arch in {} s",
+        (sim.tick() - start) / 20
+    );
+    // A tower of the cathedral; the square stays open from the main street.
+    let square = marker_of(&map, "supply_cathedral_square");
+    let (tower, at) = nearest("env_cathedral_tower", square);
+    let mut sim = new_sim();
+    shell(&mut sim, tower, at);
+    for _ in 0..40 {
+        sim.step(&[]);
+    }
+    assert_eq!(sim.debris_bands().len(), 1, "the tower fell");
+    let grid = sim.path_grid();
+    let street = Vec2::from_meters(150, 62);
+    for profile in [0, 1] {
+        assert!(
+            reaches(grid, street, square, profile),
+            "square after the tower fell (profile {profile})"
+        );
+    }
+    // Fire in the old town.
+    let (house, _) = nearest("env_block_alpine", square);
+    let mut sim = new_sim();
+    assert!(sim.ignite_object(house, UnitId(1)));
+    for _ in 0..14_000 {
+        sim.step(&[]);
+    }
+    let spread = map
+        .objects()
+        .iter()
+        .enumerate()
+        .filter(|&(i, _)| i as u32 != house)
+        .filter(|&(i, _)| sim.object_burnt(i as u32) || sim.object_burning(i as u32))
+        .count();
+    eprintln!(
+        "alpine_city: the house burnt {}, {spread} more objects caught fire",
+        sim.object_burnt(house)
+    );
+    assert!(sim.object_burnt(house) || sim.object_burning(house));
+}

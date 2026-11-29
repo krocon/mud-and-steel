@@ -63,7 +63,7 @@ pub(crate) const FIELD_PLOUGHED: u8 = 11;
 /// Folder of the sketches.
 pub const SKETCH_DIR: &str = "data/map_sketches";
 /// The maps made from sketches (`just gen-sketch` without a name).
-pub const ALL: [&str; 30] = [
+pub const ALL: [&str; 31] = [
     "river_fields",
     "river_fields_winter",
     "river_fork",
@@ -94,6 +94,7 @@ pub const ALL: [&str; 30] = [
     "spa_town_test",
     "taunus_fever",
     "alpine_town_test",
+    "alpine_city",
 ];
 
 const START_CLEAR_M: f64 = 60.0;
@@ -1120,7 +1121,9 @@ pub fn generate(options: &Options) -> Result<String, String> {
     // Files.
     let low = heights.iter().copied().fold(f64::MAX, f64::min);
     let high = heights.iter().copied().fold(f64::MIN, f64::max);
-    if high - low > 250.0 {
+    // Prompt 142: up to 300 m (alpine_city: snow summits over 200 m
+    // mountains; 4.6 mm height steps); 250 m before.
+    if high - low > 300.0 {
         return Err(format!("relief of {:.1} m is too high", high - low));
     }
     // 1 mm steps up to 60 m of relief (every sketch map before prompt 122),

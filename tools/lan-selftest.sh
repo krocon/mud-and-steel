@@ -3,7 +3,9 @@
 # one hosts, the other finds it with the LAN search, joins and gets ready;
 # both order their tanks around until tick 400 is confirmed by both. Since
 # prompt 037 it is a 2-against-2 on twin_meadow: the two humans against two
-# computer players that the host runs (LAN_COMPUTERS=0: the old 1 against 1).
+# computer players that the host runs (LAN_COMPUTERS=0: the old 1 against 1;
+# LAN_MAP picks another map, e.g. LAN_MAP=alpine_city LAN_COMPUTERS=4 for six
+# slots, prompt 142).
 # Since prompt 190 a second pair plays a cooperative mission (LAN_MISSION,
 # default two_bridges; empty: skipped). Exit code 0 only if every instance
 # passes. Logs: build/lan-selftest/.
@@ -27,7 +29,7 @@ run() {
 COMPUTERS="${LAN_COMPUTERS:-2}"
 TEAM_ARGS=()
 if [[ "$COMPUTERS" -gt 0 ]]; then
-    TEAM_ARGS=(--map=twin_meadow --lan-computers="$COMPUTERS")
+    TEAM_ARGS=(--map="${LAN_MAP:-twin_meadow}" --lan-computers="$COMPUTERS")
 fi
 run --lan-host --lan-name=host ${TEAM_ARGS[@]+"${TEAM_ARGS[@]}"} > "$LOGS/host.log" 2>&1 &
 HOST=$!
