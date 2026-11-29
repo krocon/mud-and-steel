@@ -63,7 +63,7 @@ pub(crate) const FIELD_PLOUGHED: u8 = 11;
 /// Folder of the sketches.
 pub const SKETCH_DIR: &str = "data/map_sketches";
 /// The maps made from sketches (`just gen-sketch` without a name).
-pub const ALL: [&str; 29] = [
+pub const ALL: [&str; 30] = [
     "river_fields",
     "river_fields_winter",
     "river_fork",
@@ -93,6 +93,7 @@ pub const ALL: [&str; 29] = [
     "clock_tower",
     "spa_town_test",
     "taunus_fever",
+    "alpine_town_test",
 ];
 
 const START_CLEAR_M: f64 = 60.0;
@@ -125,6 +126,7 @@ const RAIL_SHOULDER_M: f64 = 12.0;
 /// Sea maps: the height land falls to at the coast (m).
 const SEA_COAST_M: f64 = 0.35;
 
+mod alpine;
 mod city;
 mod landmarks;
 mod mesa;
@@ -155,6 +157,8 @@ pub fn generate(options: &Options) -> Result<String, String> {
     let mut sketch = load(options.sketches, options.name)?;
     // Prompt 137: squares, tracks and ground of the landmarks.
     landmarks::expand(&mut sketch);
+    // Prompt 141: runways, aprons, rail yards; viaduct sections out of the rails.
+    alpine::expand(&mut sketch);
     let sketch = sketch;
     let terrain_rules = TerrainRules::builtin().map_err(|e| e.to_string())?;
     let object_rules = ObjectRules::builtin().map_err(|e| e.0)?;
@@ -684,6 +688,9 @@ pub fn generate(options: &Options) -> Result<String, String> {
         }
     }
 
+    // Prompt 141: the ground under the viaduct spans (none on older maps).
+    let spans = alpine::ground(&sketch.viaducts, &mut heights, &mut terrain, (sx, sy), half);
+
     // Objects.
     let mut objects = Objects::sized_rect(
         &object_rules,
@@ -771,6 +778,9 @@ pub fn generate(options: &Options) -> Result<String, String> {
             0.5,
         );
     }
+    // Prompt 141: viaduct spans, churches, rail yards, airfields (none on
+    // older maps).
+    let alpine_pieces = alpine::place(&mut objects, &sketch, &spans, seed);
     // Prompt 134: city blocks, palaces and quadrangles (none on older maps).
     let city_report = city::city(
         &mut objects,
@@ -967,6 +977,11 @@ pub fn generate(options: &Options) -> Result<String, String> {
         objects.other,
         bridges.len()
     );
+    if alpine_pieces > 0 {
+        summary.push_str(&format!(
+            ", {alpine_pieces} pieces of viaducts, churches, rail yards and airfields"
+        ));
+    }
     if ruin_pieces + terrace_houses + villa_count > 0 {
         summary.push_str(&format!(
             ", {ruin_pieces} castle ruin pieces, {terrace_houses} terrace houses, {villa_count} villas"

@@ -687,6 +687,26 @@ spa-town-shots prefix="stage1": build
         echo "comparison pictures: $dir/compare_*.png (template, game)"
     fi
 
+# The alpine town viewing map of prompt 141 (needs a window): top, oblique, the cathedral, the square with its arcades, the old town, the fortress and its gate, the airfield, the station and the viaduct as stills into build/alpine_town_test/<prefix>/, then those beside the template if docs/.vorlagen/alpenstadt/ is there (compare_*.png)
+[group('godot')]
+alpine-town-shots prefix="stage1": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shots=""
+    for view in top oblique cathedral square old_town arcades fortress fortress_gate airfield station viaduct viaduct_close; do shots="$shots,survey_alpine_town_test_${view}"; done
+    bash tools/trailer-shots.sh --stills --only="${shots#,}"
+    dir=build/alpine_town_test/{{ prefix }}
+    mkdir -p "$dir" && mv build/trailer/stills/survey_alpine_town_test_*.png "$dir"/
+    ref=docs/.vorlagen/alpenstadt/alpenstadt.webp
+    if [ -f "$ref" ] && command -v magick >/dev/null; then
+        for view in top oblique cathedral old_town fortress airfield station viaduct; do
+            pic=$(ls "$dir"/survey_alpine_town_test_${view}_0*.png 2>/dev/null | head -1 || true)
+            [ -n "$pic" ] || continue
+            magick \( "$ref" -resize x720 \) \( "$pic" -resize x720 \) +append "$dir/compare_$view.png"
+        done
+        echo "comparison pictures: $dir/compare_*.png (template, game)"
+    fi
+
 # The taunus fever map (prompt 140; needs a window): top, oblique, the mountain with its serpentine and summit, the castle hill and its gate, the rock ridge, the meadow valley, market, old town, spa quarter, station, the villa quarters south, north and east and the street village as stills into build/taunus_fever/<prefix>/, then top, oblique, mountain, castle and old town beside the template if docs/.vorlagen/taunusfieber/ is there (compare_*.png); `views` picks some
 [group('godot')]
 taunus-fever-shots prefix="after" views="top oblique mountain serpentine summit castle castle_gate ridge valley market old_town spa station south north east village_sw": build

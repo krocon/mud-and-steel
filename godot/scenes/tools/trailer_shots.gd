@@ -1315,6 +1315,70 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(-305, -228), "dist": 140.0, "yaw": 120.0}],
 	},
+	# Prompt 141: the alpine town viewing map beside the template
+	# (`just alpine-town-shots`): from above, oblique, the cathedral, the
+	# square with its arcades, the old town, the fortress and its gate, the
+	# airfield, the station and the viaduct.
+	"survey_alpine_town_test_top": {
+		"map": "alpine_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 0), "dist": 1350.0, "yaw": 0.0, "pitch": 89.0, "haze": 6000.0}],
+	},
+	"survey_alpine_town_test_oblique": {
+		"map": "alpine_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 20), "dist": 1100.0, "yaw": 0.0, "pitch": 42.0, "haze": 6000.0}],
+	},
+	"survey_alpine_town_test_cathedral": {
+		"map": "alpine_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-50, 30), "dist": 210.0, "yaw": 300.0}],
+	},
+	"survey_alpine_town_test_square": {
+		"map": "alpine_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(15, 30), "dist": 150.0, "yaw": 250.0}],
+	},
+	"survey_alpine_town_test_old_town": {
+		"map": "alpine_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(40, -20), "dist": 300.0, "yaw": 20.0}],
+	},
+	"survey_alpine_town_test_arcades": {
+		"map": "alpine_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(20, -45), "dist": 70.0, "yaw": 160.0}],
+	},
+	"survey_alpine_town_test_fortress": {
+		"map": "alpine_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-330, -258), "dist": 230.0, "yaw": 60.0}],
+	},
+	"survey_alpine_town_test_fortress_gate": {
+		"map": "alpine_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-278, -262), "dist": 90.0, "yaw": 80.0}],
+	},
+	"survey_alpine_town_test_airfield": {
+		"map": "alpine_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-320, 230), "dist": 280.0, "yaw": 200.0}],
+	},
+	"survey_alpine_town_test_station": {
+		"map": "alpine_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(330, 210), "dist": 250.0, "yaw": 160.0}],
+	},
+	"survey_alpine_town_test_viaduct": {
+		"map": "alpine_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 285), "dist": 260.0, "yaw": 230.0}],
+	},
+	"survey_alpine_town_test_viaduct_close": {
+		"map": "alpine_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(40, 262), "dist": 90.0, "yaw": 300.0}],
+	},
 	# Prompt 140: the taunus fever map beside the template
 	# (`just taunus-fever-shots`): from above, oblique, the mountain with the
 	# serpentine and its summit, the castle hill and its gate, the rock ridge,

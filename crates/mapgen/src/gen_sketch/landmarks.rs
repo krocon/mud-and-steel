@@ -158,6 +158,7 @@ pub(super) fn expand(sketch: &mut Sketch) {
             sketch.rail.push(Rail {
                 points_m: vec![p(add(inside, mul(a, t))), p(add(out, mul(a, t)))],
                 embankment_m: Some(0.0),
+                ..Rail::default()
             });
         }
         // a paved forecourt before the head building

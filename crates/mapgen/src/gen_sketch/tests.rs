@@ -2026,3 +2026,117 @@ fn taunus_fever_shelling() {
     eprintln!("taunus_fever: {spread} more objects caught fire from one house");
     assert!(spread >= 1, "the fire did not spread");
 }
+
+/// Prompt 141: `alpine_town_test` carries the compositions of the alpine
+/// town: the cathedral in four pieces, alpine blocks with and without
+/// arcades, the row of narrow old town houses, the intact fortress (a round
+/// tower on each of the five corners, gate, hall, chapel), the airfield
+/// (hangars, control building), the rail yard (station building, platform
+/// canopies, engine shed, signal box) and the viaduct with spans of several
+/// heights. Tanks and squads drive from the old town into the fortress
+/// court through the gate, along the runway, across the rail yard (round
+/// the platforms) and under the viaduct along the road through its
+/// passage; the track on the viaduct runs straight (every span's foot plus
+/// its height gives the same line within a few centimeters).
+#[test]
+fn alpine_town_test_has_its_buildings() {
+    let map = load_map("alpine_town_test");
+    let count = |id: &str, variant: Option<&str>| {
+        map.objects()
+            .iter()
+            .filter(|o| {
+                let k = &map.object_kinds()[usize::from(o.kind)];
+                k.id == id && variant.is_none_or(|v| k.variant == v)
+            })
+            .count()
+    };
+    assert_eq!(count("env_cathedral_tower", None), 2);
+    assert_eq!(count("env_cathedral_nave", None), 1);
+    assert_eq!(count("env_cathedral_choir", None), 1);
+    let alpine = [
+        "env_block_alpine",
+        "env_block_alpine_b",
+        "env_block_alpine_c",
+        "env_block_alpine_corner",
+        "env_block_alpine_wedge",
+        "env_block_alpine_gate",
+    ];
+    let houses: usize = alpine.iter().map(|id| count(id, None)).sum();
+    assert!(houses >= 60, "{houses} alpine houses");
+    let plain: usize = alpine.iter().map(|id| count(id, Some("Plain"))).sum();
+    let arcade =
+        count("env_block_alpine", Some("Intact")) + count("env_block_alpine_b", Some("Intact"));
+    assert!(
+        plain >= 10 && arcade >= 5,
+        "{plain} plain, {arcade} with arcades"
+    );
+    assert!(count("env_house_arcade", None) >= 12);
+    assert_eq!(count("env_fortress_tower", None), 6);
+    assert_eq!(count("env_fortress_gate", None), 1);
+    assert_eq!(count("env_fortress_hall", None), 1);
+    assert_eq!(count("env_fortress_chapel", None), 1);
+    assert!(count("env_fortress_wall", None) >= 12);
+    assert_eq!(count("env_hangar", None), 2);
+    assert_eq!(count("env_hangar", Some("Open")), 1);
+    assert_eq!(count("env_airfield_tower", None), 1);
+    assert_eq!(count("env_station_building", None), 1);
+    assert!(count("env_platform_roof", None) >= 4);
+    assert_eq!(count("env_engine_shed", None), 1);
+    assert_eq!(count("env_signal_box", None), 1);
+    let spans: Vec<_> = map
+        .objects()
+        .iter()
+        .filter(|o| map.object_kinds()[usize::from(o.kind)].id == "env_viaduct_arch")
+        .collect();
+    assert!(spans.len() >= 5, "{} viaduct spans", spans.len());
+    let heights: std::collections::BTreeSet<&str> = spans
+        .iter()
+        .map(|o| map.object_kinds()[usize::from(o.kind)].variant.as_str())
+        .collect();
+    assert!(heights.len() >= 3, "span heights {heights:?}");
+    // the track runs straight: foot + height - 1.05 m on one line
+    let top = |o: &sim::MapObject| {
+        let k = &map.object_kinds()[usize::from(o.kind)];
+        let h = match k.variant.as_str() {
+            "Intact" => 16.0,
+            v => v[1..].parse::<f64>().unwrap(),
+        };
+        let g = map.height_at(o.position).to_num::<f64>();
+        (o.position, g + h - 1.05)
+    };
+    let tops: Vec<_> = spans.iter().map(|o| top(o)).collect();
+    let (a, b) = (tops[0], tops[tops.len() - 1]);
+    let span = (b.0 - a.0).length().to_num::<f64>();
+    for &(p, z) in &tops {
+        let t = (p - a.0).length().to_num::<f64>() / span;
+        let line = a.1 + (b.1 - a.1) * t;
+        assert!(
+            (z - line).abs() < 0.3,
+            "track at {p:?}: {z:.2} m, line {line:.2} m"
+        );
+    }
+    let grid = tank_and_squad(&map);
+    let at = |x: i32, y: i32| sim::Vec2::from_meters(x, y);
+    for profile in [0, 1] {
+        // into the fortress court through the gate
+        assert!(
+            reaches(&grid, at(-200, -34), at(-330, -262), profile),
+            "court {profile}"
+        );
+        // along the runway
+        assert!(
+            reaches(&grid, at(-460, 270), at(-190, 270), profile),
+            "runway {profile}"
+        );
+        // across the rail yard, from the station forecourt to the woods south
+        assert!(
+            reaches(&grid, at(340, 180), at(340, 300), profile),
+            "yard {profile}"
+        );
+        // under the viaduct along the road
+        assert!(
+            reaches(&grid, at(64, 175), at(18, 330), profile),
+            "passage {profile}"
+        );
+    }
+}

@@ -60,6 +60,13 @@ pub(super) struct CityBlockDef {
     /// Trees, sheds and a back house in the court (default true).
     #[serde(default)]
     pub(super) court: Option<bool>,
+    /// Prompt 141 (`family = "alpine"`): arcade walks on every front
+    /// (`true`) or on the fronts `arcade_edges` (edge k from corner k to
+    /// the next); the other fronts have shops (variant `Plain`).
+    #[serde(default)]
+    pub(super) arcades: Option<bool>,
+    #[serde(default)]
+    pub(super) arcade_edges: Vec<usize>,
 }
 
 /// A quarter of blocks between the roads (`[[city_quarter]]`), with the
@@ -92,6 +99,9 @@ pub(super) struct CityQuarterDef {
     /// (the block that holds `at_m`).
     #[serde(default)]
     pub(super) wrecks: Vec<WreckDef>,
+    /// Prompt 141: arcade walks on every front of the alpine family.
+    #[serde(default)]
+    pub(super) arcades: Option<bool>,
 }
 
 /// Prompt 136: a block of a quarter in ruins (`at_m` lies in it).
@@ -115,6 +125,10 @@ pub(super) struct BlockStyle {
     ruined: f64,
     gates: Option<u32>,
     court: Option<bool>,
+    /// Prompt 141: arcades on every front, or on these edges of the
+    /// sketch's polygon.
+    arcades: bool,
+    arcade_edges: Vec<usize>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -130,12 +144,16 @@ fn style_of(
     let family = match family.map(String::as_str) {
         None | Some("limestone") => Family::Limestone,
         Some("brick") => Family::Brick,
+        Some("alpine") => Family::Alpine,
         Some(f) => {
             return Err(format!(
-                "city block: unknown facade family {f:?} (known: limestone, brick)"
+                "city block: unknown facade family {f:?} (known: limestone, brick, alpine)"
             ));
         }
     };
+    if family == Family::Alpine && curves == Some(true) {
+        return Err("city block: the alpine family has no curved pieces".into());
+    }
     Ok(BlockStyle {
         family,
         curves: curves.unwrap_or(false),
@@ -144,6 +162,8 @@ fn style_of(
         ruined,
         gates,
         court,
+        arcades: false,
+        arcade_edges: Vec::new(),
     })
 }
 
@@ -243,6 +263,55 @@ const BRICK_GATE: Straight = Straight {
     front: 6.2,
     storeys: 5,
 };
+/// Prompt 141: the alpine family has the plans of the limestone houses:
+/// five, four and three storeys.
+const ALPINE_STRAIGHT: [Straight; 3] = [
+    Straight {
+        kind: "env_block_alpine",
+        length: 24.0,
+        front: 6.2,
+        storeys: 5,
+    },
+    Straight {
+        kind: "env_block_alpine_b",
+        length: 20.0,
+        front: 5.7,
+        storeys: 4,
+    },
+    Straight {
+        kind: "env_block_alpine_c",
+        length: 16.0,
+        front: 5.7,
+        storeys: 3,
+    },
+];
+const ALPINE_GATE: Straight = Straight {
+    kind: "env_block_alpine_gate",
+    length: 12.0,
+    front: 6.2,
+    storeys: 4,
+};
+/// Prompt 141: alpine houses with an arcade walk, and their variant with
+/// shops instead (`Plain`, `PlainDamaged`, `PlainRuin`).
+const ARCADED: [&str; 5] = [
+    "env_block_alpine",
+    "env_block_alpine_b",
+    "env_block_alpine_corner",
+    "env_block_alpine_wedge",
+    "env_house_arcade",
+];
+
+/// The variant of `kind` in stage `var` with or without its arcade.
+pub(super) fn arcade_variant(kind: &str, var: &'static str, arcade: bool) -> &'static str {
+    if arcade || !ARCADED.contains(&kind) {
+        return var;
+    }
+    match var {
+        "Damaged" => "PlainDamaged",
+        "Ruin" => "PlainRuin",
+        _ => "Plain",
+    }
+}
 /// Curved pieces (prompt 137): the street wall on a radius of 120 m, 22 m
 /// of it, so one piece turns the front by 10.5°.
 const CURVE_RADIUS_M: f64 = 120.0;
@@ -254,6 +323,7 @@ enum Family {
     #[default]
     Limestone,
     Brick,
+    Alpine,
 }
 
 impl Family {
@@ -261,6 +331,7 @@ impl Family {
         match self {
             Self::Limestone => &STRAIGHT,
             Self::Brick => &BRICK_STRAIGHT,
+            Self::Alpine => &ALPINE_STRAIGHT,
         }
     }
 
@@ -268,6 +339,7 @@ impl Family {
         match self {
             Self::Limestone => &GATE,
             Self::Brick => &BRICK_GATE,
+            Self::Alpine => &ALPINE_GATE,
         }
     }
 
@@ -275,6 +347,7 @@ impl Family {
         match self {
             Self::Limestone => CORNER,
             Self::Brick => "env_block_brick_corner",
+            Self::Alpine => "env_block_alpine_corner",
         }
     }
 
@@ -282,6 +355,7 @@ impl Family {
         match self {
             Self::Limestone => WEDGE,
             Self::Brick => "env_block_brick_wedge",
+            Self::Alpine => "env_block_alpine_wedge",
         }
     }
 
@@ -289,8 +363,9 @@ impl Family {
     /// of its street wall from the model origin along +X (built models).
     fn curve(self, outer: bool) -> (&'static str, f64) {
         match (self, outer) {
-            (Self::Limestone, true) => ("env_block_city_curve", 6.449),
-            (Self::Limestone, false) => ("env_block_city_curve_in", 5.975),
+            // the alpine family has none (style_of refuses curves with it)
+            (Self::Limestone | Self::Alpine, true) => ("env_block_city_curve", 6.449),
+            (Self::Limestone | Self::Alpine, false) => ("env_block_city_curve_in", 5.975),
             (Self::Brick, true) => ("env_block_brick_curve", 6.624),
             (Self::Brick, false) => ("env_block_brick_curve_in", 6.149),
         }
@@ -685,11 +760,24 @@ fn fill(
 
 /// The houses of one block along the polygon of its fronts.
 fn block(placer: &mut Placer, poly: &[V], style: &BlockStyle, biome: &str) {
+    let reversed = {
+        let mut a = 0.0;
+        for i in 0..poly.len() {
+            a += cross(poly[i], poly[(i + 1) % poly.len()]);
+        }
+        a < 0.0
+    };
     let poly = oriented(poly);
     let n = poly.len();
     if n < 3 || area(&poly) < 400.0 {
         return;
     }
+    // Prompt 141: arcade walks on the fronts named in the sketch's order
+    // (edge k of a reversed polygon is edge n - 2 - k of the sketch's).
+    let arcade = |i: usize| {
+        let k = if reversed { (2 * n - 2 - i) % n } else { i };
+        style.arcades || style.arcade_edges.contains(&k)
+    };
     let family = style.family;
     let allowed: Vec<&'static Straight> = family
         .straight()
@@ -725,6 +813,7 @@ fn block(placer: &mut Placer, poly: &[V], style: &BlockStyle, biome: &str) {
             // the model's wall corner (7.7, 7.7) on the corner of the fronts
             let pos = sub(v, add(mul(r, CORNER_WALL_M), mul(f, CORNER_WALL_M)));
             let var = placer.variant(damaged, ruined);
+            let var = arcade_variant(family.corner(), var, arcade((i + n - 1) % n) || arcade(i));
             placer.put(family.corner(), var, pos, h, (8.5, 8.5), 1.0);
             take[i] = CORNER_TAKES_M;
         } else if (38.0..70.0).contains(&alpha) {
@@ -732,6 +821,7 @@ fn block(placer: &mut Placer, poly: &[V], style: &BlockStyle, biome: &str) {
             let (r, _f) = axes(h);
             let pos = sub(v, mul(r, WEDGE_APEX_M));
             let var = placer.variant(damaged, ruined);
+            let var = arcade_variant(family.wedge(), var, arcade((i + n - 1) % n) || arcade(i));
             // the wedge's own sim box (objects.toml): 21 x 10 m
             placer.put(family.wedge(), var, pos, h, (10.5, 5.0), 0.5);
             take[i] = WEDGE_TAKES_M;
@@ -824,6 +914,7 @@ fn block(placer: &mut Placer, poly: &[V], style: &BlockStyle, biome: &str) {
             let c = add(a, mul(d, u + p.length / 2.0));
             let pos = sub(c, mul(r, p.front));
             let var = placer.variant(damaged, ruined);
+            let var = arcade_variant(p.kind, var, arcade(i));
             let half = (p.front + 0.8, p.length / 2.0);
             placer.put(p.kind, var, pos, h, half, 0.8);
             u += p.length + joint;
@@ -1166,6 +1257,10 @@ pub(super) fn city(
             q.gates,
             q.court,
         )?;
+        let style = BlockStyle {
+            arcades: q.arcades.unwrap_or(false),
+            ..style
+        };
         for p in quarter_blocks(objects, q, half, samples) {
             let pp: Vec<P> = p.iter().map(|v| [v.0, v.1]).collect();
             let wreck = q
@@ -1210,6 +1305,11 @@ pub(super) fn city(
             b.gates,
             b.court,
         )?;
+        let style = BlockStyle {
+            arcades: b.arcades.unwrap_or(false),
+            arcade_edges: b.arcade_edges.clone(),
+            ..style
+        };
         block(&mut placer, &poly, &style, biome);
     }
     for (poly, style) in &found {

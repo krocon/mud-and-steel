@@ -51,6 +51,14 @@ pub(super) struct CastleRuinDef {
     /// is always an old breach (`Breach`: a way in for infantry).
     #[serde(default)]
     pub(super) breach_edges: Vec<usize>,
+    /// Prompt 141: the intact fortress (barracks) instead of the ruin:
+    /// round towers on the corners, curtain walls with a roofed wall walk,
+    /// the gate building, a round tower at `keep_m`, the hall at `palas_m`,
+    /// the chapel with its tower at `chapel_m`; no breaches.
+    #[serde(default)]
+    pub(super) intact: bool,
+    #[serde(default)]
+    pub(super) chapel_m: Option<P>,
 }
 
 /// A villa quarter (`[[villas]]`): along every road and track inside
@@ -75,6 +83,51 @@ pub(super) struct VillasDef {
     #[serde(default)]
     pub(super) damaged: f64,
 }
+
+/// The pieces of a castle: kinds, the corner piece's radius, how far the
+/// wall runs into it, the gate's width and depth, the hall's size.
+struct Pieces {
+    wall: &'static str,
+    corner: &'static str,
+    gate: &'static str,
+    keep: &'static str,
+    hall: &'static str,
+    corner_r: f64,
+    into_corner: f64,
+    gate_size: (f64, f64),
+    keep_m: f64,
+    hall_size: (f64, f64),
+    wall_half: f64,
+}
+
+const RUIN: Pieces = Pieces {
+    wall: "env_ruin_wall",
+    corner: "env_ruin_bastion",
+    gate: "env_ruin_gate",
+    keep: "env_ruin_keep",
+    hall: "env_ruin_palas",
+    corner_r: BASTION_R_M,
+    into_corner: WALL_INTO_BASTION_M,
+    gate_size: (GATE_WIDTH_M, GATE_DEPTH_M),
+    keep_m: KEEP_M,
+    hall_size: PALAS_M,
+    wall_half: 1.5,
+};
+
+/// Prompt 141: the intact mountain fortress.
+const FORTRESS: Pieces = Pieces {
+    wall: "env_fortress_wall",
+    corner: "env_fortress_tower",
+    gate: "env_fortress_gate",
+    keep: "env_fortress_tower",
+    hall: "env_fortress_hall",
+    corner_r: 6.0,
+    into_corner: 1.5,
+    gate_size: (18.0, 12.0),
+    keep_m: 12.0,
+    hall_size: (14.0, 32.0),
+    wall_half: 2.0,
+};
 
 // Sizes of the models (catalog boxes, m).
 const WALL_M: f64 = 20.0;
@@ -116,25 +169,31 @@ fn castle(placer: &mut Placer, c: &CastleRuinDef) {
         1.0 / n as f64,
     );
     let bastions = c.bastions.unwrap_or(true);
-    let breaches = c.breaches.unwrap_or(0.25);
+    let kit = if c.intact { &FORTRESS } else { &RUIN };
+    let breaches = if c.intact {
+        0.0
+    } else {
+        c.breaches.unwrap_or(0.25)
+    };
     if bastions {
         for &p in &pts {
             // the round face (-Y) to the field, the gorge (+Y) to the court
+            // (the fortress tower's door)
             let inward = norm(sub(mid, p));
             let var = placer.variant(c.damaged, 0.0);
             placer.put_checked(
-                "env_ruin_bastion",
+                kit.corner,
                 var,
                 p,
                 heading_of(inward.0, inward.1),
-                (BASTION_R_M, BASTION_R_M),
+                (kit.corner_r, kit.corner_r),
                 1.0,
                 false,
             );
         }
     }
     let trim = if bastions {
-        BASTION_R_M - WALL_INTO_BASTION_M
+        kit.corner_r - kit.into_corner
     } else {
         0.0
     };
@@ -146,8 +205,8 @@ fn castle(placer: &mut Placer, c: &CastleRuinDef) {
         let mut runs = Vec::new();
         if k == c.gate_edge % n {
             let m = length / 2.0;
-            runs.push((trim, m - GATE_WIDTH_M / 2.0));
-            runs.push((m + GATE_WIDTH_M / 2.0, length - trim));
+            runs.push((trim, m - kit.gate_size.0 / 2.0));
+            runs.push((m + kit.gate_size.0 / 2.0, length - trim));
             // the passage across the wall, the towers along it
             let gate = add(a, mul(d, m));
             let inward = norm(sub(mid, gate));
@@ -158,11 +217,11 @@ fn castle(placer: &mut Placer, c: &CastleRuinDef) {
             };
             let var = placer.variant(c.damaged, 0.0);
             placer.put_checked(
-                "env_ruin_gate",
+                kit.gate,
                 var,
                 gate,
                 heading_of(along.0, along.1),
-                (GATE_WIDTH_M / 2.0, GATE_DEPTH_M / 2.0),
+                (kit.gate_size.0 / 2.0, kit.gate_size.1 / 2.0),
                 1.0,
                 false,
             );
@@ -187,17 +246,17 @@ fn castle(placer: &mut Placer, c: &CastleRuinDef) {
                 } else {
                     "Intact"
                 };
-                let var = if c.breach_edges.contains(&k) && i == pieces / 2 {
+                let var = if c.breach_edges.contains(&k) && i == pieces / 2 && !c.intact {
                     "Breach"
                 } else {
                     var
                 };
                 placer.put_checked(
-                    "env_ruin_wall",
+                    kit.wall,
                     var,
                     center,
                     heading_of(d.0, d.1),
-                    (1.5, step / 2.0),
+                    (kit.wall_half, step / 2.0),
                     0.5,
                     false,
                 );
@@ -209,11 +268,11 @@ fn castle(placer: &mut Placer, c: &CastleRuinDef) {
         let d = nearest_edge(&pts, v(p));
         let var = placer.variant(c.damaged, 0.0);
         placer.put_checked(
-            "env_ruin_keep",
+            kit.keep,
             var,
             v(p),
             heading_of(d.0, d.1),
-            (KEEP_M / 2.0, KEEP_M / 2.0),
+            (kit.keep_m / 2.0, kit.keep_m / 2.0),
             1.0,
             true,
         );
@@ -222,14 +281,46 @@ fn castle(placer: &mut Placer, c: &CastleRuinDef) {
         let d = nearest_edge(&pts, v(p));
         let var = placer.variant(c.damaged, 0.0);
         placer.put_checked(
-            "env_ruin_palas",
+            kit.hall,
             var,
             v(p),
             heading_of(d.0, d.1),
-            (PALAS_M.0 / 2.0, PALAS_M.1 / 2.0),
+            (kit.hall_size.0 / 2.0, kit.hall_size.1 / 2.0),
             1.0,
             true,
         );
+    }
+    // Prompt 141: the chapel with its tower, a court of barracks with trucks
+    if let (true, Some(p)) = (c.intact, c.chapel_m) {
+        let d = nearest_edge(&pts, v(p));
+        let var = placer.variant(c.damaged, 0.0);
+        placer.put_checked(
+            "env_fortress_chapel",
+            var,
+            v(p),
+            heading_of(d.0, d.1),
+            (5.0, 10.0),
+            1.0,
+            true,
+        );
+    }
+    if c.intact {
+        let mut placed = 0;
+        for _ in 0..40 {
+            if placed >= 2 {
+                break;
+            }
+            let q = add(
+                mid,
+                (placer.unit() * 30.0 - 15.0, placer.unit() * 30.0 - 15.0),
+            );
+            let h = (placer.unit() * 360.0) as u16 % 360;
+            let var = if placed == 0 { "Tilt" } else { "Loaded" };
+            if placer.objects.place("env_truck_parked", var, q, h, 1.0) {
+                placed += 1;
+            }
+        }
+        return;
     }
     // the court: shrubs and fallen stones in the grass
     let (x0, x1, y0, y1) = pts.iter().fold(

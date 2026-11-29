@@ -196,6 +196,18 @@ pub(super) struct Sketch {
     /// garden, a fence, hedge or wall and trees on each.
     #[serde(default)]
     pub(super) villas: Vec<super::spa_town::VillasDef>,
+    /// Prompt 141: airfields (runway, apron, hangars, control building).
+    #[serde(default)]
+    pub(super) airfield: Vec<super::alpine::AirfieldDef>,
+    /// Prompt 141: rail yards (tracks, platforms, station, engine shed).
+    #[serde(default)]
+    pub(super) rail_yard: Vec<super::alpine::RailYardDef>,
+    /// Prompt 141: the baroque church in its pieces.
+    #[serde(default)]
+    pub(super) cathedral: Vec<super::alpine::CathedralDef>,
+    /// Prompt 141: the viaduct sections cut out of the rails (not read).
+    #[serde(skip)]
+    pub(super) viaducts: Vec<super::alpine::ViaductRun>,
 }
 
 impl Sketch {
@@ -566,12 +578,21 @@ pub(super) struct Strip {
 /// A railway line (stage 2): a 7 m ballast bed (terrain like a field
 /// track, open to everybody) on a low embankment with telegraph poles
 /// beside it. Only presentation: no rails yet, no trains.
-#[derive(Deserialize, Clone)]
+#[derive(Deserialize, Clone, Default)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Rail {
     pub(super) points_m: Vec<P>,
     #[serde(default)]
     pub(super) embankment_m: Option<f64>,
+    /// Prompt 141: the section between these two points (on or near the
+    /// line) runs on arch spans of a viaduct (`env_viaduct_arch`), the
+    /// track straight between the ground at its ends.
+    #[serde(default)]
+    pub(super) viaduct_m: Option<[P; 2]>,
+    /// Prompt 141: points where a road passes under the viaduct: the
+    /// first lies under the middle of a span.
+    #[serde(default)]
+    pub(super) passages_m: Vec<P>,
 }
 
 /// Ground painted with a terrain type of `data/terrain.toml` (e.g. `sand`,

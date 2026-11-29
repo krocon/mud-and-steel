@@ -1,0 +1,208 @@
+# Map sketch of `alpine_town_test` (prompt 141): a viewing map of the buildings
+# of a town in an alpine valley around 1944 after the building types of the
+# template picture docs/.vorlagen/alpenstadt/ (no place copied): the cathedral
+# square in the middle with the baroque twin-tower church (`[[cathedral]]`) and
+# blocks of the alpine family with arcade walks on the square and the main
+# street (`[[city_block]] family = "alpine"`), a closed row of narrow old town
+# houses (`[[town]] terrace = true`), the intact mountain fortress on a knoll in
+# the north-west (`[[castle_ruin]] intact = true`), a piece of an airfield in the
+# south-west (`[[airfield]]`), a small station with its tracks in the
+# south-east (`[[rail_yard]]`) and the railway on an arch viaduct over a hollow
+# in the south (`[[rail]] viaduct_m`) with a road under it. Generated with
+# `just gen-sketch alpine_town_test` (docs/MAPS.md). [provisional]
+name = "alpine_town_test"
+size_m = [1000, 800]
+biome = "forest"
+weather = "clear"
+seed = 14101
+
+[[start]]
+player = 0
+team = 0
+position_m = [430, -320]
+
+[[start]]
+player = 1
+team = 1
+position_m = [-440, 40]
+
+[[marker]]
+name = "cathedral"
+position_m = [-60, 30]
+
+[[marker]]
+name = "old_town"
+position_m = [20, 30]
+
+# the old town again under the name the benchmarks look for (`--roofs-bench`)
+[[marker]]
+name = "village"
+position_m = [20, 30]
+
+# the arcaded house on the main street the block fight takes (`just block-fight`)
+[[marker]]
+name = "blocks"
+position_m = [0, -30]
+
+[[marker]]
+name = "fortress"
+position_m = [-330, -258]
+
+[[marker]]
+name = "airfield"
+position_m = [-330, 215]
+
+[[marker]]
+name = "station"
+position_m = [340, 200]
+
+[[marker]]
+name = "viaduct"
+position_m = [0, 285]
+
+# --- Relief: the fortress knoll, the hollow under the viaduct ---------------
+
+[[hill]]
+center_m = [-330, -260]
+radius_m = 150
+height_m = 34
+
+[[hill]]
+center_m = [-10, 285]
+radius_m = 125
+height_m = -17
+
+# --- Roads -------------------------------------------------------------------
+
+# the main street through the old town, along the north side of the square
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[-500, -40], [-300, -36], [-150, -30], [220, -30], [380, -50], [500, -70]]
+
+# lanes of the old town
+[[road]]
+class = "road"
+width_m = 9
+points_m = [[-122, -150], [-120, -30], [-120, 85], [-122, 172]]
+
+[[road]]
+class = "road"
+width_m = 10
+points_m = [[64, -150], [64, -30], [64, 85], [64, 170], [40, 240], [20, 300], [10, 400]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-122, 85], [64, 85], [220, 85], [260, 130]]
+
+# the road up the knoll to the fortress gate
+[[road]]
+class = "track"
+width_m = 6
+points_m = [[-230, -34], [-240, -120], [-255, -200], [-268, -255]]
+
+# the road to the airfield and on to the west
+[[road]]
+class = "road"
+width_m = 9
+points_m = [[-120, 85], [-200, 120], [-330, 140], [-500, 150]]
+
+# the road to the station forecourt
+[[road]]
+class = "road"
+width_m = 9
+points_m = [[220, -30], [250, 60], [300, 150], [440, 160], [500, 160]]
+
+# --- The cathedral square ----------------------------------------------------
+
+[[square]]
+polygon_m = [[-26, -22], [56, -22], [56, 78], [-26, 78]]
+
+[[cathedral]]
+center_m = [-61, 30]
+facing_m = [1, 0]
+
+# blocks of the alpine family round the square: arcade walks on the fronts to
+# the square and the main street (edge k from corner k to the next)
+[[city_block]]
+polygon_m = [[-112, -142], [56, -142], [56, -38], [-112, -38]]
+family = "alpine"
+arcade_edges = [2]
+
+[[city_block]]
+polygon_m = [[72, -142], [210, -142], [210, -38], [72, -38]]
+family = "alpine"
+arcade_edges = [2]
+
+[[city_block]]
+polygon_m = [[72, -22], [210, -22], [210, 77], [72, 77]]
+family = "alpine"
+arcade_edges = [3]
+damaged = 0.15
+
+[[city_block]]
+polygon_m = [[-112, 93], [56, 93], [56, 165], [-112, 165]]
+family = "alpine"
+arcade_edges = [0]
+
+# a closed row of narrow old town houses with arcades west of the church
+[[town]]
+polygon_m = [[-210, -22], [-128, -22], [-128, 78], [-210, 78]]
+kinds = ["env_house_arcade"]
+terrace = true
+
+# --- The mountain fortress on its knoll ---------------------------------------
+
+[[castle_ruin]]
+polygon_m = [[-392, -300], [-282, -306], [-268, -226], [-330, -204], [-392, -236]]
+gate_edge = 1
+intact = true
+keep_m = [-370, -280]
+palas_m = [-318, -286]
+chapel_m = [-346, -232]
+
+[[wood]]
+spacing_m = 7.0
+polygon_m = [[-490, -390], [-200, -390], [-200, -330], [-300, -330], [-410, -320], [-420, -200], [-350, -170], [-280, -175], [-230, -140], [-250, -100], [-420, -110], [-490, -150]]
+
+# --- A piece of the airfield ---------------------------------------------------
+
+[[airfield]]
+runway_m = [[-480, 270], [-170, 270]]
+width_m = 50
+apron_m = [-320, 205]
+apron_size_m = [220, 60]
+hangars = 2
+barracks = 3
+fuel = 6
+margin_m = 90
+
+# --- The station and its tracks; the railway on the viaduct over the hollow ----
+
+[[rail_yard]]
+from_m = [200, 232]
+to_m = [480, 232]
+tracks = 5
+platforms = 1
+platform_m = 150
+station_at = 0.5
+
+[[rail]]
+points_m = [[200, 232], [100, 232], [-120, 332], [-250, 398]]
+viaduct_m = [[95, 234], [-112, 328]]
+passages_m = [[40, 257]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 22
+polygon_m = [[-110, 190], [120, 190], [140, 380], [-120, 390]]
+
+[[wood]]
+spacing_m = 7.5
+polygon_m = [[150, 290], [490, 290], [490, 390], [150, 390]]
+
+[[village]]
+polygon_m = [[250, -260], [480, -260], [480, -110], [250, -110]]
+kinds = ["env_villa", "env_house_town", "env_house_stone"]
+count = 10
