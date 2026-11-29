@@ -100,6 +100,10 @@ const LAYER_COUNT := 10
 ## Mountain look (scree, strata, grass kept on steeper slopes) at least this
 ## strong, 0..1 (prompt 122; maps under 120 m of relief have none).
 @export_range(0.0, 1.0) var mountain_look := 0.0
+## Colored strata (prompt 146, the red rock of `canyon`): on rock walls
+## bands of the rock alternate with this color multiplier (linear), `a` =
+## how much; 0 (every other look) keeps the plain light and dark bands.
+@export var strata_tint := Color(0.0, 0.0, 0.0, 0.0)
 ## Tiled roofs (clay, cement, slate; prompt 122): drawn towards this color (linear), `a` = how
 ## much; 0 (every biome) leaves them as they are. Global shader parameter
 ## `env_roof_tint` of env.gdshader.

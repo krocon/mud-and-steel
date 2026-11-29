@@ -25,6 +25,11 @@
 //! orchards (`kind = "orchard"`) and fixed breaches in a castle ruin's
 //! walls (`breach_edges`).
 //!
+//! Prompt 146 added canyons cut into a plain (`[[canyon]]` branches with
+//! banded walls and terraces, `[[canyon_ramp]]` ledges down into them),
+//! steel arches over a gorge (`kind = "steel_arch"`) and canyon scrub
+//! (`kind = "canyon"`).
+//!
 //! Prompt 122 added long stone bridges (`stone_long`: chains of high
 //! arches), rock mountains (`[[hill]] kind = "peak"`, coarser height steps
 //! above 60 m of relief), islands in bays, crag woods, waterfalls (markers
@@ -129,6 +134,7 @@ const RAIL_SHOULDER_M: f64 = 12.0;
 const SEA_COAST_M: f64 = 0.35;
 
 mod alpine;
+mod canyon;
 mod city;
 mod landmarks;
 mod mesa;
@@ -186,6 +192,7 @@ pub fn generate(options: &Options) -> Result<String, String> {
                 "stone" => CrossingKind::Stone,
                 "wood" => CrossingKind::Wood,
                 "stone_long" => CrossingKind::StoneLong,
+                "steel_arch" => CrossingKind::SteelArch,
                 _ => CrossingKind::Ford,
             };
             let (x, y) = (c.position_m[0], c.position_m[1]);
@@ -220,6 +227,20 @@ pub fn generate(options: &Options) -> Result<String, String> {
     // Ways: the sketch's roads plus straight approaches over each crossing.
     let mut ways: Vec<Way> = Vec::new();
     for c in &crossings {
+        // Prompt 146: a steel arch over a gorge: roads up to both ends on
+        // the plain, none over the gap below the deck.
+        if c.kind == CrossingKind::SteelArch {
+            let (inner, outer) = (STEEL_ARCH_M / 2.0 - 16.0, STEEL_ARCH_M / 2.0 + 70.0);
+            for sign in [-1.0, 1.0] {
+                let (a, b) = if c.ns {
+                    ((c.x, c.y + sign * inner), (c.x, c.y + sign * outer))
+                } else {
+                    ((c.x + sign * inner, c.y), (c.x + sign * outer, c.y))
+                };
+                ways.push(Way::new(&[a, b], 4.0, ROAD));
+            }
+            continue;
+        }
         let reach = if c.kind == CrossingKind::StoneLong {
             125.0
         } else {
@@ -326,6 +347,7 @@ pub fn generate(options: &Options) -> Result<String, String> {
             noise(seed, 127, 20.0),
             noise(seed, 128, 7.0),
         ],
+        canyon: canyon::CanyonPlan::new(&sketch.canyon, &sketch.canyon_ramp, seed)?,
     };
     let mut flat_spots: Vec<((f64, f64), f64)> = Vec::new();
     for s in &sketch.start {
@@ -713,8 +735,27 @@ pub fn generate(options: &Options) -> Result<String, String> {
     }
     for b in &bridges {
         objects.reserved.push(((b.x, b.y), 22.0));
+        // Prompt 146: the whole deck of a steel arch stays free.
+        if b.kind == "env_bridge_steel_arch" {
+            let along = if b.heading % 180 == 0 {
+                (0.0, 1.0)
+            } else {
+                (1.0, 0.0)
+            };
+            let mut u = -125.0;
+            while u <= 125.0 {
+                objects
+                    .reserved
+                    .push(((b.x + along.0 * u, b.y + along.1 * u), 14.0));
+                u += 10.0;
+            }
+        }
     }
     objects.reserved.extend(tunnel_reserved);
+    // Prompt 146: the beds of the canyon ramps stay free.
+    if let Some(c) = &plan.canyon {
+        c.reserve(&mut objects);
+    }
     let mut works_missing = Vec::new();
     for w in &sketch.works {
         works_missing.append(&mut works(&mut objects, w)?);
@@ -1073,6 +1114,13 @@ pub fn generate(options: &Options) -> Result<String, String> {
             plan.mesas.len(),
             ramps.join(" ")
         );
+    }
+    // Prompt 146: markers at the foot and the top of every canyon ramp.
+    if let Some(c) = &plan.canyon {
+        mesa_markers.extend(c.markers());
+        if !c.ramps.is_empty() {
+            summary = format!("{summary}; canyon ramps: {}", c.report());
+        }
     }
     if let Some(m) = mirror {
         object_rows = mirror_rows(object_rows, &object_rules, m, &|p| {

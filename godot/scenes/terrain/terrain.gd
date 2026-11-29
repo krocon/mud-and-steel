@@ -463,6 +463,7 @@ func apply_biome(preset: Resource) -> void:
 	for key: String in ["field_grain", "field_leaf", "field_soil", "field_earth"]:
 		var c: Color = preset.get(key)
 		_material.set_shader_parameter(key, Vector3(c.r, c.g, c.b))
+	_material.set_shader_parameter("strata_tint", preset.strata_tint)
 	_edge_material.set_shader_parameter("top_color", preset.edge_top)
 	_edge_material.set_shader_parameter("soil_tint", preset.edge_tint)
 	if surround != null:

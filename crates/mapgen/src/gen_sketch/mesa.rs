@@ -71,6 +71,11 @@ pub(super) struct MesaDef {
     /// fades out gradually instead of ending in a steep spoke).
     #[serde(default)]
     pub(super) cliff_blend_m: Option<f64>,
+    /// Prompt 146: the mesa's `ramp_paths_m` are ledges cut into its wall:
+    /// a narrow shoulder of fill below the bed instead of fill spreading
+    /// over the ground below (no apron of scree a vehicle could climb).
+    #[serde(default)]
+    pub(super) ledges: bool,
 }
 
 /// A step (`height_m` above the plateau's height) or a hollow (below it)
@@ -467,6 +472,8 @@ pub(super) struct MesaEdge {
     pub(super) near: crate::gen_land::Rect,
     /// Bounds of everything the edge changes (outline and ramps).
     pub(super) reach: crate::gen_land::Rect,
+    /// Prompt 146: ramps along lines are ledges (`MesaDef::ledges`).
+    pub(super) ledges: bool,
 }
 
 pub(super) fn in_rect(r: &crate::gen_land::Rect, p: (f64, f64)) -> bool {
@@ -586,6 +593,7 @@ impl MesaEdge {
             slope,
             near,
             reach,
+            ledges: false,
         })
     }
 
@@ -662,7 +670,11 @@ impl MesaEdge {
             v = r.apply(p, v, self.lo, self.hi);
         }
         for r in &self.paths {
-            v = r.apply(p, v, self.lo, self.hi);
+            v = if self.ledges {
+                super::canyon::ledge(r, p, v, self.lo, self.hi)
+            } else {
+                r.apply(p, v, self.lo, self.hi)
+            };
         }
         v
     }
@@ -694,6 +706,7 @@ impl MesaPlan {
             (&m.climbs_m, climb),
             &slope_def!(m),
         )?];
+        edges[0].ledges = m.ledges;
         for (i, t) in m.tier.iter().enumerate() {
             let first = (t.polygon_m[0][0], t.polygon_m[0][1]);
             let parent = m.tier[..i]

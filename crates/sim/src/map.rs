@@ -163,10 +163,14 @@ pub enum Look {
     /// Prompt 223: late-autumn Northwestern Europe look with per-tree multi-color
     /// autumn foliage, dark damp bark, autumn fields, low ground mist and drizzle.
     Autumn,
+    /// Prompt 146: red rock: the desert with banded red and ochre cliffs,
+    /// reddish sand, grey-green scrub and turquoise water (the
+    /// `red_canyon` map).
+    Canyon,
 }
 
 impl Look {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::Plain,
         Self::Vivid,
         Self::Mud,
@@ -174,6 +178,7 @@ impl Look {
         Self::Rock,
         Self::Front,
         Self::Autumn,
+        Self::Canyon,
     ];
 
     /// The name used in `map.toml` and for the preset variant (`""` for
@@ -187,6 +192,7 @@ impl Look {
             Self::Rock => "rock",
             Self::Front => "front",
             Self::Autumn => "autumn",
+            Self::Canyon => "canyon",
         }
     }
 }

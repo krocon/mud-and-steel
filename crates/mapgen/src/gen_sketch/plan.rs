@@ -158,7 +158,15 @@ pub(super) enum CrossingKind {
     /// each) end to end over the whole water; the deck runs over the chain
     /// (prompt 115).
     StoneLong,
+    /// Prompt 146: one steel through arch (`env_bridge_steel_arch`
+    /// `Arch244`, prompt 115) centered on the point over a gorge whose
+    /// rims lie inside its ends; the deck runs at the height of the ground
+    /// at both ends (the plain), nothing is narrowed or heaped.
+    SteelArch,
 }
+
+/// Length of the steel arch over a gorge (`Arch244`, m).
+pub(super) const STEEL_ARCH_M: f64 = 244.0;
 
 impl CrossingKind {
     /// Half width of the water at the crossing (the longest bridge of the
@@ -167,12 +175,15 @@ impl CrossingKind {
         match self {
             Self::Stone => 10.5,
             Self::Wood => 3.6,
-            Self::Ford | Self::StoneLong => f64::INFINITY,
+            Self::Ford | Self::StoneLong | Self::SteelArch => f64::INFINITY,
         }
     }
 
     pub(super) const fn is_bridge(self) -> bool {
-        matches!(self, Self::Stone | Self::Wood | Self::StoneLong)
+        matches!(
+            self,
+            Self::Stone | Self::Wood | Self::StoneLong | Self::SteelArch
+        )
     }
 
     /// Default deck height above the bank (m).
@@ -180,6 +191,7 @@ impl CrossingKind {
         match self {
             Self::Wood => 1.5,
             Self::StoneLong => 6.0,
+            Self::SteelArch => 0.0,
             Self::Stone | Self::Ford => 3.0,
         }
     }
@@ -213,11 +225,16 @@ pub(super) struct Plan<'a> {
     /// Table mountains (prompt 126) and the noise that frays their edges.
     pub(super) mesas: Vec<MesaPlan>,
     pub(super) fray: Fray,
+    /// Prompt 146: canyons cut into a plain (none on older maps).
+    pub(super) canyon: Option<super::canyon::CanyonPlan>,
 }
 
 impl Plan<'_> {
     pub(super) fn natural(&self, x: f64, y: f64) -> f64 {
         let mut h = 2.4 * self.ground.at(x, y) + 0.5 * self.detail.at(x, y);
+        if let Some(canyon) = &self.canyon {
+            h += canyon.lift((x, y));
+        }
         if !self.mesas.is_empty() {
             h += self
                 .mesas
@@ -313,8 +330,11 @@ impl Plan<'_> {
                 terrain = *id;
             }
         }
-        // Prompt 126: a dirt track on every mesa ramp.
-        if self.mesas.iter().any(|m| m.on_track(p)) {
+        // Prompt 126: a dirt track on every mesa ramp (prompt 146: and
+        // on every canyon ramp).
+        if self.mesas.iter().any(|m| m.on_track(p))
+            || self.canyon.as_ref().is_some_and(|c| c.on_track(p))
+        {
             terrain = DIRT_TRACK;
         }
         for way in &self.ways {
@@ -704,6 +724,10 @@ pub(super) fn place_bridges(
         .enumerate()
         .filter(|(_, c)| c.kind.is_bridge())
     {
+        if c.kind == CrossingKind::SteelArch {
+            placed.push(steel_arch(index, c, (sx, sy), half, heights)?);
+            continue;
+        }
         let stone = c.kind != CrossingKind::Wood;
         let long = c.kind == CrossingKind::StoneLong;
         let reach = if long { c.reach } else { 60.0 };
@@ -826,6 +850,50 @@ pub(super) fn place_bridges(
     Ok(placed)
 }
 
+/// Prompt 146: a steel arch over a gorge: both ends must rest on ground of
+/// about the same height (within 3 m), and the gorge between them must lie
+/// at least 8 m inside each end (an abutment of ground under the deck end).
+fn steel_arch(
+    index: usize,
+    c: &Crossing,
+    (sx, sy): (usize, usize),
+    half: (f64, f64),
+    heights: &[f64],
+) -> Result<BridgeRow, String> {
+    let ground = |u: f64| {
+        let (x, y) = if c.ns { (c.x, c.y + u) } else { (c.x + u, c.y) };
+        let i = ((x + half.0) / CELL_M).round().clamp(0.0, (sx - 1) as f64) as usize;
+        let j = ((y + half.1) / CELL_M).round().clamp(0.0, (sy - 1) as f64) as usize;
+        heights[j * sx + i]
+    };
+    let end = STEEL_ARCH_M / 2.0;
+    let (a, b) = (ground(-end), ground(end));
+    if (a - b).abs() > 3.0 {
+        return Err(format!(
+            "steel arch at ({}, {}): its ends lie at {a:.1} and {b:.1} m",
+            c.x, c.y
+        ));
+    }
+    let deck = a.min(b);
+    for k in 0..=8 {
+        let u = end - f64::from(k);
+        if ground(-u) < deck - 1.5 || ground(u) < deck - 1.5 {
+            return Err(format!(
+                "steel arch at ({}, {}): the gorge reaches within {k} m of an end",
+                c.x, c.y
+            ));
+        }
+    }
+    Ok(BridgeRow {
+        crossing: index,
+        kind: "env_bridge_steel_arch",
+        variant: "Arch244",
+        x: c.x,
+        y: c.y,
+        heading: if c.ns { 0 } else { 90 },
+    })
+}
+
 /// Wood stands per kind and biome: (catalog id, variants).
 pub(super) fn stands(kind: &str, biome: &str) -> Vec<(&'static str, &'static [&'static str])> {
     const OAK: (&str, &[&str]) = ("env_tree_deciduous", &["Oak", "Beech", "OakYoung"]);
@@ -903,6 +971,18 @@ pub(super) fn stands(kind: &str, biome: &str) -> Vec<(&'static str, &'static [&'
         ("orchard", _) => vec![
             ("env_tree_blossom", &["Blossom", "BlossomYoung"]),
             ("env_tree_blossom", &["Blossom"]),
+        ],
+        // Prompt 146: sparse growth on a canyon's plain and terraces: low
+        // olive trees (in the desert look grey-green, as junipers),
+        // camelthorn, agaves and stones.
+        ("canyon", _) => vec![
+            ("env_bush_camelthorn", &["Thicket", "Wide", "Sparse"]),
+            ("env_tree_olive", &["OliveYoung", "OliveOld", "OliveYoung"]),
+            ("env_rock", &["Small", "Medium"]),
+            ("env_bush_camelthorn", &["Sparse", "Thicket"]),
+            ("env_bush_agave", &["Agave", "AgaveYoung"]),
+            ("env_tree_olive", &["OliveYoung", "Olive"]),
+            ("env_bush_camelthorn", &["Wide", "Sparse"]),
         ],
         (_, "desert") => vec![PALM],
         ("conifer", _) => vec![CONIFER],
