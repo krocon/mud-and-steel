@@ -1011,6 +1011,56 @@ viaduct_m` and `[[city_block]] family = "alpine"` set them
   and chapel 5 000 (4 630, 2 310), hangar and engine shed 6 000 (1 570,
   1 640), station building 12 000 (11 740), the other pieces 3 000 (210–1 960).
 
+### Southern city buildings (prompt 144)
+
+Building types of a southern European city around 1944 after
+`docs/.vorlagen/ockerstadt/` (no real building copied, neutral names, no
+political signs; catalog sources are building types, `docs/SOURCES.md`).
+Module `kit/south_city.py` plus `city_house` blueprints. `[[stadium]]`,
+`[[palazzo]]`, `[[palazzine]]`, `[[sports_ground]]` and `[[city_block]]
+family = "south"` set them ([MAPS.md](MAPS.md#maps-from-picture-sketches-prompt-088)).
+
+| Id | Generator | Box (L × W × H) | Notes |
+|---|---|---|---|
+| `env_stadium_stand` | `stadium_stand` | 30 × 20 × 12.2 m | straight piece of an open stand: the field wall (+X, 1.4 m), twenty concrete terraces of 0.5 × 0.86 m to a walk at 11 m, the back parapet, the rendered outer face (-X) between pilasters with entrances and two rows of small openings, a cornice; two vomitories (a dark mouth laid on the steps between low walls). `Damaged`: a stretch of a third whose upper terraces fell into the hollow (broken slab, slabs and heaps on the steps, the face stepped down to it, holes); `Ruin`: a rough bank of rubble 3.5 m high over the section with stumps of the face, the field wall and raking beams. `Bank` (30 × 10 × 3.1 m): the low bank of a small ground, five steps and an earth slope (`BankDamaged`, `BankRuin`) |
+| `env_stadium_curve` | `stadium_curve` | 24.9 × 20.74 × 12.2 m | the same section swept over 18° of a ring (field side at 60 m, outer face at 80 m); the center of the curve lies 69.63 m along +X from the origin (`curve_center()`); five make a quarter round |
+| `env_stadium_gate` | `stadium_gate` | 30 × 20 × 18 m | in place of a straight piece: two pylons with the terraces on the field side and stair towers of 18 m outside (a grid of small windows, no lettering), a 10 m passage 7.5 m clear under a lintel carrying the upper terraces, open iron gate leaves |
+| `env_block_south`, `_b`, `_c`, `_corner`, `_wedge`, `_gate` | `city_house` | the plans of the limestone houses of 134; H 21 / 23 / 17 / 21 / 23 / 21 m | five, six and four storeys of plaster in a southern paint per house (`[surface] plaster = "south"`), shops and workshops below, louvred shutters (`louvres`), single balconies with iron railings (`balcony_span`), hip roofs of 22° in monk-and-nun tiles (`roof = "mission"`) or a roof terrace (`_b`) |
+| `env_palazzina` | `city_house` | 17.6 × 15.6 × 18 m | free-standing house (walls 16 × 14 m, plan `square`: four fronts), raised ground floor with the entrance, louvred shutters, balconies; `Intact` four storeys and single balconies on three floors, `B` three storeys, wide balconies and a roof terrace (13.5 m), `C` four storeys, a rusticated ground floor (`rustic`), one continuous balcony and a deep cornice; each with its stages |
+| `env_palazzo_wing`, `env_palazzo_corner` | `city_house` | 40 × 15 × 22 m, 16 × 16 × 23 m | four storeys of 5.2 / 4.8 / 4.2 / 3.6 m, an ashlar ground floor (`rustic` 5.6 m), ochre plaster, a crowning cornice of 1.1 m, louvred shutters, hip roofs of monk-and-nun tiles; `Gate`: the wing with a passage 4.6 × 5 m into the court |
+| `env_hall_concrete` | `hall_concrete` | 80 × 40 × 16.7 m | concrete side walls of 8 m between pilasters with a window band, a segmental concrete vault on ribs every 8 m standing out over it, a glazed lantern along the crown, gable ends with a lunette and a 5 m door. `Damaged`: holes in the vault, a door torn off; `Ruin`: wall stumps, rib stumps, fallen vault slabs on heaps |
+| `env_kiosk` | `kiosk` | 3.6 × 3.6 × 4.2 m | octagonal kiosk: wooden panels, glazing, a serving hatch, a sheet roof with a finial (no lettering) |
+| `env_fountain` | `fountain` | 10 × 10 × 3.6 m | a round basin of pale stone (rim 0.6 m) with water, a pedestal with a bowl and a finial (no figures) |
+| `env_pitch_lines` | `pitch_lines` | `Football` 109.2 × 68.25 × 2.44 m, `Tennis` 23.87 × 12.85 × 1.07 m, `Track` 172.03 × 87.64 × 0.1 m | white paint (Paint kind 2) 6 cm over the ground, lines 0.25 m wide (a tenth wider than real so they read); goals with a dark net, the tennis net, the track's inner kerb |
+
+- **`city_house` additions** (backwards compatible, the houses of 134, 137
+  and 141 build as before): `louvres` (two louvred leaves folded back beside
+  every window and balcony door of the fronts, a closed pair on shut
+  windows: Wood quads with UV `1104 + u`, `louvre_shutter` in
+  `env_body.gdshaderinc` draws frame, rail and slats and paints the leaves
+  per window green, brown or grey-green; the leaves narrow where the next
+  opening is close), `rustic` (the outer walls below that height are
+  ashlar, Stone kind 1: a rusticated ground floor), `balcony_span` (single
+  balconies on the window bays instead of continuous ones, railing ends
+  closed), `hip_cap` (a flat cap over what a hip roof leaves open by the
+  party walls of corner and wedge plans; the corner houses of 141 have that
+  hole too, not rebuilt here).
+- **Plaster** (`[surface] plaster`): new values `yellow` (a saturated
+  yellow) and `south` (a southern paint per house from the house's position:
+  ochre twice, light ochre, terracotta, yellow, old pink, salmon, sand;
+  `plaster_south` in `env_body.gdshaderinc`), so a street of the same kind
+  is not one color.
+- **Stands are a swept section** (`Sweep`: straight along Y or round a center
+  on +X): field wall, risers and treads, walk, parapet and face as ruled
+  strips, the section closing the ends; the damaged and ruined stretches
+  are built per section of the length. Concrete is Stone kind 2, the outer
+  face Plaster with `[surface] plaster = "cream"`.
+- Budgets: the tenements, palazzo pieces and the hall 6 000 like the city
+  houses (built 1 790–3 470), the palazzina 4 500 (four fronts of shutters
+  and balconies; built 3 100), stand pieces 3 000 (830–1 160), kiosk and
+  fountain 800 (160, 450), line markings 1 500 (the track's lines and kerb,
+  1 300).
+
 ### Iron tower (prompt 135)
 
 `env_tower_iron` (generator `iron_tower`, `kit/tower.py`): the 312 m lattice
@@ -1160,7 +1210,7 @@ optional:
 
 | Key | Values | Effect |
 |---|---|---|
-| `plaster` | `lime`, `cream`, `ochre`, `ochre_red`, `pink`, `grey_green`, `white` | plaster color of the whole building (instead of the paint picked per house); wins over the desert mud plaster |
+| `plaster` | `lime`, `cream`, `ochre`, `ochre_red`, `pink`, `grey_green`, `white`, `yellow` (prompt 144), `south` (prompt 144: a southern paint picked per house) | plaster color of the whole building (instead of the paint picked per house); wins over the desert mud plaster |
 | `spall` | 0–1 | share of fallen-off plaster; brickwork shows through, more near the ground and at edges, the broken edge darker and 1.5 cm proud |
 | `brick` | `red`, `yellow`, `dark` | brick color under the plaster and of brick walls (Stone kind 3) |
 | `bond` | `stretcher`, `english` | brick bond (English: every other course of headers) |
@@ -1278,6 +1328,7 @@ the frame ([ARCHITECTURE.md](ARCHITECTURE.md#map-objects-and-decoration-presenta
 | City house, palace wing and pavilion, quadrangle pieces (prompt 134) | ≤ 6 000 | per damage variant; built 1 980–4 690 |
 | City landmarks and brick houses (prompt 137) | ≤ 6 000; power station, train shed bay, big wheel ≤ 12 000 | per damage variant; built 660–10 800 |
 | Spa town buildings (prompt 139) | houses ≤ 3 000, villas ≤ 4 500, great hall ≤ 5 000, spa house ≤ 12 000, castle wall ≤ 2 000 | per damage variant; built 420–11 750 |
+| Southern city buildings (prompt 144) | tenements, palazzo pieces, concrete hall ≤ 6 000; palazzina ≤ 4 500; stand pieces ≤ 3 000; kiosk, fountain ≤ 800; line markings ≤ 1 500 | per damage variant; built 160–3 470 |
 | Alpine town buildings (prompt 141) | alpine houses, cathedral tower and choir, hangar, engine shed ≤ 6 000; cathedral nave and station building ≤ 12 000 (the cathedral at most twice a large building); fortress hall and chapel ≤ 5 000; other pieces ≤ 3 000 | per damage variant; built 210–11 740 |
 | Iron tower `env_tower_iron` (prompt 135) | ≤ 12 000 (far ≤ 1 200) | twice a large building of prompt 078, per variant; the lattice is quads of the `Lattice` slot, not geometry; built 2 600–5 500 (`Intact` 5 532, far mesh about 1 000) |
 | Bridge | ≤ 3 000 | no budget in the table above; same as a house |

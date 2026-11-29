@@ -1392,6 +1392,53 @@ range); it was not seen to flicker in the stills, not checked in motion
 nothing per tick until it falls; the fall rebuilds the path and vision cells
 of the band (one area, about 250 × 40 m) once, like a few destroyed houses.
 
+## Southern city (prompt 144)
+
+`south_city_test` (1.0 × 0.8 km, 2 189 objects: the stadium of 34 pieces,
+149 houses of the family "south" in six blocks, a palazzo of 12 pieces, 221
+palazzine with their railings and garden trees, the hall, sports grounds,
+555 trees). Measured on the Mac mini of the session (Apple M1, 8 GPU cores;
+the tables above are mostly an M1 Max), 1280 × 720, high, 2026-11-29,
+directly after one another beside `alpine_town_test` on the same machine
+(the debug bridge):
+
+| Measure | How | `south_city_test` | `alpine_town_test` (same machine) |
+|---|---|---|---|
+| Over the blocks (marker `blocks`) | `just objects-bench <map> --blocks-bench` at 35 / 110 / 350 m | 32.0 / 25.2 / 22.9 FPS; 589 / 953 / 3 148 draw calls, 1.30 / 1.09 / 1.17 M triangles | 28.8 / 25.5 / 23.4 FPS; 550 / 979 / 3 234 draw calls, 1.00 / 0.75 / 0.70 M triangles |
+| The same on medium | `--quality=medium` | 40.1 / 33.7 / 31.7 FPS | – |
+| Wood, village, overview, bare ground | `just objects-bench <map>` | near 27.4, middle 21.4, overview (600 m) 19.9 (3 922 draw calls, 1.89 M triangles), village (150 m) 23.6; bare ground 26.3 | near 20.5, middle 19.0, overview 30.7 (2 792 draw calls, 0.64 M triangles), village 25.7; bare ground 35.3 |
+| 150 m over the landmarks | `--markers=stadium,palazzine,palazzo` (alpine: `cathedral,fortress,station`) | stadium 23.8, palazzine 23.0, palazzo 25.0 FPS | cathedral 25.6, fortress 13.2, station 25.1 FPS |
+
+Over the blocks and in the near, middle and village views the southern city
+is in the range of the alpine town or better (−8 % to +34 %). The overview is lower (19.9 against
+30.7 FPS), but so is the bare ground of the Mediterranean biome on this
+machine (26.3 against 35.3 FPS: its terrain and sky, no objects in view): the
+objects of the whole map in view cost 12 ms on the southern city against
+4 ms on the alpine town, the 221 palazzine (about 2 400–3 100 triangles each,
+up to 12 surfaces) are most of it.
+
+**Projection to the city of prompt 145** (about 250 blocks and 1 500
+palazzine on 6 × 4 km). A temporary stress map of 2.4 × 1.6 km (not
+committed: 1 808 palazzine on plots along streets 64 m apart, 56 blocks of
+the family with 1 415 houses, a stadium; 14 811 objects) measured in the same
+session: near 35.0, middle 23.2, village / blocks / palazzine / stadium at
+150 m 24.4 / 24.5 / 23.0 / 23.7 FPS, bare ground 26.1, **overview (600 m)
+16.4 FPS** (5 089 draw calls, 3.51 M triangles; 23 ms of objects). The
+camera sees at most about 1.0 × 0.6 km, and the stress map is denser than the
+quarter of 145 (about 1 150 palazzine per km² here; the prompt's quarter has
+1 000–1 500 on about 3 km², 320–480 per km²); the views at 15–150 m
+stay in the range of `alpine_town_test` and `test_huge_city` (prompt 143).
+With the factor of about 3.9 between this M1 and the M1 Max that the spa town
+and the alpine town gave, the worst view (the overview over the palazzine and
+blocks) is expected at about 60–65 FPS on the M1 Max and the others at
+85–135 FPS [not measured there]. That is enough: nothing was merged or
+simplified. If 145 measures its overview under 60 FPS on the M1 Max, the
+first step is a far variant of the palazzina (one box with the roof, beyond
+about 300 m, like the far meshes of trees) or fewer railing pieces (one
+railing object per plot front instead of three); the houses themselves are
+MultiMeshes per kind, design and 128 m chunk, so draw calls grow with the
+chunks in view and the designs, not with the houses.
+
 ## Alpine town (prompt 141)
 
 `alpine_town_test` (1.0 × 0.8 km, 2 234 objects: 102 alpine houses in four

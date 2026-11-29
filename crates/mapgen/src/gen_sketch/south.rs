@@ -238,7 +238,10 @@ fn layout(s: &StadiumDef) -> Layout {
                 pieces.push(Piece {
                     kind: STAND,
                     bank: true,
-                    pos: add(c, add(mul(a, sa * (l / 2.0 + BANK_DEPTH_M / 2.0)), mul(b, t))),
+                    pos: add(
+                        c,
+                        add(mul(a, sa * (l / 2.0 + BANK_DEPTH_M / 2.0)), mul(b, t)),
+                    ),
                     heading: heading(if sa > 0.0 { turn + 180 } else { turn }),
                     gate: false,
                 });
@@ -255,8 +258,10 @@ fn layout(s: &StadiumDef) -> Layout {
             turn,
         };
     }
-    let n_l = (((s.length_m.unwrap_or(250.0) - 2.0 * CURVE_OUTER_M) / STAND_M).round() as i32).max(0);
-    let n_w = (((s.width_m.unwrap_or(190.0) - 2.0 * CURVE_OUTER_M) / STAND_M).round() as i32).max(0);
+    let n_l =
+        (((s.length_m.unwrap_or(250.0) - 2.0 * CURVE_OUTER_M) / STAND_M).round() as i32).max(0);
+    let n_w =
+        (((s.width_m.unwrap_or(190.0) - 2.0 * CURVE_OUTER_M) / STAND_M).round() as i32).max(0);
     let ha = CURVE_OUTER_M + f64::from(n_l) * STAND_M / 2.0;
     let hb = CURVE_OUTER_M + f64::from(n_w) * STAND_M / 2.0;
     // straight runs: along a on both long sides, along b on both ends; the
@@ -267,7 +272,13 @@ fn layout(s: &StadiumDef) -> Layout {
             pieces.push(Piece {
                 kind: STAND,
                 bank: false,
-                pos: add(c, add(mul(a, u), mul(b, f64::from(sb) * (hb - STAND_DEPTH_M / 2.0)))),
+                pos: add(
+                    c,
+                    add(
+                        mul(a, u),
+                        mul(b, f64::from(sb) * (hb - STAND_DEPTH_M / 2.0)),
+                    ),
+                ),
                 heading: heading(turn + 90 + if sb > 0 { 180 } else { 0 }),
                 gate: false,
             });
@@ -279,7 +290,13 @@ fn layout(s: &StadiumDef) -> Layout {
             pieces.push(Piece {
                 kind: STAND,
                 bank: false,
-                pos: add(c, add(mul(a, f64::from(sa) * (ha - STAND_DEPTH_M / 2.0)), mul(b, t))),
+                pos: add(
+                    c,
+                    add(
+                        mul(a, f64::from(sa) * (ha - STAND_DEPTH_M / 2.0)),
+                        mul(b, t),
+                    ),
+                ),
                 heading: heading(turn + if sa > 0 { 180 } else { 0 }),
                 gate: false,
             });
@@ -322,7 +339,11 @@ fn layout(s: &StadiumDef) -> Layout {
             );
             let a0 = turn + if sa < 0 { 180 } else { 0 };
             let a1 = turn + 90 + if sb < 0 { 180 } else { 0 };
-            let sgn = if (a1 - a0).rem_euclid(360) == 90 { 1 } else { -1 };
+            let sgn = if (a1 - a0).rem_euclid(360) == 90 {
+                1
+            } else {
+                -1
+            };
             for k in 0..90 / CURVE_DEG {
                 let phi = a0 + sgn * (CURVE_DEG / 2 + CURVE_DEG * k);
                 let d = e(phi);
@@ -413,34 +434,39 @@ pub(super) fn ground(
     }
     let at = |i: usize, j: usize| (-half.0 + i as f64 * CELL_M, -half.1 + j as f64 * CELL_M);
     let index = |p: V| {
-        let i = ((p.0 + half.0) / CELL_M).round().clamp(0.0, (sx - 1) as f64) as usize;
-        let j = ((p.1 + half.1) / CELL_M).round().clamp(0.0, (sy - 1) as f64) as usize;
+        let i = ((p.0 + half.0) / CELL_M)
+            .round()
+            .clamp(0.0, (sx - 1) as f64) as usize;
+        let j = ((p.1 + half.1) / CELL_M)
+            .round()
+            .clamp(0.0, (sy - 1) as f64) as usize;
         j * sx + i
     };
     // the area a function covers: (margin of level ground, blend)
-    let level = |c: V, reach: f64, sd: &dyn Fn(V) -> f64, margin: f64, blend: f64, heights: &mut [f64]| {
-        let h0 = heights[index(c)];
-        let (i0, i1) = (
-            (((c.0 - reach + half.0) / CELL_M).floor().max(0.0)) as usize,
-            (((c.0 + reach + half.0) / CELL_M).ceil() as usize).min(sx - 1),
-        );
-        let (j0, j1) = (
-            (((c.1 - reach + half.1) / CELL_M).floor().max(0.0)) as usize,
-            (((c.1 + reach + half.1) / CELL_M).ceil() as usize).min(sy - 1),
-        );
-        for j in j0..=j1 {
-            for i in i0..=i1 {
-                let p = at(i, j);
-                let d = sd(p);
-                if d > margin + blend {
-                    continue;
+    let level =
+        |c: V, reach: f64, sd: &dyn Fn(V) -> f64, margin: f64, blend: f64, heights: &mut [f64]| {
+            let h0 = heights[index(c)];
+            let (i0, i1) = (
+                (((c.0 - reach + half.0) / CELL_M).floor().max(0.0)) as usize,
+                (((c.0 + reach + half.0) / CELL_M).ceil() as usize).min(sx - 1),
+            );
+            let (j0, j1) = (
+                (((c.1 - reach + half.1) / CELL_M).floor().max(0.0)) as usize,
+                (((c.1 + reach + half.1) / CELL_M).ceil() as usize).min(sy - 1),
+            );
+            for j in j0..=j1 {
+                for i in i0..=i1 {
+                    let p = at(i, j);
+                    let d = sd(p);
+                    if d > margin + blend {
+                        continue;
+                    }
+                    let t = smoothstep(margin, margin + blend, d);
+                    let k = j * sx + i;
+                    heights[k] = h0 + (heights[k] - h0) * t;
                 }
-                let t = smoothstep(margin, margin + blend, d);
-                let k = j * sx + i;
-                heights[k] = h0 + (heights[k] - h0) * t;
             }
-        }
-    };
+        };
     for s in &sketch.stadium {
         let lay = layout(s);
         let reach = lay.half.0.max(lay.half.1) + 120.0;
@@ -479,8 +505,12 @@ pub(super) fn ground(
                 for &(g, out) in &lay.gates {
                     let along = dot(sub(p, g), out);
                     let across = dot(sub(p, g), (-out.1, out.0)).abs();
-                    let paved = (along > STAND_DEPTH_M / 2.0 && along < STAND_DEPTH_M / 2.0 + fore && across < 35.0)
-                        || (along > -STAND_DEPTH_M / 2.0 - 6.0 && along <= STAND_DEPTH_M / 2.0 && across < 5.0);
+                    let paved = (along > STAND_DEPTH_M / 2.0
+                        && along < STAND_DEPTH_M / 2.0 + fore
+                        && across < 35.0)
+                        || (along > -STAND_DEPTH_M / 2.0 - 6.0
+                            && along <= STAND_DEPTH_M / 2.0
+                            && across < 5.0);
                     if paved {
                         terrain[k] = ROAD;
                     }
@@ -576,7 +606,12 @@ pub(super) fn place(objects: &mut Objects, sketch: &Sketch, ways: &[Way], seed: 
     for s in &sketch.stadium {
         let lay = layout(s);
         for piece in &lay.pieces {
-            let var = stage(&mut random, if piece.bank { "Bank" } else { "" }, s.damaged, s.ruined);
+            let var = stage(
+                &mut random,
+                if piece.bank { "Bank" } else { "" },
+                s.damaged,
+                s.ruined,
+            );
             if objects.place_unchecked(piece.kind, &var, piece.pos, piece.heading) {
                 placed += 1;
             }
@@ -584,11 +619,14 @@ pub(super) fn place(objects: &mut Objects, sketch: &Sketch, ways: &[Way], seed: 
         // the line markings: the track round the pitch (the straights and
         // the pitch along the long axis)
         let lines = heading(lay.turn + 90);
-        if s.track.unwrap_or(!s.small) && objects.place_unchecked("env_pitch_lines", "Track", lay.c, lines) {
+        if s.track.unwrap_or(!s.small)
+            && objects.place_unchecked("env_pitch_lines", "Track", lay.c, lines)
+        {
             placed += 1;
         }
         // the pitch (105 x 68 m with its goals) where it fits
-        let fits = !s.small || (s.length_m.unwrap_or(120.0) >= 110.0 && s.width_m.unwrap_or(80.0) >= 70.0);
+        let fits =
+            !s.small || (s.length_m.unwrap_or(120.0) >= 110.0 && s.width_m.unwrap_or(80.0) >= 70.0);
         if fits && objects.place_unchecked("env_pitch_lines", "Football", lay.c, lines) {
             placed += 1;
         }
@@ -634,7 +672,10 @@ fn palazzo(objects: &mut Objects, p: &PalazzoDef, random: &mut Random) -> usize 
     for (sa, sb) in [(1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0, -1.0)] {
         let q = add(
             c,
-            add(mul(ax, sa * (a - PZ_CORNER_WALL_M)), mul(ay, sb * (b - PZ_CORNER_WALL_M))),
+            add(
+                mul(ax, sa * (a - PZ_CORNER_WALL_M)),
+                mul(ay, sb * (b - PZ_CORNER_WALL_M)),
+            ),
         );
         let var = stage(random, "", p.damaged, p.ruined);
         if objects.place_unchecked(PALAZZO_CORNER, &var, q, heading_for_right(mul(ax, sa))) {
@@ -657,7 +698,8 @@ fn palazzo(objects: &mut Objects, p: &PalazzoDef, random: &mut Random) -> usize 
         let joint = (span - f64::from(k) * PZ_WING_M) / f64::from(k + 1);
         let h = heading_for_right(dir);
         for i in 0..k {
-            let u = -half_len + corner + joint * f64::from(i + 1) + PZ_WING_M * (f64::from(i) + 0.5);
+            let u =
+                -half_len + corner + joint * f64::from(i + 1) + PZ_WING_M * (f64::from(i) + 0.5);
             let q = add(c, add(mul(dir, half_side - PZ_WING_FRONT_M), mul(along, u)));
             let gate = side == 0 && i == (k - 1) / 2;
             let var = stage(random, if gate { "Gate" } else { "" }, p.damaged, p.ruined);
@@ -674,7 +716,10 @@ fn palazzo(objects: &mut Objects, p: &PalazzoDef, random: &mut Random) -> usize 
             placed += 1;
         }
         for (sa, sb) in [(1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0, -1.0)] {
-            let q = add(c, add(mul(ax, sa * court.0 * 0.55), mul(ay, sb * court.1 * 0.55)));
+            let q = add(
+                c,
+                add(mul(ax, sa * court.0 * 0.55), mul(ay, sb * court.1 * 0.55)),
+            );
             let (kind, var) = if random.unit() < 0.5 {
                 ("env_tree_stone_pine", "StonePineYoung")
             } else {
@@ -700,7 +745,8 @@ fn sports_ground(objects: &mut Objects, g: &SportsGroundDef, ways: &[Way]) -> us
                 let u = -lay.half.0 + w * (f64::from(k) + 0.5);
                 let q = add(lay.c, mul(lay.a, u));
                 // the court's length across the row (along b)
-                if objects.place_unchecked("env_pitch_lines", "Tennis", q, heading(lay.turn + 180)) {
+                if objects.place_unchecked("env_pitch_lines", "Tennis", q, heading(lay.turn + 180))
+                {
                     placed += 1;
                 }
             }
@@ -713,7 +759,8 @@ fn sports_ground(objects: &mut Objects, g: &SportsGroundDef, ways: &[Way]) -> us
             }
         }
         _ => {
-            if objects.place_unchecked("env_pitch_lines", "Football", lay.c, heading(lay.turn + 90)) {
+            if objects.place_unchecked("env_pitch_lines", "Football", lay.c, heading(lay.turn + 90))
+            {
                 placed += 1;
             }
         }
@@ -721,15 +768,21 @@ fn sports_ground(objects: &mut Objects, g: &SportsGroundDef, ways: &[Way]) -> us
     let corner = |sa: f64, sb: f64, pad: f64| {
         add(
             lay.c,
-            add(mul(lay.a, sa * (lay.half.0 + pad)), mul(lay.b, sb * (lay.half.1 + pad))),
+            add(
+                mul(lay.a, sa * (lay.half.0 + pad)),
+                mul(lay.b, sb * (lay.half.1 + pad)),
+            ),
         )
     };
     if g.fence.unwrap_or(true) {
         // a low picket fence round it, a gate of 5 m in the middle of the -b
         // side
-        let gate_l = add(lay.c, add(mul(lay.b, -(lay.half.1 + 1.5)), mul(lay.a, -2.5)));
+        let gate_l = add(
+            lay.c,
+            add(mul(lay.b, -(lay.half.1 + 1.5)), mul(lay.a, -2.5)),
+        );
         let gate_r = add(lay.c, add(mul(lay.b, -(lay.half.1 + 1.5)), mul(lay.a, 2.5)));
-        let run = vec![
+        let run = [
             gate_r,
             corner(1.0, -1.0, 1.5),
             corner(1.0, 1.0, 1.5),
@@ -751,7 +804,13 @@ fn sports_ground(objects: &mut Objects, g: &SportsGroundDef, ways: &[Way]) -> us
     if g.changing.unwrap_or(true) {
         // the changing house outside the -a, -b corner, facing the field
         let q = add(corner(-1.0, -1.0, 9.0), mul(lay.a, 6.0));
-        if objects.place("env_house_med_small", "Intact", q, heading(lay.turn + 90), 0.5) {
+        if objects.place(
+            "env_house_med_small",
+            "Intact",
+            q,
+            heading(lay.turn + 90),
+            0.5,
+        ) {
             placed += 1;
         }
     }
@@ -878,8 +937,15 @@ pub(super) fn palazzine(
                         let n_trees = if built { trees } else { trees + 1 };
                         for t in 0..n_trees {
                             let p = at(
-                                u0 + width * (0.25 + 0.5 * ((tree_roll + 0.37 * f64::from(t)) % 1.0)),
-                                front + depth * if built { 0.86 } else { 0.45 + 0.3 * f64::from(t) },
+                                u0 + width
+                                    * (0.25 + 0.5 * ((tree_roll + 0.37 * f64::from(t)) % 1.0)),
+                                front
+                                    + depth
+                                        * if built {
+                                            0.86
+                                        } else {
+                                            0.45 + 0.3 * f64::from(t)
+                                        },
                             );
                             let (kind, var) = if biome == "winter" {
                                 ("env_tree_deciduous", "Bare")

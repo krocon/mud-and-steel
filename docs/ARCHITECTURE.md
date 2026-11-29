@@ -1563,6 +1563,39 @@ infantry, and hides nothing.
   everybody, the speed of a field track); no rule of their own (no bonus
   for air support, no trains).
 
+### Southern city buildings (prompt 144)
+
+The open stadium is a ring of objects: straight stand pieces of 30 m, curved
+pieces of 18° (five round each corner) and gate buildings. A stand is a wall
+with a height, no new kind of rule: it blocks everybody, hides what is behind
+it up to its height (12.2 m, `data/vision.toml`) and gives cover like every
+object that blocks tanks; nobody stands on the terraces (soldiers on the
+tiers would be a new kind of rule, open). The field is open ground, reached
+through the gate building (`Shape::Feet`: two pylons of 10 × 20 m, the
+passage of 10 m between them open for everybody) and through destroyed
+stands. The stands are massive concrete: 12 000 hit points (the gate 9 000),
+rounds below 7.5 cm do nothing (`min_caliber_mm`); destroyed, a stand is a
+bank of rubble 30 % of its height that stops vehicles and lets infantry
+climb over (a breach onto the field). The low bank of a small ground
+(`env_stadium_stand` variant `Bank`, 3.1 m) stops vehicles only.
+
+- The tenements of the family "south" have the rules of the houses of 134 and
+  141 by storeys (six 9 000, five 7 500, four 6 000, the gate house 5 000 and
+  infantry only through its passage); the palazzina 4 500 like a stone house
+  with more hit points, 16 men; the palazzo wing 12 000 (thick walls), its
+  corner 9 000, the wing variant `Gate` has a carriage passage for infantry
+  into the court (vehicles stay out like at the gate houses); the concrete
+  hall is weak (4 000, a thin vault over a large room) and burns out like a
+  warehouse; the kiosk is pushed over by heavy vehicles; the fountain basin
+  stops vehicles and cannot be destroyed; the line markings of sports
+  grounds are paint (block nothing, no rule).
+- Several designs of one kind with their own stages again (prompt 141):
+  `Bank` (`BankDamaged`, `BankRuin`), the palazzina's `B` and `C`, the
+  palazzo's `Gate`.
+- The stands, the gate building and the hall are not built in storeys and
+  turn into their ruin at once (`NO_STOREY_COLLAPSE` in `map_objects.gd`);
+  the houses collapse storey by storey like the city houses.
+
 ### Decisions
 
 | Question | Decision | Why |
@@ -1581,6 +1614,10 @@ infantry, and hides nothing.
 
 ### Open
 
+- Prompt 144: soldiers on the stand terraces (a new kind of rule: a
+  position on a wall with a height); the stands are walls in the rules, the
+  vomitories only drawn; the field reached by vehicles only through the
+  gates (a ruined stand is rubble for them).
 - Prompt 141: engineers cannot demolish viaduct spans (a demolition order
   for map objects); nobody walks on a viaduct (no deck, no second path
   level: an underpass under a deck stays open from prompt 115); the arcade

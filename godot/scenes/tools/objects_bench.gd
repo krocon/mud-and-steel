@@ -55,6 +55,11 @@ extends Node
 ## Prompt 141: on `alpine_town_test` the alpine houses: every one in all
 ## damage levels, the fight around the arcaded house nearest to the marker
 ## `blocks` on the main street.
+## Prompt 144: on `south_city_test` the tenements, palazzine, palazzo
+## pieces, the hall and the stadium pieces in all damage levels (the
+## Mediterranean biome); the fight is the battle for the stadium: tanks
+## breach the stand at the marker `breach`, the squads storm through it
+## onto the field, the other vehicles drive in through the gate.
 ## Prompt 134: on a map with the city houses (`city_quarter`) both use them:
 ## every city house in all damage levels, the forest by day, low sun and
 ## night and winter; the fight around the limestone straight piece nearest
@@ -610,6 +615,17 @@ const RUIN_IDS: Array[String] = ["env_ruin_palas"]
 ## arcaded straight piece nearest to the marker `blocks`.
 const ALPINE_IDS: Array[String] = ["env_block_alpine", "env_block_alpine_b", "env_block_alpine_c",
 	"env_block_alpine_corner", "env_block_alpine_wedge", "env_block_alpine_gate", "env_house_arcade"]
+## Prompt 144: the southern city (map `south_city_test`): every tenement of
+## the south family, the palazzina, the palazzo pieces, the hall and the
+## stadium pieces in their damage levels; the fight is the battle for the
+## stadium (`_stadium_fight`).
+const SOUTH_IDS: Array[String] = ["env_block_south", "env_block_south_b", "env_block_south_c",
+	"env_block_south_corner", "env_block_south_wedge", "env_block_south_gate", "env_palazzina",
+	"env_palazzo_wing", "env_palazzo_corner", "env_hall_concrete", "env_stadium_stand", "env_stadium_curve",
+	"env_stadium_gate"]
+const SOUTH_CONDITIONS: Array = [
+	["mediterranean", "day"], ["mediterranean", "evening"], ["mediterranean", "night"], ["forest", "day"],
+]
 const BLOCK_DISTANCES: Array[float] = [15.0, 35.0, 110.0, 350.0]
 const BLOCK_CONDITIONS: Array = [
 	["desert", "day"], ["desert", "evening"], ["desert", "night"], ["forest", "day"], ["winter", "day"],
@@ -650,6 +666,9 @@ func _find_block_points() -> void:
 		elif kind_id == "env_block_alpine" and _block_ids == BLOCK_IDS:
 			_block_ids = ALPINE_IDS
 			_block_main = "env_block_alpine"
+		elif kind_id == "env_block_south" and _block_ids == BLOCK_IDS:
+			_block_ids = SOUTH_IDS
+			_block_main = "env_block_south"
 	for group: Dictionary in host.object_groups(128.0):
 		var id: String = kinds[group.kind].get_slice(":", 0)
 		if not id in _block_ids:
@@ -703,7 +722,7 @@ func _block_shots() -> void:
 	# The street in front of the long block (its entrance side; city houses:
 	# their +X front).
 	var street := Vector3(block.x, 0.0, block.z + signf(block.z - quarter.z) * 10.0)
-	if _block_ids == CITY_IDS or _block_ids == BRICK_IDS or _block_ids == ALPINE_IDS:
+	if _block_ids == CITY_IDS or _block_ids == BRICK_IDS or _block_ids == ALPINE_IDS or _block_ids == SOUTH_IDS:
 		street = block + _points["front"] * 14.0
 	street.y = main.sim_host.height_at(street.x, street.z)
 	for d in BLOCK_DISTANCES:
@@ -730,7 +749,10 @@ func _block_shots() -> void:
 		mesh.set_meta(&"char", 0.6)
 	views.append({"name": "burnt", "at": burning.position, "distance": 60.0, "yaw": 0.6})
 	var i := 0
-	for condition: Array in (CITY_CONDITIONS if _block_ids != BLOCK_IDS else BLOCK_CONDITIONS):
+	var conditions: Array = CITY_CONDITIONS if _block_ids != BLOCK_IDS else BLOCK_CONDITIONS
+	if _block_ids == SOUTH_IDS:
+		conditions = SOUTH_CONDITIONS
+	for condition: Array in conditions:
 		if not biomes.is_empty() and not condition[0] in biomes:
 			continue
 		if not daytimes.is_empty() and not condition[1] in daytimes:
@@ -765,6 +787,9 @@ func _block_fight() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	main.fog_of_war.set_fog_enabled(false)
 	_find_block_points()
+	if _block_ids == SOUTH_IDS and host.map_marker("stadium") != null:
+		await _stadium_fight(out)
+		return
 	var block: Vector3 = _points["block"]
 	var building := host.building_at(block.x, block.z)
 	var ids := host.unit_ids()
@@ -849,5 +874,104 @@ func _block_fight() -> void:
 			rig.snap_to(block, 45.0, yaw)
 			await _frames(20)
 			get_viewport().get_texture().get_image().save_png(out.path_join("%03d-ruin-near.png" % shot))
+			break
+	Engine.time_scale = 1.0
+
+
+## Prompt 144: the battle for the stadium (`just block-fight <dir>
+## south_city_test`): two tanks drive up and shell (an order to attack the
+## object) the straight stand nearest to the marker `breach` until it is a
+## bank of rubble; then the squads storm
+## through the breach onto the field while the other vehicles drive in
+## through the gate. Pictures of the stand while it is shelled, of the
+## squads at the breach and of the field.
+func _stadium_fight(out: String) -> void:
+	var host: SimHost = main.sim_host
+	var rig: Node3D = main.camera_rig
+	var stadium: Vector3 = host.map_marker("stadium")
+	var aim: Variant = host.map_marker("breach")
+	var target := -1
+	var at := Vector3.ZERO
+	var best := INF
+	for o: Dictionary in host.objects_of("env_stadium_stand"):
+		var p: Vector3 = o.position
+		var d := p.distance_to(aim if aim != null else stadium)
+		if d < best:
+			best = d
+			target = o.object
+			at = p
+	var outward := Vector3(at.x - stadium.x, 0.0, at.z - stadium.z).normalized()
+	var ids := host.unit_ids()
+	var owners := host.unit_owners()
+	var types := host.unit_type_ids()
+	host.set_hold_fire(PackedInt64Array(ids), true)
+	var tanks: Array[int] = []
+	var squads: Array[int] = []
+	var vehicles: Array[int] = []
+	for i in ids.size():
+		if owners[i] != host.local_player():
+			continue
+		if types[i].contains("_inf_"):
+			squads.append(ids[i])
+		elif tanks.size() < 2:
+			tanks.append(ids[i])
+		else:
+			vehicles.append(ids[i])
+	print("stadium-fight: stand %d at %s, tanks %s, squads %d, vehicles %d" % [target, at, tanks, squads.size(),
+		vehicles.size()])
+	var stand := at + outward * 70.0
+	host.move_units(PackedInt64Array(tanks), stand.x, stand.z)
+	var wait := at + outward * 95.0
+	host.move_units(PackedInt64Array(squads), wait.x, wait.z)
+	var yaw := atan2(outward.x, outward.z) + 0.5
+	Engine.time_scale = 3.0
+	var shot := 0
+	var stage := ""
+	var fired := false
+	var stormed := -1
+	for step in 2000:
+		await _frames(10)
+		var state: Dictionary = host.object_state(target)
+		var now: String = state.get("stage", "")
+		# the tanks open fire once both have arrived at their place 70 m
+		# before the stand
+		var near := 0
+		var positions := host.current_positions()
+		var now_ids := host.unit_ids()
+		for i in now_ids.size():
+			if now_ids[i] in tanks and i < positions.size() and positions[i].distance_to(stand) < 25.0:
+				near += 1
+		if step % 50 == 0:
+			print("stadium-fight: step %d, %d tanks near the stand" % [step, near])
+		if not fired and (near >= tanks.size() or step > 1200):
+			host.set_hold_fire(PackedInt64Array(tanks), false)
+			host.attack_object(PackedInt64Array(tanks), target)
+			fired = true
+		if not fired:
+			continue
+		var changed := now != stage
+		stage = now
+		if stormed < 0 and stage == "destroyed":
+			stormed = step
+			host.set_hold_fire(PackedInt64Array(tanks), true)
+			host.move_units(PackedInt64Array(squads), stadium.x, stadium.z)
+			host.move_units(PackedInt64Array(vehicles), stadium.x + 20.0, stadium.z + 20.0)
+		if changed or step % 20 == 0:
+			var view := "shelling"
+			if stormed >= 0:
+				view = "storm" if step - stormed < 160 else "field"
+			if view == "field":
+				rig.snap_to(stadium, 160.0, yaw + PI)
+			elif view == "storm":
+				rig.snap_to(at, 80.0, yaw)
+			else:
+				# the stand and the tanks before it
+				rig.snap_to(at + outward * 35.0, 120.0, yaw)
+			await _frames(4)
+			var name := "%03d-%s-%s-hp-%d" % [shot, view, stage, state.get("hp", 0)]
+			get_viewport().get_texture().get_image().save_png(out.path_join(name + ".png"))
+			print("stadium-fight: step %d %s %s" % [step, view, stage])
+			shot += 1
+		if stormed >= 0 and step - stormed > 420:
 			break
 	Engine.time_scale = 1.0

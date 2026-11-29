@@ -91,6 +91,7 @@ class Sweep:
         t = self.along(u)
         pts = [self.p(u, x, z) for x, z in poly]
         f = mb.face(mb.verts(pts), mat)
+        f.normal_update()
         if f.normal.dot(Vector((t[0] * sign, t[1] * sign, 0.0))) < 0:
             f.normal_flip()
 
@@ -872,6 +873,7 @@ def fountain(model, name, p, box):
     mb.style(kind=0)
     water = [(ri * math.cos(2 * math.pi * k / n), ri * math.sin(2 * math.pi * k / n)) for k in range(n)]
     f = mb.face(mb.verts([(x, y, 0.35) for x, y in water]), "Glass")
+    f.normal_update()
     if f.normal.z < 0:
         f.normal_flip()
     # the pedestal, the bowl, the finial
@@ -883,6 +885,7 @@ def fountain(model, name, p, box):
     mb.style(kind=0)
     f = mb.face(mb.verts([(1.25 * math.cos(2 * math.pi * k / 12), 1.25 * math.sin(2 * math.pi * k / 12),
                            H * 0.55 + 0.55) for k in range(12)]), "Glass")
+    f.normal_update()
     if f.normal.z < 0:
         f.normal_flip()
     mb.style(kind=1)

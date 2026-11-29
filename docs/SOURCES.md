@@ -533,6 +533,54 @@ source per value:
   `ruin_outline` of the viaduct are game rules, marked provisional in
   `data/destruction.toml`, `data/infantry.toml` and `data/objects.toml`.
 
+## Southern city buildings (prompt 144)
+
+Building **types** of a southern European city around 1944, after the
+template picture `docs/.vorlagen/ockerstadt/` (an AI-generated map picture,
+not in the repository; looked at for the kinds of buildings only). No
+stadium, palazzo or hall is reproduced in its place or in detail; in the
+game they have neutral names ("Stadiontribüne", "Stadion-Torbau",
+"Palazzina", "Palazzo-Flügel", "Betonhalle"). The roofed modern stadium,
+the elevated roads and the interchanges of the template are left out (after
+1945). No political signs of the time on any building (no fasces,
+inscriptions or portraits). No data from other games. The catalog entries
+(`data/catalog/neutral.toml`) name the source per value:
+
+- **Open stadium:** en.wikipedia "Stadium", "Terrace (stadium)" (concrete
+  steps on which spectators stood or sat), "Vomitorium" (passages opening
+  onto the tiers), "Pylon (architecture)" (towers flanking a gate),
+  it.wikipedia "Stadio" (open reinforced-concrete stadiums of the 1920s and
+  1930s). The stand section (20 m deep, 20 risers of 0.5 m to 11 m, back
+  parapet 12.2 m), the 18° curved pieces of 60 / 80 m radius and the gate
+  of 10 m are judgement; the oval of 250 × 190 m is the prompt's.
+- **Sports grounds:** en.wikipedia "Football pitch" (105 × 68 m, penalty
+  area 16.5 m, goal area 5.5 m, centre circle 9.15 m, goal 7.32 × 2.44 m),
+  "Tennis court" (23.77 × 10.97 m, service line 6.40 m, net 1.07 m at the
+  posts), "Athletics track" (400 m: straights 84.39 m, inner radius 36.5 m,
+  lanes 1.22 m). Lines are drawn 0.25 m wide (real 0.12 m), a presentation
+  choice so they read from the camera.
+- **Tenements of the family "south":** en.wikipedia "Perimeter block",
+  "Window shutter" (louvred shutters, persiane), "Imbrex and tegula"
+  (monk-and-nun tiles), "Hip roof", "Roof garden" (roof terraces). The plans
+  are those of the limestone houses of prompt 134; storeys, the 22° roof
+  pitch and the colors (`plaster = "south"`: ochre, terracotta, yellow, old
+  pink, salmon, sand) are judgement.
+- **Palazzina:** it.wikipedia "Palazzina" (a free-standing house of three to
+  four storeys with a few flats and a small garden, the house of the
+  residential quarters built in Italian cities from the 1920s). 16 × 14 m of
+  walls and the plots of 22 × 26 m are judgement within the prompt's figures.
+- **Palazzo:** en.wikipedia "Palazzo" (blocks of three to four storeys round a
+  cortile with a rusticated ground floor and a crowning cornice),
+  "Rustication (architecture)", "Cornice". Storeys of 5.2 / 4.8 / 4.2 / 3.6 m,
+  the 1.1 m cornice and 40 m wings are judgement.
+- **Concrete hall:** en.wikipedia "Thin-shell structure" (reinforced-concrete
+  barrel vaults of halls of the 1920s and 1930s), "Market hall". 80 × 40 m is
+  the prompt's figure, the 8 m walls and the 16.7 m crown judgement.
+- **Kiosk, fountain:** en.wikipedia "Kiosk", "Fountain"; sizes judgement.
+- Hit points, occupants, the caliber limit of the stands and what blocks are
+  game rules, marked provisional in `data/destruction.toml`,
+  `data/infantry.toml` and `data/objects.toml`.
+
 ## Maps from real geodata: the river crossing (prompt 116)
 
 The map `river_crossing` (in the game "Flussübergang" / "River crossing")

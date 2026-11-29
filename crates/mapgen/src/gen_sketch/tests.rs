@@ -2705,7 +2705,10 @@ fn south_city_test_has_its_buildings() {
     let palazzine = count("env_palazzina", None);
     assert!(palazzine >= 150, "{palazzine} palazzine");
     for design in ["Intact", "B", "C"] {
-        assert!(count("env_palazzina", Some(design)) >= 20, "design {design}");
+        assert!(
+            count("env_palazzina", Some(design)) >= 20,
+            "design {design}"
+        );
     }
     assert!(count("env_railing_iron", Some("Pier")) >= 2 * 150);
     let grid = tank_and_squad(&map);
@@ -2719,8 +2722,20 @@ fn south_city_test_has_its_buildings() {
     }
     // the palazzo's court through the gate wing, a block's court through
     // its gate house: infantry only
-    assert!(reaches(&grid, at(250, -200), at(330, -200), 1), "palazzo court");
-    assert!(!reaches(&grid, at(250, -200), at(330, -200), 0), "palazzo court");
-    assert!(reaches(&grid, at(170, -130), at(24, -195), 1), "block court");
-    assert!(!reaches(&grid, at(170, -130), at(24, -195), 0), "block court");
+    assert!(
+        reaches(&grid, at(250, -200), at(330, -200), 1),
+        "palazzo court"
+    );
+    assert!(
+        !reaches(&grid, at(250, -200), at(330, -200), 0),
+        "palazzo court"
+    );
+    assert!(
+        reaches(&grid, at(170, -130), at(24, -195), 1),
+        "block court"
+    );
+    assert!(
+        !reaches(&grid, at(170, -130), at(24, -195), 0),
+        "block court"
+    );
 }

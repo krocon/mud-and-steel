@@ -2117,6 +2117,22 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 | env_engine_shed | Lokschuppen / Engine shed | 1 | 50.00? × 22.00? × 13.00? | Rectangular engine shed for three tracks: 50 x 22 m of red brick, eaves at 8 m, … |
 | env_signal_box | Stellwerk / Signal box | 1 | 10.00? × 6.00? × 10.00? | Signal box 8.8 x 4.8 m: a brick ground floor, the operating room above with a ba… |
 | env_viaduct_arch | Bogenviadukt (ein Bogen) / Arch viaduct (one span) | 1 | 20.00? × 8.00? × 16.00? | One 20 m span of a masonry railway viaduct, 8 m wide (double track): half piers … |
+| env_stadium_stand | Stadiontribüne (gerades Stück) / Stadium stand (straight piece) | 1 | 30.00? × 20.00? × 12.20? | A 30 m straight piece of an open concrete stand, 20 m deep: a 1.4 m field wall, … |
+| env_stadium_curve | Stadiontribüne (Kurvenstück) / Stadium stand (curved piece) | 1 | 24.90? × 20.74? × 12.20? | 18 degrees of a ring of stands with the section of the straight piece: the field… |
+| env_stadium_gate | Stadion-Torbau / Stadium gate building | 1 | 30.00? × 20.00? × 18.00? | Gate building in place of a straight stand piece: two pylons of 10 m carrying th… |
+| env_block_south | Blockrandhaus (Südstadt, fünf Geschosse) / City block house (southern city, five storeys) | 1 | 24.00? × 14.00? × 21.00? | Straight piece of a perimeter block of the southern city: five storeys (eaves ab… |
+| env_block_south_b | Blockrandhaus (Südstadt, sechs Geschosse, Dachterrasse) / City block house (southern city, six storeys, roof terrace) | 1 | 20.00? × 13.00? × 23.00? | Second straight piece of the southern family: six storeys of plaster in a southe… |
+| env_block_south_c | Blockrandhaus (Südstadt, vier Geschosse) / City block house (southern city, four storeys) | 1 | 16.00? × 13.00? × 17.00? | Short straight piece of the southern family: an older house of four storeys over… |
+| env_block_south_corner | Eckhaus (Südstadt) / Corner house (southern city) | 1 | 17.00? × 17.00? × 21.00? | Corner house of the southern family: two street fronts at a right angle joined b… |
+| env_block_south_wedge | Spitzes Eckhaus (Südstadt) / Wedge house (southern city) | 1 | 24.56? × 26.20? × 23.00? | Wedge house of the southern family for acute block corners of 50 degrees: the ti… |
+| env_block_south_gate | Torhaus (Südstadt) / Gate house (southern city) | 1 | 12.00? × 14.00? × 21.00? | Gate house of the southern family: a narrow straight piece with a carriage passa… |
+| env_palazzina | Palazzina / Palazzina (small apartment house) | 1 | 17.60? × 15.60? × 18.00? | Free-standing house of a dense residential quarter: walls about 16 x 14 m (with … |
+| env_palazzo_wing | Palazzo-Flügel / Palazzo wing | 1 | 40.00? × 15.00? × 22.00? | A 40 m wing of a palazzo round a court (ministry, barracks, school, monastery): … |
+| env_palazzo_corner | Palazzo-Eckstück / Palazzo corner piece | 1 | 16.00? × 16.00? × 23.00? | Corner piece of a palazzo: a square block of the wing's four storeys, rusticated… |
+| env_hall_concrete | Betonhalle / Concrete hall | 1 | 80.00? × 40.00? × 16.70? | Hall 80 x 40 m (depot, market hall, vehicle hall): concrete side walls of 8 m wi… |
+| env_kiosk | Kiosk / Kiosk | 1 | 3.60? × 3.60? × 4.20? | Octagonal street kiosk about 2.7 m across on a low base, wooden panels under gla… |
+| env_fountain | Brunnen (Rondell) / Fountain (round square) | 1 | 10.00? × 10.00? × 3.60? | Fountain for a round square: a round basin of dressed stone 10 m across with a r… |
+| env_pitch_lines | Spielfeldlinien / Sports ground markings | 1 | 109.20? × 68.25? × 2.44? | White line markings of sports grounds on the ground (no rules): Football (the pi… |
 
 ### Uncertain values
 
@@ -2325,6 +2341,22 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 - `env_engine_shed`: length_mm, width_mm, height_mm
 - `env_signal_box`: length_mm, width_mm, height_mm
 - `env_viaduct_arch`: length_mm, width_mm, height_mm
+- `env_stadium_stand`: length_mm, width_mm, height_mm
+- `env_stadium_curve`: length_mm, width_mm, height_mm
+- `env_stadium_gate`: length_mm, width_mm, height_mm
+- `env_block_south`: length_mm, width_mm, height_mm
+- `env_block_south_b`: length_mm, width_mm, height_mm
+- `env_block_south_c`: length_mm, width_mm, height_mm
+- `env_block_south_corner`: length_mm, width_mm, height_mm
+- `env_block_south_wedge`: length_mm, width_mm, height_mm
+- `env_block_south_gate`: length_mm, width_mm, height_mm
+- `env_palazzina`: length_mm, width_mm, height_mm
+- `env_palazzo_wing`: length_mm, width_mm, height_mm
+- `env_palazzo_corner`: length_mm, width_mm, height_mm
+- `env_hall_concrete`: length_mm, width_mm, height_mm
+- `env_kiosk`: length_mm, width_mm, height_mm
+- `env_fountain`: length_mm, width_mm, height_mm
+- `env_pitch_lines`: length_mm, width_mm, height_mm
 
 ### Sources
 
@@ -2888,4 +2920,55 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 - `env_viaduct_arch`
   - https://de.wikipedia.org/wiki/Viadukt (viaducts: bridges of many arches on piers across valleys, masonry for railways in the 19th century)
   - https://en.wikipedia.org/wiki/Viaduct (masonry arch railway viaducts with spans of 10-30 m)
+- `env_stadium_stand`
+  - https://en.wikipedia.org/wiki/Stadium (open stadiums with stands of tiered terraces round a field and a running track)
+  - https://en.wikipedia.org/wiki/Terrace_(stadium) (terraces: concrete steps on which spectators stood or sat, rising from the field)
+  - https://en.wikipedia.org/wiki/Vomitorium (vomitories: passages under the tiers that open onto the terraces)
+  - https://it.wikipedia.org/wiki/Stadio (Italian stadiums of the 1920s and 1930s: open reinforced-concrete bowls without roofs)
+- `env_stadium_curve`
+  - https://en.wikipedia.org/wiki/Stadium (oval stadiums: straight stands joined by curved ones round the ends of the track)
+  - https://en.wikipedia.org/wiki/Terrace_(stadium) (terraces of concrete steps)
+- `env_stadium_gate`
+  - https://en.wikipedia.org/wiki/Stadium (stadium entrances: a gate through the stands onto the field (marathon gate))
+  - https://en.wikipedia.org/wiki/Pylon_(architecture) (pylons: a pair of towers flanking a gate)
+- `env_block_south`
+  - https://en.wikipedia.org/wiki/Perimeter_block (perimeter blocks: closed rows of houses along the streets around an inner courtyard)
+  - https://en.wikipedia.org/wiki/Window_shutter (louvred shutters (persiane) folded back beside the windows, common in southern Europe)
+  - https://en.wikipedia.org/wiki/Imbrex_and_tegula (monk-and-nun roof tiles (coppi) of Mediterranean roofs)
+  - https://en.wikipedia.org/wiki/Hip_roof (flat-pitched hip roofs)
+- `env_block_south_b`
+  - https://en.wikipedia.org/wiki/Perimeter_block (perimeter blocks)
+  - https://en.wikipedia.org/wiki/Roof_garden (flat roofs used as terraces behind a parapet)
+  - https://en.wikipedia.org/wiki/Window_shutter (louvred shutters)
+- `env_block_south_c`
+  - https://en.wikipedia.org/wiki/Perimeter_block (perimeter blocks)
+  - https://en.wikipedia.org/wiki/Imbrex_and_tegula (monk-and-nun roof tiles)
+- `env_block_south_corner`
+  - https://en.wikipedia.org/wiki/Perimeter_block (corner houses of perimeter blocks with a chamfered corner)
+- `env_block_south_wedge`
+  - https://en.wikipedia.org/wiki/Flatiron_building (wedge-shaped houses at acute street corners (building type))
+  - https://en.wikipedia.org/wiki/Perimeter_block (perimeter blocks)
+- `env_block_south_gate`
+  - https://en.wikipedia.org/wiki/Perimeter_block (perimeter blocks with a carriage passage into the courtyard)
+- `env_palazzina`
+  - https://it.wikipedia.org/wiki/Palazzina (palazzina: a free-standing house of three to four storeys with a few flats and a small garden, typical of the residential quarters of Italian cities built from the 1920s)
+  - https://en.wikipedia.org/wiki/Window_shutter (louvred shutters)
+  - https://en.wikipedia.org/wiki/Imbrex_and_tegula (monk-and-nun roof tiles)
+- `env_palazzo_wing`
+  - https://en.wikipedia.org/wiki/Palazzo (Italian palazzi: blocks of three to four storeys round a courtyard (cortile) with a rusticated ground floor and a crowning cornice)
+  - https://en.wikipedia.org/wiki/Rustication_(architecture) (rustication of the ground floor)
+  - https://en.wikipedia.org/wiki/Cornice (the crowning cornice (cornicione))
+- `env_palazzo_corner`
+  - https://en.wikipedia.org/wiki/Palazzo (Italian palazzi round a courtyard)
+- `env_hall_concrete`
+  - https://en.wikipedia.org/wiki/Thin-shell_structure (reinforced-concrete barrel vaults of halls of the 1920s and 1930s)
+  - https://en.wikipedia.org/wiki/Market_hall (market halls, depots and vehicle halls of large span)
+- `env_kiosk`
+  - https://en.wikipedia.org/wiki/Kiosk (street kiosks selling newspapers and drinks)
+- `env_fountain`
+  - https://en.wikipedia.org/wiki/Fountain (fountains of city squares: a basin with a central pedestal and bowl)
+- `env_pitch_lines`
+  - https://en.wikipedia.org/wiki/Football_pitch (football pitch of 105 x 68 m, penalty area 16.5 m, goal area 5.5 m, centre circle 9.15 m, goals 7.32 x 2.44 m)
+  - https://en.wikipedia.org/wiki/Tennis_court (tennis court 23.77 x 10.97 m (doubles), service line 6.40 m from the net, net 1.07 m at the posts)
+  - https://en.wikipedia.org/wiki/Athletics_track (400 m running track: two straights of 84.39 m, bends of 36.5 m inner radius, lanes 1.22 m)
 

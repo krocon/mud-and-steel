@@ -2,10 +2,11 @@
 //! infantry occupies the tenements, the palazzina, the palazzo and the
 //! hall, not the stands, the gate building or the kiosk; houses and stands
 //! go down in stages (also the designs and the bank, placed in a stage);
-//! small calibers do nothing to the stands; vehicles and infantry get onto
-//! a closed field only through the gate building, a destroyed stand opens
-//! it to infantry; a ring of curved pieces is closed; the same run gives
-//! the same hash.
+//! small calibers do nothing to the stands; tanks ordered to attack a
+//! stand shell it into rubble; vehicles and infantry get onto a closed
+//! field only through the gate building, a destroyed stand opens it to
+//! infantry; a ring of curved pieces is closed; the same run gives the same
+//! hash.
 
 use sim::map::MapLayout;
 use sim::path::SizeClass;
@@ -406,4 +407,40 @@ fn a_stand_destroyed_twice_gives_the_same_hash() {
     let a = run_it();
     let b = run_it();
     assert_eq!(a.state_hash(), b.state_hash());
+}
+
+#[test]
+fn tanks_shell_a_stand_into_a_breach() {
+    // two tanks 70 m outside the west side of the closed ground shell its
+    // middle stand (an order to attack the object) until it is rubble
+    let rows = square_ground("env_stadium_stand");
+    let mut sim = sim_with(
+        flat_map(&rows),
+        &[(P0, TANK, -125, -10), (P0, TANK, -125, 10)],
+    );
+    sim.step(&[PlayerCommand::new(
+        P0,
+        Command::AttackObject {
+            units: vec![UnitId(0), UnitId(1)],
+            object: 0,
+        },
+    )]);
+    let mut ticks = 0;
+    while sim.object_stage(0) != Some(ObjectStage::Destroyed) && ticks < 12_000 {
+        sim.step(&[]);
+        ticks += 1;
+    }
+    assert_eq!(
+        sim.object_stage(0),
+        Some(ObjectStage::Destroyed),
+        "after {ticks} ticks"
+    );
+    // the neighbours stand, the rubble lets infantry through
+    for k in [1, 2] {
+        assert_eq!(sim.object_stage(k), Some(ObjectStage::Intact), "stand {k}");
+    }
+    assert!(
+        sim.path_grid()
+            .passable_at(SizeClass::Small, Vec2::from_meters(-55, 0))
+    );
 }
