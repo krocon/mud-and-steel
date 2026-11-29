@@ -1,0 +1,13 @@
+# Fountain of a round square (prompt 144): a round stone basin with water, a pedestal
+# with a bowl and a finial in the middle. No figures.
+# Generator: fountain (tools/blender/kit/south_city.py).
+unit = "env_fountain"
+assembly = "env"
+
+[surface]
+stone = "pale"
+
+[[variant]]
+name = "Intact"
+part = "fountain"
+seed = 1543

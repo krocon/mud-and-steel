@@ -77,6 +77,15 @@ const OBJECT_CLASSES: Array[Dictionary] = [
 	{"prefix": "env_signal_box", "range": 0.0, "shadow": true},
 	{"prefix": "env_viaduct", "range": 0.0, "shadow": true},
 	{"prefix": "env_platform_roof", "range": 900.0, "shadow": true},
+	# Prompt 144: the southern city (its tenements match env_block): stadium
+	# pieces, palazzina and palazzo, the concrete hall, kiosk, fountain and
+	# the line markings of sports grounds (flat paint, no shadow).
+	{"prefix": "env_stadium_", "range": 0.0, "shadow": true},
+	{"prefix": "env_palazz", "range": 0.0, "shadow": true},
+	{"prefix": "env_hall_concrete", "range": 0.0, "shadow": true},
+	{"prefix": "env_kiosk", "range": 700.0, "shadow": true},
+	{"prefix": "env_fountain", "range": 900.0, "shadow": true},
+	{"prefix": "env_pitch_lines", "range": 1400.0, "shadow": false},
 	{"prefix": "env_mine_tubs", "range": 600.0, "shadow": true},
 	{"prefix": "env_mine_", "range": 0.0, "shadow": true},
 	{"prefix": "env_spoil_heap", "range": 0.0, "shadow": true},
@@ -680,9 +689,11 @@ func _map_variant(index: int) -> String:
 ## Prompt 141: the cathedral pieces, the fortress, the hangar, the control
 ## building, the engine shed, the signal box, the platform canopy and the
 ## viaduct are not built in storeys either.
+## Prompt 144: the stadium pieces (terraces, not storeys) and the concrete
+## hall (one room under a vault) neither.
 const NO_STOREY_COLLAPSE: Array[String] = ["env_ruin_", "env_villa", "env_spa_house", "env_cathedral_",
 	"env_fortress_wall", "env_fortress_tower", "env_fortress_gate", "env_hangar", "env_airfield_tower",
-	"env_engine_shed", "env_signal_box", "env_platform_roof", "env_viaduct"]
+	"env_engine_shed", "env_signal_box", "env_platform_roof", "env_viaduct", "env_stadium_", "env_hall_concrete"]
 
 
 ## Collapse bands of object `index` (its map variant, local meters), empty

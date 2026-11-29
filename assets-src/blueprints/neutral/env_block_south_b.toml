@@ -1,0 +1,114 @@
+# Straight piece of a perimeter block, south family, second front (prompt 144): six storeys of plaster
+# in a southern paint per house over shops, single balconies on every upper floor, louvred shutters,
+# a flat roof terrace behind a parapet with a stair head.
+# Generator: city_house (tools/blender/kit/city.py); the plans of the limestone houses of
+# prompt 134 (street +X, court -X, party walls at the ends).
+unit = "env_block_south_b"
+assembly = "env"
+
+[surface]
+plaster = "south"
+roof = "mission"
+
+[[variant]]
+name = "Intact"
+part = "city_house"
+role = "intact"
+center = "origin"
+plan = "rect"
+seed = 1451
+wall = "Plaster"
+wall_kind = 0
+plinth = 0.3
+slab = ["Stone", 1]
+party_wall = ["Plaster", 0]
+plinth_band = [0.9, 1]
+streaks = 0.5
+louvres = true
+cornice = 0.55
+storey_hs = [4.2, 3.3, 3.1, 3.0, 3.0, 2.9]
+bay = 2.8
+window = [1.1, 2.0]
+window_court = [0.9, 1.5]
+sill = 0.6
+ground = "shops"
+shop = [2.2, 3.0]
+door = [1.8, 3.2]
+balconies = [1, 2, 3, 4, 5]
+balcony_depth = 0.7
+balcony_span = 1.7
+shutters = 0.25
+burnt = 8
+roof = "flat"
+parapet = 1.1
+chimneys = 0
+
+[[variant]]
+name = "Damaged"
+part = "city_house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+plan = "rect"
+seed = 1451
+wall = "Plaster"
+wall_kind = 0
+plinth = 0.3
+slab = ["Stone", 1]
+party_wall = ["Plaster", 0]
+plinth_band = [0.9, 1]
+streaks = 0.5
+louvres = true
+cornice = 0.55
+storey_hs = [4.2, 3.3, 3.1, 3.0, 3.0, 2.9]
+bay = 2.8
+window = [1.1, 2.0]
+window_court = [0.9, 1.5]
+sill = 0.6
+ground = "shops"
+shop = [2.2, 3.0]
+door = [1.8, 3.2]
+balconies = [1, 2, 3, 4, 5]
+balcony_depth = 0.7
+balcony_span = 1.7
+shutters = 0.25
+burnt = 8
+roof = "flat"
+parapet = 1.1
+chimneys = 0
+
+[[variant]]
+name = "Ruin"
+part = "city_house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+plan = "rect"
+seed = 1451
+wall = "Plaster"
+wall_kind = 0
+plinth = 0.3
+slab = ["Stone", 1]
+party_wall = ["Plaster", 0]
+plinth_band = [0.9, 1]
+streaks = 0.5
+louvres = true
+cornice = 0.55
+storey_hs = [4.2, 3.3, 3.1, 3.0, 3.0, 2.9]
+bay = 2.8
+window = [1.1, 2.0]
+window_court = [0.9, 1.5]
+sill = 0.6
+ground = "shops"
+shop = [2.2, 3.0]
+door = [1.8, 3.2]
+balconies = [1, 2, 3, 4, 5]
+balcony_depth = 0.7
+balcony_span = 1.7
+shutters = 0.25
+burnt = 8
+roof = "flat"
+parapet = 1.1
+chimneys = 0

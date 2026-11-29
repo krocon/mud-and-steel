@@ -98,6 +98,10 @@ ENV_BUDGET_OVERRIDES = {
     "env_house_arcade": 6000, "env_cathedral_tower": 6000, "env_cathedral_nave": 12000,
     "env_cathedral_choir": 6000, "env_fortress_hall": 5000, "env_fortress_chapel": 5000,
     "env_hangar": 6000, "env_station_building": 12000, "env_engine_shed": 6000,
+    "env_block_south": 6000, "env_block_south_b": 6000, "env_block_south_c": 6000,
+    "env_block_south_corner": 6000, "env_block_south_wedge": 6000, "env_block_south_gate": 6000,
+    "env_palazzo_wing": 6000, "env_palazzo_corner": 6000, "env_hall_concrete": 6000,
+    "env_palazzina": 4500, "env_pitch_lines": 1500,
 }
 ENV_FAR_BUDGET = 200
 ENV_FAR_BUDGET_OVERRIDES = {"env_rock_massif": 300, "env_rock_cliff": 450, "env_tower_iron": 1200}

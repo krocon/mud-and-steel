@@ -8,7 +8,8 @@
 // kind). All zero / default = the look before prompt 186.
 //
 //   env_surface_a: x plaster color (0 = per house as before, 1.. =
-//                  EnvLook.PLASTERS), y spalled plaster share 0..1, z brick
+//                  EnvLook.PLASTERS; prompt 144: 9 "south" = a southern
+//                  paint per house), y spalled plaster share 0..1, z brick
 //                  color (0 = as before, 1.. = EnvLook.BRICKS), w bond
 //                  (0 stretcher, 1 English) plus 10 x the ashlar tone
 //                  (prompt 137: 0 as before, 1.. = EnvLook.STONES)
@@ -32,12 +33,14 @@ instance uniform vec4 env_surface_b = vec4(0.0, 0.0, 0.0, 1.0);
 instance uniform vec4 env_surface_c = vec4(0.0, 0.0, 0.0, 0.0);
 
 // Plaster colors by index (EnvLook.PLASTERS: lime, cream, ochre, ochre red,
-// pink, grey green, white), linear albedo like the Plaster slot's own colors
-// (lime, ochre and white are those; the others are judgement values).
+// pink, grey green, white, yellow), linear albedo like the Plaster slot's own
+// colors (lime, ochre and white are those; the others are judgement values;
+// prompt 144: yellow, the saturated yellow of southern city fronts).
 vec3 surface_plaster(float index) {
-	vec3 c[7] = {vec3(0.80, 0.77, 0.69), vec3(0.80, 0.70, 0.50), vec3(0.76, 0.60, 0.36),
-		vec3(0.47, 0.16, 0.08), vec3(0.70, 0.40, 0.33), vec3(0.42, 0.47, 0.37), vec3(0.90, 0.89, 0.85)};
-	return c[clamp(int(index + 0.5) - 1, 0, 6)];
+	vec3 c[8] = {vec3(0.80, 0.77, 0.69), vec3(0.80, 0.70, 0.50), vec3(0.76, 0.60, 0.36),
+		vec3(0.47, 0.16, 0.08), vec3(0.70, 0.40, 0.33), vec3(0.42, 0.47, 0.37), vec3(0.90, 0.89, 0.85),
+		vec3(0.78, 0.55, 0.17)};
+	return c[clamp(int(index + 0.5) - 1, 0, 7)];
 }
 
 // Brick colors by index (EnvLook.BRICKS: red, yellow, dark); `fallback` for

@@ -1,0 +1,32 @@
+# Large concrete hall of the 1930s (prompt 144): depot, market hall or vehicle hall,
+# 80 m along Y and 40 m across: concrete side walls between pilasters with a window
+# band, a segmental concrete vault on arched ribs every 8 m, a glazed lantern along the
+# crown, gable ends with a lunette window and a large door.
+# Generator: hall_concrete (tools/blender/kit/south_city.py).
+unit = "env_hall_concrete"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "hall_concrete"
+role = "intact"
+center = "origin"
+seed = 1531
+
+[[variant]]
+name = "Damaged"
+part = "hall_concrete"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1531
+
+[[variant]]
+name = "Ruin"
+part = "hall_concrete"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1531

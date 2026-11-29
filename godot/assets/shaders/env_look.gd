@@ -43,7 +43,7 @@ const FAR_DISTANCE := 180.0
 ## Surfaces per building (prompt 186): names of the blueprint's `[surface]`
 ## values; the index + 1 goes to the shader (0 = the look before, chosen
 ## per house). Same lists as `SURFACE_NAMES` in tools/blender/kit/env.py.
-const PLASTERS: Array[String] = ["lime", "cream", "ochre", "ochre_red", "pink", "grey_green", "white"]
+const PLASTERS: Array[String] = ["lime", "cream", "ochre", "ochre_red", "pink", "grey_green", "white", "yellow", "south"]
 const BRICKS: Array[String] = ["red", "yellow", "dark"]
 const BONDS: Array[String] = ["stretcher", "english"]
 ## Prompt 137: ashlar tones (Stone kind 1); index + 1 times 10 is added to the

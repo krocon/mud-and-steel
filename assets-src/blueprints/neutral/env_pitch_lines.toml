@@ -1,0 +1,28 @@
+# Line markings of sports grounds (prompt 144): white paint 6 cm over the ground,
+# a little wider than real lines so they read from the camera. `Football` (105 x 68 m
+# pitch along Y with goals), `Tennis` (doubles court with net), `Track` (a 400 m track of
+# six lanes with its kerb). Stops nobody, hides nothing; the ground under it is the
+# map's (grass, clay, cinder: data/map_sketches, `[[sports_ground]]`, `[[stadium]]`).
+# Generator: pitch_lines (tools/blender/kit/south_city.py).
+unit = "env_pitch_lines"
+assembly = "env"
+
+[[variant]]
+name = "Football"
+part = "pitch_lines"
+field = "football"
+seed = 1551
+
+[[variant]]
+name = "Tennis"
+part = "pitch_lines"
+field = "tennis"
+dims_m = [23.87, 12.85, 1.07]
+seed = 1553
+
+[[variant]]
+name = "Track"
+part = "pitch_lines"
+field = "track"
+dims_m = [172.03, 87.64, 0.1]
+seed = 1557

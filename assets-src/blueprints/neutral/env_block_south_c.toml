@@ -1,0 +1,117 @@
+# Short straight piece of a perimeter block, south family, third front (prompt 144): an older house of
+# four storeys over workshops and shops, one continuous balcony on the first floor, louvred shutters,
+# a flat-pitched hip roof of monk-and-nun tiles.
+# Generator: city_house (tools/blender/kit/city.py); the plans of the limestone houses of
+# prompt 134 (street +X, court -X, party walls at the ends).
+unit = "env_block_south_c"
+assembly = "env"
+
+[surface]
+plaster = "south"
+roof = "mission"
+
+[[variant]]
+name = "Intact"
+part = "city_house"
+role = "intact"
+center = "origin"
+plan = "rect"
+seed = 1453
+wall = "Plaster"
+wall_kind = 0
+plinth = 0.3
+slab = ["Stone", 1]
+party_wall = ["Plaster", 0]
+plinth_band = [0.9, 1]
+streaks = 0.5
+louvres = true
+cornice = 0.55
+storey_hs = [4.0, 3.2, 3.0, 2.9]
+bay = 2.9
+window = [1.1, 1.9]
+window_court = [0.9, 1.5]
+sill = 0.7
+ground = "shops"
+shop = [2.2, 2.9]
+door = [1.8, 3.0]
+balconies = [1]
+balcony_depth = 0.8
+shutters = 0.3
+burnt = 6
+roof = "hip"
+roof_kind = 0
+pitch = 22.0
+chimneys = 3
+hip_cap = true
+
+[[variant]]
+name = "Damaged"
+part = "city_house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+plan = "rect"
+seed = 1453
+wall = "Plaster"
+wall_kind = 0
+plinth = 0.3
+slab = ["Stone", 1]
+party_wall = ["Plaster", 0]
+plinth_band = [0.9, 1]
+streaks = 0.5
+louvres = true
+cornice = 0.55
+storey_hs = [4.0, 3.2, 3.0, 2.9]
+bay = 2.9
+window = [1.1, 1.9]
+window_court = [0.9, 1.5]
+sill = 0.7
+ground = "shops"
+shop = [2.2, 2.9]
+door = [1.8, 3.0]
+balconies = [1]
+balcony_depth = 0.8
+shutters = 0.3
+burnt = 6
+roof = "hip"
+roof_kind = 0
+pitch = 22.0
+chimneys = 3
+hip_cap = true
+
+[[variant]]
+name = "Ruin"
+part = "city_house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+plan = "rect"
+seed = 1453
+wall = "Plaster"
+wall_kind = 0
+plinth = 0.3
+slab = ["Stone", 1]
+party_wall = ["Plaster", 0]
+plinth_band = [0.9, 1]
+streaks = 0.5
+louvres = true
+cornice = 0.55
+storey_hs = [4.0, 3.2, 3.0, 2.9]
+bay = 2.9
+window = [1.1, 1.9]
+window_court = [0.9, 1.5]
+sill = 0.7
+ground = "shops"
+shop = [2.2, 2.9]
+door = [1.8, 3.0]
+balconies = [1]
+balcony_depth = 0.8
+shutters = 0.3
+burnt = 6
+roof = "hip"
+roof_kind = 0
+pitch = 22.0
+chimneys = 3
+hip_cap = true

@@ -158,7 +158,14 @@ BUDGET_OVERRIDES = {"env_church": 5000, "env_church_large": 5000, "env_church_br
                     "env_block_alpine_corner": 6000, "env_block_alpine_wedge": 6000, "env_block_alpine_gate": 6000,
                     "env_house_arcade": 6000, "env_cathedral_tower": 6000, "env_cathedral_nave": 12000,
                     "env_cathedral_choir": 6000, "env_fortress_hall": 5000, "env_fortress_chapel": 5000,
-                    "env_hangar": 6000, "env_station_building": 12000, "env_engine_shed": 6000}
+                    "env_hangar": 6000, "env_station_building": 12000, "env_engine_shed": 6000,
+                    # Prompt 144: the southern city houses, palazzo pieces and the hall
+                    # like the city houses of 134; the palazzina like a villa (balconies
+                    # and shutters on four fronts); the 400 m track's lines.
+                    "env_block_south": 6000, "env_block_south_b": 6000, "env_block_south_c": 6000,
+                    "env_block_south_corner": 6000, "env_block_south_wedge": 6000, "env_block_south_gate": 6000,
+                    "env_palazzo_wing": 6000, "env_palazzo_corner": 6000, "env_hall_concrete": 6000,
+                    "env_palazzina": 4500, "env_pitch_lines": 1500}
 FAR_BUDGET = 200
 
 # Surfaces per building (prompt 186): the optional `[surface]` table of a
@@ -166,7 +173,7 @@ FAR_BUDGET = 200
 # match EnvLook.PLASTERS / BRICKS / BONDS / ROOFS in godot/assets/shaders/
 # env_look.gd (their index is what the shader gets).
 SURFACE_NAMES = {
-    "plaster": ("lime", "cream", "ochre", "ochre_red", "pink", "grey_green", "white"),
+    "plaster": ("lime", "cream", "ochre", "ochre_red", "pink", "grey_green", "white", "yellow", "south"),
     "brick": ("red", "yellow", "dark"),
     "bond": ("stretcher", "english"),
     # prompt 137: ashlar (Stone kind 1) tone; packed into the bond uniform

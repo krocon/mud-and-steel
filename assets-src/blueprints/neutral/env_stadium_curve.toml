@@ -1,0 +1,34 @@
+# Curved piece of the open stadium stand (prompt 144): the section of the straight
+# piece swept over 18 degrees of a ring (field side at 60 m radius, outer face at 80 m;
+# the center of the curve 69.63 m along +X), one vomitory. Five make a quarter round.
+# Generator: stadium_curve (tools/blender/kit/south_city.py).
+unit = "env_stadium_curve"
+assembly = "env"
+
+[surface]
+plaster = "cream"
+
+[[variant]]
+name = "Intact"
+part = "stadium_curve"
+role = "intact"
+center = "origin"
+seed = 1447
+
+[[variant]]
+name = "Damaged"
+part = "stadium_curve"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1447
+
+[[variant]]
+name = "Ruin"
+part = "stadium_curve"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1447

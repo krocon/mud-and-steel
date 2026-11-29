@@ -76,6 +76,16 @@ vec3 plaster_mud(float seed) {
 	return c[int(floor(seed * 6.0)) % 6];
 }
 
+// Prompt 144: paints of a southern city (`[surface] plaster = "south"`):
+// ochre twice, light ochre, terracotta, saturated yellow, old pink, salmon,
+// sand; linear, judgement values after photographs of Italian city fronts.
+vec3 plaster_south(float seed) {
+	vec3 c[8] = {vec3(0.76, 0.56, 0.30), vec3(0.72, 0.50, 0.26), vec3(0.82, 0.66, 0.42),
+		vec3(0.58, 0.24, 0.11), vec3(0.78, 0.55, 0.17), vec3(0.72, 0.42, 0.33), vec3(0.74, 0.40, 0.24),
+		vec3(0.80, 0.68, 0.47)};
+	return c[int(floor(seed * 8.0)) % 8];
+}
+
 vec3 plaster_paint(float seed) {
 	vec3 c[7] = {vec3(0.88, 0.87, 0.83), vec3(0.84, 0.79, 0.66), vec3(0.86, 0.78, 0.52),
 		vec3(0.78, 0.62, 0.40), vec3(0.84, 0.70, 0.64), vec3(0.70, 0.74, 0.66), vec3(0.66, 0.66, 0.63)};
@@ -223,6 +233,31 @@ vec3 cross_window(vec2 uv, vec3 world, inout float rough, inout float spec) {
 	return mix(glass, paint, wood);
 }
 
+// Wood 1104 (prompt 144): a louvred shutter leaf (persiana), one quad per
+// leaf, UV.x = 1104 + across, UV.y 0 at the top to 1 at the bottom (the
+// code is far above any box-projected coordinate of a model in meters).
+// A frame round the leaf, a middle rail and slats every 1/18 of its height;
+// the paint (green, brown or grey-green, weathered) per window, the slats
+// fade into their mean before they flicker.
+vec3 louvre_shutter(vec2 uv, vec3 world, float grain, inout float rough) {
+	float fx = fract(uv.x);
+	float fy = clamp(uv.y, 0.0, 1.0);
+	vec2 fw = max(fwidth(vec2(fx, fy)), vec2(1e-4));
+	float id = hash2(floor(world.xz * 0.6) + vec2(floor(world.y / 2.8) * 3.7, 7.7));
+	float frame = max(1.0 - smoothstep(0.09, 0.09 + fw.x, min(fx, 1.0 - fx)),
+		1.0 - smoothstep(0.03, 0.03 + fw.y, min(fy, 1.0 - fy)));
+	float rail = 1.0 - smoothstep(0.018, 0.018 + fw.y, abs(fy - 0.55));
+	float k = roof_fine(fw.y, 1.0 / 18.0);
+	float slat = mix(0.5, smoothstep(0.25, 0.75, fract(fy * 18.0)), k);
+	vec3 paint = id < 0.6 ? vec3(0.050, 0.110, 0.060) : (id < 0.85 ? vec3(0.120, 0.070, 0.040)
+		: vec3(0.190, 0.230, 0.190));
+	paint *= 0.85 + 0.3 * grain;
+	vec3 c = paint * mix(0.62, 1.08, slat);
+	c = mix(c, paint * 1.1, max(frame, rail));
+	rough = 0.8;
+	return c;
+}
+
 // Mortar lines of a running bond (brick / ashlar), size in meters: 1 on the
 // stone, 0 in the joint, box-filtered for the pixel (prompt 203), so a joint
 // thinner than a pixel dims it by its share instead of flickering.
@@ -324,6 +359,10 @@ void fragment() {
 		albedo *= 0.88 + 0.24 * fract(v_seed * 9.17);
 		bump_h = -0.006 * seam;
 		rough = 0.9;
+		if (UV.x > 1103.5) {
+			albedo = louvre_shutter(UV, v_world, grain, rough);
+			bump_h = 0.0;
+		}
 	} else if (slot == 4) {  // Canvas / hessian (sandbags)
 		albedo = vec3(0.50, 0.44, 0.32) * (0.85 + 0.3 * grain) * (0.9 + 0.2 * big);
 		if (kind == 1) {
@@ -419,7 +458,11 @@ void fragment() {
 	} else if (slot == 13) {  // Plaster: lime, adobe, whitewash, ochre
 		vec3 c[4] = {vec3(0.80, 0.77, 0.69), vec3(0.62, 0.48, 0.33), vec3(0.90, 0.89, 0.85), vec3(0.76, 0.60, 0.36)};
 		vec3 base = c[kind];
-		if (env_surface_a.x > 0.5) {
+		if (env_surface_a.x > 8.5) {
+			// Prompt 144: `plaster = "south"`, a southern paint of its own
+			// per house (ochre, terracotta, yellow, old pink, sand)
+			base = plaster_south(fract(v_seed * 7.13)) * (0.96 + 0.08 * fract(v_seed * 5.31));
+		} else if (env_surface_a.x > 0.5) {
 			// the blueprint's plaster color (prompt 186), a little per house
 			base = surface_plaster(env_surface_a.x) * (0.96 + 0.08 * fract(v_seed * 5.31));
 		} else if (kind == 0 || kind == 2) {

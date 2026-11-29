@@ -1,0 +1,34 @@
+# Gate building of the open stadium (prompt 144) in place of a straight stand piece:
+# two pylons with terraces on the field side (+X) and towers of 18 m outside (-X), a
+# passage of 10 m onto the field under a lintel 7.5 m high. No inscriptions or emblems.
+# Generator: stadium_gate (tools/blender/kit/south_city.py).
+unit = "env_stadium_gate"
+assembly = "env"
+
+[surface]
+plaster = "cream"
+
+[[variant]]
+name = "Intact"
+part = "stadium_gate"
+role = "intact"
+center = "origin"
+seed = 1449
+
+[[variant]]
+name = "Damaged"
+part = "stadium_gate"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1449
+
+[[variant]]
+name = "Ruin"
+part = "stadium_gate"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1449

@@ -1,0 +1,67 @@
+# Straight piece of an open stadium stand of the 1920s / 1930s (prompt 144): 30 m of
+# concrete terraces rising from the field wall (+X) to a walk under the back parapet,
+# the rendered outer face (-X) between pilasters with entrances, two vomitories; no
+# roof. `Bank` is the low terraced earth bank of a small ground, with its own damage
+# levels (the game swaps `BankDamaged`, `BankRuin`).
+# Generator: stadium_stand (tools/blender/kit/south_city.py).
+unit = "env_stadium_stand"
+assembly = "env"
+
+[surface]
+plaster = "cream"
+
+[[variant]]
+name = "Intact"
+part = "stadium_stand"
+role = "intact"
+center = "origin"
+seed = 1441
+
+[[variant]]
+name = "Damaged"
+part = "stadium_stand"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1441
+
+[[variant]]
+name = "Ruin"
+part = "stadium_stand"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1441
+
+[[variant]]
+name = "Bank"
+part = "stadium_stand"
+role = "intact"
+center = "origin"
+dims_m = [30, 10, 3.1]
+piece = "bank"
+seed = 1443
+
+[[variant]]
+name = "BankDamaged"
+part = "stadium_stand"
+role = "damaged"
+damage_of = "Bank"
+fit = false
+damage = 1
+dims_m = [30, 10, 3.1]
+piece = "bank"
+seed = 1443
+
+[[variant]]
+name = "BankRuin"
+part = "stadium_stand"
+role = "ruin"
+damage_of = "Bank"
+fit = false
+damage = 2
+dims_m = [30, 10, 3.1]
+piece = "bank"
+seed = 1443

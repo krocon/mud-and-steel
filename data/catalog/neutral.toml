@@ -3738,3 +3738,301 @@ source = [
 ]
 uncertain = ["length_mm", "width_mm", "height_mm"]
 note = "One 20 m span of a masonry railway viaduct, 8 m wide (double track): half piers of 1.5 m at both ends, a 17 m arch, parapets; 16 m to the parapet top (variants of 10, 13, 19, 22 and 25 m). Scenery on top (no trains); open under the arch. Judgement sizes."
+
+# --- Prompt 144: buildings of a southern city around 1944 ---------------------------
+# An open stadium of the 1920s / 1930s from pieces, the tenements of the facade
+# family "south", the palazzina, the palazzo wings, a concrete hall, street
+# furniture and the markings of sports grounds. Building types, not copies: no
+# real building is reproduced, no political signs of the time (no fasces,
+# inscriptions or portraits). Sizes are judgement values after the types named.
+
+[[unit]]
+id = "env_stadium_stand"
+faction = "neutral"
+category = "env_building"
+name_de = "Stadiontribüne (gerades Stück)"
+name_en = "Stadium stand (straight piece)"
+tier = 1
+model = "assets/models/neutral/env_stadium_stand.glb"
+length_mm = 30000
+width_mm = 20000
+height_mm = 12200
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Stadium", covers = "open stadiums with stands of tiered terraces round a field and a running track" },
+    { ref = "https://en.wikipedia.org/wiki/Terrace_(stadium)", covers = "terraces: concrete steps on which spectators stood or sat, rising from the field" },
+    { ref = "https://en.wikipedia.org/wiki/Vomitorium", covers = "vomitories: passages under the tiers that open onto the terraces" },
+    { ref = "https://it.wikipedia.org/wiki/Stadio", covers = "Italian stadiums of the 1920s and 1930s: open reinforced-concrete bowls without roofs" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "A 30 m straight piece of an open concrete stand, 20 m deep: a 1.4 m field wall, twenty terraces of 0.5 m rise and 0.86 m tread to a walk at 11 m, a back parapet to 12.2 m, the outer face rendered between pilasters with entrances; two vomitories. Variant Bank: the low terraced earth bank of a small ground (five steps to 3.1 m, 10 m deep). Judgement sizes."
+
+[[unit]]
+id = "env_stadium_curve"
+faction = "neutral"
+category = "env_building"
+name_de = "Stadiontribüne (Kurvenstück)"
+name_en = "Stadium stand (curved piece)"
+tier = 1
+model = "assets/models/neutral/env_stadium_curve.glb"
+length_mm = 24904
+width_mm = 20739
+height_mm = 12200
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Stadium", covers = "oval stadiums: straight stands joined by curved ones round the ends of the track" },
+    { ref = "https://en.wikipedia.org/wiki/Terrace_(stadium)", covers = "terraces of concrete steps" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "18 degrees of a ring of stands with the section of the straight piece: the field side at a radius of 60 m, the outer face at 80 m; five make a quarter round. The center of the curve lies 69.63 m from the piece's middle on the field side. Judgement sizes."
+
+[[unit]]
+id = "env_stadium_gate"
+faction = "neutral"
+category = "env_building"
+name_de = "Stadion-Torbau"
+name_en = "Stadium gate building"
+tier = 1
+model = "assets/models/neutral/env_stadium_gate.glb"
+length_mm = 30000
+width_mm = 20000
+height_mm = 18000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Stadium", covers = "stadium entrances: a gate through the stands onto the field (marathon gate)" },
+    { ref = "https://en.wikipedia.org/wiki/Pylon_(architecture)", covers = "pylons: a pair of towers flanking a gate" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Gate building in place of a straight stand piece: two pylons of 10 m carrying the terraces on the field side and rising as towers to 18 m outside, a passage 10 m wide and 7.5 m clear onto the field under a lintel with the upper terraces, iron gate leaves. No inscriptions or emblems. Judgement sizes."
+
+[[unit]]
+id = "env_block_south"
+faction = "neutral"
+category = "env_building"
+name_de = "Blockrandhaus (Südstadt, fünf Geschosse)"
+name_en = "City block house (southern city, five storeys)"
+tier = 1
+model = "assets/models/neutral/env_block_south.glb"
+length_mm = 24000
+width_mm = 14000
+height_mm = 21000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "perimeter blocks: closed rows of houses along the streets around an inner courtyard" },
+    { ref = "https://en.wikipedia.org/wiki/Window_shutter", covers = "louvred shutters (persiane) folded back beside the windows, common in southern Europe" },
+    { ref = "https://en.wikipedia.org/wiki/Imbrex_and_tegula", covers = "monk-and-nun roof tiles (coppi) of Mediterranean roofs" },
+    { ref = "https://en.wikipedia.org/wiki/Hip_roof", covers = "flat-pitched hip roofs" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Straight piece of a perimeter block of the southern city: five storeys (eaves about 18 m) of plaster in a southern paint per house (ochre, terracotta, yellow, old pink), shops and workshops on the ground floor, louvred shutters, single balconies with iron railings, a hip roof of about 22 degrees with monk-and-nun tiles. Same plan as env_block_city. Judgement sizes."
+
+[[unit]]
+id = "env_block_south_b"
+faction = "neutral"
+category = "env_building"
+name_de = "Blockrandhaus (Südstadt, sechs Geschosse, Dachterrasse)"
+name_en = "City block house (southern city, six storeys, roof terrace)"
+tier = 1
+model = "assets/models/neutral/env_block_south_b.glb"
+length_mm = 20000
+width_mm = 13000
+height_mm = 23000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "perimeter blocks" },
+    { ref = "https://en.wikipedia.org/wiki/Roof_garden", covers = "flat roofs used as terraces behind a parapet" },
+    { ref = "https://en.wikipedia.org/wiki/Window_shutter", covers = "louvred shutters" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Second straight piece of the southern family: six storeys of plaster in a southern paint over shops, single balconies on every upper floor, louvred shutters, a flat roof terrace behind a parapet with a stair head. Same plan as env_block_city_b. Judgement sizes."
+
+[[unit]]
+id = "env_block_south_c"
+faction = "neutral"
+category = "env_building"
+name_de = "Blockrandhaus (Südstadt, vier Geschosse)"
+name_en = "City block house (southern city, four storeys)"
+tier = 1
+model = "assets/models/neutral/env_block_south_c.glb"
+length_mm = 16000
+width_mm = 13000
+height_mm = 17000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "perimeter blocks" },
+    { ref = "https://en.wikipedia.org/wiki/Imbrex_and_tegula", covers = "monk-and-nun roof tiles" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Short straight piece of the southern family: an older house of four storeys over workshops and shops, one continuous balcony, louvred shutters, a hip roof of monk-and-nun tiles. Same plan as env_block_city_c. Judgement sizes."
+
+[[unit]]
+id = "env_block_south_corner"
+faction = "neutral"
+category = "env_building"
+name_de = "Eckhaus (Südstadt)"
+name_en = "Corner house (southern city)"
+tier = 1
+model = "assets/models/neutral/env_block_south_corner.glb"
+length_mm = 17000
+width_mm = 17000
+height_mm = 21000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "corner houses of perimeter blocks with a chamfered corner" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Corner house of the southern family: two street fronts at a right angle joined by a 5 m chamfer with a shop, five storeys of plaster in a southern paint, single balconies, louvred shutters, a hip roof of monk-and-nun tiles. Same plan as env_block_city_corner. Judgement sizes."
+
+[[unit]]
+id = "env_block_south_wedge"
+faction = "neutral"
+category = "env_building"
+name_de = "Spitzes Eckhaus (Südstadt)"
+name_en = "Wedge house (southern city)"
+tier = 1
+model = "assets/models/neutral/env_block_south_wedge.glb"
+length_mm = 24560
+width_mm = 26200
+height_mm = 23000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Flatiron_building", covers = "wedge-shaped houses at acute street corners (building type)" },
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "perimeter blocks" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Wedge house of the southern family for acute block corners of 50 degrees: the tip cut 5 m wide with a shop, five storeys, single balconies, louvred shutters, a hip roof of monk-and-nun tiles. Same plan as env_block_city_wedge. Judgement sizes."
+
+[[unit]]
+id = "env_block_south_gate"
+faction = "neutral"
+category = "env_building"
+name_de = "Torhaus (Südstadt)"
+name_en = "Gate house (southern city)"
+tier = 1
+model = "assets/models/neutral/env_block_south_gate.glb"
+length_mm = 12000
+width_mm = 14000
+height_mm = 21000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Perimeter_block", covers = "perimeter blocks with a carriage passage into the courtyard" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Gate house of the southern family: a narrow straight piece with a carriage passage 4.2 m wide and 4.0 m high from the street to the courtyard, five storeys, louvred shutters, a hip roof of monk-and-nun tiles. Same plan as env_block_city_gate. Judgement sizes."
+
+[[unit]]
+id = "env_palazzina"
+faction = "neutral"
+category = "env_building"
+name_de = "Palazzina"
+name_en = "Palazzina (small apartment house)"
+tier = 1
+model = "assets/models/neutral/env_palazzina.glb"
+length_mm = 17600
+width_mm = 15600
+height_mm = 18000
+source = [
+    { ref = "https://it.wikipedia.org/wiki/Palazzina", covers = "palazzina: a free-standing house of three to four storeys with a few flats and a small garden, typical of the residential quarters of Italian cities built from the 1920s" },
+    { ref = "https://en.wikipedia.org/wiki/Window_shutter", covers = "louvred shutters" },
+    { ref = "https://en.wikipedia.org/wiki/Imbrex_and_tegula", covers = "monk-and-nun roof tiles" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Free-standing house of a dense residential quarter: walls about 16 x 14 m (with balconies 17.6 x 15.6 m), three to four storeys with four to eight flats, plaster in a southern paint per house, louvred shutters, balconies with iron railings, a hip roof of monk-and-nun tiles or a roof terrace. Variants Intact (four storeys, hip roof), B (three storeys, roof terrace), C (four storeys, rusticated ground floor). Judgement sizes."
+
+[[unit]]
+id = "env_palazzo_wing"
+faction = "neutral"
+category = "env_building"
+name_de = "Palazzo-Flügel"
+name_en = "Palazzo wing"
+tier = 1
+model = "assets/models/neutral/env_palazzo_wing.glb"
+length_mm = 40000
+width_mm = 15000
+height_mm = 22000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Palazzo", covers = "Italian palazzi: blocks of three to four storeys round a courtyard (cortile) with a rusticated ground floor and a crowning cornice" },
+    { ref = "https://en.wikipedia.org/wiki/Rustication_(architecture)", covers = "rustication of the ground floor" },
+    { ref = "https://en.wikipedia.org/wiki/Cornice", covers = "the crowning cornice (cornicione)" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "A 40 m wing of a palazzo round a court (ministry, barracks, school, monastery): four storeys of 5.2 / 4.8 / 4.2 / 3.6 m, a rusticated ground floor of ashlar, plastered upper floors in ochre, a crowning cornice of 1.1 m, louvred shutters, a hip roof of monk-and-nun tiles ending in gables against the corner pieces. Variant Gate: with a carriage passage 4.6 x 5 m into the court. Judgement sizes."
+
+[[unit]]
+id = "env_palazzo_corner"
+faction = "neutral"
+category = "env_building"
+name_de = "Palazzo-Eckstück"
+name_en = "Palazzo corner piece"
+tier = 1
+model = "assets/models/neutral/env_palazzo_corner.glb"
+length_mm = 16000
+width_mm = 16000
+height_mm = 23000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Palazzo", covers = "Italian palazzi round a courtyard" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Corner piece of a palazzo: a square block of the wing's four storeys, rusticated ground floor, crowning cornice, hip roof of monk-and-nun tiles; the wings abut two of its sides. Judgement sizes."
+
+[[unit]]
+id = "env_hall_concrete"
+faction = "neutral"
+category = "env_building"
+name_de = "Betonhalle"
+name_en = "Concrete hall"
+tier = 1
+model = "assets/models/neutral/env_hall_concrete.glb"
+length_mm = 80000
+width_mm = 40000
+height_mm = 16700
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Thin-shell_structure", covers = "reinforced-concrete barrel vaults of halls of the 1920s and 1930s" },
+    { ref = "https://en.wikipedia.org/wiki/Market_hall", covers = "market halls, depots and vehicle halls of large span" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Hall 80 x 40 m (depot, market hall, vehicle hall): concrete side walls of 8 m with a window band between pilasters, a segmental concrete vault on ribs every 8 m to about 16 m, a glazed lantern along the crown, gable ends with a lunette window and a door 5 m wide. Judgement sizes."
+
+[[unit]]
+id = "env_kiosk"
+faction = "neutral"
+category = "env_prop"
+name_de = "Kiosk"
+name_en = "Kiosk"
+tier = 1
+model = "assets/models/neutral/env_kiosk.glb"
+length_mm = 3600
+width_mm = 3600
+height_mm = 4200
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Kiosk", covers = "street kiosks selling newspapers and drinks" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Octagonal street kiosk about 2.7 m across on a low base, wooden panels under glazing, a serving hatch, a sheet roof with eaves to 3.6 m wide and a finial at 4.2 m. No lettering. Judgement sizes."
+
+[[unit]]
+id = "env_fountain"
+faction = "neutral"
+category = "env_prop"
+name_de = "Brunnen (Rondell)"
+name_en = "Fountain (round square)"
+tier = 1
+model = "assets/models/neutral/env_fountain.glb"
+length_mm = 10000
+width_mm = 10000
+height_mm = 3600
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Fountain", covers = "fountains of city squares: a basin with a central pedestal and bowl" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Fountain for a round square: a round basin of dressed stone 10 m across with a rim 0.6 m high, water in it, a pedestal with a bowl and a finial to 3.6 m. No figures. Judgement sizes."
+
+[[unit]]
+id = "env_pitch_lines"
+faction = "neutral"
+category = "env_prop"
+name_de = "Spielfeldlinien"
+name_en = "Sports ground markings"
+tier = 1
+model = "assets/models/neutral/env_pitch_lines.glb"
+length_mm = 109200
+width_mm = 68250
+height_mm = 2440
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Football_pitch", covers = "football pitch of 105 x 68 m, penalty area 16.5 m, goal area 5.5 m, centre circle 9.15 m, goals 7.32 x 2.44 m" },
+    { ref = "https://en.wikipedia.org/wiki/Tennis_court", covers = "tennis court 23.77 x 10.97 m (doubles), service line 6.40 m from the net, net 1.07 m at the posts" },
+    { ref = "https://en.wikipedia.org/wiki/Athletics_track", covers = "400 m running track: two straights of 84.39 m, bends of 36.5 m inner radius, lanes 1.22 m" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "White line markings of sports grounds on the ground (no rules): Football (the pitch with goals and nets, along Y), Tennis (a doubles court with net), Track (a 400 m track of six lanes with its inner kerb). Lines drawn 0.25 m wide (real 0.12 m) so they read from the camera. Sizes from the rules of the games."

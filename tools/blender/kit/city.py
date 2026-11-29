@@ -293,6 +293,19 @@ class CityHouse(House):
         self.hip_dormers = int(p.get("hip_dormers", 0))
         if self.arcade:
             self.ground = "arcade"
+        # Prompt 144: louvred shutters (persiane) folded back beside the
+        # windows and balcony doors of every front but the party walls, a
+        # closed pair on shut windows (Wood quads with UV 1104,
+        # `louvre_shutter` in env_body.gdshaderinc); a rusticated ground
+        # floor: the outer walls below `rustic` m of ashlar (Stone kind 1).
+        self.louvres = bool(p.get("louvres", False))
+        self.rustic = p.get("rustic", 0.0)
+        # single balconies of this width centered on the window bays instead
+        # of continuous ones (0: continuous, as before)
+        self.bal_span = p.get("balcony_span", 0.0)
+        # a flat cap over what a low hip roof leaves open between its slopes
+        # and the party walls (corner and wedge plans)
+        self.hip_cap = bool(p.get("hip_cap", False))
         self.reveal = 0.18
         self.overhang = max(self.cornice, self.bal_depth if self.bal_storeys else 0.0,
                             self.oriels[0] if self.oriels else 0.0,
@@ -653,6 +666,8 @@ class CityHouse(House):
         ops = [o for o in self.ops[e.i] if o.hi > u0 + 0.03 and o.lo < u1 - 0.03]
         mb = self.walls
         mat, kind = self.mat_of(e)
+        # prompt 144: the rusticated ground floor (ashlar below `rustic`)
+        rustic = self.rustic if e.role != "party" else 0.0
         cuts = {u0, u1} | {min(max(v, u0), u1) for o in ops for v in (o.lo, o.hi)}
         if top is not None:
             cuts |= {u for u in top.cuts if u0 < u < u1}
@@ -680,6 +695,8 @@ class CityHouse(House):
                     box_rects.append((round(a, 4), round(b, 4), ua, ub))
                     continue
                 zs = [a] + [zz for zz in (1.5,) if a + 0.3 < zz < b - 0.3] + [b]
+                if rustic and a < rustic < b:
+                    zs = sorted(set(zs) | {rustic})
                 for za, zb in zip(zs, zs[1:]):
                     flat_rects.append((round(za, 4), round(zb, 4), ua, ub))
             if not clipped:
@@ -703,6 +720,11 @@ class CityHouse(House):
 
         mb.style(kind=kind)
         for a, b, ua, ub in merged(flat_rects):
+            if rustic and b <= rustic + 1e-3:
+                mb.style(kind=1)
+                self.wquad(mb, e, 0.0, ua, ub, a, b, "Stone", 1.0)
+                mb.style(kind=kind)
+                continue
             self.wquad(mb, e, 0.0, ua, ub, a, b, mat, 1.0)
         ia, ib = u0 + e.trim0, u1 - e.trim1
         for a, b, ua, ub in merged(inner):
@@ -727,8 +749,12 @@ class CityHouse(House):
         if top is None or top(o.u) >= self.roof_z - 1e-3:
             self.reveals(e, o, depth)
         n_in = -depth
+        if o.kind in ("window", "balcony_door") and self.louvres and e.role != "party":
+            self.louvre_leaves(e, o, top, n_in)
         if o.kind in ("window", "balcony_door"):
-            if o.shut:
+            if o.shut and self.louvres:
+                pass  # the closed leaves stand in the reveal (louvre_leaves)
+            elif o.shut:
                 mb.style(kind=o.wood)
                 self.wquad(mb, e, n_in + 0.08, o.lo, o.hi, o.z0, o.z1, "Wood", 1.0)
             else:
@@ -775,6 +801,38 @@ class CityHouse(House):
                 else:
                     mb.style(kind=3)
                     self.wquad(mb, e, nc, o.lo - w * 0.3, o.hi + w * 0.3, o.z1, o.z1 + h * 0.6, "Wood", 1.0)
+
+    def louvre_leaves(self, e, o, top, n_in):
+        """Prompt 144: the two louvred leaves of a window: closed in the
+        reveal on a shut window, else folded back against the wall beside
+        it (as wide as half the window, narrower where the next opening is
+        close, none where it would not fit or the wall is broken off)."""
+        mb = self.walls
+        mb.style(kind=0)
+        code = 1104.0
+
+        def leaf(w, ua, ub):
+            self.wquad(mb, e, w, ua, ub, o.z0, o.z1, "Wood", 1.0,
+                       uvs=[(code + 0.001, 0.0), (code + 0.999, 0.0), (code + 0.999, 1.0), (code + 0.001, 1.0)])
+
+        if o.shut:
+            leaf(n_in + 0.08, o.lo, o.u)
+            leaf(n_in + 0.08, o.u, o.hi)
+            return
+        half = o.w / 2
+        left = [q.hi for q in self.ops[e.i] if q is not o and q.hi <= o.lo + 1e-3 and q.z0 < o.z1 and q.z1 > o.z0]
+        right = [q.lo for q in self.ops[e.i] if q is not o and q.lo >= o.hi - 1e-3 and q.z0 < o.z1 and q.z1 > o.z0]
+        gl = o.lo - max(left, default=-1e9)
+        gr = min(right, default=1e9) - o.hi
+        # the neighbour's own leaves take half the gap
+        wl = min(half, (gl - 0.12) / 2 if left else o.lo - 0.2)
+        wr = min(half, (gr - 0.12) / 2 if right else e.len - o.hi - 0.2)
+        for ua, ub in ((o.lo - 0.04 - wl, o.lo - 0.04), (o.hi + 0.04, o.hi + 0.04 + wr)):
+            if ub - ua < 0.25:
+                continue
+            if top is not None and top.low(ua, ub) < o.z1 + 0.1:
+                continue
+            leaf(0.03, ua, ub)
 
     def reveals(self, e, o, depth):
         mb = self.walls
@@ -855,7 +913,13 @@ class CityHouse(House):
                 lev = self.level(s)
                 a, b = 0.25, e.len - 0.25
                 pieces = [(a, b)]
-                if top is not None:
+                if self.bal_span > 0:
+                    # prompt 144: one balcony per window bay
+                    us = self.bays.get(e.i, ([], 0.0))[0]
+                    pieces = [(max(a, u - self.bal_span / 2), min(b, u + self.bal_span / 2)) for u in us]
+                    if top is not None:
+                        pieces = [(ua, ub) for ua, ub in pieces if top.low(ua, ub) > lev + 1.2]
+                elif top is not None:
                     pieces = [(ua, ub) for ua, ub in self._pieces(top, a, b) if top((ua + ub) / 2) > lev + 1.2]
                 for ua, ub in pieces:
                     if ub - ua < 0.6:
@@ -866,6 +930,11 @@ class CityHouse(House):
                     mb.style(kind=3)
                     self.wquad(mb, e, dep - 0.04, ua, ub, lev, lev + 0.95, "Metal", 1.0)
                     self.wquad(mb, e, dep - 0.06, ua, ub, lev, lev + 0.95, "Metal", -1.0)
+                    if self.bal_span > 0:
+                        # the ends of a single balcony's railing
+                        for uu, sg in ((ua, -1.0), (ub, 1.0)):
+                            self.quad(mb, [e.p(0.0, uu, lev), e.p(dep - 0.04, uu, lev), e.p(dep - 0.04, uu, lev + 0.95),
+                                           e.p(0.0, uu, lev + 0.95)], "Metal", e.t3(sg))
 
     def _pieces(self, top, a, b):
         cuts = sorted({a, b} | {u for u in top.cuts if a < u < b})
@@ -1125,6 +1194,17 @@ class CityHouse(House):
                     up = Vector((e.n.x, e.n.y, 0.0)) * (zb - za) + Vector((0, 0, max(0.05, (qa - pa).length)))
                     mb.style(kind=kind)
                     self.poly_face(mb, pts, mat, up)
+        # prompt 144: the cap of a hip roof that does not close (corner and
+        # wedge plans: the slopes end at a polygon by the party walls)
+        if self.roof_type == "hip" and self.hip_cap:
+            d2 = dedupe(mid)
+            if len(d2) >= 3 and abs(area(d2)) > 0.3:
+                mb.style(kind=self.roof_kind)
+                for c in cells(d2, 3.0):
+                    cc = centroid(c)
+                    if self.in_B((cc.x, cc.y), 0.3):
+                        continue
+                    self.poly_face(mb, [(q.x, q.y, zm) for q in c], "Roof", (0, 0, 1))
         # deck (mansard): flat-ish cells of zinc
         if self.roof_type == "mansard":
             d2 = dedupe(deck)
@@ -1772,6 +1852,12 @@ def city_house(model, name, p, box):
     street fronts with an arcade walk behind them, its back wall `depth`
     behind the street face with shop windows and doors), `hip_dormers`
     (a dormer over every n-th window bay of a hip roof's street slopes).
+    Prompt 144: `louvres` (louvred shutters folded back beside the windows
+    and balcony doors, a closed pair on shut windows; Wood UV 1104),
+    `rustic` (height in m up to which the outer walls are ashlar: a
+    rusticated ground floor), `balcony_span` (single balconies of this
+    width on the window bays instead of continuous ones), `hip_cap` (a flat
+    cap over what a hip roof leaves open by the party walls).
     """
     h = CityHouse(model, name, p, box)
     h.build()

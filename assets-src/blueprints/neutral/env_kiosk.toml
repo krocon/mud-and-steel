@@ -1,0 +1,10 @@
+# Street kiosk of about 1930 (prompt 144): an octagon with wooden panels under glazing,
+# a serving hatch and a sheet roof with a finial. No advertising or lettering.
+# Generator: kiosk (tools/blender/kit/south_city.py).
+unit = "env_kiosk"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "kiosk"
+seed = 1541
