@@ -2034,6 +2034,7 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 | env_station_hall | Bahnhofshalle / Station hall (train shed) | 1 | 100.00? × 25.00? × 14.00? | Two tracks and a middle platform under a segmental iron and glass roof on cast-i… |
 | env_mine_hall | Bergbau-Werkshalle / Mine works hall | 1 | 36.00? × 16.00? × 14.00? | Tall single-storey brick hall; judgement sizes. |
 | env_mine_headframe | Förderturm / Pit headframe | 1 | 16.00? × 10.00? × 32.00? | Steel lattice headframe of a middle-sized pit, 32 m to the top of the sheaves (j… |
+| env_water_tower | Wasserturm / Water tower | 1 | 8.80? × 8.80? × 20.10? | Prompt 146 |
 | env_tower_monument | Denkmalturm / Monument tower | 1 | 12.00? × 12.00? × 32.00? | Round tower in narrowing stages on a pentagonal base house; judgement sizes, no … |
 | env_observatory | Sternwarte / Observatory | 1 | 22.00? × 22.00? × 14.00? | Small classical cross-shaped building with a portico and a slit dome; judgement … |
 | env_column_monument | Säulendenkmal / Column monument | 1 | 8.00? × 8.00? × 24.00? | Stepped base, pedestal and column with an urn instead of a figure; judgement siz… |
@@ -2243,6 +2244,7 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 - `env_station_hall`: length_mm, width_mm, height_mm
 - `env_mine_hall`: length_mm, width_mm, height_mm
 - `env_mine_headframe`: length_mm, width_mm, height_mm
+- `env_water_tower`: length_mm, width_mm, height_mm
 - `env_tower_monument`: length_mm, width_mm, height_mm
 - `env_observatory`: length_mm, width_mm, height_mm
 - `env_column_monument`: length_mm, width_mm, height_mm
@@ -2625,6 +2627,9 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
   - https://en.wikipedia.org/wiki/Pithead (buildings at the head of a pit: winding house, workshops, washery)
 - `env_mine_headframe`
   - https://en.wikipedia.org/wiki/Headframe (steel, concrete or timber structure over a shaft; the tallest steel headframe 87 m)
+- `env_water_tower`
+  - https://en.wikipedia.org/wiki/Water_tower (an elevated tank on a support structure gives the water pressure; steel tanks on braced legs at works and railway yards; ground-level storage tanks where the ground gives the height)
+  - https://de.wikipedia.org/wiki/Wasserturm (tank on a tower or on steel supports; industrial water towers of steel plate (Intze and cylindrical tanks))
 - `env_tower_monument`
   - https://en.wikipedia.org/wiki/Tower (general type only)
 - `env_observatory`

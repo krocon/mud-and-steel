@@ -122,6 +122,14 @@ photos, no file names of them, no text except the short notes of the data tables
   hall, monuments, ramp, spoil heap, tubs, ford pole, climbing path) are
   judgement values for the type, marked `uncertain`; no real building is
   copied and none carries a name or inscription.
+- **Water tower and storage tank** (prompt 146): Wikipedia (Water tower:
+  an elevated tank gives the pressure, steel tanks on braced legs at works
+  and railway yards, ground-level storage tanks where the ground gives the
+  height; Wasserturm: tanks on towers or steel supports, industrial towers
+  of steel plate). The sources give no sizes for this type: tank 7 m
+  across and 5.5 m high on legs 6 m apart, 20 m to the top, and the ground
+  tank 9.4 × 8 m are judgement values, marked `uncertain`; no real tower
+  is copied.
 - **Houses, row houses, casale, barn, church with campanile, coastal
   tower, town hall, field-stone and terrace walls** are generic types of
   Italian villages around 1940 with judgement dimensions; the catalog cites

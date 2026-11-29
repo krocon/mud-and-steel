@@ -634,12 +634,15 @@ fn scripted_production_chain_is_deterministic() {
 /// fortress, airfield, railway, viaduct) extend the hashed object, vision,
 /// infantry, fire and destruction rules (skirmish on `test_small` uses none
 /// of them; before `0x2e72_9f5d_1d28_6ef7`).
+/// Prompt 146: the works' water tower and storage tank extend the hashed
+/// object and destruction rules (skirmish on `test_small` uses neither;
+/// before `0x8948_37fd_bc98_c5da`).
 #[test]
 fn economy_golden_hash() {
     let sim = run_economy(42, 5000);
     assert_eq!(
         sim.state_hash(),
-        0x8948_37fd_bc98_c5da,
+        0x20af_5da8_8890_67d2,
         "economy golden hash mismatch: got {:#018x}",
         sim.state_hash()
     );

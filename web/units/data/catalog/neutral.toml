@@ -2205,6 +2205,24 @@ uncertain = ["length_mm", "width_mm", "height_mm"]
 note = "Steel lattice headframe of a middle-sized pit, 32 m to the top of the sheaves (judgement value below the source's maximum)."
 
 [[unit]]
+id = "env_water_tower"
+faction = "neutral"
+category = "env_building"
+name_de = "Wasserturm"
+name_en = "Water tower"
+tier = 1
+model = "assets/models/neutral/env_water_tower.glb"
+length_mm = 8800
+width_mm = 8800
+height_mm = 20100
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Water_tower", covers = "an elevated tank on a support structure gives the water pressure; steel tanks on braced legs at works and railway yards; ground-level storage tanks where the ground gives the height" },
+    { ref = "https://de.wikipedia.org/wiki/Wasserturm", covers = "tank on a tower or on steel supports; industrial water towers of steel plate (Intze and cylindrical tanks)" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 146. Elevated cylindrical steel tank of a works (7 m across, 5.5 m high, about 200 m3) on four braced legs 6 m apart, a conical roof, a ladder and a gallery, 20 m to the top; variant Tank: a ground storage tank of riveted steel 9.4 m across and 8 m high with a flat cone roof and a ladder. Judgement sizes, no real tower copied."
+
+[[unit]]
 id = "env_tower_monument"
 faction = "neutral"
 category = "env_building"

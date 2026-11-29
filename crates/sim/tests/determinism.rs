@@ -490,7 +490,12 @@ fn different_seed_gives_different_hash() {
 /// `data/destruction.toml` extend the hashed rules (demo
 /// uses none of them: every unit ends on the same position with the same hit
 /// points, only the hash differs; before `0x3707_1995_3cc4_df91`).
-const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0x0d0e_b707_39d9_ba26;
+/// Prompt 146: the works' water tower and storage tank (`env_water_tower`)
+/// in `data/objects.toml` and `data/destruction.toml` extend the hashed
+/// rules (demo uses none of them: `cli run --verbose` gives the same units
+/// at the same positions, only the hash differs; before
+/// `0x0d0e_b707_39d9_ba26`).
+const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0x667d_6c3b_f8d5_c944;
 
 #[test]
 fn golden_hash() {

@@ -1,6 +1,7 @@
 """Railway, mine and landmark buildings (prompt 202, group E): a train shed
 over the tracks, a loading ramp, a pit headframe, a spoil heap, a piece of
-mine tramway with tubs, and free-standing monuments (a round tower on a
+mine tramway with tubs (prompt 146: a works' water tower and storage tank),
+and free-standing monuments (a round tower on a
 hill, an observatory with a dome, a column). No real building is copied:
 generic shapes with the main sizes of their kind, no inscriptions.
 
@@ -225,6 +226,104 @@ def headframe(model, name, p, box):
     elif dmg == 1:
         _cut(mb, first, H * 0.78, (-0.35, 0.12))
         _rubble(mb, r, hw * 0.4, -hl * 0.3, 2.0, 2.5, 1.2, n=3, mat="Metal")
+
+
+@env_part("water_tower")
+def water_tower(model, name, p, box):
+    """Water tower of a works (prompt 146): a cylindrical steel tank (7 m
+    across, 5.5 m high) with a conical roof on four braced lattice legs, a
+    riser pipe, a ladder up a leg and a gallery round the tank's foot, 20 m
+    to the top; with `ground` a storage tank of riveted steel on a low
+    concrete ring (9.4 m across, 8 m high) with a flat cone roof and a
+    ladder. Built in meters (the blueprint keeps it unfitted). Parameters:
+    `seed`; `damage` (1: a holed, leaking tank / a dented shell, 2: the
+    legs buckled and the tank down / the shell torn open); `ground`."""
+    r = rng(p.get("seed", 1))
+    dmg = p.get("damage", 0)
+    ground = p.get("ground", False)
+    mb = model.mb(name)
+    first = len(mb.bm.faces)
+    seg = 20
+    if ground:
+        R, H = 4.7, 8.0
+        mb.style(kind=3)
+        mb.cylinder((0, 0, 0.0), (0, 0, 0.35), R + 0.35, seg=seg, mat="Stone")
+        mb.style(kind=1)
+        mb.cylinder((0, 0, 0.35), (0, 0, H), R, seg=seg, mat="Paint", cap0=False)
+        # riveted courses: thin rings
+        for z in (2.2, 4.1, 6.0):
+            mb.cylinder((0, 0, z - 0.06), (0, 0, z + 0.06), R + 0.04, seg=seg, mat="Metal", cap0=False, cap1=False)
+        mb.cylinder((0, 0, H), (0, 0, H + 0.9), R + 0.1, 0.6, seg=seg, mat="Roof")
+        # ladder up the side and a pipe at the foot
+        mb.style(kind=0)
+        for sx in (-0.25, 0.25):
+            _rib(mb, [(R + 0.25, sx, 0.4), (R + 0.25, sx, H + 0.3)], 0.06, "Metal")
+        for k in range(int(H / 0.6)):
+            z = 0.8 + k * 0.6
+            mb.box((R + 0.25, 0, z), (0.05, 0.5, 0.04), "Metal")
+        mb.cylinder((0, -R + 0.2, 0.9), (0, -R - 0.3, 0.9), 0.3, seg=8, mat="Metal")
+        if dmg >= 2:
+            _cut(mb, first, H * 0.45, (0.45, -0.25))
+            _rubble(mb, r, R * 0.3, -R * 0.2, 2.2, 2.2, 1.6, n=5, mat="Metal")
+        elif dmg == 1:
+            _cut(mb, first, H * 0.88, (-0.3, 0.2))
+            _rubble(mb, r, -R + 1.8, 1.0, 1.2, 1.2, 0.9, n=3, mat="Metal")
+        return
+    R, hz, th = 3.5, 13.0, 5.5  # tank radius, its floor, its height
+    ft, tt = 3.6, 2.4  # half spread of the legs at the foot and under the tank
+    legs = [((sx * ft, sy * ft, 0.0), (sx * tt, sy * tt, hz)) for sx in (-1, 1) for sy in (-1, 1)]
+    # footings
+    mb.style(kind=3)
+    for a, _ in legs:
+        mb.box((a[0], a[1], 0.3), (1.0, 1.0, 0.6), "Stone")
+    # legs, three levels of struts and cross bracing
+    mb.style(kind=0)
+    for a, b in legs:
+        _rib(mb, [a, b], 0.34, "Paint")
+    order = (0, 1, 3, 2, 0)
+    levels = 3
+    for i in range(1, levels + 1):
+        t = i / levels
+        ring = [Vector(a).lerp(Vector(b), t) for a, b in legs]
+        lo = [Vector(a).lerp(Vector(b), (i - 1) / levels) for a, b in legs]
+        _rib(mb, [ring[k] for k in order], 0.16, "Paint")
+        for k0, k1 in ((0, 1), (2, 3), (0, 2), (1, 3)):
+            _rib(mb, [lo[k0], ring[k1]], 0.07, "Metal")
+            _rib(mb, [lo[k1], ring[k0]], 0.07, "Metal")
+    # riser pipe in the middle and a ladder up the first leg
+    mb.style(kind=1)
+    mb.cylinder((0, 0, 0.0), (0, 0, hz), 0.35, seg=8, mat="Metal")
+    a, b = Vector(legs[0][0]), Vector(legs[0][1])
+    out = Vector((-0.5, -0.5, 0.0))
+    for k in range(int(hz / 0.7)):
+        c = a.lerp(b, (k + 0.5) / int(hz / 0.7)) + out
+        mb.box((c.x, c.y, c.z), (0.5, 0.05, 0.04), "Metal")
+    _rib(mb, [a + out + Vector((0.25, 0, 0)), b + out + Vector((0.25, 0, 0))], 0.05, "Metal")
+    _rib(mb, [a + out + Vector((-0.25, 0, 0)), b + out + Vector((-0.25, 0, 0))], 0.05, "Metal")
+    # platform and gallery round the tank's foot
+    mb.style(kind=3)
+    mb.cylinder((0, 0, hz - 0.25), (0, 0, hz), R + 0.9, seg=seg, mat="Metal")
+    mb.style(kind=0)
+    ring = [(math.cos(2 * math.pi * i / 16) * (R + 0.85), math.sin(2 * math.pi * i / 16) * (R + 0.85), hz + 1.0)
+            for i in range(17)]
+    _rib(mb, ring, 0.05, "Metal")
+    # tank with a band at mid height and a conical roof
+    mb.style(kind=1)
+    mb.cylinder((0, 0, hz), (0, 0, hz + th), R, seg=seg, mat="Paint")
+    mb.cylinder((0, 0, hz + th * 0.5 - 0.06), (0, 0, hz + th * 0.5 + 0.06), R + 0.04, seg=seg, mat="Metal",
+                cap0=False, cap1=False)
+    mb.cylinder((0, 0, hz + th), (0, 0, hz + th + 1.3), R + 0.12, 0.35, seg=seg, mat="Roof")
+    mb.cylinder((0, 0, hz + th + 1.25), (0, 0, hz + th + 1.6), 0.4, 0.2, seg=8, mat="Metal")
+    if dmg >= 2:
+        # the legs buckled: the tank lies broken at the foot
+        _cut(mb, first, hz * 0.45, (0.35, 0.2))
+        mb.style(kind=1)
+        c = Vector((0.4, 0.6, R * 0.7))
+        mb.oriented_box(c, (0.92, 0.38, 0.0), (0, 0, 1), (th * 1.05, R * 1.3, R * 1.3), "Paint")
+        _rubble(mb, r, 0.0, 0.0, 2.6, 2.6, 2.0, n=6, mat="Metal")
+    elif dmg == 1:
+        _cut(mb, first, hz + th * 0.72, (0.4, -0.15))
+        _rubble(mb, r, 1.0, -1.0, 1.8, 1.8, 1.0, n=3, mat="Metal")
 
 
 @env_part("spoil_heap")

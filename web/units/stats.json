@@ -44876,6 +44876,14 @@
         "min_caliber_mm": 20
       }
     },
+    "env_water_tower": {
+      "id": "env_water_tower",
+      "category": "env_building",
+      "object": {
+        "hp": 1500,
+        "min_caliber_mm": 20
+      }
+    },
     "env_tower_monument": {
       "id": "env_tower_monument",
       "category": "env_building",

@@ -934,6 +934,21 @@ id = "env_mine_headframe"
 variants = ["Intact", "Damaged", "Ruin"]
 blocks = "large"
 
+# Prompt 146: a works' water tower: the tank on four legs stops vehicles,
+# infantry walks under it; the ground storage tank (`Tank`) stops everybody.
+[[object]]
+id = "env_water_tower"
+variants = ["Intact", "Damaged", "Ruin", "Tank", "TankDamaged", "TankRuin"]
+blocks = "large"
+length_mm = 8000
+width_mm = 8000
+
+[object.variant.Tank]
+blocks = "all"
+length_mm = 9400
+width_mm = 9400
+height_mm = 8500
+
 # The station hall is open: columns and a roof high above the tracks.
 [[object]]
 id = "env_station_hall"
