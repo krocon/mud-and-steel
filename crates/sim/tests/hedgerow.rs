@@ -20,57 +20,45 @@ const TANK: &str = "de_pz4_h";
 const TIGER: &str = "de_tiger1_e";
 const SQUAD: &str = "de_inf_rifle_squad";
 const ENGINEERS: &str = "de_inf_engineer";
-/// Length of a bank piece and the step between their middles (m).
-const PIECE_M: f64 = 8.0;
-const STEP_M: f64 = 7.6;
+/// Length of a bank piece and the step between their middles (mm).
+const PIECE_MM: i64 = 8000;
+const STEP_MM: i64 = 7600;
 
-/// Rows of bank pieces (heading 90: along x) on the line y = `y` from
-/// `x0` to `x1` (the outer ends of the first and last piece), evenly
+fn row(x_mm: i64, y_mm: i64) -> String {
+    format!("env_hedge_bank,Segment,{x_mm},{y_mm},90")
+}
+
+/// Rows of bank pieces (heading 90: along x) on the line y = `y_mm` from
+/// `x0_mm` to `x1_mm` (the outer ends of the first and last piece), evenly
 /// spread with the pieces overlapping.
-fn bank_run(x0: f64, x1: f64, y: f64) -> Vec<String> {
-    let inner = x1 - x0 - PIECE_M;
-    let n = (inner / STEP_M).ceil() as usize + 1;
-    let step = if n > 1 { inner / (n - 1) as f64 } else { 0.0 };
+fn bank_run(x0_mm: i64, x1_mm: i64, y_mm: i64) -> Vec<String> {
+    let inner = x1_mm - x0_mm - PIECE_MM;
+    let n = (inner + STEP_MM - 1) / STEP_MM + 1;
     (0..n)
-        .map(|k| {
-            let x = x0 + PIECE_M / 2.0 + step * k as f64;
-            format!(
-                "env_hedge_bank,Segment,{},{},90",
-                (x * 1000.0).round() as i64,
-                (y * 1000.0).round() as i64
-            )
-        })
+        .map(|k| row(x0_mm + PIECE_MM / 2 + inner * k / (n - 1).max(1), y_mm))
         .collect()
 }
 
 /// Bank pieces from the west to the east edge of the 600 m map on y =
-/// `y`, the middle of the piece `k` from x = 1 at 1 + 7.6 k (x = 1 is the
-/// middle of a path cell) and one more at the east edge, optionally with a
-/// gap over the path cell at x = 101 (99..103 m).
-fn bank_line(y: f64, gap: bool) -> Vec<String> {
+/// `y_mm`, the middle of the piece `k` from x = 1 m at 1 + 7.6 k m (x = 1 m
+/// is the middle of a path cell) and one more at the east edge (the path
+/// cells there reach 3 m beyond it), optionally with a gap over the path
+/// cell at x = 101 m (99..103 m).
+fn bank_line(y_mm: i64, gap: bool) -> Vec<String> {
     let mut rows = Vec::new();
-    let mut x = 1.0 - 39.0 * STEP_M;
-    while x <= 296.0 {
-        let (west, east) = (x - PIECE_M / 2.0, x + PIECE_M / 2.0);
-        if !gap || east <= 98.5 || west >= 103.5 {
-            rows.push(format!(
-                "env_hedge_bank,Segment,{},{},90",
-                (x * 1000.0).round() as i64,
-                (y * 1000.0).round() as i64
-            ));
+    let mut x = 1000 - 39 * STEP_MM;
+    while x <= 296_000 {
+        let (west, east) = (x - PIECE_MM / 2, x + PIECE_MM / 2);
+        if !gap || east <= 98_500 || west >= 103_500 {
+            rows.push(row(x, y_mm));
         }
-        x += STEP_M;
+        x += STEP_MM;
     }
-    // The last piece reaches the east edge (the path cells there reach
-    // 3 m beyond it).
-    rows.push(format!(
-        "env_hedge_bank,Segment,296000,{},90",
-        (y * 1000.0).round() as i64
-    ));
+    rows.push(row(296_000, y_mm));
     if gap {
         // Close the run up to the gap edges.
-        rows.extend(bank_run(90.0, 98.5, y));
-        rows.extend(bank_run(103.5, 112.0, y));
+        rows.extend(bank_run(90_000, 98_500, y_mm));
+        rows.extend(bank_run(103_500, 112_000, y_mm));
     }
     rows
 }
@@ -150,7 +138,7 @@ fn position(sim: &Sim, unit: usize) -> Vec2 {
     sim.snapshot().units[unit].position
 }
 
-fn m(v: f64) -> Fixed {
+fn m(v: i32) -> Fixed {
     Fixed::from_num(v)
 }
 
@@ -167,7 +155,7 @@ fn piece_at(map: &Map, p: Vec2) -> u32 {
 /// without one (the path must end at `b`).
 fn path_length(sim: &Sim, profile: usize, a: Vec2, b: Vec2) -> Option<Fixed> {
     let path = sim.path_grid().find_path(a, b, profile)?;
-    if (path.goal - b).length() > m(4.0) {
+    if (path.goal - b).length() > m(4) {
         return None;
     }
     Some(
@@ -183,7 +171,7 @@ fn path_length(sim: &Sim, profile: usize, a: Vec2, b: Vec2) -> Option<Fixed> {
 /// without the gap neither finds a way.
 #[test]
 fn tanks_take_the_gap_and_never_break_through() {
-    let map = flat_map(&bank_line(1.0, true));
+    let map = flat_map(&bank_line(1000, true));
     let mut sim = sim_with(
         Arc::clone(&map),
         &[(P0, TANK, 0, -30), (P0, TIGER, -6, -30)],
@@ -192,7 +180,10 @@ fn tanks_take_the_gap_and_never_break_through() {
     // Profiles are sorted by name: Panzer IV, then Tiger.
     for profile in 0..2 {
         let len = path_length(&sim, profile, a, b).expect("a way through the gap");
-        assert!(len > m(190.0), "profile {profile}: {len} m, not through the gap");
+        assert!(
+            len > m(190),
+            "profile {profile}: {len} m, not through the gap"
+        );
     }
     move_to(&mut sim, 1, Vec2::from_meters(-6, 30));
     let mut crossed_at = None;
@@ -200,24 +191,38 @@ fn tanks_take_the_gap_and_never_break_through() {
         let before = position(&sim, 1);
         sim.step(&[]);
         let after = position(&sim, 1);
-        if before.y < m(1.0) && after.y >= m(1.0) {
+        if before.y < m(1) && after.y >= m(1) {
             crossed_at = Some(after.x);
         }
-        if (after - Vec2::from_meters(-6, 30)).length() < m(4.0) {
+        if (after - Vec2::from_meters(-6, 30)).length() < m(4) {
             break;
         }
     }
     let x = crossed_at.expect("the Tiger crossed the line");
-    assert!((x - m(101.0)).abs() < m(3.0), "crossed at x = {x}");
+    assert!((x - m(101)).abs() < m(3), "crossed at x = {x}");
     for i in 0..map.objects().len() as u32 {
         assert_eq!(sim.object_stage(i), Some(ObjectStage::Intact), "piece {i}");
     }
-    let closed = sim_with(flat_map(&bank_line(1.0, false)), &[(P0, TANK, 0, -30), (P0, TIGER, -6, -30)]);
+    let closed = sim_with(
+        flat_map(&bank_line(1000, false)),
+        &[(P0, TANK, 0, -30), (P0, TIGER, -6, -30)],
+    );
     for profile in 0..2 {
-        assert!(!closed.path_grid().reachable(profile, a, b), "profile {profile}");
+        assert!(
+            !closed.path_grid().reachable(profile, a, b),
+            "profile {profile}"
+        );
     }
-    assert!(!closed.path_grid().passable_at(SizeClass::Large, Vec2::from_meters(1, 1)));
-    assert!(closed.path_grid().passable_at(SizeClass::Small, Vec2::from_meters(1, 1)));
+    assert!(
+        !closed
+            .path_grid()
+            .passable_at(SizeClass::Large, Vec2::from_meters(1, 1))
+    );
+    assert!(
+        closed
+            .path_grid()
+            .passable_at(SizeClass::Small, Vec2::from_meters(1, 1))
+    );
 }
 
 /// Ticks a squad needs from y = -12 to y = 14 straight across the line.
@@ -226,7 +231,7 @@ fn crossing_ticks(rows: &[String]) -> u32 {
     move_to(&mut sim, 0, Vec2::from_meters(1, 16));
     for t in 1..2000 {
         sim.step(&[]);
-        if position(&sim, 0).y >= m(14.0) {
+        if position(&sim, 0).y >= m(14) {
             return t;
         }
     }
@@ -238,12 +243,12 @@ fn crossing_ticks(rows: &[String]) -> u32 {
 #[test]
 fn infantry_crosses_the_bank_slowly() {
     let open = crossing_ticks(&[]);
-    let hedge: Vec<String> = bank_line(1.0, false)
+    let hedge: Vec<String> = bank_line(1000, false)
         .iter()
         .map(|r| r.replace("env_hedge_bank,Segment", "env_hedge,Bocage"))
         .collect();
     let plain = crossing_ticks(&hedge);
-    let bank = crossing_ticks(&bank_line(1.0, false));
+    let bank = crossing_ticks(&bank_line(1000, false));
     assert!(plain <= open + 2, "plain hedge {plain} ticks, open {open}");
     assert!(
         bank >= open + 40,
@@ -256,14 +261,10 @@ fn infantry_crosses_the_bank_slowly() {
 /// it, while one beside the bank's end is seen.
 #[test]
 fn the_bank_ends_sight() {
-    let rows = bank_run(-20.0, 20.0, 1.0);
+    let rows = bank_run(-20_000, 20_000, 1000);
     let mut sim = sim_with(
         flat_map(&rows),
-        &[
-            (P0, SQUAD, 0, -12),
-            (P1, TANK, 0, 12),
-            (P1, TANK, 120, 12),
-        ],
+        &[(P0, SQUAD, 0, -12), (P1, TANK, 0, 12), (P1, TANK, 120, 12)],
     );
     for _ in 0..40 {
         sim.step(&[]);
@@ -287,7 +288,7 @@ fn the_bank_ends_sight() {
 /// squad is unhurt.
 #[test]
 fn an_engineers_charge_tears_a_gap() {
-    let map = flat_map(&bank_line(1.0, false));
+    let map = flat_map(&bank_line(1000, false));
     let mut sim = sim_with(
         Arc::clone(&map),
         &[(P0, TANK, 0, -40), (P0, ENGINEERS, 2, -12)],
@@ -318,10 +319,10 @@ fn an_engineers_charge_tears_a_gap() {
         .count();
     assert_eq!(gone, 1, "the piece alone");
     let len = path_length(&sim, 1, a, b).expect("a way through the new gap");
-    assert!(len < m(90.0), "{len} m: not straight through the gap");
+    assert!(len < m(90), "{len} m: not straight through the gap");
     assert_eq!(sim.snapshot().units[1].hp, hp, "the engineers were hurt");
     // A destroyed piece cannot be blown again.
-    assert!(sim.barrier_at(Vec2::from_meters(1, 1), m(1.0)).is_none());
+    assert!(sim.barrier_at(Vec2::from_meters(1, 1), m(1)).is_none());
 }
 
 /// Tank rounds (7.5 cm) do nothing to the bank; a 15 cm shell that bursts
@@ -329,7 +330,7 @@ fn an_engineers_charge_tears_a_gap() {
 /// leaves a gap a tank drives through.
 #[test]
 fn heavy_shells_tear_a_gap_tank_rounds_do_not() {
-    let map = flat_map(&bank_line(1.0, false));
+    let map = flat_map(&bank_line(1000, false));
     let mut sim = sim_with(Arc::clone(&map), &[(P0, TANK, 0, -200)]);
     let piece = piece_at(&map, Vec2::from_meters(1, 1));
     let at = Vec2::from_meters(1, 1);
@@ -348,7 +349,7 @@ fn heavy_shells_tear_a_gap_tank_rounds_do_not() {
     assert_eq!(sim.object_stage(piece), Some(ObjectStage::Destroyed));
     let (a, b) = (Vec2::from_meters(0, -40), Vec2::from_meters(0, 40));
     let len = path_length(&sim, 0, a, b).expect("a way through the gap");
-    assert!(len < m(90.0), "{len} m");
+    assert!(len < m(90), "{len} m");
 }
 
 /// A sunken lane between two banks from edge to edge: a tank drives along
@@ -356,11 +357,15 @@ fn heavy_shells_tear_a_gap_tank_rounds_do_not() {
 /// over the banks.
 #[test]
 fn a_wreck_closes_a_sunken_lane() {
-    let mut rows = bank_line(-3.0, false);
-    rows.extend(bank_line(5.0, false));
+    let mut rows = bank_line(-3000, false);
+    rows.extend(bank_line(5000, false));
     let mut sim = sim_with(
         flat_map(&rows),
-        &[(P0, TANK, -150, 1), (P1, TANK, 0, 1), (P0, SQUAD, -150, -30)],
+        &[
+            (P0, TANK, -150, 1),
+            (P1, TANK, 0, 1),
+            (P0, SQUAD, -150, -30),
+        ],
     );
     // Profiles are sorted by name: rifle squad 0, Panzer IV 1.
     let (a, b) = (Vec2::from_meters(-150, 1), Vec2::from_meters(150, 1));
@@ -377,9 +382,8 @@ fn a_wreck_closes_a_sunken_lane() {
     assert_eq!(sim.alive_units(P1), 0);
     sim.step(&[]);
     assert!(!sim.path_grid().reachable(1, a, b), "the wreck closes it");
-    assert!(sim.path_grid().reachable(
-        0,
-        Vec2::from_meters(-150, -30),
-        Vec2::from_meters(150, 1)
-    ));
+    assert!(
+        sim.path_grid()
+            .reachable(0, Vec2::from_meters(-150, -30), Vec2::from_meters(150, 1))
+    );
 }

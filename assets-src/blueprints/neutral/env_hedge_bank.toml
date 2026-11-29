@@ -18,7 +18,7 @@ cards = 76
 [[variant]]
 name = "Tree"
 part = "hedge_bank"
-dims_m = [8.0, 6.4, 9.06]
+dims_m = [8.0, 7.06, 9.06]
 fit = false
 role = "segment"
 seed = 22

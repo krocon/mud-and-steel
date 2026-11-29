@@ -63,7 +63,7 @@ pub(crate) const FIELD_PLOUGHED: u8 = 11;
 /// Folder of the sketches.
 pub const SKETCH_DIR: &str = "data/map_sketches";
 /// The maps made from sketches (`just gen-sketch` without a name).
-pub const ALL: [&str; 32] = [
+pub const ALL: [&str; 33] = [
     "river_fields",
     "river_fields_winter",
     "river_fork",
@@ -96,6 +96,7 @@ pub const ALL: [&str; 32] = [
     "alpine_town_test",
     "alpine_city",
     "test_huge_city",
+    "bocage_test",
 ];
 
 const START_CLEAR_M: f64 = 60.0;
@@ -129,6 +130,7 @@ const RAIL_SHOULDER_M: f64 = 12.0;
 const SEA_COAST_M: f64 = 0.35;
 
 mod alpine;
+mod bocage;
 mod city;
 mod landmarks;
 mod mesa;
@@ -154,8 +156,14 @@ pub struct Options<'a> {
     pub out: &'a Path,
 }
 
-#[allow(clippy::too_many_lines)]
 pub fn generate(options: &Options) -> Result<String, String> {
+    generate_with_report(options).map(|(summary, _)| summary)
+}
+
+/// [`generate`], also returning what the bocage areas came to (prompt 147:
+/// fields, gaps, pieces; empty without `[[bocage]]`).
+#[allow(clippy::too_many_lines)]
+fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), String> {
     let mut sketch = load(options.sketches, options.name)?;
     // Prompt 137: squares, tracks and ground of the landmarks.
     landmarks::expand(&mut sketch);
@@ -302,7 +310,23 @@ pub fn generate(options: &Options) -> Result<String, String> {
         paints.push((id as u8, blotch, 1.0 - paint.cover.unwrap_or(0.5)));
     }
     let puddles = marsh_puddles(&sketch, seed, &ways, mirror);
+    // Prompt 147: sunken lanes (the ways of `[[road]]` with `sunken_m`).
+    let sunken: Vec<(usize, f64)> = sketch
+        .road
+        .iter()
+        .enumerate()
+        .filter_map(|(k, r)| r.sunken_m.map(|d| (crossings.len() + k, d)))
+        .collect();
+    // Prompt 147: the fields of the bocage areas and what stays out of them.
+    let lattices: Vec<bocage::Lattice> = sketch
+        .bocage
+        .iter()
+        .enumerate()
+        .map(|(i, d)| bocage::lattice(d, i, seed))
+        .collect::<Result<_, _>>()?;
+    let zones = bocage::Zones::of(&sketch);
     let mut plan = Plan {
+        sunken,
         sketch: &sketch,
         puddles: puddles.clone(),
         ways,
@@ -365,6 +389,8 @@ pub fn generate(options: &Options) -> Result<String, String> {
             terrain.push(t);
         }
     }
+    // Prompt 147: the crops of the bocage fields (none without `[[bocage]]`).
+    bocage::paint_crops(&lattices, &zones, &mut terrain, sx, half);
     // Prompt 136: samples inside `[[unmirrored]]` areas keep what the
     // sketch draws there; their heights blend into the mirrored ground
     // within `UNMIRRORED_BLEND_M` of the outline.
@@ -907,6 +933,21 @@ pub fn generate(options: &Options) -> Result<String, String> {
         &biome,
         seed,
     );
+    // Prompt 147: hedgerow banks, gaps, gates and field objects of the
+    // bocage areas (none on older maps).
+    let bocage_report = bocage::place(
+        &mut objects,
+        &lattices,
+        &zones,
+        &plan.ways,
+        &|x, y| {
+            let i = ((x + half.0) / CELL_M).round().clamp(0.0, (sx - 1) as f64) as usize;
+            let j = ((y + half.1) / CELL_M).round().clamp(0.0, (sy - 1) as f64) as usize;
+            terrain[j * sx + i]
+        },
+        half,
+        &biome,
+    );
     // Prompt 128: boulders that stop vehicles on the climbs for infantry
     // (none on maps without climbs).
     wadi_stoppers(&mut objects, &sketch.wadi, &bridges);
@@ -989,6 +1030,32 @@ pub fn generate(options: &Options) -> Result<String, String> {
         summary.push_str(&format!(
             ", {ruin_pieces} castle ruin pieces, {terrace_houses} terrace houses, {villa_count} villas"
         ));
+    }
+    if !bocage_report.fields.is_empty() {
+        let mut per = [0usize; 5];
+        for f in &bocage_report.fields {
+            per[(f.2 as usize).min(4)] += 1;
+        }
+        summary.push_str(&format!(
+            ", bocage: {} fields (gaps 0/1/2/3/4+: {}/{}/{}/{}/{}), {} bank pieces, {} gaps ({} wider than 9 m)",
+            bocage_report.fields.len(),
+            per[0],
+            per[1],
+            per[2],
+            per[3],
+            per[4],
+            bocage_report.pieces,
+            bocage_report.gaps.len(),
+            bocage_report.wide_gaps
+        ));
+        if std::env::var_os("BOCAGE_DEBUG").is_some() {
+            for g in &bocage_report.gaps {
+                eprintln!(
+                    "gap ({:.0}, {:.0}) {} {} {:.1} m",
+                    g.0.0, g.0.1, g.1 as i64, g.2 as i64, g.3
+                );
+            }
+        }
     }
     if city_report.blocks > 0 || city_report.houses > 0 {
         summary.push_str(&format!(
@@ -1258,8 +1325,11 @@ pub fn generate(options: &Options) -> Result<String, String> {
     }
     toml.push_str(&prepared.to_toml());
     std::fs::write(options.out.join("map.toml"), toml).map_err(|e| e.to_string())?;
-    Ok(format!(
-        "wrote {}: {sx} x {sy} samples, heights {low:.2} .. {high:.2} m, {summary}",
-        options.out.display(),
+    Ok((
+        format!(
+            "wrote {}: {sx} x {sy} samples, heights {low:.2} .. {high:.2} m, {summary}",
+            options.out.display(),
+        ),
+        bocage_report,
     ))
 }

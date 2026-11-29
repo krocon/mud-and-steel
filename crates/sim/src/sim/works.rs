@@ -1173,13 +1173,8 @@ impl Sim {
             let p = self.map.objects()[c.object as usize].position;
             let at = Vec3::new(p.x, p.y, self.map.height_at(p));
             let map = Arc::clone(&self.map);
-            self.destruction.breach(
-                &map,
-                at,
-                mm(rules.breach_mm),
-                rules.caliber_mm_x10,
-                c.by,
-            );
+            self.destruction
+                .breach(&map, at, mm(rules.breach_mm), rules.caliber_mm_x10, c.by);
             let id = self.next_projectile;
             self.next_projectile = self.next_projectile.wrapping_add(1);
             self.detonate(id, c.by, c.owner, at, at, rules.caliber_mm_x10);
@@ -1536,14 +1531,9 @@ impl Sim {
                     owner,
                 });
                 let back = self.units[i].position + side.scale(mm(rules.stand_off_mm));
-                let edge = self.map.size().scale(Fixed::ONE / 2) - Vec2::new(
-                    Fixed::from_num(8),
-                    Fixed::from_num(8),
-                );
-                let back = Vec2::new(
-                    back.x.clamp(-edge.x, edge.x),
-                    back.y.clamp(-edge.y, edge.y),
-                );
+                let edge = self.map.size().scale(Fixed::ONE / 2)
+                    - Vec2::new(Fixed::from_num(8), Fixed::from_num(8));
+                let back = Vec2::new(back.x.clamp(-edge.x, edge.x), back.y.clamp(-edge.y, edge.y));
                 self.request_group_path(&[(i, back)], back);
                 None
             }

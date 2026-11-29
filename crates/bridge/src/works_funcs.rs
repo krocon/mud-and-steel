@@ -94,9 +94,8 @@ impl SimHost {
             .min_by_key(|&(i, _, d)| (d, i));
         // Prompt 147: a click on a hedgerow, hedge or wall blows a gap in it
         // (not where it lies on a bridge).
-        let on_bridge = nearest.is_some_and(|(_, b, d)| {
-            d <= sim::Fixed::from_num(BRIDGE_FIRST_M) + b.half_length
-        });
+        let on_bridge = nearest
+            .is_some_and(|(_, b, d)| d <= sim::Fixed::from_num(BRIDGE_FIRST_M) + b.half_length);
         if !on_bridge
             && game
                 .sim

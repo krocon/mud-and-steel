@@ -773,6 +773,26 @@ impl<'a> Objects<'a> {
         true
     }
 
+    /// Prompt 147: writes an object row without any test (the hedgerow
+    /// banks of a bocage overlap each other on purpose and keep off ways
+    /// and water by themselves); counts it as an other object. The caller
+    /// blocks its footprint for later objects ([`Self::block`]).
+    pub(crate) fn place_row(
+        &mut self,
+        kind: &str,
+        variant: &str,
+        (x, y): (f64, f64),
+        heading: u16,
+    ) {
+        self.rows.push(format!(
+            "{kind},{variant},{},{},{}",
+            (x * 1000.0).round() as i32,
+            (y * 1000.0).round() as i32,
+            heading % 360
+        ));
+        self.other += 1;
+    }
+
     /// Keeps `rect` free of later objects without placing one (prompt
     /// 124: trench lines, wire, lanes).
     /// Whether `p` lies in the rectangle of an object placed or blocked

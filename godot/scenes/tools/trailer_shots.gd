@@ -1379,6 +1379,49 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(40, 262), "dist": 90.0, "yaw": 300.0}],
 	},
+	# Prompt 147: the bocage viewing map (`just bocage-test-shots`): from above,
+	# oblique, the fields, a gap with its gate, the two sunken lanes, the farm and
+	# the open field.
+	"survey_bocage_test_top": {
+		"map": "bocage_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 0), "dist": 1080.0, "yaw": 0.0, "pitch": 89.0, "haze": 6000.0}],
+	},
+	"survey_bocage_test_oblique": {
+		"map": "bocage_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 40), "dist": 900.0, "yaw": 0.0, "pitch": 40.0, "haze": 6000.0}],
+	},
+	"survey_bocage_test_fields": {
+		"map": "bocage_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(120, 20), "dist": 320.0, "yaw": 20.0}],
+	},
+	"survey_bocage_test_gap": {
+		"map": "bocage_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(85, -36), "dist": 60.0, "yaw": 200.0}],
+	},
+	"survey_bocage_test_lane": {
+		"map": "bocage_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-250, 122), "dist": 60.0, "yaw": 95.0}],
+	},
+	"survey_bocage_test_lane_east": {
+		"map": "bocage_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(100, -30), "dist": 120.0, "yaw": 240.0}],
+	},
+	"survey_bocage_test_farm": {
+		"map": "bocage_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(195, -150), "dist": 160.0, "yaw": 210.0}],
+	},
+	"survey_bocage_test_open_field": {
+		"map": "bocage_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-250, 255), "dist": 260.0, "yaw": 330.0}],
+	},
 	# Prompt 142: the alpine city map beside the template (`just alpine-city-shots`):
 	# from above, oblique, the fortress hill with its serpentine and gate, the old town
 	# and the cathedral, the middle bridges, the station, the airfield, the two viaducts,

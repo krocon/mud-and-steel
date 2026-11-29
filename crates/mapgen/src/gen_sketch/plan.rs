@@ -193,6 +193,8 @@ pub(super) const LONG_REACH_M: f64 = 150.0;
 pub(super) struct Plan<'a> {
     pub(super) sketch: &'a Sketch,
     pub(super) ways: Vec<Way>,
+    /// Prompt 147: sunken lanes: index into `ways` and depth (m).
+    pub(super) sunken: Vec<(usize, f64)>,
     /// Painted terrain: id, blotch noise and its threshold.
     pub(super) paints: Vec<(u8, Option<crate::gen_land::Noise>, f64)>,
     pub(super) crossings: Vec<Crossing>,
@@ -330,6 +332,32 @@ impl Plan<'_> {
         }
         if s.square.iter().any(|a| inside(p, &a.polygon_m)) {
             terrain = ROAD;
+        }
+        // Prompt 147: a sunken lane lies below the ground between its banks
+        // (their middle `(half + 1.5).max(6.5)` m off its line, as the
+        // bocage puts them) and rises to the ground over 5 m beyond them:
+        // under 40 % for a 1.2 m lane, so infantry climbs out anywhere.
+        for &(k, depth) in &self.sunken {
+            let way = &self.ways[k];
+            let o = (way.half + 1.5).max(6.5);
+            let reach = o + 4.0;
+            let near = way
+                .points
+                .iter()
+                .zip(way.points.iter().skip(1))
+                .any(|(a, b)| {
+                    x > a.0.min(b.0) - reach
+                        && x < a.0.max(b.0) + reach
+                        && y > a.1.min(b.1) - reach
+                        && y < a.1.max(b.1) + reach
+                });
+            if !near {
+                continue;
+            }
+            let d = way.distance(x, y);
+            if d < reach {
+                h -= depth * (1.0 - smoothstep(o - 1.0, reach, d));
+            }
         }
         for rail in &s.rail {
             let d = polyline_distance(p, &rail.points_m);

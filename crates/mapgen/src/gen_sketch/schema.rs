@@ -208,6 +208,50 @@ pub(super) struct Sketch {
     /// Prompt 141: the viaduct sections cut out of the rails (not read).
     #[serde(skip)]
     pub(super) viaducts: Vec<super::alpine::ViaductRun>,
+    /// Prompt 147: bocage: small fields enclosed by hedgerow banks.
+    #[serde(default)]
+    pub(super) bocage: Vec<BocageDef>,
+}
+
+/// Prompt 147: bocage inside `polygon_m`: a lattice of irregular four-sided
+/// fields of `size_m` (shortest, longest edge; default 120-280 m) turned
+/// along `axis` (default east), hedgerow banks (`env_hedge_bank`) on every
+/// field border, along both sides of every way through the area (lanes
+/// between banks) and along the outline (`edge`, default true); every
+/// field gets `gaps` (min, max; default 1, 2) gaps of one path cell for
+/// vehicles, a share `three` (default 0.06) a third, placed so that a way
+/// across several fields zigzags; a share `open` of the border runs stays
+/// without bank (a low balk). Each field gets a crop from `kinds` (`grain`,
+/// `green`, `ploughed`, `stubble` (grain with haystacks), `meadow`,
+/// `orchard`; default grain, green, stubble, meadow, ploughed); `trees`
+/// (default 0.25) and `thin` (default 0.05): shares of bank pieces with a
+/// tree or a gap in the growth. Villages, towns, woods, fields, farms,
+/// squares, lakes, camps, castle ruins, starts, supply points, crossings
+/// and `exclude_m` polygons stay out. Own random stream (seed and index).
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub(super) struct BocageDef {
+    pub(super) polygon_m: Vec<P>,
+    #[serde(default)]
+    pub(super) size_m: Option<P>,
+    #[serde(default)]
+    pub(super) gaps: Option<[u32; 2]>,
+    #[serde(default)]
+    pub(super) three: Option<f64>,
+    #[serde(default)]
+    pub(super) open: f64,
+    #[serde(default)]
+    pub(super) axis: Option<P>,
+    #[serde(default)]
+    pub(super) kinds: Vec<String>,
+    #[serde(default)]
+    pub(super) trees: Option<f64>,
+    #[serde(default)]
+    pub(super) thin: Option<f64>,
+    #[serde(default)]
+    pub(super) edge: Option<bool>,
+    #[serde(default)]
+    pub(super) exclude_m: Vec<Vec<P>>,
 }
 
 impl Sketch {
@@ -786,6 +830,10 @@ pub(super) struct RoadDef {
     pub(super) class: String,
     pub(super) width_m: f64,
     pub(super) points_m: Vec<P>,
+    /// Prompt 147: a sunken lane: the way and its verges lie this much
+    /// below the ground (the banks fall to it gently enough for infantry).
+    #[serde(default)]
+    pub(super) sunken_m: Option<f64>,
 }
 
 #[derive(Deserialize, Clone)]

@@ -1,4 +1,4 @@
-use super::{ALL, Options, generate};
+use super::{ALL, Options, generate, generate_with_report};
 use sim::Map;
 
 /// Every sketch map loads with its starts, and the same sketch gives the
@@ -2648,4 +2648,60 @@ fn alpine_city_shelling() {
         sim.object_burnt(house)
     );
     assert!(sim.object_burnt(house) || sim.object_burning(house));
+}
+
+/// Prompt 147: `bocage_test`: every field of the bocage has one to three
+/// gaps of at most 9 m, and a tank reaches the middle of every field from
+/// a start, a rifle squad too; without the gaps (every bank closed) the
+/// fields would be closed (each field is a part of its own before the
+/// gaps). The generated files are the committed ones.
+#[test]
+fn bocage_test_fields_have_gaps_and_are_reached() {
+    let sketches = std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../data/map_sketches"
+    ));
+    let dir = std::env::temp_dir().join(format!("mas-bocage-test-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let (_, report) = generate_with_report(&Options {
+        name: "bocage_test",
+        sketches,
+        out: &dir,
+    })
+    .unwrap();
+    let committed = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/maps"))
+        .join("bocage_test");
+    for file in ["map.toml", "height.png", "terrain.png", "objects.csv"] {
+        assert!(
+            std::fs::read(dir.join(file)).unwrap() == std::fs::read(committed.join(file)).unwrap(),
+            "bocage_test/{file} differs from the generated one"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(report.fields.len() >= 12, "{} fields", report.fields.len());
+    for &(_, area, gaps) in &report.fields {
+        assert!(
+            (1..=3).contains(&gaps),
+            "a field of {area} m² with {gaps} gaps"
+        );
+    }
+    assert!(
+        report.gaps.iter().all(|g| g.3 <= 9.0),
+        "a gap wider than 9 m"
+    );
+    let map = load_map("bocage_test");
+    let grid = tank_and_squad(&map);
+    let start = map.starts()[0].position;
+    for &(middle, area, _) in &report.fields {
+        let p = sim::Vec2::new(
+            sim::Fixed::from_num(middle.0),
+            sim::Fixed::from_num(middle.1),
+        );
+        for profile in 0..2 {
+            assert!(
+                grid.reachable_point(profile, start, p) == p || reaches(&grid, start, p, profile),
+                "profile {profile}: the field of {area} m² at {middle:?}"
+            );
+        }
+    }
 }

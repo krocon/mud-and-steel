@@ -38,7 +38,10 @@ if [[ $missing == 0 ]]; then
         # Godot recorded (a checkout touches files without changing them);
         # an unchanged file only gets its imported data touched.
         if [[ -n $dest && "$file" -nt "godot/$dest" ]]; then
-            recorded=$(sed -n 's/^source_md5="\(.*\)"$/\1/p' "godot/${dest%.*}.md5" 2>/dev/null)
+            # The md5 file is named after the import hash only (textures
+            # imported as `.bptc.ctexarray` too); a missing one is a change.
+            md5file=$(echo "$dest" | sed -E 's/(-[0-9a-f]{32})\..*$/\1/').md5
+            recorded=$(sed -n 's/^source_md5="\(.*\)"$/\1/p' "godot/$md5file" 2>/dev/null || true)
             actual=$( (md5 -q "$file" 2>/dev/null || md5sum "$file") | cut -d' ' -f1)
             if [[ "$recorded" != "$actual" ]]; then
                 echo "$file changed since its import"

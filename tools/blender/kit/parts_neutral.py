@@ -387,6 +387,9 @@ def hedge_bank(model, name, p, box):
     # The bank: a closed profile (its foot 0.2 m below the ground) lofted
     # along Y with a little noise, ends slightly lower so that overlapping
     # pieces join without a step.
+    # The bank is grown over (grass, ferns, ivy): a solid green surface of
+    # the foliage shader, rigid; its ends slope down (a gap shows a rounded
+    # end, overlapping pieces hide it).
     mb.style(kind=0, wind=False)
     prof = [(-1.0, 0.0), (-0.86, 0.32), (-0.58, 0.78), (-0.22, 1.0), (0.22, 1.0), (0.58, 0.78),
             (0.86, 0.32), (1.0, 0.0)]
@@ -394,13 +397,13 @@ def hedge_bank(model, name, p, box):
     rings = []
     for i in range(steps + 1):
         y = -hl + box.length * i / steps
-        end = 0.9 if i in (0, steps) else 1.0
+        end = 0.45 if i in (0, steps) else (0.85 if i in (1, steps - 1) else 1.0)
         ring = []
         for x, z in reversed(prof):
-            ring.append((x * hw * (r.uniform(0.94, 1.0) if z > 0 else 1.0), y,
+            ring.append((x * hw * (r.uniform(0.94, 1.0) if z > 0 else 1.0) * (0.85 + 0.15 * end), y,
                          z * bank * end * (r.uniform(0.9, 1.06) if z > 0 else 1.0)))
         rings.append(ring)
-    mb.loft(rings, "Ground", cap_start=True, cap_end=True, smooth=True)
+    mb.loft(rings, "Foliage", cap_start=True, cap_end=True, smooth=True)
     # Grass and ferns on both flanks of the bank.
     n_grass = int(box.length * 3)
     for i in range(n_grass):
@@ -416,18 +419,19 @@ def hedge_bank(model, name, p, box):
     # The hedge on the crest: lobes along Y (fewer and lower in a gap).
     mb.style(kind=3, wind=True)
     lobes = int(p.get("lobes", 9))
-    hedge_h = H - bank * 0.85
-    span = (hl - 0.9) * growth
+    base = bank * 0.7
+    hedge_h = H - base
+    span = (hl - 1.0) * growth
     for i in range(lobes):
         t = i / max(lobes - 1, 1) - 0.5
         cy = t * 2.0 * span + r.uniform(-0.12, 0.12)
         if growth < 1.0 and abs(cy) < hl * 0.25:
             cy = math.copysign(hl * 0.25 + r.uniform(0.0, 0.4), cy if cy else 1.0)
-        rx = hw * r.uniform(0.42, 0.56)
-        ry = max(box.length / lobes * 0.85, 0.9) * r.uniform(0.9, 1.1)
-        rz = hedge_h * r.uniform(0.70, 0.86)
+        rx = hw * r.uniform(0.62, 0.78)
+        ry = max(box.length / lobes * 0.95, 0.9) * r.uniform(0.95, 1.1)
+        rz = hedge_h * r.uniform(0.74, 0.88)
         mb.style(phase=i + 1)
-        _hedge_lobe(mb, (r.uniform(-hw * 0.08, hw * 0.08), cy, bank * 0.85), rx, ry, rz, r, seg=8, rings=4)
+        _hedge_lobe(mb, (r.uniform(-hw * 0.06, hw * 0.06), cy, base), rx, ry, rz, r, seg=8, rings=4)
     # World-scaled UVs of the solid lobes in the CARD_SOLID atlas cell (as
     # the plain hedge); the bank keeps the projected UVs of its slot.
     foliage = mb.slots.index("Foliage")
@@ -449,8 +453,8 @@ def hedge_bank(model, name, p, box):
         side = 1 if i % 2 else -1
         s = hedge_h * r.uniform(0.38, 0.55)
         y = r.uniform(-hl + s * 0.7, hl - s * 0.7) * growth
-        z = bank * 0.85 + hedge_h * r.uniform(0.12, 0.7)
-        x = side * hw * r.uniform(0.32, 0.5)
+        z = base + hedge_h * r.uniform(0.12, 0.7)
+        x = side * hw * r.uniform(0.45, 0.62)
         mb.style(kind=3, phase=10 + i, wind=True)
         mb.card((x, y, z), (0.0, 1.0, r.uniform(-0.3, 0.3)), (side * 0.3, r.uniform(-0.2, 0.2), 1.0),
                 s * 1.25, s, CARD_SHRUB)
@@ -458,15 +462,15 @@ def hedge_bank(model, name, p, box):
         s = max(hw * 1.1, hedge_h * 0.45) * r.uniform(0.75, 1.0)
         y = r.uniform(-hl + s * 0.6, hl - s * 0.6) * growth
         x = r.uniform(-hw * 0.2, hw * 0.2)
-        z = bank * 0.85 + hedge_h * r.uniform(0.66, 0.8)
+        z = base + hedge_h * r.uniform(0.66, 0.8)
         mb.style(kind=3, phase=80 + i, wind=True)
         mb.card((x, y, z), (r.uniform(-0.4, 0.4), 1.0, r.uniform(-0.2, 0.2)),
                 (1.0, r.uniform(-0.3, 0.3), r.uniform(0.15, 0.45)), s, s * 0.9, CARD_SHRUB)
     # An oak growing from the crest.
     tree = p.get("tree_m", 0.0)
     if tree > 0.0:
-        R = tree * 0.3
-        cb = tree * 0.36
+        R = tree * 0.36
+        cb = tree * 0.34
         rz = (tree - cb) / 2
         c = Vector((r.uniform(-0.3, 0.3), r.uniform(-0.6, 0.6), cb + rz))
         tr = tree * 0.03
@@ -478,7 +482,9 @@ def hedge_bank(model, name, p, box):
             d = Vector((math.cos(a), math.sin(a), r.uniform(0.5, 1.0)))
             _branch(mb, start, d, R * r.uniform(0.6, 0.85), tr * 0.45, r, phase=300 + i, kind=0, sag=0.05)
         size = R * 0.5
-        for i in range(70):
+        # Dark summer oak (the hedge's leaf kind).
+        mb.style(kind=3)
+        for i in range(80):
             q = _ellipsoid_point(r, c, R * 0.85, R * 0.85, rz * 0.85)
             q.z = max(q.z, cb + size * 0.3)
             _cluster(mb, q, size, r, CARD_BROADLEAF, 400 + i)
