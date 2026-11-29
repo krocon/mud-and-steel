@@ -667,6 +667,26 @@ city-landmarks-shots prefix="stage1": build
         echo "comparison pictures: $dir/compare_*.png (template, game)"
     fi
 
+# The spa town viewing map of prompt 139 (needs a window): top, oblique, the castle ruin, its keep and gate, the old town and a lane, the villa slope and a villa, the spa house and the lookout tower as stills into build/spa_town_test/<prefix>/, then top and oblique beside the template if docs/.vorlagen/taunusfieber/ is there (compare_*.png)
+[group('godot')]
+spa-town-shots prefix="stage1": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shots=""
+    for view in top oblique castle keep gate old_town lane villas villa_close spa_house tower; do shots="$shots,survey_spa_town_test_${view}"; done
+    bash tools/trailer-shots.sh --stills --only="${shots#,}"
+    dir=build/spa_town_test/{{ prefix }}
+    mkdir -p "$dir" && mv build/trailer/stills/survey_spa_town_test_*.png "$dir"/
+    ref=docs/.vorlagen/taunusfieber/taunusfieber.webp
+    if [ -f "$ref" ] && command -v magick >/dev/null; then
+        for view in top oblique castle old_town villas; do
+            pic=$(ls "$dir"/survey_spa_town_test_${view}_0*.png 2>/dev/null | head -1 || true)
+            [ -n "$pic" ] || continue
+            magick \( "$ref" -resize x720 \) \( "$pic" -resize x720 \) +append "$dir/compare_$view.png"
+        done
+        echo "comparison pictures: $dir/compare_*.png (template, game)"
+    fi
+
 # The iron tower map (prompt 136; needs a window): top, oblique, middle bridge, palace, tower, a star square, a side street, an island, the north bridge, a block in ruins and the quadrangle as stills into build/iron_tower/<prefix>/, then top and oblique beside the template (turned by 37° so that its axis runs west-east like the map's) if docs/.vorlagen/eisenturm/ is there (compare_*.png)
 [group('godot')]
 iron-tower-shots prefix="after": build

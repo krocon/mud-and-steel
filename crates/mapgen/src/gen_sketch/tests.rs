@@ -1601,3 +1601,53 @@ fn city_landmarks_has_its_landmarks() {
     ));
     assert!(reaches(&grid, forecourt, open_end, 0));
 }
+
+/// Prompt 139: `spa_town_test` carries the castle ruin (a bastion on each of
+/// the five corners, the gate, keep, great hall, wall pieces with old
+/// breaches), closed rows of half-timbered houses, a villa quarter with its
+/// garden boundaries, the spa house and the lookout tower; a tank and a
+/// squad drive from the town through the gate into the castle's court.
+#[test]
+fn spa_town_test_has_its_buildings() {
+    let map = load_map("spa_town_test");
+    let count = |id: &str, variant: Option<&str>| {
+        map.objects()
+            .iter()
+            .filter(|o| {
+                let k = &map.object_kinds()[usize::from(o.kind)];
+                k.id == id && variant.is_none_or(|v| k.variant == v)
+            })
+            .count()
+    };
+    assert_eq!(count("env_ruin_bastion", None), 5);
+    assert_eq!(count("env_ruin_gate", None), 1);
+    assert_eq!(count("env_ruin_keep", None), 1);
+    assert_eq!(count("env_ruin_palas", None), 1);
+    assert!(count("env_ruin_wall", None) >= 12);
+    let breaches =
+        count("env_ruin_wall", Some("Breach")) + count("env_ruin_wall", Some("BreachSide"));
+    assert!(breaches >= 2, "{breaches} breaches");
+    let timber = [
+        "env_house_timber",
+        "env_house_timber_b",
+        "env_house_timber_c",
+        "env_house_timber_corner",
+    ]
+    .iter()
+    .map(|id| count(id, None))
+    .sum::<usize>();
+    assert!(timber >= 80, "{timber} half-timbered houses");
+    let villas = count("env_villa", None) + count("env_villa_brick", None);
+    assert!(villas >= 15, "{villas} villas");
+    assert!(
+        count("env_fence_picket", None) + count("env_hedge", None) + count("env_wall_stone", None)
+            >= 150
+    );
+    assert_eq!(count("env_spa_house", None), 1);
+    assert_eq!(count("env_lookout_tower", None), 1);
+    let grid = tank_and_squad(&map);
+    let town = sim::Vec2::from_meters(-120, -14);
+    let court = sim::Vec2::from_meters(-232, -44);
+    assert!(reaches(&grid, town, court, 0), "tank");
+    assert!(reaches(&grid, town, court, 1), "squad");
+}

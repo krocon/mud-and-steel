@@ -59,7 +59,7 @@ pub(crate) const FIELD_PLOUGHED: u8 = 11;
 /// Folder of the sketches.
 pub const SKETCH_DIR: &str = "data/map_sketches";
 /// The maps made from sketches (`just gen-sketch` without a name).
-pub const ALL: [&str; 27] = [
+pub const ALL: [&str; 28] = [
     "river_fields",
     "river_fields_winter",
     "river_fork",
@@ -87,6 +87,7 @@ pub const ALL: [&str; 27] = [
     "iron_tower",
     "city_landmarks",
     "clock_tower",
+    "spa_town_test",
 ];
 
 const START_CLEAR_M: f64 = 60.0;
@@ -125,6 +126,7 @@ mod mesa;
 mod plan;
 mod schema;
 mod settlements;
+mod spa_town;
 #[cfg(test)]
 mod tests;
 mod works;
@@ -782,6 +784,8 @@ pub fn generate(options: &Options) -> Result<String, String> {
         half,
         (sx, sy),
     )?;
+    // Prompt 139: castle ruins (none on older maps).
+    let ruin_pieces = spa_town::castle_ruins(&mut objects, &sketch.castle_ruin, seed);
     // Prompt 136: the trees of the avenues.
     for (a, way) in sketch.avenue.iter().zip(&plan.ways[avenue_ways..]) {
         avenue_trees(&mut objects, a, way, &plan.ways, &sketch, &biome);
@@ -829,7 +833,19 @@ pub fn generate(options: &Options) -> Result<String, String> {
             objects.place(kind, variant, p, heading, margin);
         }
     }
+    let mut terrace_houses = 0;
     for t in &sketch.town {
+        if t.terrace {
+            // Prompt 139: closed rows of the old town.
+            terrace_houses += spa_town::terrace(
+                &mut objects,
+                &object_rules,
+                t,
+                &plan.ways[crossings.len()..],
+                seed,
+            );
+            continue;
+        }
         town(
             &mut objects,
             &object_rules,
@@ -840,6 +856,15 @@ pub fn generate(options: &Options) -> Result<String, String> {
     for v in &sketch.village {
         village(&mut objects, v, &plan.ways);
     }
+    // Prompt 139: villa quarters.
+    let villa_count = spa_town::villas(
+        &mut objects,
+        &object_rules,
+        &sketch.villas,
+        &plan.ways[crossings.len()..],
+        &biome,
+        seed,
+    )?;
     for c in &sketch.camp {
         camp(&mut objects, c, &plan.ways);
     }
@@ -916,6 +941,11 @@ pub fn generate(options: &Options) -> Result<String, String> {
         objects.other,
         bridges.len()
     );
+    if ruin_pieces + terrace_houses + villa_count > 0 {
+        summary.push_str(&format!(
+            ", {ruin_pieces} castle ruin pieces, {terrace_houses} terrace houses, {villa_count} villas"
+        ));
+    }
     if city_report.blocks > 0 || city_report.houses > 0 {
         summary.push_str(&format!(
             ", {} city blocks with {} houses ({} pieces left out on roads or water)",

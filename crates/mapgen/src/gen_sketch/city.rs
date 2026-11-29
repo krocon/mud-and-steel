@@ -421,6 +421,34 @@ pub(super) struct Placer<'o, 'a> {
     /// Footprints placed so far (center, right, forward, half x, half y)
     /// for the court's checks.
     boxes: Vec<(V, V, V, f64, f64)>,
+    /// Prompt 139: also keep off objects placed before (terraces of a
+    /// town, castle ruins, among houses of other tables).
+    pub(super) respect: bool,
+}
+
+impl<'o, 'a> Placer<'o, 'a> {
+    /// Prompt 139: a placer of its own with its own random stream that
+    /// keeps its houses off the objects placed before.
+    pub(super) fn new(objects: &'o mut Objects<'a>, seed: u64) -> Self {
+        Self {
+            objects,
+            random: Random(sim::Rng::new(seed)),
+            report: CityReport::default(),
+            any_ground: false,
+            boxes: Vec::new(),
+            respect: true,
+        }
+    }
+
+    /// A random number in 0..1 of the placer's stream.
+    pub(super) fn unit(&mut self) -> f64 {
+        self.random.unit()
+    }
+
+    /// Houses the placer wrote.
+    pub(super) fn houses(&self) -> usize {
+        self.report.houses
+    }
 }
 
 impl Placer<'_, '_> {
@@ -472,6 +500,27 @@ impl Placer<'_, '_> {
             {
                 self.report.left_out += 1;
                 return false;
+            }
+        }
+        if self.respect {
+            let (sx, sy) = (
+                (half.0 - inset - 0.5).max(0.3),
+                (half.1 - inset - 0.5).max(0.3),
+            );
+            for (a, b) in [
+                (-1.0, -1.0),
+                (1.0, -1.0),
+                (1.0, 1.0),
+                (-1.0, 1.0),
+                (0.0, 0.0),
+            ] {
+                if self
+                    .objects
+                    .taken(add(pos, add(mul(r, a * sx), mul(f, b * sy))))
+                {
+                    self.report.left_out += 1;
+                    return false;
+                }
             }
         }
         let core = (half.0 - 2.0, half.1 - 2.0);
@@ -1140,6 +1189,7 @@ pub(super) fn city(
         report: CityReport::default(),
         any_ground: false,
         boxes: Vec::new(),
+        respect: false,
     };
     // Prompt 137: the landmarks first, the blocks leave them room.
     super::landmarks::place(&mut placer, landmarks);

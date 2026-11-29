@@ -189,6 +189,13 @@ pub(super) struct Sketch {
     /// differ between the halves), see [`Self::unmirrored_at`].
     #[serde(default)]
     pub(super) unmirrored: Vec<Area>,
+    /// Prompt 139: castle ruins from a ring wall outline.
+    #[serde(default)]
+    pub(super) castle_ruin: Vec<super::spa_town::CastleRuinDef>,
+    /// Prompt 139: villa quarters: plots along the roads, a villa with a
+    /// garden, a fence, hedge or wall and trees on each.
+    #[serde(default)]
+    pub(super) villas: Vec<super::spa_town::VillasDef>,
 }
 
 impl Sketch {
@@ -527,7 +534,11 @@ pub(super) struct Patchwork {
 /// Street building (stage 2): inside the polygon, buildings of `kinds`
 /// line both sides of every road and track of the sketch, long side along
 /// the street, `setback_m` (default 3) behind its edge, `gap_m` (default
-/// 4) apart on average; a share `damaged` damaged or ruined.
+/// 4) apart on average; a share `damaged` damaged or ruined. Prompt 139:
+/// `terrace = true` builds closed rows instead (old town): the houses
+/// stand side by side without gaps (`gap_m` default 0) on one line
+/// `setback_m` (default 1) behind the street, turned houses at bends and
+/// corners kept out of each other and of objects placed before.
 #[derive(Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Town {
@@ -539,6 +550,8 @@ pub(super) struct Town {
     pub(super) gap_m: Option<f64>,
     #[serde(default)]
     pub(super) damaged: f64,
+    #[serde(default)]
+    pub(super) terrace: bool,
 }
 
 /// A strip along a line: a causeway (land across the sea, open under the

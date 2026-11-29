@@ -568,7 +568,9 @@ impl Destruction {
                 self.debris.push(band);
             }
         } else if stage == ObjectStage::Damaged
-            && self.class(map, i).is_some_and(|c| c.damaged_blocks.is_some())
+            && self
+                .class(map, i)
+                .is_some_and(|c| c.damaged_blocks.is_some())
         {
             // a breach changes the paths (prompt 139)
             self.pending.push(area(object, shape));

@@ -143,7 +143,11 @@ fn shell_until(sim: &mut Sim, shooter: u32, object: u32, at: Vec2, stage: Object
 fn a_breach_opens_the_wall_for_infantry_and_its_rubble_stops_vehicles() {
     let mut sim = sim_with(
         flat_map(&wall_line("Intact")),
-        &[(P0, TANK, -150, 0), (P0, SQUAD, -40, 0), (P0, TANK, -40, 20)],
+        &[
+            (P0, TANK, -150, 0),
+            (P0, SQUAD, -40, 0),
+            (P0, TANK, -40, 20),
+        ],
     );
     assert_eq!(sim.object_hp(14), Some((6000, 6000)));
     let grid = sim.path_grid();
@@ -167,13 +171,25 @@ fn a_breach_opens_the_wall_for_infantry_and_its_rubble_stops_vehicles() {
     move_to(&mut sim, 1, 40, 0);
     move_to(&mut sim, 2, 40, 20);
     run(&mut sim, 2000);
-    assert!(position(&sim, 1).x > m(20), "the squad did not climb through");
-    assert!(position(&sim, 2).x < m(0), "the tank drove through the breach");
+    assert!(
+        position(&sim, 1).x > m(20),
+        "the squad did not climb through"
+    );
+    assert!(
+        position(&sim, 2).x < m(0),
+        "the tank drove through the breach"
+    );
     // the bank of rubble: still no way for vehicles
     shell_until(&mut sim, 0, 14, Vec2::ZERO, ObjectStage::Destroyed);
     let grid = sim.path_grid();
-    assert!(grid.passable_at(SizeClass::Small, Vec2::ZERO), "rubble bank");
-    assert!(!grid.passable_at(SizeClass::Large, Vec2::ZERO), "rubble bank");
+    assert!(
+        grid.passable_at(SizeClass::Small, Vec2::ZERO),
+        "rubble bank"
+    );
+    assert!(
+        !grid.passable_at(SizeClass::Large, Vec2::ZERO),
+        "rubble bank"
+    );
 }
 
 #[test]

@@ -1,0 +1,205 @@
+# Map sketch of `spa_town_test` (prompt 139): a viewing map of the buildings of
+# a small German spa town in the low mountains around 1944 after the building
+# types of the template picture docs/.vorlagen/taunusfieber/ (no place
+# copied): a castle ruin on a wooded dome in the west (`[[castle_ruin]]`: ring
+# wall with breaches, round bastions on the corners, gate to the town, keep and
+# great hall), the old town below it with a market square, a church and closed
+# rows of half-timbered houses along narrow lanes (`[[town]] terrace = true`),
+# a villa slope in the north-east (`[[villas]]`), the spa house in its park in
+# the south-east and the stone lookout tower on the highest summit in the
+# north-west. Generated with `just gen-sketch spa_town_test` (docs/MAPS.md).
+# Tests and benchmarks do not depend on it. [provisional]
+name = "spa_town_test"
+size_m = [800, 600]
+biome = "forest"
+weather = "clear"
+seed = 13901
+
+[[start]]
+player = 0
+team = 0
+position_m = [330, 250]
+
+[[start]]
+player = 1
+team = 1
+position_m = [-330, 245]
+
+[[marker]]
+name = "castle"
+position_m = [-250, -45]
+
+[[marker]]
+name = "old_town"
+position_m = [20, 0]
+
+[[marker]]
+name = "villas"
+position_m = [250, -170]
+
+[[marker]]
+name = "spa_house"
+position_m = [210, 185]
+
+[[marker]]
+name = "lookout_tower"
+position_m = [-305, -225]
+
+# --- Relief: the castle dome, the summit with the tower, the villa slope -----
+
+[[hill]]
+center_m = [-250, -45]
+radius_m = 125
+height_m = 26
+
+[[hill]]
+center_m = [-310, -230]
+radius_m = 120
+height_m = 40
+
+[[hill]]
+center_m = [260, -230]
+radius_m = 190
+height_m = 18
+
+# --- Roads -----------------------------------------------------------------
+
+# the main street through the old town and its market square, out to the east
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-150, -20], [-90, -10], [-20, -2], [60, 6], [150, 20], [260, 30], [390, 40]]
+
+# the lane up to the castle gate
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-150, -20], [-170, -42], [-188, -50], [-208, -50]]
+
+# narrow lanes of the old town
+[[road]]
+class = "road"
+width_m = 6
+points_m = [[20, -130], [18, -60], [20, -2], [24, 60], [30, 120]]
+
+[[road]]
+class = "road"
+width_m = 5
+points_m = [[-60, -110], [-58, -50], [-60, -8], [-52, 50], [-40, 110]]
+
+[[road]]
+class = "road"
+width_m = 5
+points_m = [[-58, -50], [18, -60], [100, -48]]
+
+[[road]]
+class = "road"
+width_m = 5
+points_m = [[-52, 50], [24, 60], [100, 66]]
+
+[[road]]
+class = "road"
+width_m = 6
+points_m = [[100, -48], [100, 14], [100, 66], [110, 140]]
+
+# the villa streets up the slope
+[[road]]
+class = "road"
+width_m = 7
+points_m = [[100, -48], [150, -80], [210, -105], [280, -118], [385, -125]]
+
+[[road]]
+class = "road"
+width_m = 7
+points_m = [[150, -80], [175, -150], [230, -195], [300, -215], [385, -228]]
+
+# the spa street south of the spa house, the park paths
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[110, 140], [130, 232], [250, 240], [390, 246]]
+
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[150, 30], [160, 100], [200, 145], [270, 148], [320, 110], [340, 34]]
+
+# a track to the lookout tower and on to the west
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-150, -20], [-200, -120], [-260, -175], [-292, -212]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-150, -20], [-200, 60], [-280, 140], [-330, 245]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[130, 232], [60, 250], [-120, 260], [-330, 245]]
+
+# --- The market square and the church ----------------------------------------
+
+[[square]]
+polygon_m = [[-10, -28], [52, -22], [50, 26], [-12, 20]]
+
+[[building]]
+kind = "env_church"
+position_m = [22, -42]
+heading_deg = 95
+
+# --- The old town: closed rows of half-timbered houses -------------------------
+
+[[town]]
+polygon_m = [[-120, -140], [130, -140], [130, 140], [-120, 140]]
+kinds = ["env_house_timber", "env_house_timber_b", "env_house_timber_c", "env_house_timber", "env_house_timber_corner"]
+terrace = true
+
+# --- The castle ruin on its dome ---------------------------------------------------
+
+[[castle_ruin]]
+polygon_m = [[-298, -84], [-206, -86], [-196, -16], [-246, 22], [-302, -6]]
+gate_edge = 1
+keep_m = [-276, -58]
+palas_m = [-258, -6]
+breaches = 0.3
+
+# the wooded flanks of the dome
+[[wood]]
+spacing_m = 7.0
+polygon_m = [[-380, -110], [-320, -150], [-230, -160], [-170, -120], [-160, -80], [-320, -100], [-330, 10], [-260, 50], [-170, 40], [-150, 70], [-260, 90], [-380, 60]]
+
+# --- The summit with the lookout tower --------------------------------------------
+
+[[building]]
+kind = "env_lookout_tower"
+position_m = [-305, -228]
+heading_deg = 20
+
+[[wood]]
+spacing_m = 7.0
+polygon_m = [[-395, -290], [-200, -290], [-200, -200], [-250, -160], [-290, -195], [-330, -195], [-340, -260], [-280, -262], [-275, -205], [-330, -150], [-395, -150]]
+
+# --- The villa slope -----------------------------------------------------------
+
+[[villas]]
+polygon_m = [[110, -290], [395, -290], [395, -70], [140, -60], [110, -120]]
+
+# --- The spa house in its park ------------------------------------------------------
+
+[[building]]
+kind = "env_spa_house"
+position_m = [230, 196]
+heading_deg = 92
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 16
+polygon_m = [[140, 40], [330, 40], [345, 170], [140, 170]]
+
+[[village]]
+polygon_m = [[-120, 150], [100, 150], [100, 230], [-120, 230]]
+kinds = ["env_villa", "env_house_stone", "env_villa_brick"]
+count = 8

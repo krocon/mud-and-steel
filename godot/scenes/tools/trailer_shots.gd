@@ -1258,6 +1258,63 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(-80, 40), "dist": 200.0, "yaw": 45.0}],
 	},
+	# Prompt 139: the spa town viewing map beside the template
+	# (`just spa-town-shots`).
+	"survey_spa_town_test_top": {
+		"map": "spa_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 0), "dist": 1150.0, "yaw": 0.0, "pitch": 89.0, "haze": 6000.0}],
+	},
+	"survey_spa_town_test_oblique": {
+		"map": "spa_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 40), "dist": 950.0, "yaw": 0.0, "pitch": 42.0, "haze": 6000.0}],
+	},
+	"survey_spa_town_test_castle": {
+		"map": "spa_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-250, -40), "dist": 260.0, "yaw": 300.0}],
+	},
+	"survey_spa_town_test_keep": {
+		"map": "spa_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-262, -40), "dist": 120.0, "yaw": 140.0}],
+	},
+	"survey_spa_town_test_gate": {
+		"map": "spa_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-196, -50), "dist": 110.0, "yaw": 60.0}],
+	},
+	"survey_spa_town_test_old_town": {
+		"map": "spa_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(20, 0), "dist": 240.0, "yaw": 20.0}],
+	},
+	"survey_spa_town_test_lane": {
+		"map": "spa_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-20, 40), "dist": 110.0, "yaw": 200.0}],
+	},
+	"survey_spa_town_test_villas": {
+		"map": "spa_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(250, -170), "dist": 230.0, "yaw": 330.0}],
+	},
+	"survey_spa_town_test_villa_close": {
+		"map": "spa_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(230, -110), "dist": 100.0, "yaw": 10.0}],
+	},
+	"survey_spa_town_test_spa_house": {
+		"map": "spa_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(230, 190), "dist": 190.0, "yaw": 180.0}],
+	},
+	"survey_spa_town_test_tower": {
+		"map": "spa_town_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-305, -228), "dist": 140.0, "yaw": 120.0}],
+	},
 	# Prompt 133: the desert plateau map beside the template
 	# (`just desert-plateau-shots`).
 	"survey_desert_plateau_top": {

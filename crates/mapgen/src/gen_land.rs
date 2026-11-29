@@ -775,6 +775,28 @@ impl<'a> Objects<'a> {
 
     /// Keeps `rect` free of later objects without placing one (prompt
     /// 124: trench lines, wire, lanes).
+    /// Whether `p` lies in the rectangle of an object placed or blocked
+    /// before (prompt 139: terraces and castle ruins keep off them).
+    pub(crate) fn taken(&self, p: (f64, f64)) -> bool {
+        let probe = Rect {
+            x0: p.0,
+            y0: p.1,
+            x1: p.0,
+            y1: p.1,
+        };
+        let (i0, j0, i1, j1) = self.bucket_range(&probe);
+        (j0..=j1).any(|j| {
+            (i0..=i1).any(|i| {
+                self.buckets[j * self.buckets_per_side.0 + i]
+                    .iter()
+                    .any(|&k| {
+                        let o = &self.rects[k];
+                        o.x0 <= p.0 && p.0 <= o.x1 && o.y0 <= p.1 && p.1 <= o.y1
+                    })
+            })
+        })
+    }
+
     pub(crate) fn block(&mut self, rect: Rect) {
         let id = self.rects.len();
         self.rects.push(rect);
