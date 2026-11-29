@@ -1011,6 +1011,21 @@ viaduct_m` and `[[city_block]] family = "alpine"` set them
   and chapel 5 000 (4 630, 2 310), hangar and engine shed 6 000 (1 570,
   1 640), station building 12 000 (11 740), the other pieces 3 000 (210–1 960).
 
+### Hedgerow bank (prompt 147)
+
+The bocage hedgerow of Normandy in 1944 (sources in the catalog and
+`docs/SOURCES.md`): `env_hedge_bank`, kit part `hedge_bank` in
+`kit/parts_neutral.py`, pieces along Y that join end to end with an overlap
+(8 m pieces 7.6 m apart at most). `[[bocage]]` sets them
+([MAPS.md](MAPS.md#maps-from-picture-sketches-prompt-088)).
+
+| Id | Variant | Box (L × W × H) | Notes |
+|---|---|---|---|
+| `env_hedge_bank` | `Segment` | 8 × 2 × 3.8 m | earth bank 1.2 m high and the full width at its foot, grown over (a rigid surface of the foliage shader, kind 0, with grass cards on its flanks), its ends sloping down; on the crest a dark hedge (kind 3) of nine lobes and leaf cards; 1 702 triangles at most (the `Tree` piece) of 2 000 |
+| | `Tree` | 8 × 7.06 × 9.06 m | the same with an oak growing from the crest (trunk, five limbs, 80 leaf clusters of the dark kind); not fitted (`fit = false`), its hedge 3.8 m |
+| | `Thin` | 8 × 2 × 2.4 m | a gap in the growth: five low lobes at the ends, the bank bare in the middle |
+| | `Short` | 4 × 2 × 3.8 m | a short piece for runs under 8 m and the ends at gaps |
+
 ### Iron tower (prompt 135)
 
 `env_tower_iron` (generator `iron_tower`, `kit/tower.py`): the 312 m lattice

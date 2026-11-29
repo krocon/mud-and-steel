@@ -43914,6 +43914,14 @@
         "min_caliber_mm": 20
       }
     },
+    "env_hedge_bank": {
+      "id": "env_hedge_bank",
+      "category": "env_fence",
+      "object": {
+        "hp": 3000,
+        "min_caliber_mm": 20
+      }
+    },
     "fort_bunker_mg": {
       "id": "fort_bunker_mg",
       "category": "fort_bunker",
