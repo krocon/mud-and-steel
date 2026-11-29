@@ -319,6 +319,23 @@ pub struct BridgeRules {
     pub repair_cost: Resources,
 }
 
+/// Prompt 147: engineers blow a gap in a barrier (`[object]`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ObjectDemolishRules {
+    /// Seconds of work at the object before the charge is laid.
+    pub demolish_s: u32,
+    pub demolish_cost: Resources,
+    /// Caliber (tenths of mm) of the charge's explosion.
+    pub caliber_mm_x10: u32,
+    /// Barrier pieces within this distance of the charge are destroyed.
+    pub breach_mm: u32,
+    /// How far the squad runs back from the object after laying it.
+    pub stand_off_mm: u32,
+    /// Seconds from laying the charge to the explosion.
+    pub fuse_s: u32,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct CrushRules {
@@ -377,6 +394,10 @@ pub struct WorksRules {
     /// Prompt 052 (absent in saved games of older versions).
     #[serde(default)]
     pub positions: crate::positions::PositionRules,
+    /// Prompt 147: blowing gaps in barriers (absent in saved games of older
+    /// versions: no such order).
+    #[serde(default)]
+    pub object: Option<ObjectDemolishRules>,
 }
 
 impl WorksRules {
@@ -442,6 +463,13 @@ impl WorksRules {
             1,
             100_000,
         )?;
+        if let Some(o) = &rules.object {
+            check("object.demolish_s", o.demolish_s, 1, 3600)?;
+            check("object.caliber_mm_x10", o.caliber_mm_x10, 1, 100_000)?;
+            check("object.breach_mm", o.breach_mm, 0, 20_000)?;
+            check("object.stand_off_mm", o.stand_off_mm, 0, 200_000)?;
+            check("object.fuse_s", o.fuse_s, 0, 600)?;
+        }
         check("crush.wire_kg", rules.crush.wire_kg, 1, 1_000_000)?;
         check("crush.sandbags_kg", rules.crush.sandbags_kg, 1, 1_000_000)?;
         rules.positions.check()?;
@@ -554,6 +582,22 @@ impl WorksRules {
         h.write_u32(b.repair_s);
         for v in b.demolish_cost.iter().chain(&b.repair_cost) {
             h.write_u32(*v);
+        }
+        // Prompt 147; rules without it hash as before.
+        if let Some(o) = &self.object {
+            h.write_u8(147);
+            for v in [
+                o.demolish_s,
+                o.caliber_mm_x10,
+                o.breach_mm,
+                o.stand_off_mm,
+                o.fuse_s,
+            ]
+            .iter()
+            .chain(&o.demolish_cost)
+            {
+                h.write_u32(*v);
+            }
         }
         h.write_u32(self.crush.wire_kg);
         h.write_u32(self.crush.sandbags_kg);

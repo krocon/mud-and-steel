@@ -258,6 +258,71 @@ impl Destruction {
         self.kind_class[k].map(|c| &self.rules.classes[c])
     }
 
+    /// Prompt 147: whether map object `i` is a standing barrier engineers
+    /// can blow a gap in: its class has hit points and leaves nothing when
+    /// it is destroyed (hedgerow banks, hedges, walls, railings).
+    pub(super) fn is_barrier(&self, map: &Map, i: u32) -> bool {
+        self.class(map, i)
+            .is_some_and(|c| c.remains == Remains::Gone && c.hp > 0)
+            && self.state(map, i).stage != ObjectStage::Destroyed
+    }
+
+    /// Prompt 147: an engineer's charge of `caliber_mm_x10` at `at`
+    /// destroys every standing barrier whose shape reaches into the square
+    /// of half edge `reach` around it, in index order (the piece it lies on
+    /// and its neighbours).
+    pub(super) fn breach(
+        &mut self,
+        map: &Map,
+        at: Vec3,
+        reach: Fixed,
+        caliber_mm_x10: u32,
+        shooter: UnitId,
+    ) {
+        let p = at.ground();
+        let corner = Vec2::new(reach, reach);
+        for i in self.query(p - corner, p + corner) {
+            if !self.is_barrier(map, i) {
+                continue;
+            }
+            let object = &map.objects()[i as usize];
+            let shape = map.object_kinds()[usize::from(object.kind)].shape;
+            if !object.overlaps_square(shape, p, reach) {
+                continue;
+            }
+            let hp = self.state(map, i).hp.max(1);
+            let away = object.position - p;
+            let direction = if away.length() > Fixed::ZERO {
+                away.scale(Fixed::ONE / away.length())
+            } else {
+                Vec2::new(Fixed::ZERO, Fixed::ONE)
+            };
+            self.hit(map, i, (caliber_mm_x10, hp), direction, at, shooter);
+        }
+    }
+
+    /// Prompt 147: the slowest `infantry_speed_pct` (`data/objects.toml`)
+    /// of the standing objects whose shape holds `p` (hedgerow banks), or
+    /// `None` where none slows infantry.
+    pub(super) fn infantry_slow_at(&self, map: &Map, p: Vec2) -> Option<u32> {
+        let (c, r) = self.bucket(p);
+        let tiny = Fixed::ONE / 1000;
+        let kinds = map.object_kinds();
+        let mut slow: Option<u32> = None;
+        for &i in &self.buckets[(r * self.columns + c) as usize] {
+            let object = &map.objects()[i as usize];
+            let kind = &kinds[usize::from(object.kind)];
+            if kind.infantry_speed_pct >= 100
+                || self.state(map, i).stage == ObjectStage::Destroyed
+                || !object.overlaps_square(kind.shape, p, tiny)
+            {
+                continue;
+            }
+            slow = Some(slow.map_or(kind.infantry_speed_pct, |s| s.min(kind.infantry_speed_pct)));
+        }
+        slow
+    }
+
     /// State of object `i` (`i` must be a valid index).
     pub(super) fn state(&self, map: &Map, i: u32) -> ObjectState {
         if let Some(&s) = self.changed.get(&i) {
@@ -1007,6 +1072,26 @@ impl Sim {
                 let object = &self.map.objects()[i as usize];
                 let shape = self.map.object_kinds()[usize::from(object.kind)].shape;
                 object.overlaps_square(shape, p, margin) && self.shellable(i)
+            })
+            .min_by_key(|&i| ((self.map.objects()[i as usize].position - p).length(), i))
+    }
+
+    /// Prompt 147: the standing barrier engineers can blow a gap in
+    /// (hedgerow bank, hedge, wall, railing) whose ground shape, grown by
+    /// `margin` meters, contains `p`: the one whose middle is nearest, then
+    /// the lowest index; `None` on maps without the rules for it. For
+    /// picking with the mouse (presentation and tools).
+    pub fn barrier_at(&self, p: Vec2, margin: Fixed) -> Option<u32> {
+        self.works.rules.object?;
+        let reach = Vec2::new(margin, margin);
+        self.destruction
+            .query(p - reach, p + reach)
+            .into_iter()
+            .filter(|&i| {
+                let object = &self.map.objects()[i as usize];
+                let shape = self.map.object_kinds()[usize::from(object.kind)].shape;
+                object.overlaps_square(shape, p, margin)
+                    && self.destruction.is_barrier(&self.map, i)
             })
             .min_by_key(|&i| ((self.map.objects()[i as usize].position - p).length(), i))
     }

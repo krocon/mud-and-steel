@@ -1342,6 +1342,67 @@ the path search [open, before prompt 145: on a large map the AIs of a
 team should go for the enemy armies they know, or the team should split
 its targets; prompt 145 also asks for a tournament].
 
+### Hedgerow coast (prompt 147)
+
+`hedgerow_coast` (6.0 km × 4.0 km, twelve players, 6 against 6 west
+against east, mirror-symmetric: a beach under a dune step, behind it the
+bocage of 275 fields a side enclosed by hedgerow banks that vehicles pass
+only through their gaps; docs/MAPS.md) needed no AI change and got none
+(the prompt says not to change the AI). The AI drives through the bocage
+with the ordinary path search: the path grid closes every cell a bank
+overlaps, so a planned route for a tank is a route through gaps, and its
+infantry walks straight over the banks (at 15 % speed in them). Measured
+on 29.11.2026 on the Mac mini (M1) of the session, battle mode (the demo
+armies at the starts), `--max-ticks 36000` (30 minutes), `--jobs 6`,
+`--verbose`, sides alternating every game (every pairing also played with
+swapped sides):
+
+| Pairing | Games | Wins west / east / timeouts | West share of decided games | Mean length of decided games | Units left per game, west / east | AI per tick |
+|---|---|---|---|---|---|---|
+| 6v6 normal, de against su (seed 1471) | 12 | 0 / 0 / **12** | – | – | 42.1 / 47.2 | 68 µs (max 7.9 ms) |
+| 3v3 normal, de against su (seed 1571) | 16 | 3 / 4 / 9 | 43 % | 24 min | 10.2 / 14.9 | 24 µs |
+| 3v3 hard, su against us (seed 1871) | 10 | 3 / 6 / 1 | 33 % | 19 min | 11.7 / 14.7 | 45 µs |
+| 2v2 normal, de against su (seed 2071) | 16 | 9 / 3 / 4 | 75 % | 22 min | 9.8 / 6.7 | 14 µs |
+| 1v1 normal, de against su (seed 1671) | 20 | 11 / 8 / 1 | 58 % | 9 min | 4.1 / 4.8 | 6 µs |
+| 1v1 normal, us against de (seed 1771) | 12 | 2 / 7 / 3 | 22 % | 15 min | 3.4 / 6.2 | 6 µs |
+| 1v1 hard, de against su (seed 1971) | 20 | 2 / 6 / 12 | 25 % | 23 min | 4.7 / 5.2 | 12 µs (max 26 ms) |
+
+Over all decided games the west wins 30 and the east 34 (47 %), but the
+pairings spread widely: 2v2 normal leans west (75 %), 1v1 hard (25 %),
+1v1 normal with the Americans (22 %) and 3v3 hard (33 %) lean east, as on
+the other West-against-East maps. The map was not changed for it (the
+user's decision on the east side bias: report it, do not bend maps).
+
+**What the games show** (where the units stand at the end of every game,
+from the `--verbose` positions and the map's terrain):
+
+- *The AI finds the gaps.* In 6v6, 188 of the 801 tanks left stood in
+  bocage fields at the end, 415 on roads and lanes, 192 on grass (camps,
+  the strip behind the dune, meadows), 6 on the open fields: the tanks
+  leave the ways through the gaps. In 3v3 they stay on the ways (117 of
+  173 on roads and lanes, 2 in bocage fields).
+- *Tanks do not jam at the gaps, they fight on the ways.* 79 of the 801
+  tanks left in 6v6 were immobile, all from hits on their tracks; most
+  fights run along the coast road between the camps behind the beach (a
+  western Panzer IV group ended at x = 373 on the coast road beside the
+  eastern camp). No count of stuck units was traced.
+- *The infantry does not use the banks on purpose.* It walks the straight
+  line over banks and fields and ends on grass and lanes as often as in
+  the fields (6v6: 126 of 608 squads and crews in bocage fields); it does
+  not take cover behind a bank or wait at a gap.
+- *Nobody blasts gaps:* the engineers' `DemolishObject` order of prompt
+  147 is the player's only.
+- *6v6 ends in a stalemate* (12 of 12 games after 30 minutes, every
+  player still with units, as on `test_huge_city`): the twelve AIs spread
+  over the map in small fights and do not concentrate; 3v3 half the time;
+  1v1 is decided in 9 minutes on average (camps 0 and 1, 1.6 km apart over
+  the coast road).
+
+[open: the AI does not wait in ambush at gaps or use the banks as cover,
+does not blast gaps, and twelve AIs do not decide a game in 30 minutes;
+the east bias of 1v1 hard and 3v3 hard (outside the map); no AI changes
+in prompt 147]
+
 ### Alpine city (prompt 142)
 
 `alpine_city` (4.0 km × 2.664 km, a town in an alpine valley for six
@@ -1852,7 +1913,8 @@ hard vs normal 35 / 65 (us,us for comparison: 57 % and 47 / 52).
 - Twelve players on large maps (prompt 143): with the starts at the edges
   of a 6 km map the two teams miss each other (every AI of a team marches
   to the same enemy home on its own way; `test_huge_city` 6v6: 20 of 20
-  games undecided after 30 minutes, 1v1 decided). The choice of target
+  games undecided after 30 minutes, 1v1 decided; `hedgerow_coast` 6v6
+  (prompt 147): 12 of 12, with fights but without a decision). The choice of target
   needs to follow the enemy armies a team knows, or split the team's
   targets, before the twelve-player maps (prompts 145–147, 150).
   `red_canyon` (prompt 146, 6 × 4 km with a canyon and four bridges): 19
@@ -1871,7 +1933,8 @@ hard vs normal 35 / 65 (us,us for comparison: 57 % and 47 / 52).
   maps favor the east start in 1v1 (`iron_tower` 1v1 normal 32 % west and
   only 12 % on a fully symmetric variant, `clock_tower` 1v1 hard 35 %,
   `taunus_fever` 1v1 hard 33 %, `alpine_city` 1v1 hard 29 % and 3v3 normal
-  38 %), while 2v2 stays near even. The symmetric
+  38 %, `hedgerow_coast` 1v1 hard 25 % and 3v3 hard 33 %), while 2v2
+  stays near even on the others (`hedgerow_coast` 2v2 normal: 75 % west). The symmetric
   variant shows that it does not come from the maps; suspects are player
   order (who thinks and moves first in a tick), the vision grid's 2 m
   offset against the map symmetry, and tie-breaks in the AI's target and

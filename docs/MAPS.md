@@ -342,9 +342,13 @@ frames. These are game rules:
 | Train shed bay `env_station_shed` (prompt 137) | all, only its two side walls (ruin: the stumps) | feet 40 × 2 m at the corners of the 40 × 66 m box: two walls along it, 12 m high for sight and projectiles; vehicles and infantry pass through the 62 m between them from end to end |
 | Big wheel `env_big_wheel` (prompt 137) | all, only the four pads of its A-frames | feet 3 m at the corners of a 36 × 22 m box, up to 34 m for projectiles; the wheel hides nothing |
 | Iron railing `env_railing_iron` (prompt 137) | large (like a wall; heavy tanks flatten it) | catalog box, `Pier` 1.2 m square |
+| Hedgerow bank `env_hedge_bank` (prompt 147) | large: every vehicle, heavy tanks too (no crush limit); infantry walks through at 15 % speed (`infantry_speed_pct`) | 8 × 2 m box (`Short` 4 m); sight and rounds up to 3.8 m (`Tree` 9 m, `Thin` 2.4 m) |
+| Concrete teeth `fort_dragon_teeth` as map objects (prompt 147) | large | catalog box 1.2 m |
 
 Woods, hedgerows and walls are closed to tanks and open to infantry; tanks use
-gaps and tracks. Since prompt 093 medium and heavy tanks break through mud and
+gaps and tracks. The hedgerow bank of the bocage (prompt 147) is closed to
+every vehicle for good: no tank breaks through it, only heavy fire and
+engineers' charges tear a gap (ARCHITECTURE.md, "Hedgerow bank"). Since prompt 093 medium and heavy tanks break through mud and
 dry-stone walls, since prompt 106 they push trees over by trunk thickness
 (young birch and spruce from 18 t; young oak, mature birch and palms from
 40 t; mature oak, beech, spruce and pine never), but never trees in a dense
@@ -2401,6 +2405,8 @@ origin in the map center):
 | `[[crossing]] kind = "steel_arch"` | prompt 146: one steel through arch of 244 m (`env_bridge_steel_arch` `Arch244`, prompt 115) centered on the point over a gorge whose rims lie inside its ends: nothing is narrowed or heaped, the deck runs at the height of the ground at both ends (the plain; at most 3 m apart, the gorge at least 8 m inside each end, else generating fails); paved roads from 16 m inside each end to 70 m beyond it (none down the gorge below the deck); the whole deck kept free of objects |
 | `[[mesa]] ledges` | prompt 146: the mesa's `ramp_paths_m` are ledges cut into its wall like `[[canyon_ramp]]`: a 12 m shoulder of fill below the bed instead of fill spreading over the plain (no apron of scree a vehicle could climb beside the ledge). Without it nothing changes |
 | `[[wood]] kind = "canyon"` | prompt 146: sparse growth of a red rock upland: low olive trees (grey-green in the desert look, standing in for junipers), camelthorn, agaves and stones |
+| `[[bocage]]` | prompt 147: bocage inside `polygon_m` (`gen_sketch/bocage.rs`): a lattice of irregular four-sided fields of `size_m` (shortest and longest edge, default 120–280 m; rows across `axis`, default east, each row cut into fields of its own widths, wavy row borders, jittered corners; an own random stream from the seed and the index), each with a crop from `kinds` (`grain`, `green`, `ploughed`, `stubble` (grain with rows of haystacks), `meadow` (single trees), `orchard` (young oaks 12 m apart in rows along x and y: a row of path cells stays free between two rows); default grain, green, stubble, meadow, ploughed) painted on its grass 4.5 m inside the border and 8 m off ways. Hedgerow banks (`env_hedge_bank`, 8 m pieces end to end with an overlap, `Short` 4 m for short runs, a share `trees` (default 0.25) with a tree, `thin` (0.05) with a gap in the growth) stand on every field border, on both sides of every way through the area (their middle `(width / 2 + 2.5).max(7.5)` m off the way's line: a lane keeps 13 m between the banks, so that a chain of path cells stays open at any heading, also where pieces meet) and along the outline (`edge`, default true; left out within 6 m of a wayside bank); runs are cut at ways, water and what stays out: villages, towns, woods, fields, patchworks, camps, castle ruins, villas, squares, lakes, farms (58 m), starts (72 m), supply points (28 m), crossings (32 m), buildings, works and `exclude_m` polygons. **Gaps:** the generator closes the 4 m path cells the pieces overlap (the simulation's rule) and labels the free ground: the parts that touch a way or the ground outside are the network, every other part of over 1 600 m² is a field (smaller pockets between banks, woods and water join nothing); the map's edge, deep water and woods are closed. Fields are joined in a random order, each over a gap to a part already joined (the network or a field), a field with at most `gaps` (min, max; default 1, 2) gaps, three where no neighbour is left; then a share of the fields with one gap gets a second one, a few (`three`, default 0.06) a third. A gap lies in the middle 70 % of the border two parts share, at least 24 m from another gap of the same run and never on the straight line through the field from another gap of it (within 22 % of the field's size of its middle), so a way across fields zigzags. It is cut as wide as needed to open a path cell across the bank (5 to 9 m, tried on the local grid; a place where no width up to 12 m opens one is not taken), most with a field gate (two `env_fence_wood` pieces, they block nothing). A share `open` of the field border runs stays without bank. The generator reports fields, gaps per field, pieces and gaps over 9 m in its summary. Without `[[bocage]]` nothing changes |
+| `[[road]] sunken_m` | prompt 147: a sunken lane: the way and its verges lie this much below the ground (1.2 m on the maps) and rise to it over 5 m beyond the banks of a bocage (under 40 %: infantry climbs out anywhere) |
 | `[[cliff]]` | prompt 243: modular rock cliff walls (`env_rock_cliff`) along `points_m` with valley direction vector `facing_m` (`[fx, fy]`, x east, y south) so each module's steep `+X` face points into the valley. Optional `height_m` (default `0.0`): when `> 0`, shapes a smooth upper ridge behind the wall (`-facing` side) with a level valley foot in front. Optional `boulders` (default `true`): scatters leaning outcrops, scree rocks and bushes along the valley foot. Optional `forest_top` (default `true` outside desert): crowns the upper edge (`-facing`) with dense conifers, occasional deciduous accents and bushes. Automatically clears roads, tracks, railways, bridges, starts, supply points, mesa ramps and water; respects `mirror` (`point`, `north`, `west`) including asymmetric `+X` valley facing; sketches without `[[cliff]]` stay bit-for-bit unchanged |
 
 The generator shares the object placer, woods and farmsteads with
@@ -2442,6 +2448,8 @@ sketch map twice and compares the files.
 | `taunus_fever` ("Taunusfieber", prompt 140) | a small spa town in wooded low mountains after a template picture (below), deliberately not symmetric: a castle ruin (`[[castle_ruin]]`) on a 48 m rock hill west of the old town (rock walls south and west, a drive in one hairpin up the east flank, a ring road at the foot, a path of log steps up the north slope to a breach), the north-west mountain (120 m over its foot, two rock bands on the south flank, a serpentine of four hairpins over the west and north side and a second road down the east flank, a stone lookout tower on the summit), a rock ridge in the north-east (74 m, rock wall north-west, a track to its shoulder, the summit with wall remains only for infantry); the old town of half-timbered rows round the market with church, town hall and fountain, the spa house in its park, a branch line station with goods shed, a sawmill, four villa quarters (about 480 villas), a meadow valley with fields, orchards, hedges, a brook (hedges on both banks; two bridges, a ford) and two farms in the west, wooded ridges south-west and south-east, dense mixed woods all round, four camps on forest clearings. Look `rock` | 3.6 × 2.4 km | forest (rock), clear | team 0 west (players 0 north-west, 2 south-west), team 1 east (1 north-east, 3 south-east); 1v1 player 0 against 1 | castle ruin, market, foot of the mountain, summit, ridge shoulder, station, south quarter, farm in the valley, east quarter |
 | `alpine_city` ("Alpenstadt", prompt 142) | a town in an alpine valley after a template picture (below), for six players, deliberately not symmetric: a 100 m mountain river from the west in the south half, slanting north-east through the middle and out east along the north edge (quay walls in the town, banks and floodplain wood outside, white water; no ford), seven long stone bridges; the intact fortress (`[[castle_ruin]] intact`) on an 80 m terraced hill in the north middle (rock walls south and east, a serpentine of four legs up the west side, a drive of three legs down the north side, log steps from the south for infantry); snow summits in the north-west and wooded mountains with rock along the south edge, closed from a rock wall at their foot; the airfield in the west, the old town of arcaded alpine blocks round the cathedral square, a monastery court, the bend quarter round a round park, the station with ten tracks, three platforms and a goods yard, the main line on a viaduct over the mountain road's valley, the branch east on arches; quarters of blocks and villas on both banks, a trade quarter, a settlement with fields on the north strip, six camps on clearings | 4.0 × 2.664 km | forest, clear | team 0 west (players 0 west, 2 south-west, 4 north-west), team 1 east (1 east, 3 south-east, 5 north-east); 1v1 player 0 against 1, 2v2 0, 2 against 1, 3 | fortress, west park, airfield, middle bridge, cathedral square, bend park, station, south-west quarter, south park |
 | `red_canyon` ("Roter Canyon", prompt 146) | a red rock upland after a template picture (below), for twelve players, not symmetric: a 110 m deep canyon with a wild river from north to south (`[[canyon]]`: banded walls, terraces halfway down on eight stretches) that forks round an island mountain and joins again above a 12 m waterfall; four steel arches of 244 m over narrows (`steel_arch`), three fords in the floor, 14 descents cut into the walls (plain to terrace to floor; the floor splits at the bridges into sections); twelve camp tables, four ruin tables and the island's summit, each with two ledges on different sides (`[[mesa]] ledges`); a mine with a headframe, works with water towers and tanks, seventeen rock massifs, pistes, olive trees and camelthorn. Look `canyon` | 6.0 × 4.0 km | desert (canyon), clear | team 0 west (even players), team 1 east (odd players); 1v1 player 0 against 1 at the west and east edge | the summit, the four ruin tables, the mine, the works, the north and the south bridge's west and east heads |
+| `hedgerow_coast` ("Heckenküste", prompt 147) | a stretch of coast with the bocage behind it after a template picture (below): a beach with three MG bunkers a side on the dune crest, hedgehogs, wire and concrete teeth, a dune step of 9 m that vehicles climb only on three ramps a side; small fields (120–260 m) enclosed by hedgerow banks with one to three gaps each (`[[bocage]]`, 550 fields, 33 700 bank pieces), lanes and sunken lanes between banks, an open strip with the bunkers behind the dune crest; a church village at a crossroads on the axis, a hamlet north and a village south of it, an abbey ruin on a knoll, farmsteads, a hamlet by the brook; the west brook and the south brook (shallow, in valleys, between belts of dense trees) with eight stone bridges and four fords; an open south field and two edge fields for tanks; woods at the edges. Mirror-symmetric (`mirror = "west"`), for 6 against 6 | 6.0 × 4.0 km | forest, clear | team 0 west (even players), team 1 east (odd players), mirrored pairs: 0/1 behind the beach near the axis, 2/3 south near the axis, 4/5 west and east edge north, 6/7 edge south, 8/9 behind the beach outside, 10/11 south-west and south-east | the church village, the north hamlet, the south village; the abbey, the farm, the hamlet by the brook and the beach battery a side |
+| `bocage_test` (prompt 147) | a viewing map of the bocage: sixteen fields enclosed by hedgerow banks with one or two gaps each (`[[bocage]]`), a country road, two sunken lanes, a farmstead, an open field without banks. Used by `just bocage-test-shots`; the test `bocage_test_fields_have_gaps_and_are_reached` | 0.8 × 0.8 km | forest, clear | player 0 south-east, player 1 north-west | the farm, the crossroads |
 | `city_quarter` (prompt 134) | a viewing map of the city houses after the house types of `docs/.vorlagen/eisenturm/`: about 740 m of town inside a ring boulevard, fifteen perimeter blocks from `[[city_quarter]]` between a street grid of 120 × 240 m, a diagonal avenue from the palace terrace over the paved square to the quadrangle and a slanted street (acute corners with wedge houses), a curved palace (`[[palace]]`, two pieces per wing) in the north-west, a quadrangle (`[[quad]]` 110 × 170 m) in the south-east; 12 % of the houses damaged, 6 % ruins. Tests and benchmarks do not depend on it | 0.9 × 0.9 km | forest, clear | player 0 south, player 1 north | square, palace terrace, quadrangle |
 
 #### Mirror-symmetric maps (prompt 123)
@@ -4419,6 +4427,229 @@ The north-east ruin lies farther from the canyon than the north-west one
 The AI tournament (6v6, 3v3, 1v1; most games undecided after 30 minutes,
 1v1 72 % west) is in [AI.md](AI.md) ("Red canyon"), the measurements in
 [PERFORMANCE.md](PERFORMANCE.md) ("Red canyon").
+
+#### `hedgerow_coast` ("Heckenküste", prompt 147)
+
+A stretch of coast with the bocage behind it, for **twelve players, 6
+against 6, west against east** (also 1v1 to 5v5), after a template picture
+(`docs/.vorlagen/heckenkueste/`, an AI-generated picture of an invented
+landscape, not in the repository; its title says 4 km × 4 km, the picture
+is half as wide again, its scale bar is wrong). The model is the Normandy
+bocage of 1944 (sources: docs/SOURCES.md); the map has a neutral name and
+no place names. Built for infantry fights, tank fights and ambushes:
+**vehicles leave a field only through its gaps**, infantry clambers over
+the banks anywhere, slowly and unseen. 6.0 km × 4.0 km (the size prompt 143
+recommends), biome `forest`, clear. Mirror-symmetric west against east
+(`mirror = "west"`, the axis on x = 1 m): the sketch draws the west half
+and the axis, written by a design script (prompt 147's scratchpad, not in
+the repository). `just gen-sketch hedgerow_coast` (about 12 s, release).
+
+**Coast** (`sea`, the land polygon's coast at y ≈ −1 650): a sand beach
+140–160 m deep up to the dune foot at y ≈ −1 495, then the **dune step**:
+the whole hinterland is a `[[mesa]]` 9 m above the beach (`slope_grade`
+0.35: infantry climbs it anywhere, at 35 % slowly), with two rows of
+boulders on the slope that stop vehicles (`stop_vehicles`) except on the
+**three ramps a side** (`ramp_paths_m`, 120 m at 7.5 %, a track up each):
+on the axis, at x = ±1 250 and ±2 250 (beside the west brook's mouth).
+The beach is a fast open way from west to east under the bunkers.
+
+**Beach defences** (both sides alike, they belong to nobody): three MG
+bunkers a side on the dune crest at x = −350, −1 000, −1 800 (y −1 448,
+`[[works]] bridgehead`: the bunker, three trench sections, a sandbag
+position, facing the sea), short fire trenches with MG nests on the crest
+beside them (`[[trench]]`), two staggered rows of Czech hedgehogs at the
+water line (y −1 600 and −1 585, 6 m apart), barbed wire across the beach
+(y −1 555, prepared wire: infantry only through the gaps, vehicles flatten
+it) and two rows of concrete teeth at the dune foot (y −1 522 and −1 519,
+`fort_dragon_teeth`, new as map objects), all with 48 m lanes at the exits
+(and the brook's mouth). Stakes of wrecked landing stages stand in the
+shallow water (`[[pier]]` without boats). Gun casemates and landing stages
+of their own are open (prompt 147, section 7).
+
+**Relief** (over the beach at 0–1 m): the hinterland at 9–12 m, knolls of
+6–17 m on it (the abbey knoll 17 m at (−1 500, −1 000)), rising gently
+to the south edge (a broad rise of 10 m: the land falls towards the coast);
+the brooks lie at the level of the beach in valleys 9–13 m deep
+(`through_hills`, valley 80–110 m wide, slopes under 25 %): deeper than the
+prompt's 5–8 m, because the brook reaches the sea through the dune step.
+
+**Brooks.** The **west brook** (14 m, shallow over its whole width:
+infantry wades through it anywhere) from the west edge at y ≈ 1 000 in a
+bend east to the bridge at (−1 720, 130), back north-west to the bridge at
+(−2 234, −391), north to the coast road's bridge (−2 330, −1 300) and
+through the dune into the sea at x ≈ −2 350; a ford at (−2 105, 700). The
+**south brook** (10 m, shallow) leaves a pond at (−920, 395), runs
+south-east under the bridge at (−600, 800) and south to the edge at
+x ≈ −170, with a ford at (−195, 1 600). Both brooks run between belts of
+dense trees (12 m on each bank, 5 m apart: dense stands, no tank pushes
+them over), so **vehicles cross only at the eight stone bridges and the
+four fords**; infantry wades anywhere. The two south brooks do not meet on
+the axis as the prompt drew it: a brook on the axis would cross the axis
+road, and a bridge on the axis over a brook that runs west–east there
+cannot be mirror-symmetric (decision of prompt 147); so the map has eight
+stone bridges instead of nine.
+
+**Roads** (8–9 m, curved; on the axis straight): the **coast road** behind
+the dune (y ≈ −1 300) from edge to edge; the **middle road** from the west
+edge over the bridge (−1 720, 130) and past the farm (−1 180, −330) through
+the church village (y ≈ −200); the **south road** over the bridge
+(−600, 800) through the south village (y ≈ 800–1 200); the **axis road**
+from the beach exit through the north hamlet, the church village, the
+south field and the south village to the south edge; a road from the west
+camp over the bridge (−2 234, −391) to the abbey; tracks (5–6 m) to every
+farm, camp and exit, half of them **sunken lanes** (`sunken_m = 1.2`).
+Inside the bocage every way runs between two banks (13 m apart).
+
+**Places.** The **church village** on the axis at the crossroads of the
+axis road and the middle road: a paved square (34 m) with the supply point,
+the church on the axis (its own image), farm and stone houses and barns
+along both roads (`[[town]]`, a third damaged), three shot-up houses west of
+the square with smoke; the **north hamlet** (1, −850) and the **south
+village** (1, 790) on the axis, four houses a side each; the **hamlet by the
+brook** east of the bridge (−1 720, 130), five houses; the **abbey ruin** on
+its 17 m knoll (−1 500, −1 000): a ring wall with breaches (`[[castle_ruin]]`
+without bastions), the church shell (the castle's great hall) and a tower,
+three shot-up houses below it with smoke (the gate faces north, its edge runs
+along the grid: a slanted 10 m gate leaves no chain of free path cells);
+**farmsteads** (`[[farm]]`) at (−1 180, −330) (supply
+point), (−1 300, 550), (−2 100, −700), (−2 000, 1 000), (−450, 1 300),
+(−2 550, 1 700), (−650, −1 050) and their images. Woods: at the west edge
+(−2 800, 0), in the south-west (−2 800, 1 750), south (−1 600, 1 800) and
+seven groves in the bocage.
+
+**Bocage** (three `[[bocage]]` areas a side from y = −1 370 to the south
+edge, split at y ≈ −330 and y ≈ 710 along wavy borders, rows of fields
+turned 7°, −12° and 17° against east, `size_m` 120–260, a third of the
+bank pieces with an oak). The strip behind the dune crest (y −1 490 …
+−1 370) stays open: the bunkers, trenches and the tracks from the camps to
+the exits lie in it (closed by the crest's boulders, the ramp cuts and the
+banks, it would cut off the fields whose gaps open into it):
+275 fields a side (0.16–6.2 ha, mean 1.8 ha: the lattice of 120–260 m cut by ways, woods, places and the brooks; 99 under 1 ha), 33 686 bank pieces in all (a third
+of the map's 102 470 objects; 21 238 `Segment`, 10 690 `Tree`, 1 662
+`Thin`, 96 `Short`), 1 444 gate posts. Gaps per field (west side): 76 with
+one, 192 with two, 6 with three, one field by a grove without one (it is
+reached past the grove; the generator keeps the edge of a wood closed);
+344 gaps a side, 5–10 m wide (mean 5.5 m; one 10 m beside the west
+brook). Every way through the bocage runs between two banks 13 m apart,
+half of them sunken lanes. A tank that crosses the bocage zigzags from gap
+to gap; infantry walks over the banks at 15 % speed, unseen behind them.
+
+**Open fields for tanks:** the **south field** across the axis (−600 … 600,
+30 … 500: 1.2 km × 0.47 km) and an **edge field** a side (−2 730 … −2 170,
+−100 … 350): plots of grain, green and ploughed land in turned grids with
+6 m balks of grass (`[[patchwork]]`), haystacks and single trees, no banks.
+
+**Starts and supply points** (60 m flat and free, tents, trucks and crates
+round each meadow, two ways out through the banks):
+
+| Players | West (team 0) | East (team 1) | Where |
+|---|---|---|---|
+| 0, 1 | (−780, −1 360) | (782, −1 360) | behind the beach, 1.56 km apart over the axis |
+| 2, 3 | (−900, 1 500) | (902, 1 500) | south, 1.8 km apart |
+| 4, 5 | (−2 750, −530) | (2 752, −530) | the edges, north |
+| 6, 7 | (−2 750, 560) | (2 752, 560) | the edges, south |
+| 8, 9 | (−2 400, −1 360) | (2 402, −1 360) | behind the beach, outside |
+| 10, 11 | (−2 400, 1 450) | (2 402, 1 450) | south-west, south-east |
+
+So 1v1 plays the pair behind the beach, 2v2 adds the south pair, 3v3 the
+edges north, and so on: every smaller game uses mirrored camps. The two
+camps behind the beach (1.56 km apart) do not see each other (banks,
+bunkers and the hamlet end the sight; test); the coast road the prompt asks
+for from edge to edge joins them, so a tank drives 1 645 m for the 1 562 m
+line: the one fast way between two camps runs along the coast, in sight of
+the bunkers' backs and the beach; every other way leads through gaps. Supply points (eleven):
+`supply_church` (1, −200), `supply_north_hamlet` (1, −850),
+`supply_south_village` (1, 790) on the axis; a side: `supply_abbey_w/_e`
+(∓1 500, −1 000), `supply_farm_w/_e` (∓1 180, −330), `supply_mill_w/_e`
+(the hamlet by the brook, ∓1 750, 250), `supply_battery_w/_e` (behind the
+middle bunker, ∓1 000, −1 420).
+
+**What the map makes you do** (tests `hedgerow_coast_gaps_and_ways` and
+`hedgerow_coast_is_mirror_symmetric`, `just map-reach hedgerow_coast`):
+
+- *Vehicles go from gap to gap.* 86.2 % of the land is open to vehicles,
+  13.6 % only to infantry (the banks, woods, the brooks' tree belts, the
+  dune's boulder rows); the largest part open to vehicles holds 97.1 % of
+  their ground (the rest: corners between banks and woods). Every start
+  reaches every supply point and every other start by tank, and every
+  field is reached by tank and rifle squad from start 0. Ten pairs of
+  fields 450–750 m apart: a Panzer IV drives 1.22 to 2.40 times the line
+  (mean 1.64; two to three times where the line crosses many fields, less
+  where a lane runs along it).
+- *Every gap is a bottleneck, none decides alone.* With every fifth gap
+  closed in turn (a 12 m square) every start and supply point stays
+  reachable by tank. 79 % of the gaps (130 of 164 tried) are seen from the
+  middle of a field they join (trees, haystacks, orchards and knolls hide
+  the rest): the place for a gun that waits for a tank.
+- *Infantry crosses anywhere, unseen;* it crosses a bank at 15 % speed
+  (about 3 s more than over open ground, `crates/sim/tests/hedgerow.rs`).
+  It does not always reach a gap before the vehicles: on the lanes a tank
+  is faster; across the fields the infantry's way is the straight line.
+- *Blasting opens new ways:* the engineers' charge and heavy shells tear a
+  gap a tank drives through (ARCHITECTURE.md, "Hedgerow bank").
+- *Bridges and fords:* vehicles cross the brooks only at the eight stone
+  bridges and four fords; infantry wades anywhere.
+- *Symmetry:* heights, terrain, objects, open path cells, the paths from
+  the mirrored starts to every marker (within 2 %), mirrored.
+
+**Sight** (`just map-sight hedgerow_coast`, eye 2 m above the ground; the
+game's sight on the ground is 250 m; sight points `view_*_w/_e`; the
+pictures: `build/hedgerow_coast/sight/sight_sheet.png`, 600 m round each
+point):
+
+| Point | Where | Sees | Mean / 90 % / largest distance |
+|---|---|---|---|
+| a field | `view_field_w` (−1 335, 1 060), a field of 3.1 ha | 3.6 ha | 80 / 133 / 169 m |
+| beside a bank | `view_hedge_w`, 5 m from the bank between two fields | 3.2 ha | 99 / 146 / 188 m |
+| in a gap | `view_gap_w` (−1 387, 997) | 2.6 ha | 85 / 129 / 223 m |
+| a sunken lane | `view_lane_w` (−1 090, −465) | 0.6 ha (image 0.1 ha) | 79 / 130 / 175 m (image 12 / 21 / 25 m) |
+| the open south field | `view_open_w` (−300, 260) | 19.2 ha | 165 / 234 / 248 m |
+| the abbey court | `supply_abbey_w` on the 17 m knoll | 1.8 ha | 52 / 77 / 89 m |
+| behind a bunker | `view_bunker_w` (−350, −1 438) | 8.3 ha | 155 / 232 / 250 m |
+| the beach | `view_beach_w` (−600, −1 580) | 16.4 ha | 157 / 232 / 252 m |
+| the church square | `supply_church` | 11.7 ha | 158 / 233 / 252 m |
+
+In the bocage one sees about a field (80–100 m on average, at most 170–220
+m through a gap), on the open field, the beach and the crest the full
+250 m in every direction. The abbey's ring wall closes the court's view
+(its breaches and the gate look out; the knoll's view over beach and
+hinterland is the walls', not the court's). The sunken lane sees only
+along itself; its image sees less (the 8 m vision cells lie 2 m off the
+mirror axis, as on every West-against-East map).
+
+**Ranges** (indirect fire 1/8; distances in m; lh+ = also the 7.5 cm pack
+howitzer (1 099 m), lh = the light field howitzers from the 105 mm M2A1
+(1 409 m), fh = leFH 18 (1 532 m), hum = Hummel (1 666 m), ML-20 = only the
+152 mm ML-20 (2 154 m), – = none; the east side mirrored):
+
+| from \ to | church | north hamlet | south village | abbey E | farm E | mill E | battery E | nearest enemy camp |
+|---|---|---|---|---|---|---|---|---|
+| abbey W | 1 701 ML-20 | 1 508 fh | 2 336 – | 3 002 – | 2 764 – | 3 484 – | 2 537 – | 2 310 – (start 1) |
+| farm W | 1 188 lh | 1 290 lh | 1 628 hum | 2 764 – | 2 362 – | 2 989 – | 2 439 – | 2 216 – (start 1) |
+| mill W | 1 808 ML-20 | 2 068 ML-20 | 1 832 ML-20 | 3 484 – | 2 989 – | 3 502 – | 3 219 – | 2 932 – (start 3) |
+| battery W | 1 578 hum | 1 152 lh | 2 426 – | 2 537 – | 2 439 – | 3 219 – | 2 002 ML-20 | 1 783 ML-20 (start 1) |
+| start 0 (beach, near the axis) | 1 398 lh | 933 lh+ | 2 287 – | 2 310 – | 2 216 – | 3 001 – | 1 783 ML-20 | 1 562 hum (start 1) |
+| start 2 (south, near the axis) | 1 924 ML-20 | 2 517 – | 1 147 lh | 3 467 – | 2 772 – | 2 932 – | 3 485 – | 1 802 ML-20 (start 3) |
+| start 4 (edge north) | 2 771 – | 2 770 – | 3 051 – | 4 278 – | 3 937 – | 4 569 – | 3 856 – | 3 628 – (start 1) |
+| start 6 (edge south) | 2 854 – | 3 091 – | 2 761 – | 4 529 – | 4 031 – | 4 513 – | 4 242 – | 3 771 – (start 3) |
+| start 8 (beach, outside) | 2 667 – | 2 455 – | 3 223 – | 3 919 – | 3 727 – | 4 453 – | 3 403 – | 3 182 – (start 1) |
+| start 10 (south-west) | 2 913 – | 3 325 – | 2 490 – | 4 607 – | 4 000 – | 4 322 – | 4 451 – | 3 302 – (start 3) |
+
+From the camps behind the beach a light howitzer reaches the north hamlet
+and the church, from the south camps the south village; an enemy camp
+lies beyond the light and field howitzers everywhere: only from camp 0 the
+Hummel (1 666 m) and the ML-20 reach camp 1 (1 562 m), from camp 2 the
+ML-20 camp 3 (1 802 m). The abbey and the farm reach the church and the north
+hamlet. Direct fire (1/4) and sight end at a bank: in the bocage a gun
+covers one field.
+
+**Pictures:** `just hedgerow-coast-shots <prefix>` (needs a window) takes
+the top view, an oblique view, the west half, the beach, an exit, a
+bunker, the church village, the abbey, the bocage, a gap, a sunken lane,
+a bridge, the south field and a camp into `build/hedgerow_coast/<prefix>/`
+and sets the top, oblique, church, abbey, bocage and beach views beside
+the template (`compare_*.png`). `just bocage-test-shots` does the same for
+`bocage_test`.
 
 ### Models of prompt 202, group E on the maps
 

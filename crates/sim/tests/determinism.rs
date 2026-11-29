@@ -499,7 +499,15 @@ fn different_seed_gives_different_hash() {
 /// unit ends on the same position with the same target, only the hash
 /// differs; 144 alone `0xbe60_0522_fe6e_4bc3`, 146 alone
 /// `0x667d_6c3b_f8d5_c944`, before both `0x0d0e_b707_39d9_ba26`).
-const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0x1d46_259c_68c4_d875;
+/// Prompt 147: the hedgerow bank (`env_hedge_bank`) in `data/objects.toml`
+/// (`infantry_speed_pct`), `data/vision.toml` and `data/destruction.toml`,
+/// and the engineers' charges at barriers (`[object]` of `data/works.toml`)
+/// extend the hashed rules (demo uses none of them: every unit ends on the
+/// same position with the same hit points, and with the old rule files the
+/// new code gives the old hash; before `0x0d0e_b707_39d9_ba26`).
+/// Prompt 147 ran in parallel with 144 and 146 and was merged after them
+/// (147 alone `0x283d_db88_7393_28a4`); the hash below holds all three.
+const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0xfa7d_77f7_9e5f_a6bd;
 
 #[test]
 fn golden_hash() {

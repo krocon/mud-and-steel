@@ -139,6 +139,7 @@ const fn replaces_drill(command: &Command) -> bool {
             | Command::RepairBridge { .. }
             | Command::DemolishTunnel { .. }
             | Command::ClearTunnel { .. }
+            | Command::DemolishObject { .. }
             | Command::Retreat { .. }
             | Command::ThrowGrenade { .. }
             | Command::ThrowSmokeGrenade { .. }

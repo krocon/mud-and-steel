@@ -1379,6 +1379,122 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(40, 262), "dist": 90.0, "yaw": 300.0}],
 	},
+	# Prompt 147: the bocage viewing map (`just bocage-test-shots`): from above,
+	# oblique, the fields, a gap with its gate, the two sunken lanes, the farm and
+	# the open field.
+	"survey_bocage_test_top": {
+		"map": "bocage_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 0), "dist": 1080.0, "yaw": 0.0, "pitch": 89.0, "haze": 6000.0}],
+	},
+	"survey_bocage_test_oblique": {
+		"map": "bocage_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 40), "dist": 900.0, "yaw": 0.0, "pitch": 40.0, "haze": 6000.0}],
+	},
+	"survey_bocage_test_fields": {
+		"map": "bocage_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(120, 20), "dist": 320.0, "yaw": 20.0}],
+	},
+	"survey_bocage_test_gap": {
+		"map": "bocage_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(85, -36), "dist": 60.0, "yaw": 200.0}],
+	},
+	"survey_bocage_test_lane": {
+		"map": "bocage_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-250, 122), "dist": 60.0, "yaw": 95.0}],
+	},
+	"survey_bocage_test_lane_east": {
+		"map": "bocage_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(100, -30), "dist": 120.0, "yaw": 240.0}],
+	},
+	"survey_bocage_test_farm": {
+		"map": "bocage_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(195, -150), "dist": 160.0, "yaw": 210.0}],
+	},
+	"survey_bocage_test_open_field": {
+		"map": "bocage_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-250, 255), "dist": 260.0, "yaw": 330.0}],
+	},
+	# Prompt 147: the hedgerow coast (`just hedgerow-coast-shots`): from above,
+	# oblique, the west half, the beach, an exit, a bunker, the church village, the
+	# abbey, the bocage and a gap, a sunken lane, a bridge, the south field, a camp.
+	"survey_hedgerow_coast_top": {
+		"map": "hedgerow_coast", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 0), "dist": 8100.0, "yaw": 0.0, "pitch": 89.0, "haze": 14000.0}],
+	},
+	"survey_hedgerow_coast_oblique": {
+		"map": "hedgerow_coast", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 6300.0, "yaw": 0.0, "pitch": 40.0, "haze": 13000.0}],
+	},
+	"survey_hedgerow_coast_west": {
+		"map": "hedgerow_coast", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1500, 0), "dist": 3300.0, "yaw": 0.0, "pitch": 50.0, "haze": 9000.0}],
+	},
+	"survey_hedgerow_coast_beach": {
+		"map": "hedgerow_coast", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-700, -1560), "dist": 300.0, "yaw": 160.0}],
+	},
+	"survey_hedgerow_coast_exit": {
+		"map": "hedgerow_coast", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1250, -1480), "dist": 160.0, "yaw": 200.0}],
+	},
+	"survey_hedgerow_coast_bunker": {
+		"map": "hedgerow_coast", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1000, -1470), "dist": 110.0, "yaw": 150.0}],
+	},
+	"survey_hedgerow_coast_church": {
+		"map": "hedgerow_coast", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, -200), "dist": 330.0, "yaw": 20.0}],
+	},
+	"survey_hedgerow_coast_abbey": {
+		"map": "hedgerow_coast", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1500, -1000), "dist": 360.0, "yaw": 330.0}],
+	},
+	"survey_hedgerow_coast_bocage": {
+		"map": "hedgerow_coast", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1400, 1050), "dist": 420.0, "yaw": 30.0}],
+	},
+	"survey_hedgerow_coast_gap": {
+		"map": "hedgerow_coast", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1400, 1050), "dist": 150.0, "yaw": 60.0}],
+	},
+	"survey_hedgerow_coast_lane": {
+		"map": "hedgerow_coast", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1000, -600), "dist": 110.0, "yaw": 300.0}],
+	},
+	"survey_hedgerow_coast_bridge": {
+		"map": "hedgerow_coast", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1720, 130), "dist": 220.0, "yaw": 250.0}],
+	},
+	"survey_hedgerow_coast_south_field": {
+		"map": "hedgerow_coast", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 250), "dist": 520.0, "yaw": 0.0}],
+	},
+	"survey_hedgerow_coast_camp": {
+		"map": "hedgerow_coast", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-2750, 560), "dist": 260.0, "yaw": 90.0}],
+	},
 	# Prompt 144: the southern city viewing map beside the template
 	# (`just south-city-shots`): from above, oblique, the stadium, its gate and
 	# field, the avenue, the blocks and a street, the palazzo, the palazzine,

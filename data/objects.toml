@@ -18,6 +18,10 @@
 #              (along the heading) at its corners (the iron tower: open
 #              between them); prompt 137: feet_width_mm their width across
 #              (default feet_mm)
+#   infantry_speed_pct  prompt 147: infantry whose middle stands within the
+#              shape of a standing (not destroyed) object of the kind moves
+#              at this share of its speed (the hedgerow bank: clambering
+#              over the earth bank and through the hedge); default 100
 #   height_mm  height of every variant instead of the catalog height
 #   deck       bridges only (needs a box): the drivable roadway along the
 #              length (prompt 014), a table with
@@ -557,6 +561,29 @@ width_mm = 2100
 length_mm = 2200
 width_mm = 2200
 
+# Prompt 147: the hedgerow bank of the bocage (earth bank with hedge and
+# trees, 8 m pieces): closed to every vehicle, heavy tanks too (no crushing,
+# data/destruction.toml); infantry clambers over it at `infantry_speed_pct`
+# of its speed while it stands within the box (the slowdown of the debris
+# of a fallen tower, prompt 135). `Tree`: a tree grows from the bank and
+# blocks sight and stops rounds up to 9 m; `Thin`: a gap in the growth,
+# the bank with low shrubs (2.4 m); `Short`: 4 m for short runs. Game
+# values. [provisional]
+[[object]]
+id = "env_hedge_bank"
+variants = ["Segment", "Tree", "Thin", "Short"]
+blocks = "large"
+infantry_speed_pct = 15
+
+[object.variant.Tree]
+height_mm = 9000
+
+[object.variant.Thin]
+height_mm = 2400
+
+[object.variant.Short]
+length_mm = 4000
+
 [[object]]
 id = "env_wall_stone"
 variants = ["Segment", "End", "Corner"]
@@ -775,6 +802,15 @@ id = "fort_hedgehog"
 variants = ["Hedgehog"]
 blocks = "large"
 radius_mm = 800
+
+# Prompt 147: concrete anti-tank teeth as map objects (the beach obstacles of
+# a coast): they stop vehicles, infantry walks between them; they cannot be
+# destroyed (like hedgehogs and bunkers). The engineers' teeth of prompt 052
+# are works, not map objects.
+[[object]]
+id = "fort_dragon_teeth"
+variants = ["Tooth"]
+blocks = "large"
 
 [[object]]
 id = "fort_bunker_mg"

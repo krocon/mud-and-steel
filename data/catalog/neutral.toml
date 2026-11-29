@@ -826,6 +826,25 @@ uncertain = ["length_mm", "width_mm", "height_mm"]
 note = "Managed field hedge without earth bank, 2.2 m high and 1.2 m wide (source: usually up to about 1 m wide, dense hedges above 2 m); one segment of 3 m. The tall Normandy bocage bank-hedge is a later variant."
 
 [[unit]]
+id = "env_hedge_bank"
+faction = "neutral"
+category = "env_fence"
+name_de = "Wallhecke (Segment)"
+name_en = "Hedgerow bank (one segment)"
+tier = 1
+model = "assets/models/neutral/env_hedge_bank.glb"
+length_mm = 8000
+width_mm = 2000
+height_mm = 3800
+source = [
+    { ref = "M. Blumenson, Breakout and Pursuit (US Army in World War II, CMH 1961), ch. I, https://www.ibiblio.org/hyperwar/USA/USA-E-Breakout/USA-E-Breakout-1.html", covers = "Normandy hedgerow 1944: a dirt parapet 1 to 4 or more ft thick and 3 to 12 ft high, a hedge of hawthorn, brambles, vines and trees on it 1 to 3 ft thick and 3 to 15 ft high; fields about 200 by 400 yd; sunken lanes between the hedgerows" },
+    { ref = "https://en.wikipedia.org/wiki/Rhino_tank", covers = "earth dikes averaging 4 ft (1.2 m) high, hedgerows up to 15 ft (4.6 m) high with interlocking root systems; fields generally no more than 300 ft (91 m) on a side; engineers blew holes with explosives, tanks pushing over them showed their belly armor (fetched for prompt 147)" },
+    { ref = "https://www.ibiblio.org/hyperwar/USA/USA-A-StLo/USA-A-StLo-1.html", covers = "St-Lo (American Forces in Action, 1946): hedges growing out of massive embankments that formed dikes up to ten feet high, often flanked by drainage ditches or sunken roads; more than 3,900 hedged enclosures in less than eight square miles" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Normandy bocage hedgerow (prompt 147): an earth bank 1.2 m high (the 4 ft average of the sources) and 2.0 m wide at its foot (the 1-4 ft parapet with sloping sides; judgement value), a hedge of hawthorn and hazel on it 0.6-0.9 m thick, together 3.8 m (sources: hedge 1-4.6 m above the bank). One segment is 8 m long (a game value: long segments keep tens of thousands of them cheap, and one destroyed segment opens a gap a tank drives through); variants with a tree growing from the bank, with a gap in the growth, and a short 4 m piece."
+
+[[unit]]
 id = "fort_bunker_mg"
 faction = "neutral"
 category = "fort_bunker"

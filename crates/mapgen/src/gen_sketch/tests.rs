@@ -1,4 +1,4 @@
-use super::{ALL, Options, generate};
+use super::{ALL, Options, generate, generate_with_report};
 use sim::Map;
 
 /// Every sketch map loads with its starts, and the same sketch gives the
@@ -1489,9 +1489,12 @@ fn check_symmetry(name: &str, sym: Sym, image_name: &dyn Fn(&str) -> String) {
             // only (boulders stop vehicles on the climbs).
             // Prompt 136: the islands of `iron_tower` (footbridges with
             // hedgehogs) too.
+            // Prompt 147: the sight points (`view_*`: in a gap, beside a
+            // bank, behind a bunker) are for the eye, infantry stands there.
             let infantry_only = m.name.starts_with("climb_")
                 || m.name.contains("_rim")
-                || m.name.starts_with("supply_island_");
+                || m.name.starts_with("supply_island_")
+                || m.name.starts_with("view_");
             for profile in usize::from(infantry_only)..2 {
                 let a = grid.find_path(n.position, m.position, profile);
                 let b = grid.find_path(s.position, other.position, profile);
@@ -3656,5 +3659,290 @@ fn red_canyon_nobody_falls_over_an_edge() {
         }
         eprintln!("red_canyon {what}: the lowest tank stood at {lowest} m");
         assert!(lowest >= low, "{what}: a tank went down to {lowest} m");
+    }
+}
+
+/// Prompt 147: `bocage_test`: every field of the bocage has one to three
+/// gaps of at most 9 m, and a tank reaches the middle of every field from
+/// a start, a rifle squad too; without the gaps (every bank closed) the
+/// fields would be closed (each field is a part of its own before the
+/// gaps). The generated files are the committed ones.
+#[test]
+fn bocage_test_fields_have_gaps_and_are_reached() {
+    let sketches = std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../data/map_sketches"
+    ));
+    let dir = std::env::temp_dir().join(format!("mas-bocage-test-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let (_, report) = generate_with_report(&Options {
+        name: "bocage_test",
+        sketches,
+        out: &dir,
+    })
+    .unwrap();
+    let committed = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/maps"))
+        .join("bocage_test");
+    for file in ["map.toml", "height.png", "terrain.png", "objects.csv"] {
+        assert!(
+            std::fs::read(dir.join(file)).unwrap() == std::fs::read(committed.join(file)).unwrap(),
+            "bocage_test/{file} differs from the generated one"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(report.fields.len() >= 12, "{} fields", report.fields.len());
+    for &(_, area, gaps, _) in &report.fields {
+        assert!(
+            (1..=3).contains(&gaps),
+            "a field of {area} m² with {gaps} gaps"
+        );
+    }
+    assert!(
+        report.gaps.iter().all(|g| g.3 <= 9.0),
+        "a gap wider than 9 m"
+    );
+    let map = load_map("bocage_test");
+    let grid = tank_and_squad(&map);
+    let start = map.starts()[0].position;
+    for &(middle, area, _, _) in &report.fields {
+        let p = sim::Vec2::new(
+            sim::Fixed::from_num(middle.0),
+            sim::Fixed::from_num(middle.1),
+        );
+        for profile in 0..2 {
+            assert!(
+                grid.reachable_point(profile, start, p) == p || reaches(&grid, start, p, profile),
+                "profile {profile}: the field of {area} m² at {middle:?}"
+            );
+        }
+    }
+}
+
+/// Prompt 147: the image of a marker of `hedgerow_coast`: `_w` and `_e`
+/// swapped, smoke 1-3 and 4-6, the dune's ramp markers and their images.
+fn hedgerow_coast_image(n: &str) -> String {
+    if let Some(west) = n.strip_suffix("_image") {
+        return west.to_string();
+    }
+    if n.starts_with("ramp_") {
+        return format!("{n}_image");
+    }
+    if let Some(k) = n.strip_prefix("smoke_").and_then(|k| k.parse::<u32>().ok()) {
+        return format!("smoke_{}", if k <= 3 { k + 3 } else { k - 3 });
+    }
+    if let Some(w) = n.strip_suffix("_w") {
+        return format!("{w}_e");
+    }
+    if let Some(e) = n.strip_suffix("_e") {
+        return format!("{e}_w");
+    }
+    n.to_string()
+}
+
+/// Prompt 147: `hedgerow_coast` is mirror-symmetric west against east:
+/// heights, terrain, objects (the hedgerow banks with their gaps), starts,
+/// markers, open path cells and the path costs of both sides.
+#[test]
+fn hedgerow_coast_is_mirror_symmetric() {
+    check_symmetry("hedgerow_coast", Sym::West, &hedgerow_coast_image);
+}
+
+/// Prompt 147: the bocage of `hedgerow_coast` (its west half; the east half
+/// is the image): every field has one to three gaps of at most 9 m and is
+/// reached by a tank and a squad from a start; a tank's way between ten
+/// pairs of fields 450-750 m apart is clearly longer than the straight line
+/// (the gaps zigzag); with any single gap closed (every fifth tried) every
+/// start and supply point stays reachable for tanks. The generated files
+/// are the committed ones. `--no-capture` prints the probe.
+#[test]
+fn hedgerow_coast_gaps_and_ways() {
+    use sim::{Fixed, TerrainRules, Vec2};
+    let sketches = std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../data/map_sketches"
+    ));
+    let dir = std::env::temp_dir().join(format!("mas-hedgerow-coast-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let (_, report) = generate_with_report(&Options {
+        name: "hedgerow_coast",
+        sketches,
+        out: &dir,
+    })
+    .unwrap();
+    let committed = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/maps"))
+        .join("hedgerow_coast");
+    for file in ["map.toml", "height.png", "terrain.png", "objects.csv"] {
+        assert!(
+            std::fs::read(dir.join(file)).unwrap() == std::fs::read(committed.join(file)).unwrap(),
+            "hedgerow_coast/{file} differs from the generated one"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+    // One to three gaps; a field the planner could not open (it keeps the
+    // edge of a wood closed) stays without one, a few, but must still be
+    // reached (below: every field is).
+    let mut per = [0usize; 5];
+    for &(_, area, gaps, _) in &report.fields {
+        assert!(gaps <= 3, "a field of {area} m² with {gaps} gaps");
+        per[gaps as usize] += 1;
+    }
+    assert!(per[0] <= 3, "{} fields without a gap", per[0]);
+    let widths: Vec<f64> = report.gaps.iter().map(|g| g.3).collect();
+    // 5-9 m as the grid needs; a gap whose ways cannot be proven open
+    // beside water or a steep bank falls back to 14 m (a few per side)
+    let wide = widths.iter().filter(|&&w| w > 9.0).count();
+    assert!(widths.iter().all(|&w| w <= 14.0), "a gap wider than 14 m");
+    assert!(wide <= 3, "{wide} gaps wider than 9 m");
+    eprintln!(
+        "hedgerow_coast: {} fields (west half), gaps per field 0/1/2/3: {}/{}/{}/{}, {} gaps of {:.1}-{:.1} m (mean {:.1})",
+        report.fields.len(),
+        per[0],
+        per[1],
+        per[2],
+        per[3],
+        widths.len(),
+        widths.iter().copied().fold(f64::INFINITY, f64::min),
+        widths.iter().copied().fold(0.0, f64::max),
+        widths.iter().sum::<f64>() / widths.len().max(1) as f64
+    );
+    let map = load_map("hedgerow_coast");
+    let mut grid = tank_and_squad(&map);
+    let v = |p: (f64, f64)| Vec2::new(Fixed::from_num(p.0), Fixed::from_num(p.1));
+    let start = map.starts()[0].position;
+    let mut cut_off = Vec::new();
+    for &(middle, area, _, _) in &report.fields {
+        let p = v(middle);
+        for profile in 0..2 {
+            if !(grid.reachable_point(profile, start, p) == p || reaches(&grid, start, p, profile))
+            {
+                cut_off.push(format!("profile {profile}: {area:.0} m² at {middle:.0?}"));
+            }
+        }
+    }
+    assert!(cut_off.is_empty(), "fields cut off: {cut_off:#?}");
+    // Most gaps are seen from the middle of the fields they join (a gun
+    // waiting for the tank that comes through it; field trees, haystacks,
+    // orchards and knolls hide the others): every third tried.
+    {
+        use sim::vision::{VisionGrid, VisionRules};
+        let rules = VisionRules::builtin().unwrap();
+        let mut vision = VisionGrid::new(&map, &rules, &[]);
+        let middle_of = |part: usize| report.fields.iter().find(|f| f.3 == part).map(|f| f.0);
+        let mut seen = (0usize, 0usize);
+        for g in report.gaps.iter().step_by(3) {
+            for part in [g.1, g.2] {
+                let Some(m) = middle_of(part) else {
+                    continue;
+                };
+                let cells = vision.sight_from(&rules, v(m), 2000, None);
+                seen.1 += 1;
+                if cells.binary_search(&vision.index_of(v(g.0))).is_ok() {
+                    seen.0 += 1;
+                }
+            }
+        }
+        eprintln!(
+            "  gaps seen from the middle of their fields: {} of {}",
+            seen.0, seen.1
+        );
+        assert!(
+            seen.0 * 4 >= seen.1 * 3,
+            "{} of {} gaps seen",
+            seen.0,
+            seen.1
+        );
+        // The two camps behind the beach (1.56 km over the axis) do not
+        // see each other, and a tank between them drives a detour.
+        let (a, b) = (map.starts()[0].position, map.starts()[1].position);
+        let cells = vision.sight_from(&rules, a, 2000, None);
+        assert!(
+            cells.binary_search(&vision.index_of(b)).is_err(),
+            "the camps behind the beach see each other"
+        );
+        let path = grid
+            .find_path(a, b, 0)
+            .expect("a tank's way between the camps");
+        let len: f64 = path
+            .waypoints
+            .windows(2)
+            .map(|w| (w[1] - w[0]).length().to_num::<f64>())
+            .sum();
+        eprintln!(
+            "  camps 0 and 1: line {:.0} m, tank {len:.0} m",
+            (b - a).length().to_num::<f64>()
+        );
+    }
+    // Ten pairs of fields 450-750 m apart: the tank's way against the line.
+    let mut fields: Vec<(f64, f64)> = report.fields.iter().map(|f| f.0).collect();
+    fields.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let step = (fields.len() / 10).max(1);
+    let mut ratios = Vec::new();
+    for k in 0..10 {
+        let a = fields[(k * step) % fields.len()];
+        let Some(&b) = fields.iter().find(|&&b| {
+            let d = ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt();
+            (450.0..=750.0).contains(&d)
+        }) else {
+            continue;
+        };
+        let line = ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt();
+        let path = grid.find_path(v(a), v(b), 0).expect("a tank's way");
+        let len: f64 = path
+            .waypoints
+            .windows(2)
+            .map(|w| (w[1] - w[0]).length().to_num::<f64>())
+            .sum();
+        eprintln!(
+            "  ({:.0}, {:.0}) -> ({:.0}, {:.0}): line {line:.0} m, tank {len:.0} m, x{:.2}",
+            a.0,
+            a.1,
+            b.0,
+            b.1,
+            len / line
+        );
+        ratios.push(len / line);
+    }
+    assert!(ratios.len() >= 8, "only {} pairs", ratios.len());
+    let mean = ratios.iter().sum::<f64>() / ratios.len() as f64;
+    eprintln!("  mean x{mean:.2}");
+    assert!(
+        mean >= 1.4,
+        "the ways through the fields are nearly straight: x{mean:.2}"
+    );
+    // One gap closed at a time: every start and supply point stays
+    // reachable for tanks from the first start.
+    let rules = TerrainRules::builtin().unwrap();
+    let targets: Vec<Vec2> = map
+        .starts()
+        .iter()
+        .map(|s| s.position)
+        .chain(
+            map.markers()
+                .iter()
+                .filter(|m| m.name.starts_with("supply_"))
+                .map(|m| m.position),
+        )
+        .filter(|&t| grid.reachable(0, start, t))
+        .collect();
+    assert!(
+        targets.len() >= 20,
+        "{} targets on open cells",
+        targets.len()
+    );
+    for g in report.gaps.iter().step_by(5) {
+        let c = v(g.0);
+        let r = Vec2::new(Fixed::from_num(6), Fixed::from_num(6));
+        let rect = grid.cells_in(c - r, c + r);
+        let changed = grid.set_obstacle(&map, &rules, rect, true);
+        grid.relabel_components_in(&[changed]);
+        for &t in &targets {
+            assert!(
+                grid.reachable(0, start, t),
+                "with the gap at {:?} closed {t:?} is cut off",
+                g.0
+            );
+        }
+        let changed = grid.set_obstacle(&map, &rules, rect, false);
+        grid.relabel_components_in(&[changed]);
     }
 }

@@ -12,6 +12,10 @@ use sim::{Command, DigKind, LayKind, MineKind, PlayerId, Vec2, WorkKind};
 
 /// A bridge order picks the bridge within this distance (m) of the click.
 const BRIDGE_PICK_M: i32 = 40;
+/// Prompt 147: a click this close to a barrier picks it, unless it lies on
+/// a bridge (within `BRIDGE_FIRST_M` of its deck ends).
+const BARRIER_PICK_M: i32 = 3;
+const BRIDGE_FIRST_M: i32 = 10;
 
 #[godot_api(secondary)]
 impl SimHost {
@@ -70,7 +74,9 @@ impl SimHost {
 
     /// Engineers among `unit_ids` demolish the intact bridge near `(x, z)`
     /// or repair the destroyed one; if no bridge is near, tries the nearest
-    /// tunnel portal (prompt 148). Returns "demolish", "repair", "clear" or "".
+    /// tunnel portal (prompt 148); a click on a hedgerow, hedge or wall off
+    /// the bridges blows a gap in it (prompt 147). Returns "demolish",
+    /// "repair", "clear", "blast" or "".
     #[func]
     fn order_bridge_work(&mut self, unit_ids: PackedInt64Array, x: f32, z: f32) -> GString {
         let units = to_unit_ids(&unit_ids);
@@ -86,6 +92,18 @@ impl SimHost {
             .map(|(i, b)| (i, b, (b.center - p).length()))
             .filter(|&(_, b, d)| d <= limit + b.half_length)
             .min_by_key(|&(i, _, d)| (d, i));
+        // Prompt 147: a click on a hedgerow, hedge or wall blows a gap in it
+        // (not where it lies on a bridge).
+        let on_bridge = nearest
+            .is_some_and(|(_, b, d)| d <= sim::Fixed::from_num(BRIDGE_FIRST_M) + b.half_length);
+        if !on_bridge
+            && game
+                .sim
+                .barrier_at(p, sim::Fixed::from_num(BARRIER_PICK_M))
+                .is_some()
+        {
+            return self.order_barrier_work(unit_ids, x, z);
+        }
         if let Some((bridge, b, _)) = nearest {
             let (command, name) = if b.intact {
                 (Command::DemolishBridge { units, bridge }, "demolish")
@@ -121,7 +139,7 @@ impl SimHost {
             }
         }
         let Some((_, tunnel, portal, open)) = best else {
-            return GString::new();
+            return self.order_barrier_work(unit_ids, x, z);
         };
         let (command, name) = if open {
             (
@@ -144,6 +162,24 @@ impl SimHost {
         };
         self.pending.push(command);
         GString::from(name)
+    }
+
+    /// Engineers among `unit_ids` blow a gap in the barrier (hedgerow bank,
+    /// hedge, wall, railing) at `(x, z)` (prompt 147). Returns "blast" or "".
+    #[func]
+    fn order_barrier_work(&mut self, unit_ids: PackedInt64Array, x: f32, z: f32) -> GString {
+        let units = to_unit_ids(&unit_ids);
+        let (Some(game), Some(p)) = (&self.game, ground_point(x, z)) else {
+            return GString::new();
+        };
+        if units.is_empty() {
+            return GString::new();
+        }
+        let Some(object) = game.sim.barrier_at(p, sim::Fixed::from_num(BARRIER_PICK_M)) else {
+            return GString::new();
+        };
+        self.pending.push(Command::DemolishObject { units, object });
+        GString::from("blast")
     }
 
     /// Tunnel definitions for presentation (prompt 148): per tunnel `{kind,

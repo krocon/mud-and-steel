@@ -1195,6 +1195,7 @@ cannot be destroyed.
 | Great hall shell (prompt 139) | 7000 | 50 % | ruin up to 25 % (blocks tanks only) |
 | Half-timbered houses / villas / spa house (prompt 139) | 3000 / 3500 / 9000 | 50 % | ruin up to 40 / 40 / 30 % (blocks tanks only); half-timbered houses burn like the barn |
 | Lookout tower (prompt 139) | 5000 | 50 % | the lowest quarter stands and a band 27 × 15 m (see "Tall towers") |
+| Hedgerow bank (prompt 147; only from 10 cm, no vehicle crushes it) | 3000 | – | gone (a gap of about 7 m between its overlapping neighbours) |
 
 A 7.5 cm round (562 points, the vehicle damage formula of `combat.toml`)
 fells a tree, three bring down a wall segment, a farmhouse is damaged after
@@ -1596,6 +1597,53 @@ climb over (a breach onto the field). The low bank of a small ground
   turn into their ruin at once (`NO_STOREY_COLLAPSE` in `map_objects.gd`);
   the houses collapse storey by storey like the city houses.
 
+### Hedgerow bank (prompt 147)
+
+The bocage hedgerow (`env_hedge_bank`, 8 m pieces, `Short` 4 m): an earth
+bank 1.2 m high and 2 m wide with a hedge on it, 3.8 m in all (`Tree`: an
+oak on the bank, 9 m; `Thin`: a gap in the growth, 2.4 m). Its rules use
+existing kinds of rule, extended by one field:
+
+- **Vehicles:** it blocks large units and its class has no crush limit, so
+  no vehicle breaks through it, heavy tanks neither; they drive through the
+  gaps of the bocage (prompt 147's `[[bocage]]`, docs/MAPS.md).
+- **Infantry:** it walks through (it blocks no small units) at 15 % of its
+  speed while its middle stands inside a standing bank's box: the new
+  object field `infantry_speed_pct` of `data/objects.toml` (the slowdown of
+  the debris band of prompt 135, for an object that stands;
+  `Destruction::infantry_slow_at`, looked up in the object index for
+  squads on maps whose kinds use it). A squad needs about 3 s more for a
+  bank than for open ground, a plain hedge (`env_hedge`) costs nothing.
+- **Sight and fire:** solid in `data/vision.toml` up to its height, so it
+  ends sight also for tank commanders (their eye at the hull height is
+  below the hedge); it stops projectiles up to its whole height like the
+  hedge, trees and walls do (the projectile model has no partial stop for
+  foliage above the bank). A unit sees through a bank that stands in its
+  own vision cell (the eye cell never blocks, 8 m), so infantry right at
+  the hedge sees over it; behind it, it has the cover spots every object
+  that blocks tanks gives ([INFANTRY.md](INFANTRY.md)).
+- **Destruction:** 3 000 hit points, five times the plain hedge; rounds and
+  shells below 10 cm do nothing (`min_caliber_mm`), so tank fire across a
+  bank does not wear it down. A shell bursting on a piece (its impact point
+  in the box: `objects.hit` of `explode`) or a direct hit of a heavy gun
+  costs caliber² × 0.1: two 15 cm hits tear a piece out (2 250 each),
+  10.5 cm needs three. Destroyed it is gone: between its overlapping
+  neighbours (7.6 m apart) a gap of about 7 m opens, a tank drives through.
+- **Engineers** blow gaps in barriers (`Command::DemolishObject`, prompt
+  147): a barrier is a map object whose class has hit points and leaves
+  nothing (`remains = "gone"`: hedgerow banks, hedges, walls, railings).
+  The squad walks to the object's long side, works `[object] demolish_s`
+  (30 s) and pays `demolish_cost` (`data/works.toml`), lays the charge (a
+  `Charge` of the works state, hashed only while one waits) and runs
+  `stand_off_mm` (35 m) back on its side; after `fuse_s` (15 s) the charge
+  goes off: every barrier reaching within `breach_mm` (1.5 m) of it is
+  destroyed (`Destruction::breach`), then an explosion of 15 cm on the
+  object (crater, fragments out to 30 m). The squad is out of reach of
+  the fragments by then. In the game the engineers' "Blast" button (before
+  "Bridge") takes a click on a hedgerow, hedge or wall off the bridges
+  (`SimHost.order_barrier_work`); the AI does not use it.
+- Tests: `crates/sim/tests/hedgerow.rs`.
+
 ### Decisions
 
 | Question | Decision | Why |
@@ -1618,8 +1666,9 @@ climb over (a breach onto the field). The low bank of a small ground
   position on a wall with a height); the stands are walls in the rules, the
   vomitories only drawn; the field reached by vehicles only through the
   gates (a ruined stand is rubble for them).
-- Prompt 141: engineers cannot demolish viaduct spans (a demolition order
-  for map objects); nobody walks on a viaduct (no deck, no second path
+- Prompt 141: engineers cannot demolish viaduct spans (prompt 147 brought
+  a demolition order for barriers only: objects that leave nothing);
+  nobody walks on a viaduct (no deck, no second path
   level: an underpass under a deck stays open from prompt 115); the arcade
   walk is drawn only (the house blocks to its street front); airfields give
   no air support bonus; parked aircraft and freight wagons as scenery

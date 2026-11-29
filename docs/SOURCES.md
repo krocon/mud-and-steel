@@ -589,6 +589,44 @@ inscriptions or portraits). No data from other games. The catalog entries
   game rules, marked provisional in `data/destruction.toml`,
   `data/infantry.toml` and `data/objects.toml`.
 
+## The hedgerow coast (prompt 147)
+
+The map `hedgerow_coast` ("Heckenküste") is an invented landscape after an
+AI-generated template picture (`docs/.vorlagen/heckenkueste/`, not in the
+repository; its title names Normandy, its scale bar is wrong and was
+ignored). The landscape of the Normandy bocage of 1944 is the model; no real
+place, village or beach is copied, the map has no place names. Values with
+sources (catalog `data/catalog/neutral.toml`, `env_hedge_bank`):
+
+- **Hedgerow bank:** M. Blumenson, *Breakout and Pursuit* (US Army in World
+  War II, CMH 1961), ch. I
+  (https://www.ibiblio.org/hyperwar/USA/USA-E-Breakout/USA-E-Breakout-1.html):
+  a dirt parapet 1 to 4 or more ft thick and 3 to 12 ft high, a hedge of
+  hawthorn, brambles, vines and trees 1 to 3 ft thick and 3 to 15 ft high,
+  fields of about 200 by 400 yards, sunken lanes. en.wikipedia "Rhino tank":
+  earth dikes averaging 4 ft (1.2 m), hedgerows up to 15 ft (4.6 m), fields
+  no more than 300 ft (91 m) on a side; engineers blew holes with
+  explosives. *St-Lo* (American Forces in Action, 1946,
+  https://www.ibiblio.org/hyperwar/USA/USA-A-StLo/USA-A-StLo-1.html): dikes
+  up to ten feet, drainage ditches and sunken roads, more than 3 900
+  enclosures in less than eight square miles. The bank of 1.2 m × 2 m with
+  a hedge to 3.8 m and the 8 m piece are judgement within these ranges; the
+  fields of the map (120–280 m) follow the prompt and lie between the
+  sources (they are larger than most real ones: the game compresses
+  ranges, not ground).
+- **The coast:** *Utah Beach to Cherbourg* (American Forces in Action,
+  1947, https://www.ibiblio.org/hyperwar/USA/USA-A-Utah/USA-A-Utah-1.html):
+  a sea wall 4 to 8 ft high and sand dunes 10 to 20 ft high behind the
+  beach. The dune step of the map (9 m) is higher, as the prompt asks
+  (8–12 m), so that the beach exits matter.
+- **Rules without a source:** the 3 000 hit points, the 10 cm limit, the
+  15 % speed of infantry on a bank, the engineers' charge (30 s, 15 s fuse,
+  15 cm) are game values (`data/destruction.toml`, `data/objects.toml`,
+  `data/works.toml`).
+- Beach obstacles, bunkers, trenches and wire are the existing models
+  (`fort_hedgehog`, `fort_dragon_teeth`, `fort_bunker_mg`, prepared works
+  of prompt 124); gun casemates and landing stages are not built (open).
+
 ## Maps from real geodata: the river crossing (prompt 116)
 
 The map `river_crossing` (in the game "Flussübergang" / "River crossing")

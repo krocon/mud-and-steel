@@ -728,6 +728,46 @@ south-city-shots prefix="stage1": build
         echo "comparison pictures: $dir/compare_*.png (template, game)"
     fi
 
+# The bocage viewing map (prompt 147; needs a window): top, oblique, the fields, a gap with its gate, the two sunken lanes, the farm and the open field as stills into build/bocage_test/<prefix>/, top and fields beside the template if docs/.vorlagen/heckenkueste/ is there (compare_*.png)
+[group('godot')]
+bocage-test-shots prefix="stage1" views="top oblique fields gap lane lane_east farm open_field": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shots=""
+    for view in {{ views }}; do shots="$shots,survey_bocage_test_${view}"; done
+    bash tools/trailer-shots.sh --stills --only="${shots#,}"
+    dir=build/bocage_test/{{ prefix }}
+    mkdir -p "$dir" && mv build/trailer/stills/survey_bocage_test_*.png "$dir"/
+    ref=docs/.vorlagen/heckenkueste/heckenkueste.webp
+    if [ -f "$ref" ] && command -v magick >/dev/null; then
+        for view in top oblique fields gap lane; do
+            pic=$(ls "$dir"/survey_bocage_test_${view}_0*.png 2>/dev/null | head -1 || true)
+            [ -n "$pic" ] || continue
+            magick \( "$ref" -resize x720 \) \( "$pic" -resize x720 \) +append "$dir/compare_$view.png"
+        done
+        echo "comparison pictures: $dir/compare_*.png (template, game)"
+    fi
+
+# The hedgerow coast (prompt 147; needs a window): top, oblique, the west half, the beach, an exit, a bunker, the church village, the abbey, the bocage and a gap, a sunken lane, a bridge, the south field and a camp as stills into build/hedgerow_coast/<prefix>/, then top, oblique, church, abbey and bocage beside the template if docs/.vorlagen/heckenkueste/ is there (compare_*.png); `views` picks some
+[group('godot')]
+hedgerow-coast-shots prefix="after" views="top oblique west beach exit bunker church abbey bocage gap lane bridge south_field camp": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shots=""
+    for view in {{ views }}; do shots="$shots,survey_hedgerow_coast_${view}"; done
+    bash tools/trailer-shots.sh --stills --only="${shots#,}"
+    dir=build/hedgerow_coast/{{ prefix }}
+    mkdir -p "$dir" && mv build/trailer/stills/survey_hedgerow_coast_*.png "$dir"/
+    ref=docs/.vorlagen/heckenkueste/heckenkueste.webp
+    if [ -f "$ref" ] && command -v magick >/dev/null; then
+        for view in top oblique church abbey bocage beach; do
+            pic=$(ls "$dir"/survey_hedgerow_coast_${view}_0*.png 2>/dev/null | head -1 || true)
+            [ -n "$pic" ] || continue
+            magick \( "$ref" -resize x720 \) \( "$pic" -resize x720 \) +append "$dir/compare_$view.png"
+        done
+        echo "comparison pictures: $dir/compare_*.png (template, game)"
+    fi
+
 # The alpine city map (prompt 142; needs a window): top, oblique, the fortress hill with its serpentine and gate, old town and cathedral, the middle bridges, station, airfield, both viaducts, the north-west mountains, the south pass, the north strip, the west and four parks as stills into build/alpine_city/<prefix>/, then top, oblique, fortress, old town, station, airfield and viaduct beside the template if docs/.vorlagen/alpenstadt/ is there (compare_*.png); `views` picks some
 [group('godot')]
 alpine-city-shots prefix="after" views="top oblique fortress serpentine fortress_gate old_town cathedral bridges station airfield viaduct viaduct_east mountains south north_strip west south_west bend_park south_park west_park": build

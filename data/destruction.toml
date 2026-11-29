@@ -178,6 +178,23 @@ hp = 600
 damaged_pct = 0
 remains = "gone"
 
+# Prompt 147: the hedgerow bank (an earth bank 1.2 m high and 2 m wide with
+# hedge and trees on it, 8 m pieces). No vehicle breaks through it, heavy
+# tanks neither (no crush_min_mass_kg: the user's rule for the bocage); it
+# opens only to heavy fire and engineers: rounds and shells below 10 cm do
+# nothing (a tank's 7.5 cm round digs into the bank), a 15 cm shell that
+# bursts on the piece takes 2 250 of its 3 000 hit points, so two of them
+# tear the piece out (a gap of about 7 m: a tank passes), 10.5 cm needs
+# three; an engineer's charge (data/works.toml [object]) tears out the piece
+# at once. Five times the plain hedge. Game values: no
+# source gives the strength of a bank. [provisional]
+[[class]]
+ids = ["env_hedge_bank"]
+hp = 3000
+damaged_pct = 0
+remains = "gone"
+min_caliber_mm = 100
+
 # Dry-stone field wall (catalog: 0.6 m thick at the base, 1.2 m high, loose
 # stone without mortar): medium and heavy tanks push through it (the
 # lightest medium of the catalog is the Pz IV A with 18.4 t), light tanks

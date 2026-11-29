@@ -300,6 +300,7 @@ pub(super) fn expand(sketch: &mut Sketch) {
             class: "road".into(),
             width_m: width,
             points_m: vec![p(ra), p(rb)],
+            sunken_m: None,
         });
         let Some(apron) = a.apron_m.map(v) else {
             continue;
@@ -325,6 +326,7 @@ pub(super) fn expand(sketch: &mut Sketch) {
             class: "road".into(),
             width_m: 20.0,
             points_m: vec![p(add(edge, mul(n, side * 4.0))), p(on_runway)],
+            sunken_m: None,
         });
     }
     for y in sketch.rail_yard.clone() {

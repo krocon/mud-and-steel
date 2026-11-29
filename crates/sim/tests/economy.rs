@@ -644,12 +644,17 @@ fn scripted_production_chain_is_deterministic() {
 /// before `0x8948_37fd_bc98_c5da`). Prompts 144 and 146 ran in parallel and
 /// were merged: 144 alone gave `0x636f_3c8d_a488_2845`, 146 alone
 /// `0x20af_5da8_8890_67d2`; the hash below holds both.
+/// Prompt 147: the hedgerow bank and the engineers' charges at barriers
+/// extend the hashed object, vision, destruction and works rules (skirmish
+/// on `test_small` uses none of them; with the old rule files the old hash;
+/// before `0x8948_37fd_bc98_c5da`).
+/// Merged after 144 and 146 (147 alone `0xa10f_ea4d_4c09_3d7e`).
 #[test]
 fn economy_golden_hash() {
     let sim = run_economy(42, 5000);
     assert_eq!(
         sim.state_hash(),
-        0x4139_da02_454d_7a11,
+        0xfd1d_2767_479e_6687,
         "economy golden hash mismatch: got {:#018x}",
         sim.state_hash()
     );

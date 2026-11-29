@@ -173,6 +173,9 @@ pub struct ObjectKind {
     pub height: Fixed,
     /// Bridges: the deck units drive on (needs a box shape).
     pub deck: Option<Deck>,
+    /// Prompt 147: infantry within the shape of a standing object of this
+    /// kind moves at this share of its speed (100: no slowdown).
+    pub infantry_speed_pct: u32,
 }
 
 /// A placed object.
@@ -349,6 +352,8 @@ struct Entry {
     /// may override it).
     height_mm: Option<u32>,
     deck: Option<DeckEntry>,
+    /// Prompt 147: infantry slowed within the shape (percent, default 100).
+    infantry_speed_pct: Option<u32>,
     #[serde(default)]
     variant: BTreeMap<String, Override>,
 }
@@ -448,7 +453,12 @@ impl ObjectRules {
                         return Err(err("a deck needs a box shape".into()));
                     }
                 };
+                let infantry_speed_pct = entry.infantry_speed_pct.unwrap_or(100);
+                if !(1..=100).contains(&infantry_speed_pct) {
+                    return Err(err("infantry_speed_pct outside 1..=100".into()));
+                }
                 kinds.push(ObjectKind {
+                    infantry_speed_pct,
                     id: entry.id.clone(),
                     variant: name.clone(),
                     blocks: o.and_then(|o| o.blocks).unwrap_or(entry.blocks),
@@ -620,6 +630,11 @@ impl ObjectList {
                     h.write_u8(u8::from(deck.see_through));
                     h.write_u32(deck.railing_cover_pct);
                 }
+            }
+            // Prompt 147: kinds that do not slow infantry hash as before.
+            if k.infantry_speed_pct < 100 {
+                h.write_u8(5);
+                h.write_u32(k.infantry_speed_pct);
             }
         }
         h.write_u64(self.objects.len() as u64);

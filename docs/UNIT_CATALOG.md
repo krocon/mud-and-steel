@@ -1964,6 +1964,7 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 | env_woodpile | Holzstapel (Brennholz) / Firewood stack | 1 | 2.44 × 1.22 × 1.22 | One cord of firewood: 8 ft x 4 ft x 4 ft = 2.44 m x 1.22 m x 1.22 m, logs 4 ft l… |
 | env_hay_bale_square | Heuballen (eckig) / Small square hay bale | 1 | 0.91? × 0.46? × 0.36? | Two-string small square bale, common size 14 x 18 x 36 in (0.36 x 0.46 x 0.91 m)… |
 | env_hedge | Feldhecke (Segment) / Field hedge (one segment) | 1 | 3.00? × 1.20? × 2.20? | Managed field hedge without earth bank, 2.2 m high and 1.2 m wide (source: usual… |
+| env_hedge_bank | Wallhecke (Segment) / Hedgerow bank (one segment) | 1 | 8.00? × 2.00? × 3.80? | Normandy bocage hedgerow (prompt 147): an earth bank 1.2 m high (the 4 ft averag… |
 | fort_mine_sign | Minenwarnschild / Minefield warning sign | 1 | 0.06? × 0.40? × 1.20? | Generic marker on a wooden picket, 0.4 m board, top at 1.2 m, without inscriptio… |
 | env_house_town | Stadthaus (dreigeschossig, Reihe) / Town house (three-storey, terraced) | 1 | 12.00? × 10.00? × 14.50? | Plastered masonry town house of a small European town, eaves to the street (ridg… |
 | env_town_house_arcade | Stadthaus mit Arkaden / Town house with arcade | 1 | 14.00? × 9.00? × 11.00? | Generic two-storey plastered southern-European town house with a two-arch ground… |
@@ -2182,6 +2183,7 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 - `env_pier_wood`: length_mm, width_mm, height_mm
 - `env_hay_bale_square`: length_mm, width_mm, height_mm
 - `env_hedge`: length_mm, width_mm, height_mm
+- `env_hedge_bank`: length_mm, width_mm, height_mm
 - `fort_bunker_mg`: length_mm, width_mm, height_mm
 - `fort_casemate_gun`: length_mm, width_mm, height_mm
 - `fort_coast_gun`: length_mm, width_mm, height_mm
@@ -2473,6 +2475,10 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
   - https://en.wikipedia.org/wiki/Hay (small rectangular bales light enough for one person, 32-45 kg, two-tie and three-tie variants)
 - `env_hedge`
   - https://en.wikipedia.org/wiki/Hedge (hedgerows usually no wider than about 1 m; dense hedgerow above 2 m rates highest (Hedgelink); Normandy bocage banks 3-12 ft topped by a 1-3 ft hedge)
+- `env_hedge_bank`
+  - M. Blumenson, Breakout and Pursuit (US Army in World War II, CMH 1961), ch. I, https://www.ibiblio.org/hyperwar/USA/USA-E-Breakout/USA-E-Breakout-1.html (Normandy hedgerow 1944: a dirt parapet 1 to 4 or more ft thick and 3 to 12 ft high, a hedge of hawthorn, brambles, vines and trees on it 1 to 3 ft thick and 3 to 15 ft high; fields about 200 by 400 yd; sunken lanes between the hedgerows)
+  - https://en.wikipedia.org/wiki/Rhino_tank (earth dikes averaging 4 ft (1.2 m) high, hedgerows up to 15 ft (4.6 m) high with interlocking root systems; fields generally no more than 300 ft (91 m) on a side; engineers blew holes with explosives, tanks pushing over them showed their belly armor (fetched for prompt 147))
+  - https://www.ibiblio.org/hyperwar/USA/USA-A-StLo/USA-A-StLo-1.html (St-Lo (American Forces in Action, 1946): hedges growing out of massive embankments that formed dikes up to ten feet high, often flanked by drainage ditches or sunken roads; more than 3,900 hedged enclosures in less than eight square miles)
 - `fort_bunker_mg`
   - https://en.wikipedia.org/wiki/Type_22_pillbox (Type 22: regular hexagon, walls about 6 ft (1.8 m), 12 in (30 cm) bulletproof walls, embrasures on five sides, entrance on the sixth)
 - `fort_casemate_gun`

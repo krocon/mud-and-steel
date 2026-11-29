@@ -82,6 +82,25 @@ demolish_caliber_mm_x10 = 2000
 repair_s = 90
 repair_cost = [40, 0, 80]
 
+# Prompt 147: engineers blow a gap in a barrier: a map object whose class
+# leaves nothing when it is destroyed (data/destruction.toml `remains =
+# "gone"`: hedgerow banks, hedges, walls, railings). The squad works
+# `demolish_s` at the object and pays `demolish_cost`, then runs
+# `stand_off_mm` back from it on its own side; the charge goes off `fuse_s`
+# after it was laid: an explosion of `caliber_mm_x10` on the object (crater,
+# fragments within 2 mm per 0.1 mm of caliber, data/indirect.toml) that
+# destroys every barrier piece reaching within `breach_mm` of the charge
+# (the 8 m hedgerow bank piece it lies on: a gap of about 7 m between its
+# overlapping neighbours, and what else stands right there). Game values: no source
+# gives the charges the engineers of 1944 used per hedgerow. [provisional]
+[object]
+demolish_s = 30
+demolish_cost = [0, 30, 0]
+caliber_mm_x10 = 1500
+breach_mm = 1500
+stand_off_mm = 35000
+fuse_s = 15
+
 [crush]
 # Vehicles of at least this mass (kg) flatten wire they drive over (like
 # fort_barbed_wire in data/destruction.toml).

@@ -1075,6 +1075,27 @@ family = "south"` set them ([MAPS.md](MAPS.md#maps-from-picture-sketches-prompt-
   fountain 800 (160, 450), line markings 1 500 (the track's lines and kerb,
   1 300).
 
+### Hedgerow bank (prompt 147)
+
+The bocage hedgerow of Normandy in 1944 (sources in the catalog and
+`docs/SOURCES.md`): `env_hedge_bank`, kit part `hedge_bank` in
+`kit/parts_neutral.py`, pieces along Y that join end to end with an overlap
+(8 m pieces 7.6 m apart at most). `[[bocage]]` sets them
+([MAPS.md](MAPS.md#maps-from-picture-sketches-prompt-088)).
+
+| Id | Variant | Box (L × W × H) | Notes |
+|---|---|---|---|
+| `env_hedge_bank` | `Segment` | 8 × 2 × 3.8 m | earth bank 1.2 m high and the full width at its foot, grown over (a rigid surface of the foliage shader, kind 0, with grass cards on its flanks), its ends sloping down; on the crest a dark hedge (kind 3) of nine lobes and leaf cards; 1 702 triangles at most (the `Tree` piece) of 2 000 |
+| | `Tree` | 8 × 7.06 × 9.06 m | the same with an oak growing from the crest (trunk, five limbs, 80 leaf clusters of the dark kind); not fitted (`fit = false`), its hedge 3.8 m |
+| | `Thin` | 8 × 2 × 2.4 m | a gap in the growth: five low lobes at the ends, the bank bare in the middle |
+| | `Short` | 4 × 2 × 3.8 m | a short piece for runs under 8 m and the ends at gaps |
+
+Every variant has a `<Variant>_Far` mesh (the bank and the hedge as two
+plain lofts, the tree as crossed crown cards; about 110–130 triangles): the
+renderer draws it beyond 220 m and casts the near pieces' shadows with it
+(`map_objects.gd`, as for trees), so the tens of thousands of pieces of a
+bocage map cost little in the distance.
+
 ### Iron tower (prompt 135)
 
 `env_tower_iron` (generator `iron_tower`, `kit/tower.py`): the 312 m lattice
