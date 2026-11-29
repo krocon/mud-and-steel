@@ -452,6 +452,16 @@ void fragment() {
 			float fw = max(fwidth(w.x), fwidth(w.y));
 			bump_h = (1.0 - bare) * 0.015 * roof_fine(fw, 0.3) - 0.006 * joint * bare * roof_fine(fw, 0.075);
 		}
+		if (env_surface_c.x > 0.5 && abs(v_rest_normal.y) < 0.5) {
+			// Half-timbering (prompt 139): dark beams on the infill plaster,
+			// grimy towards the ground like the plaster.
+			vec2 w = surface_wall_uv(p, normalize(v_rest_normal));
+			float th;
+			float wood = surface_timber(w, env_surface_c.y, env_surface_c.z, v_seed, th);
+			vec3 tc = surface_timber_color(env_surface_c.x) * (0.8 + 0.4 * grain) * (0.9 + 0.2 * big);
+			albedo = mix(albedo, tc, wood);
+			bump_h = max(bump_h, th);
+		}
 		if (v_rest_normal.y > 0.9) {
 			// Flat roofs (prompt 075): grime rims, stains, cracks; the wall
 			// colors stay as they are.

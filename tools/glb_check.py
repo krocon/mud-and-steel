@@ -92,6 +92,7 @@ ENV_BUDGET_OVERRIDES = {
     "env_city_palace": 6000, "env_city_palace_wing": 6000, "env_station_front": 6000,
     "env_clock_tower": 6000, "env_chimney_tall": 6000,
     "env_power_station": 12000, "env_station_shed": 12000, "env_big_wheel": 12000,
+    "env_villa": 4500, "env_villa_brick": 4500, "env_spa_house": 12000, "env_ruin_palas": 5000,
 }
 ENV_FAR_BUDGET = 200
 ENV_FAR_BUDGET_OVERRIDES = {"env_rock_massif": 300, "env_rock_cliff": 450, "env_tower_iron": 1200}

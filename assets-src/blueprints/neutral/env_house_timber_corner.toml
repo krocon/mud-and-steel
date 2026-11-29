@@ -1,0 +1,88 @@
+# Half-timbered corner house for the end of a row or a street corner: masonry
+# ground floor with a shop, two framed storeys, hip roof of clay tiles, windows on every side.
+# Prompt 139: a small German spa town in the low mountains (no real building copied).
+unit = "env_house_timber_corner"
+assembly = "env"
+
+[surface]
+plaster = "white"
+roof = "clay"
+timber = "dark"
+timber_from = 3.8
+timber_storey = 2.8
+moss = 1.2
+
+[[variant]]
+name = "Intact"
+part = "house"
+role = "intact"
+seed = 419
+wall = "Plaster"
+wall_kind = 0
+wall_t = 0.35
+ground_wall = ["Stone", 0]
+eave = 0.45
+chimney = true
+sash_windows = true
+plinth = 0.3
+storey_hs = [3.5, 2.8, 2.8]
+knee = 0.4
+roof = "hip"
+windows_long = 3
+windows_short = 3
+window = [0.85, 1.25]
+door = ["+x", 1.1]
+shop = [3.0, 2.5]
+roof_kind = 0
+
+[[variant]]
+name = "Damaged"
+part = "house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 419
+wall = "Plaster"
+wall_kind = 0
+wall_t = 0.35
+ground_wall = ["Stone", 0]
+eave = 0.45
+chimney = true
+sash_windows = true
+plinth = 0.3
+storey_hs = [3.5, 2.8, 2.8]
+knee = 0.4
+roof = "hip"
+windows_long = 3
+windows_short = 3
+window = [0.85, 1.25]
+door = ["+x", 1.1]
+shop = [3.0, 2.5]
+roof_kind = 0
+
+[[variant]]
+name = "Ruin"
+part = "house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 419
+wall = "Plaster"
+wall_kind = 0
+wall_t = 0.35
+ground_wall = ["Stone", 0]
+eave = 0.45
+chimney = true
+sash_windows = true
+plinth = 0.3
+storey_hs = [3.5, 2.8, 2.8]
+knee = 0.4
+roof = "hip"
+windows_long = 3
+windows_short = 3
+window = [0.85, 1.25]
+door = ["+x", 1.1]
+shop = [3.0, 2.5]
+roof_kind = 0

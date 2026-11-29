@@ -1,0 +1,29 @@
+# Round bastion (rondel) of a castle ruin: a battered ring wall round an earth platform,
+# embrasures to the field (-Y), the gorge open to the court (+Y) with a ramp; open at the top.
+# Prompt 139: a small German spa town in the low mountains (no real building copied).
+unit = "env_ruin_bastion"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "ruin_bastion"
+role = "intact"
+seed = 139
+
+[[variant]]
+name = "Damaged"
+part = "ruin_bastion"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 139
+
+[[variant]]
+name = "Ruin"
+part = "ruin_bastion"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 139

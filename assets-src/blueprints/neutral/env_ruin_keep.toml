@@ -1,0 +1,38 @@
+# Keep (Bergfried) of a castle ruin: square, walls 2.5 m thick, roofless and hollow, the
+# entrance high up, slits. It falls when destroyed: `Debris` is the band it leaves (28 x 20 m,
+# centered, foot end at -Y); maps never place it.
+# Prompt 139: a small German spa town in the low mountains (no real building copied).
+unit = "env_ruin_keep"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "ruin_keep"
+role = "intact"
+seed = 139
+
+[[variant]]
+name = "Damaged"
+part = "ruin_keep"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 139
+
+[[variant]]
+name = "Ruin"
+part = "ruin_keep"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 139
+
+[[variant]]
+name = "Debris"
+part = "ruin_keep"
+role = "debris"
+dims_m = [28, 20, 6]
+seed = 139
+debris = true

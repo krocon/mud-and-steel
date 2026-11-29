@@ -1,0 +1,29 @@
+# Great hall (Palas) of a castle ruin as an empty shell: three storeys of outer walls with
+# window holes and beam holes, gable stumps, no roof and no floors; infantry occupies it.
+# Prompt 139: a small German spa town in the low mountains (no real building copied).
+unit = "env_ruin_palas"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "ruin_palas"
+role = "intact"
+seed = 139
+
+[[variant]]
+name = "Damaged"
+part = "ruin_palas"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 139
+
+[[variant]]
+name = "Ruin"
+part = "ruin_palas"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 139

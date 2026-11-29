@@ -61,6 +61,12 @@ const OBJECT_CLASSES: Array[Dictionary] = [
 	{"prefix": "env_chimney", "range": 0.0, "shadow": true},
 	{"prefix": "env_big_wheel", "range": 0.0, "shadow": true},
 	{"prefix": "env_railing", "range": 900.0, "shadow": true},
+	# Prompt 139: the castle ruin, villas, the spa house and the lookout tower
+	# (half-timbered houses match env_house).
+	{"prefix": "env_ruin_", "range": 0.0, "shadow": true},
+	{"prefix": "env_villa", "range": 0.0, "shadow": true},
+	{"prefix": "env_spa_house", "range": 0.0, "shadow": true},
+	{"prefix": "env_lookout_tower", "range": 0.0, "shadow": true},
 	{"prefix": "env_mine_tubs", "range": 600.0, "shadow": true},
 	{"prefix": "env_mine_", "range": 0.0, "shadow": true},
 	{"prefix": "env_spoil_heap", "range": 0.0, "shadow": true},
@@ -97,7 +103,8 @@ const BigWheel := preload("res://scenes/world/big_wheel.gd")
 ## MultiMeshes, when the host lists them (the map editor draws them as
 ## usual): towers that fall (`world/tall_tower.gd`) and the big wheel that
 ## turns (`world/big_wheel.gd`).
-const TOWER_IDS: Array[String] = ["env_tower_iron", "env_clock_tower", "env_chimney_tall", "env_big_wheel"]
+const TOWER_IDS: Array[String] = ["env_tower_iron", "env_clock_tower", "env_chimney_tall", "env_big_wheel",
+	"env_ruin_keep", "env_lookout_tower"]
 const TallGrass := preload("res://scenes/world/tall_grass.gd")
 const GraphicsQuality := preload("res://scenes/world/graphics_quality.gd")
 const GroundScatter := preload("res://scenes/world/ground_scatter.gd")

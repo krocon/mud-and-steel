@@ -1,6 +1,7 @@
 extends Node3D
-## Tall towers that fall (prompts 135, 137) as nodes of their own: the
-## iron tower, the clock tower and the power station chimney.
+## Tall towers that fall (prompts 135, 137, 139) as nodes of their own: the
+## iron tower, the clock tower, the power station chimney, the keep of the
+## castle ruin and the lookout tower.
 ## Presentation only.
 ##
 ## `map_objects.gd` does not draw them in its MultiMeshes: they need a far
@@ -36,6 +37,12 @@ const KINDS := {
 		"buckle_s": 0.7, "fall_s": 3.4, "tall": true},
 	"env_chimney_tall": {"far_m": 0.0, "break_m": 23.75, "foot_m": 6.0, "band_m": 95.0,
 		"buckle_s": 0.6, "fall_s": 3.2, "tall": true},
+	# Prompt 139: the keep of the castle ruin and the lookout tower (short
+	# enough to need no camera fade).
+	"env_ruin_keep": {"far_m": 0.0, "break_m": 7.0, "foot_m": 5.0, "band_m": 28.0,
+		"buckle_s": 0.5, "fall_s": 2.0, "tall": false},
+	"env_lookout_tower": {"far_m": 0.0, "break_m": 6.75, "foot_m": 3.8, "band_m": 27.0,
+		"buckle_s": 0.5, "fall_s": 2.0, "tall": false},
 }
 ## Burn marks (`env_char`) per stage.
 const CHAR := {"intact": 0.0, "damaged": 0.45, "destroyed": 0.6}

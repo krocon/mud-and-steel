@@ -1,0 +1,48 @@
+# A stretch of ruined castle curtain wall: rubble masonry 2 m thick on a battered foot,
+# the crown broken between 6 and 8 m, ivy and shrubs; Breach / BreachSide: old breaches down
+# to their rubble cones (infantry climbs through, vehicles do not). Damaged: a fresh breach;
+# Ruin: a bank of rubble with two stumps. Generator: ruin_wall (tools/blender/kit/spa_town.py).
+# Prompt 139: a small German spa town in the low mountains (no real building copied).
+unit = "env_ruin_wall"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "ruin_wall"
+role = "intact"
+seed = 139
+piece = "whole"
+
+[[variant]]
+name = "Breach"
+part = "ruin_wall"
+role = "breach"
+seed = 241
+piece = "breach"
+
+[[variant]]
+name = "BreachSide"
+part = "ruin_wall"
+role = "breach"
+seed = 317
+piece = "breach_side"
+
+[[variant]]
+name = "Damaged"
+part = "ruin_wall"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 139
+piece = "whole"
+
+[[variant]]
+name = "Ruin"
+part = "ruin_wall"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 139
+piece = "whole"

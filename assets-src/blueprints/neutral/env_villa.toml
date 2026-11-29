@@ -1,0 +1,41 @@
+# Villa of about 1900 on a slope above a spa town: light plaster, two storeys and a lived-in
+# roof under a slate hip roof, a round tower oriel with a pointed helm on the front corner, a veranda
+# on the garden end. Generator: villa (kit/spa_town.py).
+# Prompt 139: a small German spa town in the low mountains (no real building copied).
+unit = "env_villa"
+assembly = "env"
+
+[surface]
+plaster = "cream"
+roof = "slate"
+moss = 0.8
+
+[[variant]]
+name = "Intact"
+part = "villa"
+role = "intact"
+seed = 139
+wall = "Plaster"
+wall_kind = 0
+
+[[variant]]
+name = "Damaged"
+part = "villa"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 139
+wall = "Plaster"
+wall_kind = 0
+
+[[variant]]
+name = "Ruin"
+part = "villa"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 139
+wall = "Plaster"
+wall_kind = 0

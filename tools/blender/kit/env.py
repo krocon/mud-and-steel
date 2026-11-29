@@ -145,7 +145,12 @@ BUDGET_OVERRIDES = {"env_church": 5000, "env_church_large": 5000, "env_church_br
                     "env_block_city_curve_in": 6000, "env_council_hall": 6000, "env_council_hall_end": 6000,
                     "env_city_palace": 6000, "env_city_palace_wing": 6000, "env_station_front": 6000,
                     "env_clock_tower": 6000, "env_chimney_tall": 6000,
-                    "env_power_station": 12000, "env_station_shed": 12000, "env_big_wheel": 12000}
+                    "env_power_station": 12000, "env_station_shed": 12000, "env_big_wheel": 12000,
+                    # Prompt 139: the villas (tower oriel, veranda) like the corner row house;
+                    # the 70 m spa house twice a city house.
+                    "env_villa": 4500, "env_villa_brick": 4500, "env_spa_house": 12000,
+                    # the shell of the great hall: window holes in three storeys (like the castle range)
+                    "env_ruin_palas": 5000}
 FAR_BUDGET = 200
 
 # Surfaces per building (prompt 186): the optional `[surface]` table of a
@@ -159,8 +164,11 @@ SURFACE_NAMES = {
     # prompt 137: ashlar (Stone kind 1) tone; packed into the bond uniform
     "stone": ("sand", "pale", "grey"),
     "roof": ("clay", "mission", "beaver", "spanish", "slate"),
+    # prompt 139: half-timbering drawn on the Plaster walls (env_surface_c)
+    "timber": ("dark", "brown", "red", "grey"),
 }
-SURFACE_RANGES = {"spall": (0.0, 1.0), "roof_row": (0.0, 0.6), "roof_missing": (0.0, 0.4), "moss": (0.0, 3.0)}
+SURFACE_RANGES = {"spall": (0.0, 1.0), "roof_row": (0.0, 0.6), "roof_missing": (0.0, 0.4), "moss": (0.0, 3.0),
+                  "timber_from": (0.0, 12.0), "timber_storey": (2.0, 4.5)}
 
 
 def surface_props(table, where):

@@ -1,0 +1,32 @@
+# Gate building of a castle ruin: two towers beside a 10 m vaulted passage along Y
+# (vehicles get through the 4 m path cells at any heading), broken parapets.
+# Prompt 139: a small German spa town in the low mountains (no real building copied).
+unit = "env_ruin_gate"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "ruin_gate"
+role = "intact"
+seed = 139
+passage = 10.0
+
+[[variant]]
+name = "Damaged"
+part = "ruin_gate"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 139
+passage = 10.0
+
+[[variant]]
+name = "Ruin"
+part = "ruin_gate"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 139
+passage = 10.0

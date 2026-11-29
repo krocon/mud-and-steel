@@ -1,0 +1,43 @@
+# Stone lookout tower of about 1900 on a summit: square quarry-stone shaft with dressed
+# corners, corbelled crenellated platform, octagonal stair turret with a pointed hood. It falls
+# when destroyed: `Debris` is its band (27 x 15 m); maps never place it.
+# Prompt 139: a small German spa town in the low mountains (no real building copied).
+unit = "env_lookout_tower"
+assembly = "env"
+
+[surface]
+stone = "grey"
+roof = "slate"
+moss = 1.4
+
+[[variant]]
+name = "Intact"
+part = "lookout_tower"
+role = "intact"
+seed = 139
+
+[[variant]]
+name = "Damaged"
+part = "lookout_tower"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 139
+
+[[variant]]
+name = "Ruin"
+part = "lookout_tower"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 139
+
+[[variant]]
+name = "Debris"
+part = "lookout_tower"
+role = "debris"
+dims_m = [27, 15, 5]
+seed = 139
+debris = true

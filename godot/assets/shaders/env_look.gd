@@ -50,8 +50,11 @@ const BONDS: Array[String] = ["stretcher", "english"]
 ## bond component (`env_surface_a.w`).
 const STONES: Array[String] = ["sand", "pale", "grey"]
 const ROOFS: Array[String] = ["clay", "mission", "beaver", "spanish", "slate"]
+## Prompt 139: colors of the half-timbering drawn on Plaster walls
+## (`env_surface_c`).
+const TIMBERS: Array[String] = ["dark", "brown", "red", "grey"]
 ## Instance uniforms of a building without a `[surface]` table.
-const SURFACE_DEFAULT: Array[Vector4] = [Vector4(0, 0, 0, 0), Vector4(0, 0, 0, 1)]
+const SURFACE_DEFAULT: Array[Vector4] = [Vector4(0, 0, 0, 0), Vector4(0, 0, 0, 1), Vector4(0, 0, 0, 0)]
 
 
 ## Last biome passed to `apply_global()` (used by headless tests where
@@ -100,8 +103,8 @@ static func apply(model: Node, biome: String, paint := NEUTRAL_PAINT) -> void:
 		set_roof_box(mesh)
 
 
-## The two surface uniforms (`env_surface_a`, `env_surface_b`,
-## env_surface.gdshaderinc) of a model from its `env_surface` extra, or the
+## The surface uniforms (`env_surface_a`, `env_surface_b`, prompt 139
+## `env_surface_c`; env_surface.gdshaderinc) of a model from its `env_surface` extra, or the
 ## defaults.
 static func surface_of(model: Node) -> Array[Vector4]:
 	var raw: Variant = root_extras(model).get("env_surface", "")
@@ -113,7 +116,7 @@ static func surface_of(model: Node) -> Array[Vector4]:
 	return surface_from(table)
 
 
-## The two surface uniforms of a `[surface]` table (names as in the
+## The surface uniforms of a `[surface]` table (names as in the
 ## blueprint; missing keys keep the look before prompt 186).
 static func surface_from(t: Dictionary) -> Array[Vector4]:
 	return [
@@ -122,12 +125,16 @@ static func surface_from(t: Dictionary) -> Array[Vector4]:
 			maxf(BONDS.find(str(t.get("bond", ""))), 0.0) + 10.0 * (STONES.find(str(t.get("stone", ""))) + 1)),
 		Vector4(ROOFS.find(str(t.get("roof", ""))) + 1, float(t.get("roof_row", 0.0)),
 			float(t.get("roof_missing", 0.0)), float(t.get("moss", 1.0))),
+		Vector4(TIMBERS.find(str(t.get("timber", ""))) + 1, float(t.get("timber_from", 0.0)),
+			float(t.get("timber_storey", 2.8)), 0.0),
 	]
 
 
 static func apply_surface(node: GeometryInstance3D, surface: Array[Vector4]) -> void:
 	node.set_instance_shader_parameter(&"env_surface_a", surface[0])
 	node.set_instance_shader_parameter(&"env_surface_b", surface[1])
+	if surface.size() > 2:
+		node.set_instance_shader_parameter(&"env_surface_c", surface[2])
 
 
 ## Sets the wind bend of a tree kind on `node` and its meshes (prompt 086).

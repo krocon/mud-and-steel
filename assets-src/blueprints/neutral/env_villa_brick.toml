@@ -1,0 +1,40 @@
+# Villa of about 1900 in red brick with stone-framed windows: two storeys and a lived-in
+# roof under a slate hip roof, a round tower oriel, a veranda on the garden end.
+# Prompt 139: a small German spa town in the low mountains (no real building copied).
+unit = "env_villa_brick"
+assembly = "env"
+
+[surface]
+brick = "red"
+roof = "slate"
+moss = 0.8
+
+[[variant]]
+name = "Intact"
+part = "villa"
+role = "intact"
+seed = 241
+wall = "Stone"
+wall_kind = 3
+
+[[variant]]
+name = "Damaged"
+part = "villa"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 241
+wall = "Stone"
+wall_kind = 3
+
+[[variant]]
+name = "Ruin"
+part = "villa"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 241
+wall = "Stone"
+wall_kind = 3

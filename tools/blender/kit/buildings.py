@@ -942,7 +942,11 @@ def house(model, name, p, box):
     side up to a door on the first floor, default false); `ridge_along_x`
     is not supported (the ridge runs along Y). Prompt 202: `door_gable`
     (width of a pointed gable over the door in a long wall, running back
-    into the roof; thatched houses of the coast; default none).
+    into the roof; thatched houses of the coast; default none). Prompt 139:
+    `ground_wall` (["Stone", kind]: material and kind of the ground floor
+    walls, e.g. the masonry under a timber-framed house; default the
+    `wall`); `jetty` (m: the storeys above the ground floor stand this far
+    out over it on the long sides, joist ends under the overhang; default 0).
     """
     wall_mat = p.get("wall", "Plaster")
     h = House(model, name, p, box, wall_mat, p.get("wall_kind", 0))
@@ -965,6 +969,8 @@ def house(model, name, p, box):
     pitched = roof in ("gable", "hip")
     stepped = int(p.get("stepped_gable", 0))
     gable_chimneys = bool(p.get("gable_chimneys", False))
+    ground_wall = p.get("ground_wall")
+    jetty = float(p.get("jetty", 0.0))
     eave = (p.get("eave", 0.35) if roof == "hip"
             else p.get("eave", 0.30 if stepped else 0.45) if roof == "gable"
             else 0.0)
@@ -995,7 +1001,7 @@ def house(model, name, p, box):
     elif arcade_side == "-x":
         h.plinth(x0 + arcade_depth, x1, y0, y1, plinth, kind=int(p.get("plinth_kind", 0)))
     else:
-        h.plinth(x0, x1, y0, y1, plinth, kind=int(p.get("plinth_kind", 0)))
+        h.plinth(x0 + jetty, x1 - jetty, y0, y1, plinth, kind=int(p.get("plinth_kind", 0)))
     door_u_ground = None
     all_ops = []
     z_cur = plinth
@@ -1008,10 +1014,12 @@ def house(model, name, p, box):
         z_cur += s_h
         ops = {}
         sill = z0 + p.get("sill", 0.9)
+        # Prompt 139: the ground floor stands back under a jetty.
+        sx0, sx1 = (x0 + jetty, x1 - jetty) if s == 0 else (x0, x1)
         for side, (u0, u1), n_def in (("+x", (y0, y1), p.get("windows_long", 4)),
                                       ("-x", (y0, y1), p.get("windows_long", 4)),
-                                      ("+y", (x0, x1), p.get("windows_short", 2)),
-                                      ("-y", (x0, x1), p.get("windows_short", 2))):
+                                      ("+y", (sx0, sx1), p.get("windows_short", 2)),
+                                      ("-y", (sx0, sx1), p.get("windows_short", 2))):
             n = int(win_per_side.get(side, n_def))
             # On ground floor with an arcade, side windows shift behind the open loggia.
             span_u0, span_u1 = u0 + t, u1 - t
@@ -1078,7 +1086,18 @@ def house(model, name, p, box):
             h.arcade_front(arcade_side, x0, x1, y0, y1, 0.0, z1, arcade[1], arcade[2], arcade[3],
                            arcade_depth, t, ruin=ruin)
         else:
-            h.rect_walls(x0, x1, y0, y1, z0, z1, ops, t, frame=frame, ruin=(True if ruin else None))
+            if s == 0 and ground_wall:
+                upper = (h.wall_mat, h.wall_kind)
+                h.wall_mat, h.wall_kind = ground_wall[0], int(ground_wall[1])
+            h.rect_walls(sx0, sx1, y0, y1, z0, z1, ops, t, frame=frame, ruin=(True if ruin else None))
+            if s == 0 and ground_wall:
+                h.wall_mat, h.wall_kind = upper
+            if s == 0 and jetty > 0.0 and storeys > 1:
+                # joist ends and the sill beam of the overhang on the long sides
+                h.walls.style(kind=2)
+                for sgn, xw in ((1, x1), (-1, x0)):
+                    h.walls.box((xw - sgn * jetty / 2, (y0 + y1) / 2, z1 + 0.11), (jetty + 0.02, y1 - y0, 0.22), "Wood")
+                h.walls.style(kind=h.wall_kind)
         if s > 0:
             h.slab(x0 + t, x1 - t, y0 + t, y1 - t, z0, partial=(0.0, 0.45) if ruin else None)
             if h.cornice:

@@ -1,0 +1,35 @@
+# Spa house (Kurhaus; also hotel, sanatorium or school): a three-storey middle pavilion between
+# two-storey wings under slate hip roofs, a colonnade with a terrace along the garden side (-X), the door
+# on the street side (+X). No signs, no symbols, no red cross. Generator: spa_house (kit/spa_town.py).
+# Prompt 139: a small German spa town in the low mountains (no real building copied).
+unit = "env_spa_house"
+assembly = "env"
+
+[surface]
+plaster = "cream"
+roof = "slate"
+moss = 0.7
+
+[[variant]]
+name = "Intact"
+part = "spa_house"
+role = "intact"
+seed = 139
+
+[[variant]]
+name = "Damaged"
+part = "spa_house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 139
+
+[[variant]]
+name = "Ruin"
+part = "spa_house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 139

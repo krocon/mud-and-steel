@@ -1,0 +1,94 @@
+# Narrow half-timbered town house: masonry ground floor, one framed storey jutting out
+# over it (jetty) and a framed cross gable to the street (+X), slate roof; oxblood timbers.
+# Prompt 139: a small German spa town in the low mountains (no real building copied).
+unit = "env_house_timber_b"
+assembly = "env"
+
+[surface]
+plaster = "cream"
+roof = "slate"
+timber = "red"
+timber_from = 3.7
+timber_storey = 2.9
+moss = 1.0
+
+[[variant]]
+name = "Intact"
+part = "house"
+role = "intact"
+seed = 241
+wall = "Plaster"
+wall_kind = 0
+wall_t = 0.35
+ground_wall = ["Stone", 0]
+verge = 0.05
+eave = 0.4
+chimney = true
+sash_windows = true
+plinth = 0.4
+storey_hs = [3.3, 2.9]
+knee = 0.7
+jetty = 0.35
+windows_long = 3
+windows_short = 2
+attic_windows = 1
+window = [0.85, 1.25]
+door = ["+x", 1.1]
+roof_kind = 1
+door_gable = 4.2
+
+[[variant]]
+name = "Damaged"
+part = "house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 241
+wall = "Plaster"
+wall_kind = 0
+wall_t = 0.35
+ground_wall = ["Stone", 0]
+verge = 0.05
+eave = 0.4
+chimney = true
+sash_windows = true
+plinth = 0.4
+storey_hs = [3.3, 2.9]
+knee = 0.7
+jetty = 0.35
+windows_long = 3
+windows_short = 2
+attic_windows = 1
+window = [0.85, 1.25]
+door = ["+x", 1.1]
+roof_kind = 1
+door_gable = 4.2
+
+[[variant]]
+name = "Ruin"
+part = "house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 241
+wall = "Plaster"
+wall_kind = 0
+wall_t = 0.35
+ground_wall = ["Stone", 0]
+verge = 0.05
+eave = 0.4
+chimney = true
+sash_windows = true
+plinth = 0.4
+storey_hs = [3.3, 2.9]
+knee = 0.7
+jetty = 0.35
+windows_long = 3
+windows_short = 2
+attic_windows = 1
+window = [0.85, 1.25]
+door = ["+x", 1.1]
+roof_kind = 1
+door_gable = 4.2

@@ -1,0 +1,89 @@
+# Half-timbered town house: a ground floor of rubble masonry, two framed storeys above
+# (the timbering is drawn by the shader: [surface] timber), eaves to the street (+X, door),
+# flush gables so several stand in a row; steep clay tile roof.
+# Prompt 139: a small German spa town in the low mountains (no real building copied).
+unit = "env_house_timber"
+assembly = "env"
+
+[surface]
+plaster = "white"
+roof = "clay"
+timber = "dark"
+timber_from = 3.6
+timber_storey = 2.8
+moss = 1.2
+
+[[variant]]
+name = "Intact"
+part = "house"
+role = "intact"
+seed = 139
+wall = "Plaster"
+wall_kind = 0
+wall_t = 0.35
+ground_wall = ["Stone", 0]
+verge = 0.05
+eave = 0.4
+chimney = true
+sash_windows = true
+plinth = 0.4
+storey_hs = [3.2, 2.8, 2.8]
+knee = 0.5
+windows_long = 4
+windows_short = 2
+attic_windows = 2
+window = [0.85, 1.25]
+door = ["+x", 1.1]
+roof_kind = 0
+
+[[variant]]
+name = "Damaged"
+part = "house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 139
+wall = "Plaster"
+wall_kind = 0
+wall_t = 0.35
+ground_wall = ["Stone", 0]
+verge = 0.05
+eave = 0.4
+chimney = true
+sash_windows = true
+plinth = 0.4
+storey_hs = [3.2, 2.8, 2.8]
+knee = 0.5
+windows_long = 4
+windows_short = 2
+attic_windows = 2
+window = [0.85, 1.25]
+door = ["+x", 1.1]
+roof_kind = 0
+
+[[variant]]
+name = "Ruin"
+part = "house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 139
+wall = "Plaster"
+wall_kind = 0
+wall_t = 0.35
+ground_wall = ["Stone", 0]
+verge = 0.05
+eave = 0.4
+chimney = true
+sash_windows = true
+plinth = 0.4
+storey_hs = [3.2, 2.8, 2.8]
+knee = 0.5
+windows_long = 4
+windows_short = 2
+attic_windows = 2
+window = [0.85, 1.25]
+door = ["+x", 1.1]
+roof_kind = 0

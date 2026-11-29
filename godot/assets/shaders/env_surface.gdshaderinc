@@ -21,8 +21,13 @@
 // relief.gdshaderinc), never geometry; it fades with the pixel footprint
 // like the fine color layers.
 
+//   env_surface_c: prompt 139, half-timbering on the Plaster walls: x timber
+//                  color (0 = none, 1.. = EnvLook.TIMBERS), y height (m) of
+//                  the lowest sill plate (the top of a masonry ground floor),
+//                  z storey height (m), w unused
 instance uniform vec4 env_surface_a = vec4(0.0, 0.0, 0.0, 0.0);
 instance uniform vec4 env_surface_b = vec4(0.0, 0.0, 0.0, 1.0);
+instance uniform vec4 env_surface_c = vec4(0.0, 0.0, 0.0, 0.0);
 
 // Plaster colors by index (EnvLook.PLASTERS: lime, cream, ochre, ochre red,
 // pink, grey green, white), linear albedo like the Plaster slot's own colors
@@ -58,6 +63,60 @@ vec3 surface_brickwork(vec2 w, vec3 brick, float english, out float joint) {
 vec2 surface_wall_uv(vec3 p, vec3 n) {
 	vec2 t = normalize(vec2(-n.z, n.x) + vec2(1e-4, 0.0));
 	return vec2(dot(p.xz, t), p.y);
+}
+
+// Timber colors by index (EnvLook.TIMBERS: dark oak, brown, oxblood red,
+// silver grey), linear albedo; judgement values after photographs of
+// half-timbered towns.
+vec3 surface_timber_color(float index) {
+	vec3 c[4] = {vec3(0.050, 0.034, 0.024), vec3(0.150, 0.080, 0.042), vec3(0.200, 0.042, 0.028),
+		vec3(0.150, 0.136, 0.118)};
+	return c[clamp(int(index + 0.5) - 1, 0, 3)];
+}
+
+// Distance of `q` to the segment from the origin to `d`.
+float timber_segment(vec2 q, vec2 d) {
+	float t = clamp(dot(q, d) / dot(d, d), 0.0, 1.0);
+	return length(q - d * t);
+}
+
+// A solid band where `d` < `half_w`, its edges one pixel wide.
+float timber_band(float d, float half_w) {
+	float w = max(fwidth(d), 1e-5);
+	return 1.0 - smoothstep(half_w - w, half_w + w, d);
+}
+
+// Half-timbering (prompt 139) on wall coordinates `w` (m along, m up), drawn
+// on the infill plaster instead of beams as geometry: above `from` every
+// storey of `storey` m has a plate at its floor line (the sill over the head
+// of the storey below), a breast rail under the windows and a rail over
+// them, posts every 1.2 m, and per bay (hashed with the house's `seed`) a
+// brace in the breast panel, a St Andrew's cross there or a brace over the
+// whole storey. Returns the share of timber (0..1, fading into its mean
+// before a beam is a pixel wide); `h` the relief (beams 1.2 cm proud).
+float surface_timber(vec2 w, float from, float storey, float seed, out float h) {
+	const float BAY = 1.2;
+	float ly = w.y - from;
+	float k = floor(ly / storey);
+	float f = ly - k * storey;
+	float bay = floor(w.x / BAY);
+	float bx = w.x - bay * BAY;
+	float post = min(bx, BAY - bx);
+	float rails = min(abs(f - 0.12), abs(f - 0.98));
+	rails = storey > 2.6 ? min(rails, abs(f - 2.22)) : rails;
+	float h1 = hash2(vec2(bay, k) + vec2(seed * 13.1, seed * 7.7));
+	vec2 low = vec2(BAY, 0.98 - 0.24);
+	float up = timber_segment(vec2(bx, f - 0.24), low);
+	float down = timber_segment(vec2(BAY - bx, f - 0.24), low);
+	float full = timber_segment(vec2(h1 > 0.93 ? bx : BAY - bx, f - 0.24), vec2(BAY, storey - 0.24));
+	float brace = h1 < 0.11 ? up : h1 < 0.22 ? down : h1 < 0.34 ? min(up, down) : h1 > 0.86 ? full : 9.0;
+	float wood = max(max(timber_band(rails, 0.09), timber_band(post, 0.1)), timber_band(brace, 0.085));
+	wood = max(wood, timber_band(abs(f - 0.12), 0.13));
+	wood *= aa_step(-0.04, ly);
+	float fine = pattern_fine(max(fwidth(w.x), fwidth(w.y)), 0.3);
+	wood = mix(0.38 * step(0.0, ly), wood, fine);
+	h = 0.012 * wood * fine;
+	return wood;
 }
 
 // Where plaster has fallen off: 1 = bare brick. More near the ground
