@@ -716,6 +716,8 @@ biome variants cost nothing.
   see "City houses" below.
 - **City landmarks and brick houses** (prompt 137): `city_house` and
   `kit/city_landmarks.py`, see "City landmarks and brick houses" below.
+- **Spa town buildings** (prompt 139): `kit/spa_town.py` and `house`, see
+  "Spa town buildings" below.
 - **AO bake per variant** (prompt 059): `bake_env` bakes each variant (a
   child of the root with its parts) on its own; before, all variants
   standing at the origin shaded each other (inner variants came out
@@ -899,6 +901,50 @@ catalog sources are building types). `[[council_hall]]`, `[[city_palace]]`,
   council hall pieces up to 5 700, power station 6 700–10 800 (ruin),
   shed bay about 3 200, big wheel 3 600.
 
+### Spa town buildings (prompt 139)
+
+Building types of a small German spa town in the low mountains around 1944
+(`docs/SOURCES.md`), module `kit/spa_town.py` plus `house` blueprints:
+
+| Id | Generator | Box (L × W × H) | Notes |
+|---|---|---|---|
+| `env_ruin_wall` | `ruin_wall` | 20 × 3 × 8 m | curtain wall 2 m thick on a 3 m battered foot, broken crown 5.8–8 m (a side profile extruded across), slits, shrubs; `Breach` (old breach to its rubble cone), `BreachSide` (broken off at +Y, a notch); `Damaged` a fresh breach, `Ruin` a rubble bank with two stumps |
+| `env_ruin_bastion` | `ruin_bastion` | 18 × 18 × 10 m | battered ring wall (28 segments of their own height), earth platform 3 m under the crown, embrasures to the field (-Y), the gorge and a ramp to the court (+Y) |
+| `env_ruin_keep` | `ruin_keep` | 10 × 10 × 28 m | hollow, roofless, walls 2.5 m, entrance at 9 m; `Debris` 28 × 20 m |
+| `env_ruin_palas` | `ruin_palas` | 32 × 15 × 15.7 m | empty shell, three storeys of window holes (one band per storey: `House.wall` takes one row of openings), beam holes, gable stumps, grass and rubble inside |
+| `env_ruin_gate` | `ruin_gate` | 12 × 18 × 14 m | two towers 4 m wide beside a 10 m barrel-vaulted passage along Y |
+| `env_lookout_tower` | `lookout_tower` | 7.6 × 7.6 × 27 m | quarry-stone shaft (four walls, so a broken tower shows them), dressed corners, corbelled crenellated platform, octagonal stair turret with a hood; `Debris` 27 × 15 m |
+| `env_house_timber`, `_b`, `_c`, `_corner` | `house` | 11 / 8.5 / 13 / 12 m along the street | masonry ground floor (`ground_wall`), framed storeys, `_b` cross gable (`door_gable`) and jetty, `_c` shop and jetty, `_corner` hip roof |
+| `env_villa`, `env_villa_brick` | `villa` | 16.3 × 13 × 15.5 m | main block by `house` (hip roof, stone frames, cornices), round tower oriel with a helm, veranda; plaster or brick |
+| `env_spa_house` | `spa_house` | 70 × 18 × 19 m | middle pavilion (three storeys) and two wings (two storeys) by `house`, merged into one variant, a colonnade with a terrace on the garden side (-X) |
+
+- **Castle masonry** is the `Rock` slot (grown rock of prompt 074: cracks,
+  streaks, moss on the ledges), so the ruins read old and weathered; the
+  first try with fieldstone looked like fresh concrete. Shrubs on the crowns
+  are two crossed foliage cards (pattern 5) kept inside the box; flat ivy
+  cards on the faces read as green discs and were dropped.
+- **Half-timbering is a shader pattern** (`[surface]` keys `timber` =
+  `dark`, `brown`, `red`, `grey`; `timber_from` = height of the lowest sill
+  plate, the top of the masonry ground floor; `timber_storey` = storey
+  height; instance uniform `env_surface_c`, `surface_timber` in
+  `env_surface.gdshaderinc`): on every Plaster wall above `timber_from`
+  plates at the storey lines, a breast rail and a rail over the windows,
+  posts every 1.2 m and per bay (hashed with the house) a brace in the
+  breast panel, a St Andrew's cross or a full-storey brace; solid bands with
+  pixel-wide edges, faded into 38 % timber before a beam is a pixel. No
+  geometry, no texture; the old `frame = true` beams of `house` are not used.
+- `house` learned `ground_wall` (material and kind of the ground floor walls)
+  and `jetty` (the ground floor stands back under the upper storeys on the
+  long sides, joist ends under the overhang); existing houses build as before.
+- Budgets: houses 3 000 (built 1 750–2 930), villas 4 500 (3 240–4 020, a
+  tower and a veranda), great hall 5 000 (4 226, like the castle range of
+  prompt 127), spa house 12 000 (8 950–11 750, twice a city house), castle
+  pieces and the tower 3 000 / wall 2 000 (420–2 210).
+- Damaged variants are not fitted: the generators build into their box and
+  centered (the villa moves its asymmetric plan by its nominal bounds), so
+  the intact fit scales by at most 2 %; rubble heaps are cut flat at the
+  ground (`_heap`), or `env.ground` would lift a damaged variant.
+
 ### Iron tower (prompt 135)
 
 `env_tower_iron` (generator `iron_tower`, `kit/tower.py`): the 312 m lattice
@@ -1057,11 +1103,13 @@ optional:
 | `roof_row` | 0–0.6 m | course height (0 = the covering's own: 17, 36, 15, 33, 20 cm) |
 | `roof_missing` | 0–0.4 | share of missing tiles (battens and the dark roof space show) |
 | `moss` | 0–3 | factor on moss and lichen (1 = as before) |
+| `timber` | `dark`, `brown`, `red`, `grey` | prompt 139: half-timbering drawn on the Plaster walls (timber color) |
+| `timber_from`, `timber_storey` | 0–12 m, 2–4.5 m | prompt 139: height of the lowest sill plate (top of the masonry ground floor) and storey height of the framing |
 
 **Transport:** `build_env.py` checks the table (`kit/env.py`,
 `surface_props`: unknown keys and values are errors) and stores it as the
 glTF extra `env_surface` (JSON). Godot packs it into two instance uniforms,
-`env_surface_a` and `env_surface_b` (`EnvLook.surface_of`, layout in
+`env_surface_a` and `env_surface_b` (prompt 139: and `env_surface_c`; `EnvLook.surface_of`, layout in
 `env_surface.gdshaderinc`), and sets them only on buildings that have a
 table: `EnvLook.apply` for single models (thumbnails, gallery, base
 buildings, preview) and `map_objects.gd` once per kind on its MultiMesh
@@ -1162,6 +1210,7 @@ the frame ([ARCHITECTURE.md](ARCHITECTURE.md#map-objects-and-decoration-presenta
 | Apartment block (prompt 078) | ≤ 6 000 | per damage variant; 100-170 windows of about 15 triangles plus roof furniture and, when damaged, interiors; built: 2 600-4 800 |
 | City house, palace wing and pavilion, quadrangle pieces (prompt 134) | ≤ 6 000 | per damage variant; built 1 980–4 690 |
 | City landmarks and brick houses (prompt 137) | ≤ 6 000; power station, train shed bay, big wheel ≤ 12 000 | per damage variant; built 660–10 800 |
+| Spa town buildings (prompt 139) | houses ≤ 3 000, villas ≤ 4 500, great hall ≤ 5 000, spa house ≤ 12 000, castle wall ≤ 2 000 | per damage variant; built 420–11 750 |
 | Iron tower `env_tower_iron` (prompt 135) | ≤ 12 000 (far ≤ 1 200) | twice a large building of prompt 078, per variant; the lattice is quads of the `Lattice` slot, not geometry; built 2 600–5 500 (`Intact` 5 532, far mesh about 1 000) |
 | Bridge | ≤ 3 000 | no budget in the table above; same as a house |
 | Fence, wall, hedge segment; fortification | ≤ 2 000 | |

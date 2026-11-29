@@ -33,6 +33,11 @@ position_m = [-250, -45]
 name = "old_town"
 position_m = [20, 0]
 
+# the old town again under the name the benchmarks look for (`--roofs-bench`)
+[[marker]]
+name = "village"
+position_m = [20, 0]
+
 [[marker]]
 name = "villas"
 position_m = [250, -170]

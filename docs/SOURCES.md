@@ -449,6 +449,46 @@ neutral names ("Uhrturm", "Ratsbau", "Stadtpalast", "Bahnhofshalle",
   twice the footprint wide) are game rules, marked provisional in
   `data/destruction.toml` and `data/infantry.toml`.
 
+## Spa town buildings (prompt 139)
+
+Building **types** of a small German spa town in the low mountains around
+1944, after the template picture `docs/.vorlagen/taunusfieber/` (an
+AI-generated map picture, not in the repository; looked at for the kinds
+of buildings only). No castle, villa or spa house is reproduced; in the
+game they have neutral names ("Burgruine", "Fachwerkhaus", "Villa",
+"Kurhaus", "Aussichtsturm"). No data from other games, no red cross on the
+spa house. The catalog entries (`data/catalog/neutral.toml`) name the
+source per value:
+
+- **Castle ruin:** de.wikipedia "Ringmauer" (curtain walls of rubble
+  masonry about 1.5–3 m thick, 6–10 m high), "Rondell (Festungsbau)" (round
+  artillery bastions of 15–25 m), "Bergfried" (keeps of 8–12 m width and
+  20–35 m height, walls 2–4 m, the entrance high up), "Palas" (the hall,
+  two to three storeys, in ruins often only the outer walls), "Torhaus",
+  "Burgruine"; en.wikipedia "Bastion". Our pieces (wall 20 × 2 m on a 3 m
+  foot, 6–8 m; bastion 18 m, 10 m; keep 10 × 28 m; hall shell 32 × 15 m,
+  three storeys; gate 18 × 12 m) lie inside these ranges; the gate's 10 m
+  passage is a game decision (vehicles through 4 m path cells at any
+  heading), wider than real castle gates.
+- **Half-timbered houses:** de.wikipedia "Fachwerkhaus" (masonry ground
+  floor, framed storeys with plastered infill, jetties, steep roofs),
+  "Zwerchhaus"; en.wikipedia "Timber framing" (posts, rails, braces, St
+  Andrew's crosses). Storey heights (3.2–3.5 m ground floor, 2.8 m above),
+  widths of 8.5–13 m and the bay of 1.2 m in the shader are judgement.
+- **Villa:** de.wikipedia "Villa", "Gründerzeit" (detached villas of
+  about 1900 in garden plots, tower oriels, verandas); sizes judgement.
+- **Spa house:** de.wikipedia and en.wikipedia "Kurhaus" (long
+  representative buildings with a middle part, wings and a colonnade to the
+  park; hotels, hospitals or schools in wartime); 70 × 18 m judgement.
+- **Lookout tower:** de.wikipedia "Aussichtsturm" and "Bismarckturm" (stone
+  towers on the summits of the low mountains, about 1880–1914, mostly
+  15–35 m); 27 m judgement. It replaces the modern radio mast of the
+  template, which did not exist in 1944.
+- Plots of 25 × 40 m in the villa quarters are judgement after the
+  template picture. Hit points, occupants, the caliber limit of the castle
+  masonry, the breach rule and the fall bands are game rules, marked
+  provisional in `data/destruction.toml` and `data/infantry.toml`.
+
 ## Maps from real geodata: the river crossing (prompt 116)
 
 The map `river_crossing` (in the game "Flussübergang" / "River crossing")

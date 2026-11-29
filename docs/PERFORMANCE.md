@@ -1156,6 +1156,30 @@ range); it was not seen to flicker in the stills, not checked in motion
 nothing per tick until it falls; the fall rebuilds the path and vision cells
 of the band (one area, about 250 × 40 m) once, like a few destroyed houses.
 
+## Spa town (prompt 139)
+
+`spa_town_test` (0.8 × 0.6 km, 1 756 objects: 143 half-timbered houses in
+closed rows, 32 villas, the spa house, the castle ruin of 24 pieces, the
+lookout tower, 982 trees, 554 fence, hedge and garden wall pieces), Apple
+M1 Max, 1280 × 720, high, frames capped at 120 Hz, 2026-11-29:
+
+| Measure | How | Result | Target |
+|---|---|---|---|
+| Frame rate over the old town | `just objects-bench spa_town_test --roofs-bench` (marker `village` on the market square) at 35 / 110 / 350 m | 119.9 / 101.8 / 85.9 FPS; 576 / 896 / 2 316 draw calls, 1.6–1.8 M triangles | ≥ 60 FPS |
+| Frame rate, wood, village, overview | `just objects-bench spa_town_test` | near 92.3, middle 76.0, overview (600 m) 120.0 (2 067 draw calls), village (150 m) 104.4 FPS | ≥ 60 FPS |
+
+**A town of 700–900 houses (prompt 140).** The houses are MultiMeshes per
+kind and 64 m chunk like every building; a view of the old town shows a few
+hundred of them at most. Draw calls grow with the chunks in view, not with
+the houses in a chunk: `clock_tower` (2 395 houses on 3.6 × 2.4 km) holds
+78.7–110.5 FPS on high and 86.1 over the whole map, `iron_tower` (4 800
+houses) the same range. A town of 700–900 half-timbered houses and villas
+(1 750–4 020 triangles each, as the city houses) is expected at 75–95 FPS
+on high in every view; nothing was merged or thinned. The half-timbering is
+a few more instructions in the Plaster branch of env.gdshader, only for
+surfaces with `env_surface_c` set; the shrubs on the castle crowns are a
+handful of foliage cards per piece.
+
 ## City landmarks (prompt 137)
 
 `city_landmarks` (1.0 × 0.8 km, 911 objects: 320 houses in nine blocks, the

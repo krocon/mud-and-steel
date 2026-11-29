@@ -514,7 +514,7 @@ fn boundary_line(objects: &mut Objects, style: &str, line: &[V], ways: &[Way]) {
                     {
                         continue;
                     }
-                    objects.place("env_wall_stone", "Segment", p, heading_of(d.0, d.1), -0.05);
+                    objects.place("env_wall_stone", "Segment", p, heading_of(d.0, d.1), -0.5);
                 }
             }
         }

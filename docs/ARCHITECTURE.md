@@ -1191,6 +1191,10 @@ cannot be destroyed.
 | Train shed bay, big wheel (prompt 137; from 7.5 cm, also bursts inside their box) | 4000, 2500 | 50 % | wall stumps (block everybody) / the frames' pads (block tanks) |
 | Clock tower, chimney (prompt 137) | 6000 | 50 % (the top is shot away) | the lowest quarter stands (blocks everybody) and a band of debris as long as the tower is high, 24 / 20 m wide, in the fall direction (see "Tall towers" below) |
 | Iron railing (prompt 137) | 1200 | – | gone (heavy tanks flatten it from 18 t) |
+| Castle ruin (prompt 139; from 7.5 cm): curtain wall / bastion, gate / keep | 6000 / 9000 / 12000 | 50 %: the wall's fresh breach lets infantry through (`damaged_blocks`) | rubble bank up to 30 % (blocks tanks only) / ruin up to 35 % / the lowest quarter stands and a band 28 × 20 m (see "Tall towers") |
+| Great hall shell (prompt 139) | 7000 | 50 % | ruin up to 25 % (blocks tanks only) |
+| Half-timbered houses / villas / spa house (prompt 139) | 3000 / 3500 / 9000 | 50 % | ruin up to 40 / 40 / 30 % (blocks tanks only); half-timbered houses burn like the barn |
+| Lookout tower (prompt 139) | 5000 | 50 % | the lowest quarter stands and a band 27 × 15 m (see "Tall towers") |
 
 A 7.5 cm round (562 points, the vehicle damage formula of `combat.toml`)
 fells a tree, three bring down a wall segment, a farmhouse is damaged after
@@ -1492,6 +1496,32 @@ falling top), the stump at once, the top above 24 m tips over in about
 dust and the crash. `world/big_wheel.gd` turns the intact wheel (130 s a
 turn; its wagons hang upright, one node each) and stops it for good at the
 first lost hit point.
+
+### Castle ruin (prompt 139)
+
+The pieces of a castle ruin are ruins already (`Intact` is the ruin as it
+stands). Their masonry takes nothing below 7.5 cm (the class's
+`min_caliber_mm`, prompt 135; simpler than an armor value, which would need
+the weapons' penetration). A class may name what a **damaged** object
+blocks (`damaged_blocks`, prompt 139): the curtain wall's fresh breach lets
+infantry through but not vehicles; the stage change brings the path grid
+up to date like a destruction (`pending`), and so does a wall placed as
+`Damaged`. Destroyed, the wall is a rubble bank that stops vehicles
+(`ruin_blocks = "large"`). The old breaches of the map (`Breach`,
+`BreachSide`) block vehicles only from the start (`objects.toml` per
+variant; a box has no hole, so infantry crosses the whole 20 m piece). The
+gate stands on its two towers (`Shape::Feet`, 4 m wide): its 10 m passage
+lets vehicles through at any heading (8 m did only along the grid axes).
+Keep and lookout tower fall like the clock tower (`[class.debris]`, band as
+long as they are high, twice as wide), drawn by `world/tall_tower.gd`
+without the camera fade. Infantry occupies the great hall's shell and the
+open bastion (cover like a sandbag position: 20 % of the rounds striking it
+hit an occupant); the keep, the gate and the lookout tower are not
+occupied (observers on towers are an open point). In Godot the castle pieces,
+the villas and the spa house are left out of the storey collapse of prompt
+197 (`map_objects.gd` `NO_STOREY_COLLAPSE`): their walls are not cut into
+storeys of about 3 m, so the collapse would stretch faces between a fallen
+band and a standing one; they turn into their ruin at once like a wall.
 
 ### Decisions
 

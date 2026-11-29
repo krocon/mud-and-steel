@@ -662,6 +662,14 @@ func _map_variant(index: int) -> String:
 	return _kinds[int(inst.kind)].get_slice(":", 1)
 
 
+## Prompt 139: kinds whose walls are not cut into storeys of about 3 m (the
+## castle ruin's masonry stands in one piece over its height, the villas'
+## tower oriel, the spa house's high storeys): the storey collapse would
+## stretch their faces between a fallen band and a standing one, so they
+## turn into their ruin at once like a wall.
+const NO_STOREY_COLLAPSE: Array[String] = ["env_ruin_", "env_villa", "env_spa_house"]
+
+
 ## Collapse bands of object `index` (its map variant, local meters), empty
 ## for objects that do not collapse storey by storey (dumps, models
 ## without walls).
@@ -673,7 +681,7 @@ func _collapse_bands(index: int) -> Array:
 	if not _bands.has(kind):
 		var id := kind.get_slice(":", 0)
 		var bands: Array = []
-		if not id.begins_with("env_dump_"):
+		if not id.begins_with("env_dump_") and not NO_STOREY_COLLAPSE.any(func(p: String) -> bool: return id.begins_with(p)):
 			var parts := _parts(id, kind.get_slice(":", 1))
 			if parts.any(func(p: Dictionary) -> bool: return str(p.name).ends_with("Walls")):
 				bands = BuildingCollapse.bands_of(parts)

@@ -2082,6 +2082,19 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 | env_chimney_tall | Kraftwerksschornstein / Power station chimney | 1 | 10.00? × 10.00? × 95.00? | Brick chimney of a power station: a square base 10 m wide and 9 m high, a round … |
 | env_big_wheel | Riesenrad / Big wheel | 1 | 62.67 × 22.00? × 64.75 | Big wheel of about 1900: an iron spoke wheel with a 2.2 m deep rim girder, 62.5 … |
 | env_railing_iron | Eisengitter mit Torpfeilern / Iron railing with gate piers | 1 | 6.00? × 0.60? × 2.40? | Forecourt railing: a 6 m segment of iron bars 1.6 m high on a 0.6 m stone plinth… |
+| env_ruin_wall | Ringmauer einer Burgruine / Ruined castle curtain wall | 1 | 20.00? × 3.00? × 8.00? | A 20 m stretch of ruined curtain wall: rubble masonry 2 m thick on a battered fo… |
+| env_ruin_bastion | Rondell einer Burgruine / Round bastion of a castle ruin | 1 | 18.00? × 18.00? × 10.00? | Round bastion 18 m across: a battered ring wall 2.2 m thick round an earth platf… |
+| env_ruin_keep | Bergfried einer Burgruine / Keep of a castle ruin | 1 | 10.00? × 10.00? × 28.00? | Square keep 10 m wide, walls 2.5 m thick, roofless and hollow, the crown broken … |
+| env_ruin_palas | Palas einer Burgruine / Great hall of a castle ruin | 1 | 32.03? × 15.06? × 15.70? | The great hall as an empty shell 32 x 15 m: outer walls 1.4 m thick for three st… |
+| env_ruin_gate | Torbau einer Burgruine / Gate building of a castle ruin | 1 | 12.03? × 18.06? × 14.00? | Gate building 18 m wide: two towers 4 m wide beside a vaulted passage 10 m wide … |
+| env_lookout_tower | Aussichtsturm / Lookout tower | 1 | 7.60? × 7.60? × 27.00? | Square lookout tower of quarry stone with dressed corners, 7 m wide on a battere… |
+| env_house_timber | Fachwerkhaus / Half-timbered town house | 1 | 11.00? × 9.50? × 15.00? | Three-storey half-timbered town house: rubble ground floor, two framed storeys (… |
+| env_house_timber_b | Fachwerkhaus mit Zwerchgiebel / Half-timbered house with a cross gable | 1 | 8.50? × 10.00? × 14.00? | Narrow half-timbered house: masonry ground floor, one framed storey jutting 0.35… |
+| env_house_timber_c | Fachwerkhaus mit Laden / Half-timbered house with a shop | 1 | 13.00? × 10.50? × 16.50? | Half-timbered house with a shop front in the masonry ground floor and two framed… |
+| env_house_timber_corner | Fachwerk-Eckhaus / Half-timbered corner house | 1 | 12.00? × 12.00? × 15.50? | Half-timbered corner house 12 x 12 m: masonry ground floor with a shop, two fram… |
+| env_villa | Villa / Villa | 1 | 16.26? × 13.05? × 15.50? | Plastered villa of about 1900: main block 12.5 x 11.5 m of two storeys and a liv… |
+| env_villa_brick | Backsteinvilla / Brick villa | 1 | 16.26? × 13.05? × 15.50? | The villa in red brick with stone-framed windows: two storeys and a lived-in roo… |
+| env_spa_house | Kurhaus / Spa house | 1 | 70.19? × 18.10? × 19.00? | Spa house 70 x 18 m: a middle pavilion of three storeys (22 m) between two wings… |
 
 ### Uncertain values
 
@@ -2255,6 +2268,19 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 - `env_chimney_tall`: length_mm, width_mm, height_mm
 - `env_big_wheel`: width_mm
 - `env_railing_iron`: length_mm, width_mm, height_mm
+- `env_ruin_wall`: length_mm, width_mm, height_mm
+- `env_ruin_bastion`: length_mm, width_mm, height_mm
+- `env_ruin_keep`: length_mm, width_mm, height_mm
+- `env_ruin_palas`: length_mm, width_mm, height_mm
+- `env_ruin_gate`: length_mm, width_mm, height_mm
+- `env_lookout_tower`: length_mm, width_mm, height_mm
+- `env_house_timber`: length_mm, width_mm, height_mm
+- `env_house_timber_b`: length_mm, width_mm, height_mm
+- `env_house_timber_c`: length_mm, width_mm, height_mm
+- `env_house_timber_corner`: length_mm, width_mm, height_mm
+- `env_villa`: length_mm, width_mm, height_mm
+- `env_villa_brick`: length_mm, width_mm, height_mm
+- `env_spa_house`: length_mm, width_mm, height_mm
 
 ### Sources
 
@@ -2717,4 +2743,38 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 - `env_railing_iron`
   - https://en.wikipedia.org/wiki/Railing (iron railings on a stone plinth around forecourts and parks)
   - https://en.wikipedia.org/wiki/Gate (gate piers of masonry with a cap)
+- `env_ruin_wall`
+  - https://de.wikipedia.org/wiki/Ringmauer (curtain walls of medieval castles: rubble masonry about 1.5-3 m thick and 6-10 m high)
+  - https://de.wikipedia.org/wiki/Burgruine (castle ruins: walls broken at the crown and in breaches, overgrown)
+- `env_ruin_bastion`
+  - https://de.wikipedia.org/wiki/Rondell_(Festungsbau) (round artillery bastions of the 15th and 16th century in front of castle walls, about 15-25 m across)
+  - https://en.wikipedia.org/wiki/Bastion (projecting fortification for guns and infantry, open platform behind a parapet)
+- `env_ruin_keep`
+  - https://de.wikipedia.org/wiki/Bergfried (main tower of German castles: square or round, about 8-12 m wide and 20-35 m high, walls 2-4 m thick, the entrance high up)
+- `env_ruin_palas`
+  - https://de.wikipedia.org/wiki/Palas (the residential hall of a castle: a long building of two to three storeys, often only the outer walls with window openings left in ruins)
+- `env_ruin_gate`
+  - https://de.wikipedia.org/wiki/Torhaus (gate buildings of castles: a vaulted passage between or under towers)
+  - https://de.wikipedia.org/wiki/Burgruine (ruined gates with broken vaults and parapets)
+- `env_lookout_tower`
+  - https://de.wikipedia.org/wiki/Aussichtsturm (stone lookout towers built on summits of the German low mountains around 1880-1914, mostly 15-35 m high)
+  - https://de.wikipedia.org/wiki/Bismarckturm (the many stone towers of about 1900: quarry stone, square or round, a platform with a parapet)
+- `env_house_timber`
+  - https://de.wikipedia.org/wiki/Fachwerkhaus (half-timbered town houses: a masonry ground floor, framed upper storeys with plastered infill, steep roofs)
+  - https://en.wikipedia.org/wiki/Timber_framing (posts, rails, braces and St Andrew's crosses of German half-timbering)
+- `env_house_timber_b`
+  - https://de.wikipedia.org/wiki/Fachwerkhaus (half-timbered town houses with a jetty (Vorkragung) and a cross gable to the street)
+  - https://de.wikipedia.org/wiki/Zwerchhaus (cross gable rising from the eaves wall into the roof)
+- `env_house_timber_c`
+  - https://de.wikipedia.org/wiki/Fachwerkhaus (half-timbered town houses with a shop in the masonry ground floor and jettied upper storeys)
+- `env_house_timber_corner`
+  - https://de.wikipedia.org/wiki/Fachwerkhaus (half-timbered corner houses with hip roofs at street corners and market squares)
+- `env_villa`
+  - https://de.wikipedia.org/wiki/Villa (detached villas of the period around 1900 in garden plots: two storeys, a lived-in roof, oriels, towers and verandas)
+  - https://de.wikipedia.org/wiki/Gr%C3%BCnderzeit (villas of the Gruenderzeit and about 1900 in spa towns and suburbs)
+- `env_villa_brick`
+  - https://de.wikipedia.org/wiki/Villa (detached villas of the period around 1900 in garden plots)
+- `env_spa_house`
+  - https://de.wikipedia.org/wiki/Kurhaus (spa houses of German spa towns: long representative buildings with a middle part, wings and a colonnade or veranda to the park)
+  - https://en.wikipedia.org/wiki/Kurhaus (the building type: assembly rooms, restaurant, hotel; often used as hospitals or schools in wartime)
 

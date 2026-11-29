@@ -3102,3 +3102,237 @@ source = [
 ]
 uncertain = ["length_mm", "width_mm", "height_mm"]
 note = "Forecourt railing: a 6 m segment of iron bars 1.6 m high on a 0.6 m stone plinth with finials (2.4 m), and a stone gate pier 1.2 m square and 3.6 m high with a ball. Judgement sizes."
+
+# --- Prompt 139: buildings of a small spa town in the low mountains ----------------
+# A castle ruin from pieces, half-timbered town houses, villas, the spa house and a
+# lookout tower; building types, no real building copied, judgement sizes after the
+# sources (docs/SOURCES.md).
+
+[[unit]]
+id = "env_ruin_wall"
+faction = "neutral"
+category = "env_fence"
+name_de = "Ringmauer einer Burgruine"
+name_en = "Ruined castle curtain wall"
+tier = 1
+model = "assets/models/neutral/env_ruin_wall.glb"
+length_mm = 20000
+width_mm = 3000
+height_mm = 8000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Ringmauer", covers = "curtain walls of medieval castles: rubble masonry about 1.5-3 m thick and 6-10 m high" },
+    { ref = "https://de.wikipedia.org/wiki/Burgruine", covers = "castle ruins: walls broken at the crown and in breaches, overgrown" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "A 20 m stretch of ruined curtain wall: rubble masonry 2 m thick on a battered foot 3 m wide, the crown broken between 5.8 and 8 m, ivy and shrubs. Variants Breach (an old breach down to its rubble cone) and BreachSide (broken off at one end, a notch elsewhere)."
+
+[[unit]]
+id = "env_ruin_bastion"
+faction = "neutral"
+category = "env_building"
+name_de = "Rondell einer Burgruine"
+name_en = "Round bastion of a castle ruin"
+tier = 1
+model = "assets/models/neutral/env_ruin_bastion.glb"
+length_mm = 18000
+width_mm = 18000
+height_mm = 10000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Rondell_(Festungsbau)", covers = "round artillery bastions of the 15th and 16th century in front of castle walls, about 15-25 m across" },
+    { ref = "https://en.wikipedia.org/wiki/Bastion", covers = "projecting fortification for guns and infantry, open platform behind a parapet" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Round bastion 18 m across: a battered ring wall 2.2 m thick round an earth platform at 7.6 m, broken parapet to 10 m with embrasures towards the field, the gorge open to the court with a ramp. Open at the top: a position for infantry."
+
+[[unit]]
+id = "env_ruin_keep"
+faction = "neutral"
+category = "env_building"
+name_de = "Bergfried einer Burgruine"
+name_en = "Keep of a castle ruin"
+tier = 1
+model = "assets/models/neutral/env_ruin_keep.glb"
+length_mm = 10000
+width_mm = 10000
+height_mm = 28000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Bergfried", covers = "main tower of German castles: square or round, about 8-12 m wide and 20-35 m high, walls 2-4 m thick, the entrance high up" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Square keep 10 m wide, walls 2.5 m thick, roofless and hollow, the crown broken between 25 and 28 m, the entrance at 9 m, slits. Falls when destroyed (band 28 x 20 m)."
+
+[[unit]]
+id = "env_ruin_palas"
+faction = "neutral"
+category = "env_building"
+name_de = "Palas einer Burgruine"
+name_en = "Great hall of a castle ruin"
+tier = 1
+model = "assets/models/neutral/env_ruin_palas.glb"
+length_mm = 32030
+width_mm = 15060
+height_mm = 15700
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Palas", covers = "the residential hall of a castle: a long building of two to three storeys, often only the outer walls with window openings left in ruins" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "The great hall as an empty shell 32 x 15 m: outer walls 1.4 m thick for three storeys (eaves at 12.5 m) with window and beam holes, gable stumps to 16 m, no roof and no floors; infantry occupies it."
+
+[[unit]]
+id = "env_ruin_gate"
+faction = "neutral"
+category = "env_building"
+name_de = "Torbau einer Burgruine"
+name_en = "Gate building of a castle ruin"
+tier = 1
+model = "assets/models/neutral/env_ruin_gate.glb"
+length_mm = 12030
+width_mm = 18060
+height_mm = 14000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Torhaus", covers = "gate buildings of castles: a vaulted passage between or under towers" },
+    { ref = "https://de.wikipedia.org/wiki/Burgruine", covers = "ruined gates with broken vaults and parapets" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Gate building 18 m wide: two towers 4 m wide beside a vaulted passage 10 m wide and about 10 m high (far wider than most castle gates, so that vehicles get through the 4 m path cells at any heading), broken parapets to 14 m."
+
+[[unit]]
+id = "env_lookout_tower"
+faction = "neutral"
+category = "env_building"
+name_de = "Aussichtsturm"
+name_en = "Lookout tower"
+tier = 1
+model = "assets/models/neutral/env_lookout_tower.glb"
+length_mm = 7600
+width_mm = 7600
+height_mm = 27000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Aussichtsturm", covers = "stone lookout towers built on summits of the German low mountains around 1880-1914, mostly 15-35 m high" },
+    { ref = "https://de.wikipedia.org/wiki/Bismarckturm", covers = "the many stone towers of about 1900: quarry stone, square or round, a platform with a parapet" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Square lookout tower of quarry stone with dressed corners, 7 m wide on a battered foot, a corbelled crenellated platform at 22.4 m and an octagonal stair turret with a pointed hood to 27 m. Replaces the modern radio mast of the template picture. Falls when destroyed (band 27 x 15 m)."
+
+[[unit]]
+id = "env_house_timber"
+faction = "neutral"
+category = "env_building"
+name_de = "Fachwerkhaus"
+name_en = "Half-timbered town house"
+tier = 1
+model = "assets/models/neutral/env_house_timber.glb"
+length_mm = 11000
+width_mm = 9500
+height_mm = 15000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Fachwerkhaus", covers = "half-timbered town houses: a masonry ground floor, framed upper storeys with plastered infill, steep roofs" },
+    { ref = "https://en.wikipedia.org/wiki/Timber_framing", covers = "posts, rails, braces and St Andrew's crosses of German half-timbering" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Three-storey half-timbered town house: rubble ground floor, two framed storeys (the timbering is a shader pattern on the plaster), eaves to the street, steep clay tile roof to 15 m; flush gables so several stand in a row."
+
+[[unit]]
+id = "env_house_timber_b"
+faction = "neutral"
+category = "env_building"
+name_de = "Fachwerkhaus mit Zwerchgiebel"
+name_en = "Half-timbered house with a cross gable"
+tier = 1
+model = "assets/models/neutral/env_house_timber_b.glb"
+length_mm = 8500
+width_mm = 10000
+height_mm = 14000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Fachwerkhaus", covers = "half-timbered town houses with a jetty (Vorkragung) and a cross gable to the street" },
+    { ref = "https://de.wikipedia.org/wiki/Zwerchhaus", covers = "cross gable rising from the eaves wall into the roof" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Narrow half-timbered house: masonry ground floor, one framed storey jutting 0.35 m over it, a framed cross gable to the street, slate roof, oxblood timbers."
+
+[[unit]]
+id = "env_house_timber_c"
+faction = "neutral"
+category = "env_building"
+name_de = "Fachwerkhaus mit Laden"
+name_en = "Half-timbered house with a shop"
+tier = 1
+model = "assets/models/neutral/env_house_timber_c.glb"
+length_mm = 13000
+width_mm = 10500
+height_mm = 16500
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Fachwerkhaus", covers = "half-timbered town houses with a shop in the masonry ground floor and jettied upper storeys" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Half-timbered house with a shop front in the masonry ground floor and two framed storeys on a 0.3 m jetty, eaves to the street, clay tile roof to 16.5 m, brown timbers."
+
+[[unit]]
+id = "env_house_timber_corner"
+faction = "neutral"
+category = "env_building"
+name_de = "Fachwerk-Eckhaus"
+name_en = "Half-timbered corner house"
+tier = 1
+model = "assets/models/neutral/env_house_timber_corner.glb"
+length_mm = 12000
+width_mm = 12000
+height_mm = 15500
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Fachwerkhaus", covers = "half-timbered corner houses with hip roofs at street corners and market squares" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Half-timbered corner house 12 x 12 m: masonry ground floor with a shop, two framed storeys, clay tile hip roof, windows on every side."
+
+[[unit]]
+id = "env_villa"
+faction = "neutral"
+category = "env_building"
+name_de = "Villa"
+name_en = "Villa"
+tier = 1
+model = "assets/models/neutral/env_villa.glb"
+length_mm = 16260
+width_mm = 13050
+height_mm = 15500
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Villa", covers = "detached villas of the period around 1900 in garden plots: two storeys, a lived-in roof, oriels, towers and verandas" },
+    { ref = "https://de.wikipedia.org/wiki/Gr%C3%BCnderzeit", covers = "villas of the Gruenderzeit and about 1900 in spa towns and suburbs" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Plastered villa of about 1900: main block 12.5 x 11.5 m of two storeys and a lived-in roof under a slate hip roof, a round tower oriel with a pointed helm to 15.5 m on the front corner, a veranda on the garden end."
+
+[[unit]]
+id = "env_villa_brick"
+faction = "neutral"
+category = "env_building"
+name_de = "Backsteinvilla"
+name_en = "Brick villa"
+tier = 1
+model = "assets/models/neutral/env_villa_brick.glb"
+length_mm = 16260
+width_mm = 13050
+height_mm = 15500
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Villa", covers = "detached villas of the period around 1900 in garden plots" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "The villa in red brick with stone-framed windows: two storeys and a lived-in roof, a round tower oriel, a veranda."
+
+[[unit]]
+id = "env_spa_house"
+faction = "neutral"
+category = "env_building"
+name_de = "Kurhaus"
+name_en = "Spa house"
+tier = 1
+model = "assets/models/neutral/env_spa_house.glb"
+length_mm = 70190
+width_mm = 18100
+height_mm = 19000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Kurhaus", covers = "spa houses of German spa towns: long representative buildings with a middle part, wings and a colonnade or veranda to the park" },
+    { ref = "https://en.wikipedia.org/wiki/Kurhaus", covers = "the building type: assembly rooms, restaurant, hotel; often used as hospitals or schools in wartime" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Spa house 70 x 18 m: a middle pavilion of three storeys (22 m) between two wings of two storeys (24 m each) under slate hip roofs, a colonnade with a terrace along the garden side. Serves also as hotel, sanatorium or school; no signs, no symbols, no red cross."

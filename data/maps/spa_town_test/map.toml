@@ -29,6 +29,10 @@ name = "old_town"
 position_m = [20, 0]
 
 [[marker]]
+name = "village"
+position_m = [20, 0]
+
+[[marker]]
 name = "villas"
 position_m = [250, -170]
 

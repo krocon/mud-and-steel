@@ -50,6 +50,8 @@ extends Node
 ## own tanks shell it until it is damaged and a ruin, the other units
 ## cross the quarter's streets; a picture every few seconds and at every
 ## change of the block.
+## Prompt 139: on `spa_town_test` the fight is the storm on the castle ruin
+## around its great hall (the marker `castle`).
 ## Prompt 134: on a map with the city houses (`city_quarter`) both use them:
 ## every city house in all damage levels, the forest by day, low sun and
 ## night and winter; the fight around the limestone straight piece nearest
@@ -597,6 +599,9 @@ const CITY_IDS: Array[String] = ["env_block_city", "env_block_city_b", "env_bloc
 const BRICK_IDS: Array[String] = ["env_block_brick", "env_block_brick_b", "env_block_brick_c",
 	"env_block_brick_corner", "env_block_brick_wedge", "env_block_brick_gate", "env_block_brick_curve",
 	"env_block_brick_curve_in"]
+## Prompt 139: the great hall of the castle ruin (map `spa_town_test`):
+## the fight is the storm on the castle ruin.
+const RUIN_IDS: Array[String] = ["env_ruin_palas"]
 const BLOCK_DISTANCES: Array[float] = [15.0, 35.0, 110.0, 350.0]
 const BLOCK_CONDITIONS: Array = [
 	["desert", "day"], ["desert", "evening"], ["desert", "night"], ["forest", "day"], ["winter", "day"],
@@ -619,6 +624,8 @@ func _find_block_points() -> void:
 	var n := 0
 	var nearest := INF
 	var marker: Variant = host.map_marker("blocks")
+	if marker == null:
+		marker = host.map_marker("castle")
 	var blocks: Array[Vector3] = []
 	var fronts: Array[Vector3] = []
 	for group: Dictionary in host.object_groups(128.0):
@@ -629,6 +636,9 @@ func _find_block_points() -> void:
 		elif kind_id == "env_block_brick" and _block_ids != CITY_IDS:
 			_block_ids = BRICK_IDS
 			_block_main = "env_block_brick"
+		elif kind_id == "env_ruin_palas" and _block_ids == BLOCK_IDS:
+			_block_ids = RUIN_IDS
+			_block_main = "env_ruin_palas"
 	for group: Dictionary in host.object_groups(128.0):
 		var id: String = kinds[group.kind].get_slice(":", 0)
 		if not id in _block_ids:
@@ -766,7 +776,17 @@ func _block_fight() -> void:
 	var away := signf(block.z - _points["quarter"].z)
 	var yaw := 0.4 if away > 0 else PI + 0.4
 	host.garrison_units(PackedInt64Array(squads), building)
-	if _block_ids == CITY_IDS or _block_ids == BRICK_IDS:
+	if _block_ids == RUIN_IDS:
+		# Prompt 139: the storm on the castle ruin: the tanks drive up
+		# through the gate into the court and shell the occupied great
+		# hall at close range; the others follow into the court.
+		var castle: Vector3 = _points["quarter"]
+		var out_dir := Vector3(-castle.x, 0.0, -castle.z).normalized()
+		var stand := castle + out_dir * 30.0
+		host.move_units(PackedInt64Array(tanks), stand.x, stand.z)
+		host.move_units(PackedInt64Array(others), castle.x - out_dir.x * 8.0, castle.z - out_dir.z * 8.0)
+		yaw = atan2(out_dir.x, out_dir.z) + 0.4
+	elif _block_ids == CITY_IDS or _block_ids == BRICK_IDS:
 		# Prompt 134: the tanks stand in the street in front of the house
 		# (its +X front), the others drive along the street past it.
 		var front: Vector3 = _points["front"]
