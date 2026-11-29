@@ -1648,6 +1648,16 @@ hard vs normal 35 / 65 (us,us for comparison: 57 % and 47 / 52).
 
 ## Open
 
+- East side bias (since prompt 136): the tournaments on the West-against-East
+  maps favor the east start in 1v1 (`iron_tower` 1v1 normal 32 % west and
+  only 12 % on a fully symmetric variant, `clock_tower` 1v1 hard 35 %,
+  `taunus_fever` 1v1 hard 33 %), while 2v2 stays near even. The symmetric
+  variant shows that it does not come from the maps; suspects are player
+  order (who thinks and moves first in a tick), the vision grid's 2 m
+  offset against the map symmetry, and tie-breaks in the AI's target and
+  path choice. Decision of the user (29.11.2026): record it per map and
+  find the cause outside the maps; do not bend maps to hide it.
+
 - Commander (prompt 051): 90 % against the passive enemy on every map and
   a clear win against the old Hard are not reached (see "Results of the
   commander"); base matches between two AIs on 1–2 km maps stay
