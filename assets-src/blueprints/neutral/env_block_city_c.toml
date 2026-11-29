@@ -1,0 +1,103 @@
+# Short straight piece of a perimeter block, third front (prompt 134): an older
+# house of five storeys in lime plaster, flats on the ground floor (no shops),
+# one continuous balcony on the second storey; slate mansard with dormers.
+# Generator: city_house (tools/blender/kit/city.py); street +X, court -X.
+unit = "env_block_city_c"
+assembly = "env"
+
+[surface]
+plaster = "lime"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "city_house"
+role = "intact"
+plan = "rect"
+seed = 389
+wall = "Plaster"
+wall_kind = 0
+storey_hs = [4.2, 3.3, 3.0, 2.9, 2.8]
+plinth = 0.4
+bay = 2.9
+window = [1.1, 2.0]
+window_court = [0.9, 1.6]
+sill = 0.7
+ground = "flats"
+door = [1.8, 3.0]
+balconies = [2]
+balcony_depth = 0.8
+roof = "mansard"
+roof_kind = 1
+mansard = [1.2, 3.0]
+deck = [1.4, 0.7]
+chimneys = 5
+cornice = 0.4
+shutters = 0.1
+streaks = 0.6
+slab = ["Stone", 1]
+burnt = 6
+
+[[variant]]
+name = "Damaged"
+part = "city_house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+plan = "rect"
+seed = 389
+wall = "Plaster"
+wall_kind = 0
+storey_hs = [4.2, 3.3, 3.0, 2.9, 2.8]
+plinth = 0.4
+bay = 2.9
+window = [1.1, 2.0]
+window_court = [0.9, 1.6]
+sill = 0.7
+ground = "flats"
+door = [1.8, 3.0]
+balconies = [2]
+balcony_depth = 0.8
+roof = "mansard"
+roof_kind = 1
+mansard = [1.2, 3.0]
+deck = [1.4, 0.7]
+chimneys = 5
+cornice = 0.4
+shutters = 0.1
+streaks = 0.6
+slab = ["Stone", 1]
+burnt = 6
+
+[[variant]]
+name = "Ruin"
+part = "city_house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+plan = "rect"
+seed = 389
+wall = "Plaster"
+wall_kind = 0
+storey_hs = [4.2, 3.3, 3.0, 2.9, 2.8]
+plinth = 0.4
+bay = 2.9
+window = [1.1, 2.0]
+window_court = [0.9, 1.6]
+sill = 0.7
+ground = "flats"
+door = [1.8, 3.0]
+balconies = [2]
+balcony_depth = 0.8
+roof = "mansard"
+roof_kind = 1
+mansard = [1.2, 3.0]
+deck = [1.4, 0.7]
+chimneys = 5
+cornice = 0.4
+shutters = 0.1
+streaks = 0.6
+slab = ["Stone", 1]
+burnt = 6

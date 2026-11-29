@@ -44902,6 +44902,86 @@
       "id": "env_tunnel_portal",
       "category": "env_prop"
     },
+    "env_block_city": {
+      "id": "env_block_city",
+      "category": "env_building",
+      "object": {
+        "hp": 9000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_block_city_b": {
+      "id": "env_block_city_b",
+      "category": "env_building",
+      "object": {
+        "hp": 9000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_block_city_c": {
+      "id": "env_block_city_c",
+      "category": "env_building",
+      "object": {
+        "hp": 7000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_block_city_corner": {
+      "id": "env_block_city_corner",
+      "category": "env_building",
+      "object": {
+        "hp": 9000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_block_city_wedge": {
+      "id": "env_block_city_wedge",
+      "category": "env_building",
+      "object": {
+        "hp": 9000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_block_city_gate": {
+      "id": "env_block_city_gate",
+      "category": "env_building",
+      "object": {
+        "hp": 5500,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_palace_wing": {
+      "id": "env_palace_wing",
+      "category": "env_building",
+      "object": {
+        "hp": 12000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_palace_pavilion": {
+      "id": "env_palace_pavilion",
+      "category": "env_building",
+      "object": {
+        "hp": 12000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_quad_wing": {
+      "id": "env_quad_wing",
+      "category": "env_building",
+      "object": {
+        "hp": 9000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_quad_corner": {
+      "id": "env_quad_corner",
+      "category": "env_building",
+      "object": {
+        "hp": 7000,
+        "min_caliber_mm": 20
+      }
+    },
     "uk_inf_rifle_squad": {
       "id": "uk_inf_rifle_squad",
       "category": "inf_rifle",

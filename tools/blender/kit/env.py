@@ -123,7 +123,12 @@ BUDGET_OVERRIDES = {"env_church": 5000, "env_church_large": 5000, "env_church_br
                     # Prompt 202, group E: stone blocks, palace, cathedral, station hall, headframe.
                     "env_block_tenement_stone": 6000, "env_palace": 6000, "env_cathedral": 6000,
                     "env_station_hall": 5000, "env_mine_headframe": 4000, "env_station": 4500,
-                    "env_spoil_heap": 600}
+                    "env_spoil_heap": 600,
+                    # Prompt 134: city block houses, palace and quadrangle (130-200 windows,
+                    # dormers, balconies, interiors when damaged).
+                    "env_block_city": 6000, "env_block_city_b": 6000, "env_block_city_c": 6000,
+                    "env_block_city_corner": 6000, "env_block_city_wedge": 6000, "env_block_city_gate": 6000,
+                    "env_palace_wing": 6000, "env_palace_pavilion": 6000, "env_quad_wing": 6000, "env_quad_corner": 6000}
 FAR_BUDGET = 200
 
 # Surfaces per building (prompt 186): the optional `[surface]` table of a

@@ -1,0 +1,106 @@
+# Straight piece of a perimeter block, second front (prompt 134): six storeys
+# of cream plaster, shops in every bay, a balcony on the top storey only,
+# narrower windows, some closed shutters; slate mansard with dormers.
+# Generator: city_house (tools/blender/kit/city.py); street +X, court -X.
+unit = "env_block_city_b"
+assembly = "env"
+
+[surface]
+plaster = "cream"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "city_house"
+role = "intact"
+plan = "rect"
+seed = 271
+wall = "Plaster"
+wall_kind = 0
+storey_hs = [4.4, 3.4, 3.1, 3.0, 2.9, 2.8]
+plinth = 0.2
+bay = 2.8
+window = [1.1, 2.0]
+window_court = [0.9, 1.6]
+sill = 0.6
+ground = "shops"
+shop = [2.1, 3.1]
+door = [1.8, 3.2]
+balconies = [5]
+balcony_depth = 0.8
+roof = "mansard"
+roof_kind = 1
+mansard = [1.2, 3.0]
+deck = [1.6, 0.7]
+chimneys = 5
+cornice = 0.4
+shutters = 0.15
+streaks = 0.5
+slab = ["Stone", 1]
+burnt = 8
+
+[[variant]]
+name = "Damaged"
+part = "city_house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+plan = "rect"
+seed = 271
+wall = "Plaster"
+wall_kind = 0
+storey_hs = [4.4, 3.4, 3.1, 3.0, 2.9, 2.8]
+plinth = 0.2
+bay = 2.8
+window = [1.1, 2.0]
+window_court = [0.9, 1.6]
+sill = 0.6
+ground = "shops"
+shop = [2.1, 3.1]
+door = [1.8, 3.2]
+balconies = [5]
+balcony_depth = 0.8
+roof = "mansard"
+roof_kind = 1
+mansard = [1.2, 3.0]
+deck = [1.6, 0.7]
+chimneys = 5
+cornice = 0.4
+shutters = 0.15
+streaks = 0.5
+slab = ["Stone", 1]
+burnt = 8
+
+[[variant]]
+name = "Ruin"
+part = "city_house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+plan = "rect"
+seed = 271
+wall = "Plaster"
+wall_kind = 0
+storey_hs = [4.4, 3.4, 3.1, 3.0, 2.9, 2.8]
+plinth = 0.2
+bay = 2.8
+window = [1.1, 2.0]
+window_court = [0.9, 1.6]
+sill = 0.6
+ground = "shops"
+shop = [2.1, 3.1]
+door = [1.8, 3.2]
+balconies = [5]
+balcony_depth = 0.8
+roof = "mansard"
+roof_kind = 1
+mansard = [1.2, 3.0]
+deck = [1.6, 0.7]
+chimneys = 5
+cornice = 0.4
+shutters = 0.15
+streaks = 0.5
+slab = ["Stone", 1]
+burnt = 8

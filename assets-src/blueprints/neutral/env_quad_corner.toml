@@ -1,0 +1,96 @@
+# Corner piece of a quadrangle (prompt 134): a square pavilion one storey
+# higher than the wings, ochre plaster, red clay-tile pyramid roof; the wings
+# abut two of its sides. No Red Cross. Generator: city_house, plan `square`.
+unit = "env_quad_corner"
+assembly = "env"
+
+[surface]
+plaster = "ochre"
+roof = "clay"
+
+[[variant]]
+name = "Intact"
+part = "city_house"
+role = "intact"
+plan = "square"
+seed = 1291
+wall = "Plaster"
+wall_kind = 0
+storey_hs = [4.2, 3.8, 3.8, 3.6]
+plinth = 0.5
+bay = 3.4
+bay_margin = 1.2
+window = [1.3, 2.1]
+window_court = [1.3, 2.1]
+sill = 0.9
+ground = "flats"
+door = [2.2, 3.4]
+roof = "hip"
+pitch = 42.0
+roof_kind = 0
+chimneys = 4
+cornice = 0.45
+slab = ["Stone", 1]
+plinth_band = [0.8, 1]
+streaks = 0.5
+burnt = 6
+
+[[variant]]
+name = "Damaged"
+part = "city_house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+plan = "square"
+seed = 1291
+wall = "Plaster"
+wall_kind = 0
+storey_hs = [4.2, 3.8, 3.8, 3.6]
+plinth = 0.5
+bay = 3.4
+bay_margin = 1.2
+window = [1.3, 2.1]
+window_court = [1.3, 2.1]
+sill = 0.9
+ground = "flats"
+door = [2.2, 3.4]
+roof = "hip"
+pitch = 42.0
+roof_kind = 0
+chimneys = 4
+cornice = 0.45
+slab = ["Stone", 1]
+plinth_band = [0.8, 1]
+streaks = 0.5
+burnt = 6
+
+[[variant]]
+name = "Ruin"
+part = "city_house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+plan = "square"
+seed = 1291
+wall = "Plaster"
+wall_kind = 0
+storey_hs = [4.2, 3.8, 3.8, 3.6]
+plinth = 0.5
+bay = 3.4
+bay_margin = 1.2
+window = [1.3, 2.1]
+window_court = [1.3, 2.1]
+sill = 0.9
+ground = "flats"
+door = [2.2, 3.4]
+roof = "hip"
+pitch = 42.0
+roof_kind = 0
+chimneys = 4
+cornice = 0.45
+slab = ["Stone", 1]
+plinth_band = [0.8, 1]
+streaks = 0.5
+burnt = 6

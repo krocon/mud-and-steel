@@ -708,6 +708,8 @@ biome variants cost nothing.
   (`house`).
 - **Apartment blocks** (prompt 078): generator `apartment_block`
   (`kit/blocks.py`), see "Apartment blocks" below.
+- **City houses** (prompt 134): generator `city_house` (`kit/city.py`),
+  see "City houses" below.
 - **AO bake per variant** (prompt 059): `bake_env` bakes each variant (a
   child of the root with its parts) on its own; before, all variants
   standing at the origin shaded each other (inner variants came out
@@ -766,6 +768,66 @@ highest point (stair heads of flat roofs, chimney tops of saddle roofs).
 - **Biomes:** `EnvLook` as for every house: the desert dusts the ochre
   plaster, forest and winter fit the tenement; snow lies on roofs,
   parapets, copings, sills and balconies.
+
+### City houses (prompt 134)
+
+The building family of a European city of the 19th century, after the
+house types of `docs/.vorlagen/eisenturm/` (closed perimeter blocks of
+tenements with courtyards, pale stone fronts, grey mansards, chamfered
+corners; a palace of two curved wings; a quadrangle with a red roof), all
+from the generator `city_house` (`kit/city.py`, parameters in its
+docstring). `[[city_block]]` sets them in rings around courts
+([MAPS.md](MAPS.md#maps-from-picture-sketches-prompt-088)).
+
+| Id | What | Box (L × W × H) |
+|---|---|---|
+| `env_block_city` | straight piece: limestone, ground floor of shops, five upper storeys, continuous balconies on the second and the top storey, slate mansard with a dormer per bay, chimney rows on the party walls | 24 × 14 × 25 m |
+| `env_block_city_b` | second front: cream plaster, shops in every bay, balcony on the top storey, some closed shutters | 20 × 13 × 24.8 m |
+| `env_block_city_c` | third front: five storeys, lime plaster, flats on the ground floor, one balcony row | 16 × 13 × 21.6 m |
+| `env_block_city_corner` | corner house: fronts +X and +Y, a 5 m chamfer with a shop, party walls at -X and -Y | 17 × 17 × 25 m |
+| `env_block_city_wedge` | wedge house for acute corners of 50°: the tip (+X) cut 5 m wide with a shop, party walls square to the streets | 25.0 × 26.2 × 25 m |
+| `env_block_city_gate` | gate house: a 4.2 × 4.0 m carriage passage from the street to the court | 12 × 14 × 25 m |
+| `env_palace_wing` | curved palace wing (115 m radius, 15 m deep), three storeys, a two-storey colonnade of square pillars on the concave front, flat roof; 1930s style, no real building | 58.1 × 22.5 × 18.5 m |
+| `env_palace_pavilion` | head pavilion: a cube of four storeys, flat roof, tall windows on all sides | 26 × 26 × 22.8 m |
+| `env_quad_wing` | quadrangle wing: three storeys of ochre plaster, red clay-tile saddle roof ending in gables at the party walls | 40 × 13 × 18.9 m |
+| `env_quad_corner` | quadrangle corner piece: four storeys, red clay-tile pyramid roof | 15 × 15 × 23 m |
+
+- **Why a new generator:** `apartment_block` builds axis-aligned boxes;
+  the family needs chamfered corners, wedge plans and curved wings. The
+  plan is a polygon (`plan`: `rect`, `square`, `corner`, `wedge`, `arc`);
+  every edge is a facade with a role: `street` (shops or an entrance,
+  string course, balconies, cornice), `court` (plain windows), `front`
+  (the colonnade of the palace) or `party` (a blind fire wall in plaster
+  where the neighbour stands). The facade code is the one of
+  `apartment_block` in the frame of each edge (piers and spandrels as
+  single quads, sash windows as one Glass quad with UV 102, shop windows
+  with UV 103, stain cards on plaster fronts). The plan is moved so that
+  the bounds of the intact house sit on the origin (wedge: the apex of its
+  street walls lies 17.66 m along +X; palace wing: the center of its curve
+  111.53 m along +X; the generator of the map uses these offsets).
+- **Roofs:** `mansard` (steep slate slope 3.0–3.2 m high and 1.2–1.3 m
+  deep, a low slate deck, dormers over the window bays, the profile stands
+  as a raised fire-wall gable at every party wall with a row of chimney
+  stacks and pots on it), `hip` (red tile, gables at party walls, a pyramid
+  on a square plan) and `flat` (a parapet with a coping, a stair head to
+  the box height). Balcony railings are a dark iron band (one quad per
+  side), not bars: at the camera's distances they read as a line.
+- **Damage levels** as the apartment blocks: `Damaged` bites a hole of
+  5.5–7.5 m into the top one or two storeys around a point of a street
+  front (walls stepping down to it, roof, deck and gable gone there, the
+  exposed floor slab, two partitions, a hanging slab, rubble inside and at
+  the foot), 6–8 burnt-out windows, three blasted windows, three shell
+  holes; `Ruin` keeps one to two storeys of walls stepping at the bays,
+  slab remnants, a leaning slab, partition stumps, rubble heaps of about
+  15 % of the height inside and rubble cones in front of the street fronts
+  (at most 1.4 m out of the box).
+- **Budget:** 6 000 triangles per variant like the blocks of prompt 078;
+  built 1 980–4 690 (most for the palace wing's colonnade and the ruins'
+  rubble).
+- **Fronts in a street:** three straight pieces (24 / 20 / 16 m: stone,
+  cream plaster, lime plaster; shops, balconies and storeys differ) let a
+  block front be filled to within a few meters without repeating a house;
+  the plaster fronts take their exact color per house from its position.
 
 ### Roof patina (prompt 075)
 
@@ -986,6 +1048,7 @@ the frame ([ARCHITECTURE.md](ARCHITECTURE.md#map-objects-and-decoration-presenta
 | House / church, mosque, police post | ≤ 3 000 / 5 000 | per damage variant, all parts together |
 | Corner row house / Mediterranean town hall (prompt 120) | ≤ 4 500 / 6 000 | per damage variant; shutters at every window |
 | Apartment block (prompt 078) | ≤ 6 000 | per damage variant; 100-170 windows of about 15 triangles plus roof furniture and, when damaged, interiors; built: 2 600-4 800 |
+| City house, palace wing and pavilion, quadrangle pieces (prompt 134) | ≤ 6 000 | per damage variant; built 1 980–4 690 |
 | Bridge | ≤ 3 000 | no budget in the table above; same as a house |
 | Fence, wall, hedge segment; fortification | ≤ 2 000 | |
 | Prop, pole, mine, sign | ≤ 800 | like small parts |

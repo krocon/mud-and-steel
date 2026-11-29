@@ -2050,6 +2050,16 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 | env_shed_wood | Holzschuppen / Wooden shed | 1 | 4.00? × 2.80? × 3.20? | Small rural wooden yard shed with red clay tile roof, intact/damaged/ruin; judge… |
 | env_fence_picket | Staketenzaun / Picket fence | 1 | 4.00? × 0.20? × 1.10? | Dense rustic wooden picket fence for village yards and vegetable gardens; judgem… |
 | env_tunnel_portal | Tunnelportal / Tunnel portal | 1 | 8.00? × 11.50? × 7.80? | Masonry road and railway tunnel portal with flared retaining walls and collapsed… |
+| env_block_city | Blockrandhaus (Kalkstein, Läden) / City block house (limestone, shops) | 1 | 24.00? × 14.00? × 25.00? | Straight piece of a perimeter block: ground floor 4.4 m with shops, five upper s… |
+| env_block_city_b | Blockrandhaus (Putz, Läden) / City block house (plaster, shops) | 1 | 20.00? × 13.00? × 24.80? | Second front of the straight piece: cream plaster, six storeys as env_block_city… |
+| env_block_city_c | Blockrandhaus (fünfgeschossig, Wohnungen) / City block house (five storeys, flats) | 1 | 16.00? × 13.00? × 21.60? | Third, older front: lime plaster, ground floor 4.2 m with flats instead of shops… |
+| env_block_city_corner | Blockrand-Eckhaus (abgeschrägte Ecke) / City block corner house (chamfered) | 1 | 17.00? × 17.00? × 25.00? | Corner house joining two straight pieces at a right angle: street fronts +X and … |
+| env_block_city_wedge | Blockrand-Keilhaus (spitze Ecke) / City block wedge house (acute corner) | 1 | 25.01? × 26.20? × 25.00? | The tip of an acute block corner (50 degrees between the streets): street fronts… |
+| env_block_city_gate | Blockrand-Torhaus (Durchfahrt) / City block gate house (carriage passage) | 1 | 12.00? × 14.00? × 25.00? | Narrow straight piece with a carriage passage 4.2 m wide and 4.0 m high through … |
+| env_palace_wing | Palastflügel (gebogen, Kolonnade) / Palace wing (curved, colonnade) | 1 | 58.14? × 22.54? × 18.50? | One piece of a curved palace wing: 15 m deep on a curve of 115 m radius (the bac… |
+| env_palace_pavilion | Palast-Kopfbau / Palace pavilion | 1 | 26.00? × 26.00? × 22.80? | Cubic head of the palace wings: four storeys (5.5-4.0 m) of pale limestone, flat… |
+| env_quad_wing | Hofbau-Flügel (Ziegeldach) / Quadrangle wing (tiled roof) | 1 | 40.00? × 13.00? × 18.90? | Wing of a quadrangle (barracks, school or hospital): three storeys (4.2, 3.8, 3.… |
+| env_quad_corner | Hofbau-Eckbau / Quadrangle corner piece | 1 | 15.00? × 15.00? × 23.00? | Square corner piece of a quadrangle, one storey higher than the wings: four stor… |
 
 ### Uncertain values
 
@@ -2192,6 +2202,16 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 - `env_shed_wood`: length_mm, width_mm, height_mm
 - `env_fence_picket`: length_mm, width_mm, height_mm
 - `env_tunnel_portal`: length_mm, width_mm, height_mm
+- `env_block_city`: length_mm, width_mm, height_mm
+- `env_block_city_b`: length_mm, width_mm, height_mm
+- `env_block_city_c`: length_mm, width_mm, height_mm
+- `env_block_city_corner`: length_mm, width_mm, height_mm
+- `env_block_city_wedge`: length_mm, width_mm, height_mm
+- `env_block_city_gate`: length_mm, width_mm, height_mm
+- `env_palace_wing`: length_mm, width_mm, height_mm
+- `env_palace_pavilion`: length_mm, width_mm, height_mm
+- `env_quad_wing`: length_mm, width_mm, height_mm
+- `env_quad_corner`: length_mm, width_mm, height_mm
 
 ### Sources
 
@@ -2529,4 +2549,38 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 - `env_tunnel_portal`
   - https://en.wikipedia.org/wiki/Tunnel (road and railway tunnel clearance profiles and masonry portal construction)
   - https://en.wikipedia.org/wiki/Tunnel_portal (retaining wing walls, arch ring, and keystone masonry headwall)
+- `env_block_city`
+  - https://en.wikipedia.org/wiki/Haussmann%27s_renovation_of_Paris (apartment houses of dressed stone with a uniform eaves line tied to the street width (about 20 m on wide streets), shops on the ground floor, continuous balconies on the second and fifth floor, a mansard roof with dormers)
+  - https://en.wikipedia.org/wiki/Mansard_roof (mansard roof: a steep lower slope with dormer windows under a low upper slope)
+  - https://de.wikipedia.org/wiki/Blockrandbebauung (closed perimeter blocks of houses standing side by side along the streets around an inner courtyard)
+  - https://en.wikipedia.org/wiki/Storey (storey (floor-to-floor) height about 3.0 m)
+- `env_block_city_b`
+  - https://en.wikipedia.org/wiki/Haussmann%27s_renovation_of_Paris (uniform eaves line about 20 m, shops on the ground floor, a balcony on the top floor, mansard roof)
+  - https://de.wikipedia.org/wiki/Blockrandbebauung (closed perimeter blocks of houses side by side around a courtyard)
+  - https://en.wikipedia.org/wiki/Storey (storey (floor-to-floor) height about 3.0 m)
+- `env_block_city_c`
+  - https://de.wikipedia.org/wiki/Blockrandbebauung (closed perimeter blocks of houses side by side around a courtyard)
+  - https://de.wikipedia.org/wiki/Berliner_Traufh%C3%B6he (eaves heights of city street fronts below the 22 m limit)
+  - https://en.wikipedia.org/wiki/Mansard_roof (mansard roof with dormers)
+- `env_block_city_corner`
+  - https://en.wikipedia.org/wiki/Eixample (perimeter blocks whose corners are cut off (chamfered), with shops and entrances in the chamfer)
+  - https://en.wikipedia.org/wiki/Haussmann%27s_renovation_of_Paris (stone apartment houses with shops, balconies and mansard roofs)
+- `env_block_city_wedge`
+  - https://en.wikipedia.org/wiki/Flatiron_Building (a wedge-shaped building filling the acute corner between two streets, with a narrow rounded tip)
+  - https://en.wikipedia.org/wiki/Haussmann%27s_renovation_of_Paris (stone apartment houses with shops, balconies and mansard roofs; diagonal boulevards cutting the street grid)
+- `env_block_city_gate`
+  - https://en.wikipedia.org/wiki/Porte-coch%C3%A8re (carriage entrance through a city house into its courtyard)
+  - https://de.wikipedia.org/wiki/Mietskaserne (courtyards reached through carriage passages (Durchfahrten) of the front house)
+- `env_palace_wing`
+  - https://en.wikipedia.org/wiki/Stripped_Classicism (public buildings of the 1930s in a simplified classical style: flat roofs, plain stone fronts, square pillars instead of columns)
+  - https://en.wikipedia.org/wiki/Colonnade (a row of columns carrying an entablature in front of a building)
+- `env_palace_pavilion`
+  - https://en.wikipedia.org/wiki/Stripped_Classicism (public buildings of the 1930s in a simplified classical style: flat roofs, plain stone fronts)
+  - https://en.wikipedia.org/wiki/Pavilion (a pavilion as the projecting end or corner block of a larger building)
+- `env_quad_wing`
+  - https://en.wikipedia.org/wiki/Quadrangle_(architecture) (a court enclosed on all four sides by the wings of a building (colleges, schools, hospitals))
+  - https://en.wikipedia.org/wiki/Barracks (barracks built as wings of two to four storeys around a parade ground)
+- `env_quad_corner`
+  - https://en.wikipedia.org/wiki/Quadrangle_(architecture) (a court enclosed on all four sides by the wings of a building)
+  - https://en.wikipedia.org/wiki/Pavilion (a pavilion as the corner block of a larger building)
 

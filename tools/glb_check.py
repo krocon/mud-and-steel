@@ -81,6 +81,9 @@ ENV_BUDGET_OVERRIDES = {
     "env_block_tenement_stone": 6000, "env_palace": 6000, "env_cathedral": 6000,
     "env_station_hall": 5000, "env_mine_headframe": 4000, "env_station": 4500,
     "env_spoil_heap": 600,
+    "env_block_city": 6000, "env_block_city_b": 6000, "env_block_city_c": 6000,
+    "env_block_city_corner": 6000, "env_block_city_wedge": 6000, "env_block_city_gate": 6000,
+    "env_palace_wing": 6000, "env_palace_pavilion": 6000, "env_quad_wing": 6000, "env_quad_corner": 6000,
 }
 ENV_FAR_BUDGET = 200
 ENV_FAR_BUDGET_OVERRIDES = {"env_rock_massif": 300, "env_rock_cliff": 450}

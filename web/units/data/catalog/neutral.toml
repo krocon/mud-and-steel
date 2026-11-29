@@ -2486,3 +2486,192 @@ source = [
 ]
 uncertain = ["length_mm", "width_mm", "height_mm"]
 note = "Masonry road and railway tunnel portal with flared retaining walls and collapsed rubble variants (prompt 148); judgement dimensions."
+
+# --- Prompt 134: houses of a European city of the 19th century -------------------
+# Perimeter blocks (Blockrandbebauung) of tenements, a curved palace wing with its
+# head pavilion, a quadrangle of wings with corner pieces. Built type, no real
+# building copied. Generator: city_house (tools/blender/kit/city.py).
+
+[[unit]]
+id = "env_block_city"
+faction = "neutral"
+category = "env_building"
+name_de = "Blockrandhaus (Kalkstein, Läden)"
+name_en = "City block house (limestone, shops)"
+tier = 1
+model = "assets/models/neutral/env_block_city.glb"
+length_mm = 24000
+width_mm = 14000
+height_mm = 25000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Haussmann%27s_renovation_of_Paris", covers = "apartment houses of dressed stone with a uniform eaves line tied to the street width (about 20 m on wide streets), shops on the ground floor, continuous balconies on the second and fifth floor, a mansard roof with dormers" },
+    { ref = "https://en.wikipedia.org/wiki/Mansard_roof", covers = "mansard roof: a steep lower slope with dormer windows under a low upper slope" },
+    { ref = "https://de.wikipedia.org/wiki/Blockrandbebauung", covers = "closed perimeter blocks of houses standing side by side along the streets around an inner courtyard" },
+    { ref = "https://en.wikipedia.org/wiki/Storey", covers = "storey (floor-to-floor) height about 3.0 m" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Straight piece of a perimeter block: ground floor 4.4 m with shops, five upper storeys of 3.4-2.8 m, eaves at 19.8 m, slate mansard (lower slope 3.2 m high, 1.3 m deep) with a dormer per bay and a zinc deck at 23.7 m, chimney rows on the party walls to 25.0 m (= height). Street front +X with continuous balconies (0.8 m, inside the width) on the second and the top storey; plain courtyard side -X; blind party walls at +-Y. House depth 12.8 m between the walls. Length and depth are judgement values for a house of two flats per landing."
+
+[[unit]]
+id = "env_block_city_b"
+faction = "neutral"
+category = "env_building"
+name_de = "Blockrandhaus (Putz, Läden)"
+name_en = "City block house (plaster, shops)"
+tier = 1
+model = "assets/models/neutral/env_block_city_b.glb"
+length_mm = 20000
+width_mm = 13000
+height_mm = 24800
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Haussmann%27s_renovation_of_Paris", covers = "uniform eaves line about 20 m, shops on the ground floor, a balcony on the top floor, mansard roof" },
+    { ref = "https://de.wikipedia.org/wiki/Blockrandbebauung", covers = "closed perimeter blocks of houses side by side around a courtyard" },
+    { ref = "https://en.wikipedia.org/wiki/Storey", covers = "storey (floor-to-floor) height about 3.0 m" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Second front of the straight piece: cream plaster, six storeys as env_block_city, shops in every bay, a continuous balcony on the top storey only, narrower windows, some closed shutters, slate mansard (3.0 m) with dormers, deck at 23.5 m, chimneys to 24.8 m. Judgement sizes."
+
+[[unit]]
+id = "env_block_city_c"
+faction = "neutral"
+category = "env_building"
+name_de = "Blockrandhaus (fünfgeschossig, Wohnungen)"
+name_en = "City block house (five storeys, flats)"
+tier = 1
+model = "assets/models/neutral/env_block_city_c.glb"
+length_mm = 16000
+width_mm = 13000
+height_mm = 21600
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Blockrandbebauung", covers = "closed perimeter blocks of houses side by side around a courtyard" },
+    { ref = "https://de.wikipedia.org/wiki/Berliner_Traufh%C3%B6he", covers = "eaves heights of city street fronts below the 22 m limit" },
+    { ref = "https://en.wikipedia.org/wiki/Mansard_roof", covers = "mansard roof with dormers" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Third, older front: lime plaster, ground floor 4.2 m with flats instead of shops, four upper storeys, eaves at 16.6 m, one continuous balcony on the second storey, slate mansard (3.0 m) with dormers, chimneys to 21.6 m. The short piece lets a block front be filled without gaps. Judgement sizes."
+
+[[unit]]
+id = "env_block_city_corner"
+faction = "neutral"
+category = "env_building"
+name_de = "Blockrand-Eckhaus (abgeschrägte Ecke)"
+name_en = "City block corner house (chamfered)"
+tier = 1
+model = "assets/models/neutral/env_block_city_corner.glb"
+length_mm = 17000
+width_mm = 17000
+height_mm = 25000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Eixample", covers = "perimeter blocks whose corners are cut off (chamfered), with shops and entrances in the chamfer" },
+    { ref = "https://en.wikipedia.org/wiki/Haussmann%27s_renovation_of_Paris", covers = "stone apartment houses with shops, balconies and mansard roofs" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Corner house joining two straight pieces at a right angle: street fronts +X and +Y, joined by a 5 m chamfer with a shop, blind party walls at -X and -Y; six storeys and mansard as env_block_city. Judgement sizes."
+
+[[unit]]
+id = "env_block_city_wedge"
+faction = "neutral"
+category = "env_building"
+name_de = "Blockrand-Keilhaus (spitze Ecke)"
+name_en = "City block wedge house (acute corner)"
+tier = 1
+model = "assets/models/neutral/env_block_city_wedge.glb"
+length_mm = 25014
+width_mm = 26199
+height_mm = 25000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Flatiron_Building", covers = "a wedge-shaped building filling the acute corner between two streets, with a narrow rounded tip" },
+    { ref = "https://en.wikipedia.org/wiki/Haussmann%27s_renovation_of_Paris", covers = "stone apartment houses with shops, balconies and mansard roofs; diagonal boulevards cutting the street grid" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "The tip of an acute block corner (50 degrees between the streets): street fronts 22.0 m each from the tip (cut 5 m wide, with a shop) to the party walls, which stand square to the streets 13 m behind the street line; six storeys and mansard as env_block_city. The tip points +X; the box is the bounds of the kite plan. Judgement sizes."
+
+[[unit]]
+id = "env_block_city_gate"
+faction = "neutral"
+category = "env_building"
+name_de = "Blockrand-Torhaus (Durchfahrt)"
+name_en = "City block gate house (carriage passage)"
+tier = 1
+model = "assets/models/neutral/env_block_city_gate.glb"
+length_mm = 12000
+width_mm = 14000
+height_mm = 25000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Porte-coch%C3%A8re", covers = "carriage entrance through a city house into its courtyard" },
+    { ref = "https://de.wikipedia.org/wiki/Mietskaserne", covers = "courtyards reached through carriage passages (Durchfahrten) of the front house" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Narrow straight piece with a carriage passage 4.2 m wide and 4.0 m high through the middle of the ground floor from the street (+X) to the courtyard (-X); six storeys and mansard as env_block_city. Judgement sizes."
+
+[[unit]]
+id = "env_palace_wing"
+faction = "neutral"
+category = "env_building"
+name_de = "Palastflügel (gebogen, Kolonnade)"
+name_en = "Palace wing (curved, colonnade)"
+tier = 1
+model = "assets/models/neutral/env_palace_wing.glb"
+length_mm = 58142
+width_mm = 22537
+height_mm = 18500
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Stripped_Classicism", covers = "public buildings of the 1930s in a simplified classical style: flat roofs, plain stone fronts, square pillars instead of columns" },
+    { ref = "https://en.wikipedia.org/wiki/Colonnade", covers = "a row of columns carrying an entablature in front of a building" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "One piece of a curved palace wing: 15 m deep on a curve of 115 m radius (the back is 58 m long), three storeys (5.5, 4.8, 4.2 m) of pale limestone on a 0.6 m plinth, flat roof at 15.1 m behind a parapet, a stair head to 18.5 m (= height), a two-storey colonnade of square pillars 4 m deep on the concave front (+X). Three pieces end to end make a quarter circle. Style of the 1930s, no real building copied."
+
+[[unit]]
+id = "env_palace_pavilion"
+faction = "neutral"
+category = "env_building"
+name_de = "Palast-Kopfbau"
+name_en = "Palace pavilion"
+tier = 1
+model = "assets/models/neutral/env_palace_pavilion.glb"
+length_mm = 26000
+width_mm = 26000
+height_mm = 22800
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Stripped_Classicism", covers = "public buildings of the 1930s in a simplified classical style: flat roofs, plain stone fronts" },
+    { ref = "https://en.wikipedia.org/wiki/Pavilion", covers = "a pavilion as the projecting end or corner block of a larger building" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Cubic head of the palace wings: four storeys (5.5-4.0 m) of pale limestone, flat roof at 19.1 m behind a 1.2 m parapet, stair head to 22.8 m; tall windows on all four sides. No real building copied."
+
+[[unit]]
+id = "env_quad_wing"
+faction = "neutral"
+category = "env_building"
+name_de = "Hofbau-Flügel (Ziegeldach)"
+name_en = "Quadrangle wing (tiled roof)"
+tier = 1
+model = "assets/models/neutral/env_quad_wing.glb"
+length_mm = 40000
+width_mm = 13000
+height_mm = 18900
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Quadrangle_(architecture)", covers = "a court enclosed on all four sides by the wings of a building (colleges, schools, hospitals)" },
+    { ref = "https://en.wikipedia.org/wiki/Barracks", covers = "barracks built as wings of two to four storeys around a parade ground" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Wing of a quadrangle (barracks, school or hospital): three storeys (4.2, 3.8, 3.8 m) of ochre plaster on a 0.5 m plinth, eaves at 12.3 m, red clay-tile saddle roof of 42 degrees (ridge 17.8 m) whose gables stand at the party walls (+-Y) against the corner pieces, chimneys to 18.9 m. Both long sides have windows. No Red Cross. Judgement sizes."
+
+[[unit]]
+id = "env_quad_corner"
+faction = "neutral"
+category = "env_building"
+name_de = "Hofbau-Eckbau"
+name_en = "Quadrangle corner piece"
+tier = 1
+model = "assets/models/neutral/env_quad_corner.glb"
+length_mm = 15000
+width_mm = 15000
+height_mm = 23000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Quadrangle_(architecture)", covers = "a court enclosed on all four sides by the wings of a building" },
+    { ref = "https://en.wikipedia.org/wiki/Pavilion", covers = "a pavilion as the corner block of a larger building" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Square corner piece of a quadrangle, one storey higher than the wings: four storeys of ochre plaster, eaves at 15.9 m, red clay-tile pyramid roof of 42 degrees (top 22.3 m), a chimney to 23.0 m. The wings abut two of its sides. No Red Cross. Judgement sizes."

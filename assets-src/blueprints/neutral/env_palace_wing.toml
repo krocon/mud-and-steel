@@ -1,0 +1,103 @@
+# Curved palace wing in the style of the 1930s (prompt 134): three storeys of
+# pale limestone on a curve of 115 m radius, a two-storey colonnade of square
+# pillars on the concave front (+X), a flat roof behind a parapet; several
+# end to end form a quarter circle. No real building copied.
+# Generator: city_house (tools/blender/kit/city.py), plan `arc`.
+unit = "env_palace_wing"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "city_house"
+role = "intact"
+plan = "arc"
+radius = 115.0
+depth = 15.0
+chord = 58.0
+facets = 6
+seed = 907
+wall = "Stone"
+wall_kind = 1
+storey_hs = [5.5, 4.8, 4.2]
+plinth = 0.6
+bay = 3.6
+bay_margin = 0.8
+window = [1.5, 3.0]
+window_court = [1.5, 3.0]
+sill = 0.9
+ground = "flats"
+door = [2.6, 4.2]
+colonnade = [4.0, 2]
+roof = "flat"
+parapet = 1.0
+cornice = 0.3
+string_course = true
+plinth_band = [0.6, 1]
+streaks = 0.0
+burnt = 8
+
+[[variant]]
+name = "Damaged"
+part = "city_house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+plan = "arc"
+radius = 115.0
+depth = 15.0
+chord = 58.0
+facets = 6
+seed = 907
+wall = "Stone"
+wall_kind = 1
+storey_hs = [5.5, 4.8, 4.2]
+plinth = 0.6
+bay = 3.6
+bay_margin = 0.8
+window = [1.5, 3.0]
+window_court = [1.5, 3.0]
+sill = 0.9
+ground = "flats"
+door = [2.6, 4.2]
+colonnade = [4.0, 2]
+roof = "flat"
+parapet = 1.0
+cornice = 0.3
+string_course = true
+plinth_band = [0.6, 1]
+streaks = 0.0
+burnt = 8
+
+[[variant]]
+name = "Ruin"
+part = "city_house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+plan = "arc"
+radius = 115.0
+depth = 15.0
+chord = 58.0
+facets = 6
+seed = 907
+wall = "Stone"
+wall_kind = 1
+storey_hs = [5.5, 4.8, 4.2]
+plinth = 0.6
+bay = 3.6
+bay_margin = 0.8
+window = [1.5, 3.0]
+window_court = [1.5, 3.0]
+sill = 0.9
+ground = "flats"
+door = [2.6, 4.2]
+colonnade = [4.0, 2]
+roof = "flat"
+parapet = 1.0
+cornice = 0.3
+string_course = true
+plinth_band = [0.6, 1]
+streaks = 0.0
+burnt = 8

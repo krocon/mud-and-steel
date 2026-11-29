@@ -1,0 +1,87 @@
+# Head pavilion of the palace (prompt 134): a cube of four storeys of pale
+# limestone with a flat roof and a stair head, all four sides with tall
+# windows, at the ends of the curved wings. No real building copied.
+# Generator: city_house (tools/blender/kit/city.py), plan `square`.
+unit = "env_palace_pavilion"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "city_house"
+role = "intact"
+plan = "square"
+seed = 1013
+wall = "Stone"
+wall_kind = 1
+storey_hs = [5.5, 4.8, 4.2, 4.0]
+plinth = 0.6
+bay = 3.6
+bay_margin = 1.4
+window = [1.5, 3.0]
+window_court = [1.5, 3.0]
+sill = 0.9
+ground = "flats"
+door = [2.8, 4.4]
+roof = "flat"
+parapet = 1.2
+cornice = 0.3
+string_course = true
+plinth_band = [0.6, 1]
+streaks = 0.0
+burnt = 8
+
+[[variant]]
+name = "Damaged"
+part = "city_house"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+plan = "square"
+seed = 1013
+wall = "Stone"
+wall_kind = 1
+storey_hs = [5.5, 4.8, 4.2, 4.0]
+plinth = 0.6
+bay = 3.6
+bay_margin = 1.4
+window = [1.5, 3.0]
+window_court = [1.5, 3.0]
+sill = 0.9
+ground = "flats"
+door = [2.8, 4.4]
+roof = "flat"
+parapet = 1.2
+cornice = 0.3
+string_course = true
+plinth_band = [0.6, 1]
+streaks = 0.0
+burnt = 8
+
+[[variant]]
+name = "Ruin"
+part = "city_house"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+plan = "square"
+seed = 1013
+wall = "Stone"
+wall_kind = 1
+storey_hs = [5.5, 4.8, 4.2, 4.0]
+plinth = 0.6
+bay = 3.6
+bay_margin = 1.4
+window = [1.5, 3.0]
+window_court = [1.5, 3.0]
+sill = 0.9
+ground = "flats"
+door = [2.8, 4.4]
+roof = "flat"
+parapet = 1.2
+cornice = 0.3
+string_course = true
+plinth_band = [0.6, 1]
+streaks = 0.0
+burnt = 8
