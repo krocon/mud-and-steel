@@ -56,7 +56,7 @@ engine_bomber = "Eines der drei nächsten Flugzeuge ab 18 m Spannweite; Tonhöhe
 
 # Buildings and objects (sound_classes.gd object_class; battle_sound.gd _destroyed, crater_event)
 building_damage = "Ein Gebäude wird von Granaten ab 20 mm beschädigt (Stufe „beschädigt“ in data/destruction.toml)."
-building_collapse = "Gebäude oder Munitions-/Treibstofflager wird zur Ruine, oder ein Basisgebäude wird zerstört."
+building_collapse = "Gebäude oder Munitions-/Treibstofflager wird zur Ruine, oder ein Basisgebäude wird zerstört; der Eisenturm knickt ein (tiefer, lauter) und schlägt der Länge nach auf (dreimal entlang des Trümmerbands)."
 tree_fall = "Ein Baum wird von einer Granate ab 20 mm gefällt oder von einem schweren Kettenfahrzeug umgefahren (nur in Sicht)."
 wall_break = "Mauer, Hecke, Heuballen oder Holzstapel wird zerstört und verschwindet (Niederwalzen nur in Sicht)."
 fence_crush = "Fahrzeug walzt einen Holzzaun (ab 2,5 t) oder Stacheldraht (ab 8 t) platt (nur in Sicht)."

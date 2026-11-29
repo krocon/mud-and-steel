@@ -1,0 +1,171 @@
+# Map sketch of `tower_test` (prompt 135): a viewing map of the iron tower
+# (`env_tower_iron`, 312 m, 125 m square) in the middle of a park of 600 m by
+# 600 m. Two roads cross under the tower between its four feet; lawns with
+# loose clumps of trees in the four quarters; a street with city houses of
+# prompt 134 along the north edge, a church and town houses in the east,
+# an apartment block and a farmhouse in the south as a measure of size.
+# Generated with `just gen-sketch tower_test` (docs/MAPS.md). Tests and
+# benchmarks do not depend on it. [provisional]
+name = "tower_test"
+size_m = [600, 600]
+biome = "forest"
+weather = "clear"
+seed = 13501
+
+[[start]]
+player = 0
+team = 0
+position_m = [205, 205]
+
+[[start]]
+player = 1
+team = 1
+position_m = [-125, -125]
+
+[[marker]]
+name = "tower"
+position_m = [0, 0]
+
+# --- The crossroads under the tower and the street of the north edge ---------
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[0, -296], [0, 296]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-296, 0], [296, 0]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[-296, -238], [296, -238]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-260, 260], [-80, 80]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[260, 260], [80, 80]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[260, -225], [80, -80]]
+
+[[road]]
+class = "track"
+width_m = 5
+points_m = [[-260, -225], [-80, -80]]
+
+# The paved square under the tower.
+[[square]]
+polygon_m = [[-80, -80], [80, -80], [80, 80], [-80, 80]]
+
+# --- The tower --------------------------------------------------------------------
+
+[[building]]
+kind = "env_tower_iron"
+position_m = [0, 0]
+heading_deg = 0
+
+# --- Houses as a measure: city houses along the north street -------------------
+
+[[building]]
+kind = "env_block_city_corner"
+position_m = [-180, -261]
+heading_deg = 90
+
+[[building]]
+kind = "env_block_city"
+position_m = [-158.5, -262]
+heading_deg = 90
+
+[[building]]
+kind = "env_block_city_b"
+position_m = [-136, -261.5]
+heading_deg = 90
+
+[[building]]
+kind = "env_block_city_c"
+position_m = [-117, -261.5]
+heading_deg = 90
+
+[[building]]
+kind = "env_block_city"
+position_m = [-96, -262]
+heading_deg = 90
+
+[[building]]
+kind = "env_block_city"
+position_m = [80, -262]
+heading_deg = 90
+
+[[building]]
+kind = "env_block_city_b"
+position_m = [103, -261.5]
+heading_deg = 90
+
+[[building]]
+kind = "env_block_city_c"
+position_m = [122, -261.5]
+heading_deg = 90
+
+[[building]]
+kind = "env_block_city"
+position_m = [143, -262]
+heading_deg = 90
+
+# --- East: a church and town houses; south: an apartment block, a farm ----------
+
+[[building]]
+kind = "env_church"
+position_m = [255, 120]
+heading_deg = 0
+
+[[building]]
+kind = "env_house_town"
+position_m = [255, 175]
+heading_deg = 0
+
+[[building]]
+kind = "env_house_town"
+position_m = [255, 60]
+heading_deg = 0
+
+[[building]]
+kind = "env_block_town"
+position_m = [-150, 255]
+heading_deg = 90
+
+[[building]]
+kind = "env_house_farm"
+position_m = [150, 255]
+heading_deg = 90
+
+# --- The park: loose clumps of trees on the lawns ----------------------------------
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 17
+polygon_m = [[-285, -222], [-14, -222], [-14, -100], [-100, -100], [-100, -14], [-285, -14]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 17
+polygon_m = [[14, -222], [285, -222], [285, -14], [100, -14], [100, -100], [14, -100]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 17
+polygon_m = [[14, 14], [100, 14], [100, 100], [14, 100], [14, 285], [230, 285], [230, 14]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 17
+polygon_m = [[-285, 14], [-100, 14], [-100, 100], [-14, 100], [-14, 285], [-285, 285]]

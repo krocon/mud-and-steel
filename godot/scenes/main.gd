@@ -463,6 +463,7 @@ func _ready() -> void:
 		add_child(battle_sound)
 		battle_sound.setup(self)
 		battle_sound.visible_at = effects.visible_at
+		map_objects.battle_sound = battle_sound
 	weather_look = WeatherLook.new()
 	weather_look.name = "WeatherLook"
 	add_child(weather_look)
@@ -542,6 +543,8 @@ func _ready() -> void:
 		_attach_tool("res://scenes/tools/terrain_bench.gd", false)
 	if "--objects-bench" in args or "--objects-shots" in args:
 		_attach_tool("res://scenes/tools/objects_bench.gd", true)
+	if "--tower-shots" in args or "--tower-bench" in args or "--tower-fight" in args:
+		_attach_tool("res://scenes/tools/tower_shots.gd", true)
 	if _effects_tool():
 		_attach_tool("res://scenes/tools/effects_bench.gd", false)
 	if "--effects-craters" in args:

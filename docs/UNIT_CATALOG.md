@@ -2060,6 +2060,7 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 | env_palace_pavilion | Palast-Kopfbau / Palace pavilion | 1 | 26.00? × 26.00? × 22.80? | Cubic head of the palace wings: four storeys (5.5-4.0 m) of pale limestone, flat… |
 | env_quad_wing | Hofbau-Flügel (Ziegeldach) / Quadrangle wing (tiled roof) | 1 | 40.00? × 13.00? × 18.90? | Wing of a quadrangle (barracks, school or hospital): three storeys (4.2, 3.8, 3.… |
 | env_quad_corner | Hofbau-Eckbau / Quadrangle corner piece | 1 | 15.00? × 15.00? × 23.00? | Square corner piece of a quadrangle, one storey higher than the wings: four stor… |
+| env_tower_iron | Eisenturm / Iron tower | 1 | 125.00 × 125.00 × 312.00 | Wrought-iron lattice tower on four legs, as it stood in 1944: four pillars on ma… |
 
 ### Uncertain values
 
@@ -2583,4 +2584,8 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 - `env_quad_corner`
   - https://en.wikipedia.org/wiki/Quadrangle_(architecture) (a court enclosed on all four sides by the wings of a building)
   - https://en.wikipedia.org/wiki/Pavilion (a pavilion as the corner block of a larger building)
+- `env_tower_iron`
+  - https://fr.wikipedia.org/wiki/Tour_Eiffel (312.27 m with the flagstaff in 1889, 300 m without; square base of 125 m (124.90 m between the outer edges of the pillars, 74.24 m between their inner edges); pillar bases (soubassements) 25 m square and 4 m high; legs (arbaletriers) at 54 degrees to the ground; arches between the pillars 74 m across, 39 m high; platforms at 57.63 m (70.69 m square), 115.73 m (40.96 m square) and 276.13 m (18.65 m square, upper level 279.11 m); a German transmitter at the top from 1943)
+  - https://toureiffel.paris/en/the-monument/history (7 300 t of iron, 18 038 metal parts, 2.5 million rivets; 10 100 t in all (press kit))
+  - https://www.toureiffel.paris/en/news/130-years/what-colors-has-tower-sported-over-years (paint: yellow-brown from the repainting of 1907 on (also 1917, 1924, 1932, 1939, 1947), before the reddish brown of 1954)
 

@@ -82,6 +82,10 @@ const OBJECT_CLASSES: Array[Dictionary] = [
 ]
 
 const MeadowTufts := preload("res://scenes/world/meadow_tufts.gd")
+const IronTower := preload("res://scenes/world/iron_tower.gd")
+## Catalog ids drawn as nodes of their own (prompt 135), not in MultiMeshes,
+## when the host lists them (the map editor draws them as usual).
+const TOWER_IDS: Array[String] = ["env_tower_iron"]
 const TallGrass := preload("res://scenes/world/tall_grass.gd")
 const GraphicsQuality := preload("res://scenes/world/graphics_quality.gd")
 const GroundScatter := preload("res://scenes/world/ground_scatter.gd")
@@ -223,6 +227,11 @@ var collapsing: Dictionary[int, Node3D] = {}
 var collapse_log: Dictionary[int, Array] = {}
 ## Effects (effects.gd, optional): dust and debris per collapsing storey.
 var effects: Node
+## Battle sound (optional): the iron tower's crash (prompt 135).
+var battle_sound: Node
+## Landmarks drawn as nodes of their own (prompt 135: the iron tower,
+## `world/iron_tower.gd`): object index -> node.
+var towers: Dictionary[int, Node3D] = {}
 ## Map variant kind "<id>:<variant>" -> its collapse bands (prompt 197).
 var _bands: Dictionary[String, Array] = {}
 ## Objects charred by fire (prompt 041): object index -> amount 0..1.
@@ -284,6 +293,8 @@ func build(host: Object, view: Camera3D) -> void:
 		var id := kinds[kind].get_slice(":", 0)
 		if id.begins_with("fort_mine_") and not show_minefields:
 			continue
+		if id in TOWER_IDS and host.has_method(&"objects_of"):
+			continue
 		var buffer: PackedFloat32Array = group.buffer
 		if id in FLOATING_KINDS:
 			buffer = _float_on_water(host, buffer)
@@ -322,6 +333,7 @@ func build(host: Object, view: Camera3D) -> void:
 				_group_buffers[key] = buffer
 			_group_nodes[key].append(node)
 
+	_build_towers(host)
 	_build_straw(kinds)
 	for layer: Dictionary in DECO_LAYERS:
 		var meshes: Array = []
@@ -369,8 +381,8 @@ func set_biome(id: String) -> void:
 	EnvLook.apply_global(biome)
 	if _objects_root == null:
 		return
-	for node: GeometryInstance3D in _objects_root.get_children():
-		_apply_look(node)
+	for node in _objects_root.find_children("*", "GeometryInstance3D", true, false):
+		_apply_look(node as GeometryInstance3D)
 	for node in _destroyed_root.find_children("*", "GeometryInstance3D", true, false):
 		_apply_look(node as GeometryInstance3D)
 	for layer in _deco.size():
@@ -493,6 +505,19 @@ const TREE_PUSH_BOUNCE_DEG := 5.0
 const BARE_MODELS := {"env_tree_deciduous": ["Oak", "Beech", "Bare"]}
 
 
+## The landmarks drawn as nodes of their own (prompt 135).
+func _build_towers(host: Object) -> void:
+	if not host.has_method(&"objects_of"):
+		return
+	for id in TOWER_IDS:
+		for entry: Dictionary in host.objects_of(id):
+			var tower: Node3D = IronTower.new()
+			_objects_root.add_child(tower)
+			tower.setup(self, entry, str(entry.variant))
+			towers[int(entry.object)] = tower
+			object_instances += 1
+
+
 ## Draws object `state.object` in its new stage (a dictionary of
 ## `SimHost.take_object_events` / `changed_objects`): its instance in the
 ## MultiMesh is hidden and, unless nothing is left, a node with the damaged
@@ -500,6 +525,9 @@ const BARE_MODELS := {"env_tree_deciduous": ["Oak", "Beech", "Bare"]}
 ## its place. `animate` false puts fallen things down at once.
 func set_object_state(state: Dictionary, animate := true) -> void:
 	var index: int = state.object
+	if towers.has(index):
+		towers[index].set_state(state, animate)
+		return
 	var found: Variant = _instance_transform(index, true)
 	if found == null:
 		return
@@ -637,6 +665,8 @@ func _collapse_bands(index: int) -> Array:
 ## object still drawn in its MultiMesh (a burnt-out mud house can stay
 ## intact) gets a node of its own first.
 func set_charred(index: int, amount: float) -> void:
+	if towers.has(index):
+		return
 	charred[index] = maxf(amount, charred.get(index, 0.0))
 	var node: Node3D = swapped.get(index)
 	if node == null and not swapped.has(index):
@@ -723,6 +753,7 @@ func _variant_node(id: String, variant: String, transform: Transform3D) -> Node3
 		if part.lod == "far" or part.lod == "shadow":
 			continue
 		var mesh := MeshInstance3D.new()
+		mesh.name = str(part.name)
 		mesh.mesh = part.mesh
 		mesh.transform = part.transform
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cls.shadow \
@@ -780,7 +811,17 @@ func set_objects_visible(on: bool) -> void:
 
 ## Turns shadow casting of all map objects off (or back to their class).
 func set_shadows(on: bool) -> void:
-	for node: MultiMeshInstance3D in _objects_root.get_children():
+	for child in _objects_root.get_children():
+		# The iron tower (prompt 135) keeps its shadow switch in its meshes.
+		var node := child as GeometryInstance3D
+		if node == null:
+			for mesh: GeometryInstance3D in child.find_children("*", "GeometryInstance3D", true, false):
+				if not on:
+					mesh.set_meta(&"shadow", mesh.cast_shadow) if not mesh.has_meta(&"shadow") else null
+					mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				elif mesh.has_meta(&"shadow"):
+					mesh.cast_shadow = mesh.get_meta(&"shadow")
+			continue
 		if not on:
 			node.set_meta(&"shadow", node.cast_shadow) if not node.has_meta(&"shadow") else null
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -369,6 +369,41 @@ emblems or names of people.
   used. Hit points, railing cover and the shelling caliber are game rules,
   marked provisional.
 
+## The iron tower (prompt 135)
+
+`env_tower_iron` ("Eisenturm" / "Iron tower") is built after the **Paris
+tower of 1889** (Gustave Eiffel; a structure without protection rights),
+as it stood in 1944, from published sizes and our own drawing; no model of
+third parties, no other game. The game never names the real tower. The
+template picture `docs/.vorlagen/eisenturm/` (an AI-generated city
+picture, not in the repository) was looked at for the tower's place in the
+city only.
+
+- **fr.wikipedia: Tour Eiffel** (retrieved 2026-11-29): 312.27 m with the
+  flagstaff in 1889, 300 m without (the catalog height 312 m); a square base
+  of 125 m (124.90 m between the outer edges of the pillars, 74.24 m between
+  their inner edges); the pillar bases (soubassements) 25 m square and 4 m
+  high; the legs (arbalétriers) at 54° to the ground; the arches between
+  the pillars 74 m across and 39 m high; the platforms at 57.63 m (70.69 m
+  square), 115.73 m (40.96 m square) and 276.13 m (18.65 m square, upper
+  level 279.11 m); a German transmitter at the top from 1943 (not built:
+  the prompt asks for no later antennas, and its form is not documented
+  here).
+- **toureiffel.paris, "Origins and construction"** and the operator's press
+  kit (via a web search, 2026-11-29): 7 300 t of iron, 18 038 metal parts,
+  2.5 million rivets; 10 100 t in all.
+- **toureiffel.paris, "What colors has the Tower sported over the years?"**:
+  yellow-brown from the repainting of 1907 (also 1917, 1924, 1932, 1939,
+  1947), reddish brown only from 1954: the paint of `env_lattice.gdshader`.
+- **Judgement, not in the sources:** the curve of the legs between the
+  published points (the outer corner at 34 m half width at the first
+  platform, 19.6 m at the second, 5.6 m at the third), the width of the
+  legs and their chords, the panel size of the lattice, the frieze and
+  pavilions of the first platform (after the 1937 renovation, simplified),
+  the gallery, campanile and lantern. Hit points, the caliber limit, the
+  debris band (250 × 40 m, 3 m sight) and its damage are game rules,
+  marked provisional in `data/destruction.toml`.
+
 ## Maps from real geodata: the river crossing (prompt 116)
 
 The map `river_crossing` (in the game "Flussübergang" / "River crossing")

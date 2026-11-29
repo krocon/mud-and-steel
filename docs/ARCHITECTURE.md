@@ -1186,6 +1186,7 @@ cannot be destroyed.
 | Church | 6000 | 50 % | ruin up to 30 % (the tower falls) |
 | Apartment blocks (prompt 078): block / long block, tenement | 6000 / 9000 | 50 % | ruin up to 33 / 27 / 30 % (one to two storeys) |
 | City houses (prompt 134): straight pieces of six storeys, corner and wedge house / five-storey piece, quadrangle corner / gate house / palace wing and pavilion / quadrangle wing | 9000 / 7000 / 5500 / 12000 / 9000 | 50 % | ruin up to 25 / 30 / 25 / 35 / 35 % (one to two storeys); every house of a block falls on its own, and its ruin opens the court for infantry and sight |
+| Iron tower (prompt 135; only from 10 cm, also explosions anywhere in its square) | 90000 | 50 % (the top breaks off) | four leg stumps (block everybody) and a band of debris 250 × 40 m in the fall direction (see "Iron tower" below) |
 
 A 7.5 cm round (562 points, the vehicle damage formula of `combat.toml`)
 fells a tree, three bring down a wall segment, a farmhouse is damaged after
@@ -1374,6 +1375,79 @@ display's 120 Hz; 2026-11-23):
 The town house ruin keeps walls nearly three storeys high (9.5 m of 14.5),
 so there the lower storeys' facades fall off in front of the standing ruin
 walls rather than the building shrinking to a stump.
+
+### Iron tower (prompt 135)
+
+`env_tower_iron`, a 312 m lattice tower on a 125 m square (catalog, docs/SOURCES.md).
+
+**Ground shape.** `data/objects.toml` gives it `feet_mm = 25000`: the shape
+`Shape::Feet` is four 25 m squares at the corners of the square
+(`MapObject::parts` hands them out as boxes, so the path grid, the vision
+grid, the projectile index, cover and the camera's object top test the
+feet only). They block everybody and stop sight and projectiles up to 8 m
+(`height_mm`, the masonry bases and the dense foot of each leg; the lattice
+above hides nothing). Between the feet 75 m are open: the crossroads under
+the tower; a sketch places the tower over roads (`[[building]]`).
+
+**Only heavy explosives** (`data/destruction.toml`, class fields): 90 000
+hit points (fifteen churches); `min_caliber_mm = 100` instead of the
+global 20 mm, so tank guns and machine guns do nothing; `shelled`: every
+explosion through `explode` (shells, rockets, bombs at their converted
+caliber, exploding dumps, demolition charges) and every ground hit of direct
+fire inside the 125 m square counts like a direct hit of that round
+(`Destruction::shell_area`, called from `indirect.rs explode` and the ground
+branch of `combat.rs`, except for the object the round struck itself). A
+15 cm shell takes 2 250 points: about 40 shells bring it down. Damaged at
+half.
+
+**Fall and debris.** The fall direction is the flight direction of the last
+hit, rounded to 45° (`fall_step_deg`, `ClassRule::round_fall`). When the
+tower is destroyed, `Destruction::set` adds a `DebrisBand` (`[class.debris]`:
+250 m long from the tower's middle in the fall direction, 40 m wide; public
+as `Sim::debris_bands`, hashed once one exists). In `apply_destruction`
+first `fall_debris` strikes what stands in the band: every other object with
+hit points (or crushable) is destroyed and falls the same way, every soldier
+on the ground loses 70 hit points, every vehicle 700 (garrisoned soldiers
+follow their building, aircraft and passengers are spared); then the band
+is one more box in the rebuild of the path and vision cells (blocks large
+units, never crushed; sight `Solid` up to 3 m). Infantry in the band moves
+at 33 % (`move_units`) and its debris catches 40 % of the hits on a soldier
+of a squad in it (`crater_catches`, before the crater test; it draws a
+random number only in the band). Routes through the band plan again like
+after any destruction; the AI never orders `AttackObject`, so it does not
+shell the tower on purpose. A tower placed as `Ruin` lies along its heading
+from the start. The four stumps stay obstacles (`ruin_blocks = "all"`,
+`ruin_height_pct = 100`); like every ruin they hide nothing.
+
+**Godot.** The tower is not drawn in the MultiMeshes: `map_objects.gd`
+creates a `world/iron_tower.gd` node per tower (`SimHost.objects_of`) and
+hands it the object events. It shows `Intact` (with its far mesh beyond
+1 100 m), `Damaged` (burn marks: `env_char` of the lattice shader in
+patches) or the `Ruin` stumps with the `Debris` band where
+`SimHost.debris_bands` puts it. The fall (the simulation switches in one
+tick): the stumps stand at once, the old tower above 50 m (instance uniform
+`tower_clip`) leans 5° in 1.2 s, then tips over into the fall direction in
+4.6 s while it sinks; then the band, dust along it (`effects.gd
+tower_dust`) and the crash (`building_collapse`, three times along the
+band). **Camera:** the lattice shader dissolves the part of the tower
+between the camera and the ground it looks at (screen dither, so it is
+soft): when the tower's axis lies within 90–170 m of the line of sight,
+everything above a cut fades over 30 m; a camera lower than 120 m cuts
+10 m under its line of sight where that passes the tower (the lowest 22 m,
+feet and arches, always stay), one higher than 260 m just 10 m under
+itself, so from the far zoom and the overview the tower stands whole; a
+tower beyond the point the camera looks at fades less the farther it is.
+Everything within 30 m of the camera dissolves too, so the camera never
+looks out of a girder. Camera heights (`just tower-shots`,
+`camera_heights.txt`): 10.7–287 m at the normal tilt from the closest to
+the 25 % zoom, 6–136 m at the flattest, up to 319 m at the steepest; 544 m
+at 600 m. The camera rule of prompt 078 (stay above roofs) sees only the
+8 m feet. Units under and behind the tower keep their rings through it
+(prompt 078's second pass) and are picked as before (picking does not test
+objects). Shadow passes draw the whole tower with lines 1.8 times as wide;
+its shadow is long (about 600 m at a low sun) and is cut by the shadow
+distance of the zoom like every other shadow: the shadow range of the
+scene does not change.
 
 ### Decisions
 

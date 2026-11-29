@@ -19,7 +19,7 @@ const UNIT_SLOTS = { Paint: 0, Metal: 1, Rubber: 2, Wood: 3, Canvas: 4, Glass: 5
 const ENV_COLORS = {
   Stone: '#8d8a80', Wood: '#6e4a2c', Roof: '#96503a', Glass: '#1d2a2a', Metal: '#3b3c3d',
   Ground: '#5d4c36', Plaster: '#d6cdb6', Bark: '#4b3b2b', Paint: '#545951', Canvas: '#7e7657',
-  Rubber: '#232323',
+  Rubber: '#232323', Lattice: '#8f6b42',
 };
 // EnvLook foliage colors (godot/assets/shaders/env_look.gd).
 const FOLIAGE = { forest: [0.25, 0.36, 0.13], desert: [0.33, 0.36, 0.17], winter: [0.17, 0.25, 0.13] };
@@ -213,7 +213,38 @@ function unitMaterial(slot, pal) {
   return mat;
 }
 
+// Iron lattice (prompt 135, `env_lattice.gdshader`): one UV unit is one
+// panel with its frame and its cross; drawn into a small tiling alpha map.
+let latticeMap = null;
+function latticeTexture() {
+  if (!latticeMap) {
+    const size = 64;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const g = canvas.getContext('2d');
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, size, size);
+    g.strokeStyle = '#fff';
+    g.lineWidth = 8;
+    g.strokeRect(0, 0, size, size);
+    g.lineWidth = 5;
+    g.beginPath();
+    g.moveTo(0, 0); g.lineTo(size, size);
+    g.moveTo(size, 0); g.lineTo(0, size);
+    g.stroke();
+    latticeMap = new THREE.CanvasTexture(canvas);
+    latticeMap.wrapS = latticeMap.wrapT = THREE.RepeatWrapping;
+  }
+  return latticeMap;
+}
+
 function flatMaterial(color, name) {
+  if (name === 'Lattice') {
+    return new THREE.MeshStandardMaterial({
+      color, roughness: 0.75, metalness: 0, side: THREE.DoubleSide,
+      alphaMap: latticeTexture(), alphaTest: 0.5,
+    });
+  }
   return new THREE.MeshStandardMaterial({
     color,
     roughness: name === 'Glass' ? 0.1 : name === 'Metal' ? 0.5 : 0.9,

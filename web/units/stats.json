@@ -44982,6 +44982,14 @@
         "min_caliber_mm": 20
       }
     },
+    "env_tower_iron": {
+      "id": "env_tower_iron",
+      "category": "env_building",
+      "object": {
+        "hp": 90000,
+        "min_caliber_mm": 20
+      }
+    },
     "uk_inf_rifle_squad": {
       "id": "uk_inf_rifle_squad",
       "category": "inf_rifle",

@@ -42,7 +42,7 @@ VEHICLE_SLOTS = frozenset({
 })
 ENV_SLOTS = frozenset({
     "Paint", "Metal", "Rubber", "Wood", "Canvas", "Glass",
-    "Bark", "Foliage", "Stone", "Plaster", "Ground", "Roof", "Rock",
+    "Bark", "Foliage", "Stone", "Plaster", "Ground", "Roof", "Rock", "Lattice",
 })
 SOLDIER_SLOTS = frozenset({
     "Paint", "Metal", "Rubber", "Wood", "Canvas", "Glass",
@@ -84,9 +84,10 @@ ENV_BUDGET_OVERRIDES = {
     "env_block_city": 6000, "env_block_city_b": 6000, "env_block_city_c": 6000,
     "env_block_city_corner": 6000, "env_block_city_wedge": 6000, "env_block_city_gate": 6000,
     "env_palace_wing": 6000, "env_palace_pavilion": 6000, "env_quad_wing": 6000, "env_quad_corner": 6000,
+    "env_tower_iron": 12000,
 }
 ENV_FAR_BUDGET = 200
-ENV_FAR_BUDGET_OVERRIDES = {"env_rock_massif": 300, "env_rock_cliff": 450}
+ENV_FAR_BUDGET_OVERRIDES = {"env_rock_massif": 300, "env_rock_cliff": 450, "env_tower_iron": 1200}
 
 SOLDIER_BODY_BUDGET = 3000
 SOLDIER_WEAPON_BUDGET = 800

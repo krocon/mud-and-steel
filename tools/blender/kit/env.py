@@ -54,6 +54,8 @@ ENV_SLOTS = {
     "Ground": (0.30, 0.24, 0.17),
     "Roof": (0.45, 0.20, 0.14),
     "Rock": (0.50, 0.48, 0.44),
+    # Prompt 135: iron lattice with a see-through pattern (env_lattice.gdshader).
+    "Lattice": (0.45, 0.33, 0.20),
 }
 for _name, _rgb in ENV_SLOTS.items():
     core.SLOTS.setdefault(_name, _rgb)
@@ -74,6 +76,7 @@ SLOT_KINDS = {
     "Canvas": ("hessian", "tent"),
     "Foliage": ("leaf", "needle", "dry", "dark"),
     "Rock": ("bedrock", "scree"),
+    "Lattice": ("crossed", "arcade", "mesh", "solid"),
 }
 
 # Foliage card patterns (integer part of U, env_foliage.gdshader).
@@ -128,7 +131,10 @@ BUDGET_OVERRIDES = {"env_church": 5000, "env_church_large": 5000, "env_church_br
                     # dormers, balconies, interiors when damaged).
                     "env_block_city": 6000, "env_block_city_b": 6000, "env_block_city_c": 6000,
                     "env_block_city_corner": 6000, "env_block_city_wedge": 6000, "env_block_city_gate": 6000,
-                    "env_palace_wing": 6000, "env_palace_pavilion": 6000, "env_quad_wing": 6000, "env_quad_corner": 6000}
+                    "env_palace_wing": 6000, "env_palace_pavilion": 6000, "env_quad_wing": 6000, "env_quad_corner": 6000,
+                    # Prompt 135: the 312 m iron tower (chords, platforms, lattice quads);
+                    # twice a large building of prompt 078.
+                    "env_tower_iron": 12000}
 FAR_BUDGET = 200
 
 # Surfaces per building (prompt 186): the optional `[surface]` table of a
@@ -162,7 +168,7 @@ def surface_props(table, where):
             raise KeyError(f"{where}: unknown surface key {key!r}; known: {', '.join(known)}")
     return out
 # Far meshes of rock ridge and cliff pieces (prompts 074, 243).
-FAR_BUDGET_OVERRIDES = {"env_rock_massif": 300, "env_rock_cliff": 450}
+FAR_BUDGET_OVERRIDES = {"env_rock_massif": 300, "env_rock_cliff": 450, "env_tower_iron": 1200}
 
 
 def far_budget(u):

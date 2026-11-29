@@ -968,6 +968,21 @@ block-shots dir="build/block-shots" map="city_blocks" *args: build
 block-fight dir="build/block-fight" map="city_blocks" *args: build
     {{ GODOT }} --path godot --always-on-top res://scenes/main.tscn -- --objects-bench --blocks-fight --out="$(cd "{{ invocation_directory() }}" && mkdir -p "{{ dir }}" && cd "{{ dir }}" && pwd)" --map={{ map }} {{ args }}
 
+# The iron tower of prompt 135 on tower_test (opens a window): camera heights per zoom and tilt, then pictures at every zoom step (on its foot, behind it, beside it), both tilt limits and the overview into a folder
+[group('terrain')]
+tower-shots dir="build/tower-shots" *args: build
+    {{ GODOT }} --path godot --always-on-top res://scenes/main.tscn -- --map=tower_test --tower-shots --out="$(cd "{{ invocation_directory() }}" && mkdir -p "{{ dir }}" && cd "{{ dir }}" && pwd)" {{ args }}
+
+# Frame rate over the iron tower of prompt 135 at 35, 110 and 350 m and the overview (opens a window)
+[group('performance')]
+tower-bench *args: build
+    {{ GODOT }} --path godot --always-on-top res://scenes/main.tscn -- --map=tower_test --tower-bench {{ args }}
+
+# A battery shells the iron tower of prompt 135 until it falls; pictures of the shelling, the fall and the band into a folder (opens a window)
+[group('terrain')]
+tower-fight dir="build/tower-fight" *args: build
+    {{ GODOT }} --path godot --always-on-top res://scenes/main.tscn -- --scenario=tower_fight.toml --tower-fight --out="$(cd "{{ invocation_directory() }}" && mkdir -p "{{ dir }}" && cd "{{ dir }}" && pwd)" {{ args }}
+
 # --- Effects (prompt 019) ------------------------------------------------------------
 
 # Show every effect in fixed views and save PNG screenshots into a folder (also desert, winter)

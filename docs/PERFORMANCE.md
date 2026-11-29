@@ -1081,6 +1081,29 @@ Apple M1 Max.
 | Frame rate, high | `just objects-bench desert_plateau --markers=supply_w_oasis,supply_w_fort,ford_w_1,supply_s_derrick` (1280 × 720) | near 92.3, middle 79.0, overview 104.7, bare 116.1, village 100.5, oasis 73.1, fort 95.8, ford 90.1, derrick 96.1 FPS | 60 FPS |
 | Generating | `just gen-sketch desert_plateau` | about 4 s (release) | – |
 
+## Iron tower (prompt 135)
+
+`just tower-bench` on `tower_test` (the tower in the middle of a 600 m park,
+393 trees, 14 houses), Apple M1 Max, 1920 × 1080, frames capped at the
+display's 120 Hz, 2026-11-29; the camera pans slowly over each view:
+
+| View | Distance | High | Medium |
+|---|---|---|---|
+| on its foot (fading) | 35 m | 119.8 FPS (worst 10.7 ms) | 119.8 |
+| behind it (it stands between camera and focus) | 110 m | 103.1 FPS (worst 11.4 ms) | 120.0 |
+| behind it | 350 m | 112.5 FPS (worst 10.4 ms) | 120.1 |
+| beside it | 110 m | 101.8 FPS (worst 10.3 ms) | 120.0 |
+| overview | 600 m | 107.0 FPS (worst 10.7 ms) | 120.0 |
+
+The tower is one node of about 5 500 triangles in three meshes (iron,
+bases, its far mesh beyond 1 100 m); 101–120 FPS on high is the range of
+`city_quarter` (93–97) and the other city maps. Its shadow is cut by
+the zoom's shadow distance like every other one (no change of the shadow
+range); it was not seen to flicker in the stills, not checked in motion
+(open). The fall costs a second node for 6 s. Simulation: a tower adds
+nothing per tick until it falls; the fall rebuilds the path and vision cells
+of the band (one area, about 250 × 40 m) once, like a few destroyed houses.
+
 ## Meander valley (prompt 132)
 
 `meander_valley` (4.0 km × 4.0 km sketch map, 2 001 × 2 001 samples,

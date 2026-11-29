@@ -1,0 +1,42 @@
+# The iron tower under fire (prompt 135): on `tower_test` player 0 has a
+# battery of four 15.2 cm gun-howitzers (ML-20) at its start in the south-east
+# park; player 1 a rifle squad (at its start) and a T-34 on the lawns
+# north-west of the tower (where it falls when shelled from the battery: the
+# flight direction rounded to eight directions) and an unarmed truck beside
+# the band. The first group of a player stands on the map's start. Used by the tower
+# fight pictures (`just tower-fight`, scenes/tools/tower_shots.gd).
+# Integers only.
+
+map = "tower_test"
+
+[[group]]
+owner = 0
+unit = "su_ml20"
+count = 4
+columns = 4
+spacing_m = 14
+center_m = [205, 205]
+
+[[group]]
+owner = 1
+unit = "su_inf_rifle_squad"
+count = 1
+columns = 1
+spacing_m = 16
+center_m = [-125, -125]
+
+[[group]]
+owner = 1
+unit = "su_t34_76_1943"
+count = 1
+columns = 1
+spacing_m = 16
+center_m = [-160, -150]
+
+[[group]]
+owner = 1
+unit = "su_zis5"
+count = 1
+columns = 1
+spacing_m = 16
+center_m = [-60, -200]

@@ -341,7 +341,8 @@ can swap them per biome (forest, desert, winter) and faction:
 | `Insignia` | plain fixed-color markings worn by soldiers, e.g. the white medic armband |
 
 Environment objects may additionally use `Bark`, `Foliage`, `Stone`, `Plaster`,
-`Ground` and `Roof` (roof tiles, slate, thatch and hay). New slots are added here
+`Ground` and `Roof` (roof tiles, slate, thatch and hay), `Rock`, and `Lattice`
+(prompt 135: iron lattice with a see-through pattern, the iron tower). New slots are added here
 first. Their material kinds and shaders are described under "Environment objects".
 
 ### Material system (prompt 004)
@@ -531,7 +532,8 @@ biome variants cost nothing.
   Roof patina below); Wood weathered /
   fresh / creosote / charred; Paint field grey (`env_paint`) / warning red /
   white / rust; Metal steel / rust / galvanized / dark; Ground earth / spoil /
-  mud / sand; Rock bedrock / scree (prompt 074).
+  mud / sand; Rock bedrock / scree (prompt 074); Lattice crossed panels /
+  arcade frieze / fine mesh / solid painted iron (prompt 135).
 - **Foliage cards** use a virtual atlas: the integer part of U selects the
   pattern (0 broadleaf, 1 needles, 2 palm frond, 3 grass, 4 flowers, 5 shrub,
   6 twigs, 7 solid hedge core, 8 far crown, 9 far conifer, 10 olive, 11 succulent
@@ -829,6 +831,47 @@ docstring). `[[city_block]]` sets them in rings around courts
   block front be filled to within a few meters without repeating a house;
   the plaster fronts take their exact color per house from its position.
 
+### Iron tower (prompt 135)
+
+`env_tower_iron` (generator `iron_tower`, `kit/tower.py`): the 312 m lattice
+tower after the published sizes of the Paris tower of 1889 as it stood in
+1944 (docs/SOURCES.md; in the game only "Iron tower"): four legs on masonry
+bases 25 m square at the corners of the 125 m base, curving from 54° at the
+foot to the vertical, decorative arches (74 m, 39 m high) under the first
+platform (57.63 m), the legs joining into the shaft above the second
+(115.73 m), the gallery of the third (276.13 m), the campanile and lantern
+to 300 m and the flagstaff to 312 m. No antennas, no advertising; painted
+yellow-brown.
+
+- **Lattice as a pattern, not geometry:** the corner chords of every leg and
+  of the shaft (boxes along the curve), the decks, friezes, pavilions and
+  cabins are bodies; the bracing between the chords is one quad per face
+  and ring of the `Lattice` slot. One UV unit is one panel with its frame,
+  its cross and a light cross of the half panels (`env_lattice.gdshader`,
+  procedural and tiling, no texture file); the kinds draw crossed panels,
+  the arcade frieze of the first platform, fine mesh (railings, arch
+  girders) or solid painted iron. Alpha test with a 4 × 4 screen dither and
+  filtered lines (`aa_line`): lines thinner than a pixel keep their mean
+  coverage instead of flickering. Shadow passes draw the lines 1.8 times as
+  wide.
+- **Camera fade** in the same shader (docs/ARCHITECTURE.md "Iron tower"):
+  when the tower stands between the camera and the ground it looks at, the
+  part above a cut under the line of sight dissolves.
+- **Variants:** `Intact` (with `Intact_Far`: no chords, coarse panels, about
+  1 000 triangles, drawn beyond 1 100 m); `Damaged` (the shaft broke at
+  190 m, a 45 m piece hangs bent from the break, twisted girders and the
+  crushed lantern lie between the -X legs; burn marks in the game through
+  `env_char` in patches); `Ruin` (four stumps of 44–58 m, each leaning
+  4–9° and broken off with chords of different lengths, the +X arch, a
+  hanging piece of the first platform's frieze, rubble at the feet);
+  `Debris` (the band a fallen tower leaves: 250 × 40 m, centered, foot end at
+  -Y, lantern at +Y: four lying pieces of the shaft crushed and slewed, the
+  second platform, the gallery and the lantern, 46 torn plates and twisted
+  girders, torn-up earth; maps never place it, the game lays it into the
+  fall direction). Parts `_Tower` (iron), `_Floor` (bases), `_Debris`.
+- `validate_env.py` checks it like a building (`Debris` against its
+  `dims_m`); the thumbnail shows `Intact`.
+
 ### Roof patina (prompt 075)
 
 `godot/assets/shaders/env_roof.gdshaderinc`, included by `env.gdshader`.
@@ -1049,6 +1092,7 @@ the frame ([ARCHITECTURE.md](ARCHITECTURE.md#map-objects-and-decoration-presenta
 | Corner row house / Mediterranean town hall (prompt 120) | ≤ 4 500 / 6 000 | per damage variant; shutters at every window |
 | Apartment block (prompt 078) | ≤ 6 000 | per damage variant; 100-170 windows of about 15 triangles plus roof furniture and, when damaged, interiors; built: 2 600-4 800 |
 | City house, palace wing and pavilion, quadrangle pieces (prompt 134) | ≤ 6 000 | per damage variant; built 1 980–4 690 |
+| Iron tower `env_tower_iron` (prompt 135) | ≤ 12 000 (far ≤ 1 200) | twice a large building of prompt 078, per variant; the lattice is quads of the `Lattice` slot, not geometry; built 2 600–5 500 (`Intact` 5 532, far mesh about 1 000) |
 | Bridge | ≤ 3 000 | no budget in the table above; same as a house |
 | Fence, wall, hedge segment; fortification | ≤ 2 000 | |
 | Prop, pole, mine, sign | ≤ 800 | like small parts |

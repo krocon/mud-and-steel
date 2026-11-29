@@ -994,6 +994,22 @@ func collapse_stage(stage: Dictionary, last: bool) -> void:
 		_decal(ground, 9.0)
 
 
+## The iron tower (prompt 135, `world/iron_tower.gd`) hits the ground:
+## debris and big dust clouds along its band (`points`, ground height),
+## smaller ones `scale` < 1 while it buckles at its feet.
+func tower_dust(points: Array, scale := 1.0) -> void:
+	var dust: Color = GROUND_COLORS["object"].lightened(0.15)
+	for at: Vector3 in points:
+		if not visible_at.call(at):
+			continue
+		counts["tower_dust"] = counts.get("tower_dust", 0) + 1
+		_burst("debris", at + Vector3.UP * 3.0, Basis.IDENTITY, 2.4 * scale)
+		_burst("dust_cloud", at + Vector3.UP * 4.0, Basis.IDENTITY, 2.6 * scale, dust)
+		_burst("blast_dust", at + Vector3.UP * 0.3, Basis.IDENTITY, 3.0 * scale, _ground_color(at))
+		if scale >= 1.0:
+			_decal(at, 14.0)
+
+
 ## Color of the leaves a tree of catalog `id` drops (prompt 085).
 func _leaf_color(id: String) -> Color:
 	return LEAF_COLORS.get(id, LEAF_COLORS["env_tree_deciduous"])
