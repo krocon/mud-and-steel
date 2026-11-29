@@ -59,7 +59,7 @@ pub(crate) const FIELD_PLOUGHED: u8 = 11;
 /// Folder of the sketches.
 pub const SKETCH_DIR: &str = "data/map_sketches";
 /// The maps made from sketches (`just gen-sketch` without a name).
-pub const ALL: [&str; 25] = [
+pub const ALL: [&str; 26] = [
     "river_fields",
     "river_fields_winter",
     "river_fork",
@@ -85,6 +85,7 @@ pub const ALL: [&str; 25] = [
     "autumn_village",
     "city_quarter",
     "iron_tower",
+    "city_landmarks",
 ];
 
 const START_CLEAR_M: f64 = 60.0;
@@ -118,6 +119,7 @@ const RAIL_SHOULDER_M: f64 = 12.0;
 const SEA_COAST_M: f64 = 0.35;
 
 mod city;
+mod landmarks;
 mod mesa;
 mod plan;
 mod schema;
@@ -142,7 +144,10 @@ pub struct Options<'a> {
 
 #[allow(clippy::too_many_lines)]
 pub fn generate(options: &Options) -> Result<String, String> {
-    let sketch = load(options.sketches, options.name)?;
+    let mut sketch = load(options.sketches, options.name)?;
+    // Prompt 137: squares, tracks and ground of the landmarks.
+    landmarks::expand(&mut sketch);
+    let sketch = sketch;
     let terrain_rules = TerrainRules::builtin().map_err(|e| e.to_string())?;
     let object_rules = ObjectRules::builtin().map_err(|e| e.0)?;
     let [width, depth] = sketch.size_m.ok_or("the sketch has no size_m")?;
@@ -732,12 +737,15 @@ pub fn generate(options: &Options) -> Result<String, String> {
         // Prompt 135: the iron tower stands over roads (open between its
         // feet); its whole square stays free of later objects. Prompt 136:
         // also over a supply point between its feet.
-        if let Some(sim::objects::Shape::Feet { half_span, .. }) =
-            object_rules.find(&b.kind, &variant).map(|k| k.shape)
+        if let Some(sim::objects::Shape::Feet {
+            half_length,
+            half_width,
+            ..
+        }) = object_rules.find(&b.kind, &variant).map(|k| k.shape)
         {
             let (x, y) = (b.position_m[0], b.position_m[1]);
             if objects.place_unchecked_on(&b.kind, &variant, (x, y), b.heading_deg, false) {
-                let h = half_span.to_num::<f64>() + 2.0;
+                let h = half_length.max(half_width).to_num::<f64>() + 2.0;
                 objects.block(crate::gen_land::Rect {
                     x0: x - h,
                     y0: y - h,
@@ -762,6 +770,12 @@ pub fn generate(options: &Options) -> Result<String, String> {
         &sketch.city_quarter,
         &sketch.palace,
         &sketch.quad,
+        &landmarks::Landmarks {
+            halls: &sketch.council_hall,
+            palaces: &sketch.city_palace,
+            stations: &sketch.station,
+            plants: &sketch.power_station,
+        },
         &biome,
         seed,
         half,

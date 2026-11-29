@@ -1418,7 +1418,11 @@ fn windows(object: &crate::objects::MapObject, shape: Shape, n: usize) -> Vec<Ve
     let (forward, right) = object.axes();
     let (hl, hw) = match shape {
         Shape::Circle { radius } => (radius, radius),
-        Shape::Feet { half_span, .. } => (half_span, half_span),
+        Shape::Feet {
+            half_length,
+            half_width,
+            ..
+        } => (half_length, half_width),
         Shape::Box {
             half_length,
             half_width,

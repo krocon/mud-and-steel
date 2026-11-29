@@ -1,0 +1,252 @@
+# Map sketch of `city_landmarks` (prompt 137): a viewing map of the landmarks
+# of a northern European city around 1944 after the building types of the
+# template picture docs/.vorlagen/uhrturm/ (no place copied): a river along
+# the north with quay walls; on the quay the neo-gothic council hall with its
+# clock tower; a long stone bridge; the big wheel in a riverside park; a ring
+# road with four brick blocks inside it (curved fronts, `curves = true`) round
+# a garden and brick blocks outside it whose fronts follow the ring (inner
+# bends); the city palace with its forecourt in a park in the west; the
+# terminal station with its train shed and tracks in the east; the power
+# station with its chimney and coal yard in the south-east. Generated with
+# `just gen-sketch city_landmarks` (docs/MAPS.md). Tests and benchmarks do not
+# depend on it. [provisional]
+name = "city_landmarks"
+size_m = [1000, 800]
+biome = "forest"
+weather = "clear"
+seed = 13701
+
+[[start]]
+player = 0
+team = 0
+position_m = [-430, 330]
+
+[[start]]
+player = 1
+team = 1
+position_m = [200, -365]
+
+[[marker]]
+name = "clock_tower"
+position_m = [-226, -214]
+
+[[marker]]
+name = "palace"
+position_m = [-330, 120]
+
+[[marker]]
+name = "station"
+position_m = [330, -40]
+
+[[marker]]
+name = "chimney"
+position_m = [360, 319]
+
+[[marker]]
+name = "big_wheel"
+position_m = [60, -192]
+
+[[marker]]
+name = "ring"
+position_m = [40, 130]
+
+[[river]]
+width_m = 80
+quay = true
+points_m = [[-520.0, -300.0], [-200.0, -296.0], [100.0, -292.0], [520.0, -288.0]]
+
+[[crossing]]
+kind = "stone_long"
+position_m = [-60, -294]
+axis = "ns"
+rise_m = 2.5
+
+[[avenue]]
+width_m = 16.0
+points_m = [[-498.0, -236.0], [498.0, -232.0]]
+rows_m = [-6.5]
+spacing_m = 14
+
+[[avenue]]
+width_m = 14.0
+points_m = [[-498.0, -364.0], [498.0, -360.0]]
+rows_m = [5.5]
+spacing_m = 14
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 14
+polygon_m = [[-495.0, -398.0], [495.0, -398.0], [495.0, -370.0], [-495.0, -372.0]]
+
+[[road]]
+class = "road"
+width_m = 16
+points_m = [[230.0, 130.0], [229.3, 146.6], [227.1, 163.0], [223.5, 179.2], [218.5, 195.0], [212.2, 210.3], [204.5, 225.0], [195.6, 239.0], [185.5, 252.1], [174.4, 264.4], [162.1, 275.5], [149.0, 285.6], [135.0, 294.5], [120.3, 302.2], [105.0, 308.5], [89.2, 313.5], [73.0, 317.1], [56.6, 319.3], [40.0, 320.0], [23.4, 319.3], [7.0, 317.1], [-9.2, 313.5], [-25.0, 308.5], [-40.3, 302.2], [-55.0, 294.5], [-69.0, 285.6], [-82.1, 275.5], [-94.4, 264.4], [-105.5, 252.1], [-115.6, 239.0], [-124.5, 225.0], [-132.2, 210.3], [-138.5, 195.0], [-143.5, 179.2], [-147.1, 163.0], [-149.3, 146.6], [-150.0, 130.0], [-149.3, 113.4], [-147.1, 97.0], [-143.5, 80.8], [-138.5, 65.0], [-132.2, 49.7], [-124.5, 35.0], [-115.6, 21.0], [-105.5, 7.9], [-94.4, -4.4], [-82.1, -15.5], [-69.0, -25.6], [-55.0, -34.5], [-40.3, -42.2], [-25.0, -48.5], [-9.2, -53.5], [7.0, -57.1], [23.4, -59.3], [40.0, -60.0], [56.6, -59.3], [73.0, -57.1], [89.2, -53.5], [105.0, -48.5], [120.3, -42.2], [135.0, -34.5], [149.0, -25.6], [162.1, -15.5], [174.4, -4.4], [185.5, 7.9], [195.6, 21.0], [204.5, 35.0], [212.2, 49.7], [218.5, 65.0], [223.5, 80.8], [227.1, 97.0], [229.3, 113.4], [230.0, 130.0]]
+
+[[road]]
+class = "road"
+width_m = 10
+points_m = [[112.0, 130.0], [110.9, 142.5], [107.7, 154.6], [102.4, 166.0], [95.2, 176.3], [86.3, 185.2], [76.0, 192.4], [64.6, 197.7], [52.5, 200.9], [40.0, 202.0], [27.5, 200.9], [15.4, 197.7], [4.0, 192.4], [-6.3, 185.2], [-15.2, 176.3], [-22.4, 166.0], [-27.7, 154.6], [-30.9, 142.5], [-32.0, 130.0], [-30.9, 117.5], [-27.7, 105.4], [-22.4, 94.0], [-15.2, 83.7], [-6.3, 74.8], [4.0, 67.6], [15.4, 62.3], [27.5, 59.1], [40.0, 58.0], [52.5, 59.1], [64.6, 62.3], [76.0, 67.6], [86.3, 74.8], [95.2, 83.7], [102.4, 94.0], [107.7, 105.4], [110.9, 117.5], [112.0, 130.0]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[90.9, 180.9], [174.4, 264.4]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[-10.9, 180.9], [-94.4, 264.4]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[-10.9, 79.1], [-94.4, -4.4]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[90.9, 79.1], [174.4, -4.4]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 12
+polygon_m = [[102.0, 130.0], [98.3, 151.2], [87.5, 169.9], [71.0, 183.7], [50.8, 191.1], [29.2, 191.1], [9.0, 183.7], [-7.5, 169.9], [-18.3, 151.2], [-22.0, 130.0], [-18.3, 108.8], [-7.5, 90.1], [9.0, 76.3], [29.2, 68.9], [50.8, 68.9], [71.0, 76.3], [87.5, 90.1], [98.3, 108.8]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-60.0, -228.0], [-60.0, -110.0], [-40.3, -42.2]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[162.1, -15.5], [250.0, -24.0], [296.0, -24.0]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[296.0, -24.0], [296.0, 180.0], [300.0, 396.0]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[230.0, 130.0], [296.0, 130.0]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-150.0, 130.0], [-262.0, 130.0]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[-262.0, -228.0], [-262.0, 396.0]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[-498.0, 260.0], [-262.0, 260.0]]
+
+[[city_block]]
+polygon_m = [[158.6, 262.7], [103.5, 296.3], [40.0, 308.0], [-23.5, 296.3], [-78.6, 262.7], [-10.6, 193.3], [13.2, 206.4], [40.0, 211.0], [66.8, 206.4], [90.6, 193.3]]
+family = "brick"
+curves = true
+damaged = 0.1
+ruined = 0.04
+
+[[city_block]]
+polygon_m = [[-92.7, 248.6], [-126.3, 193.5], [-138.0, 130.0], [-126.3, 66.5], [-92.7, 11.4], [-23.3, 79.4], [-36.4, 103.2], [-41.0, 130.0], [-36.4, 156.8], [-23.3, 180.6]]
+family = "brick"
+curves = true
+damaged = 0.1
+ruined = 0.04
+
+[[city_block]]
+polygon_m = [[-78.6, -2.7], [-23.5, -36.3], [40.0, -48.0], [103.5, -36.3], [158.6, -2.7], [90.6, 66.7], [66.8, 53.6], [40.0, 49.0], [13.2, 53.6], [-10.6, 66.7]]
+family = "brick"
+curves = true
+damaged = 0.1
+ruined = 0.04
+
+[[city_block]]
+polygon_m = [[172.7, 11.4], [206.3, 66.5], [218.0, 130.0], [206.3, 193.5], [172.7, 248.6], [103.3, 180.6], [116.4, 156.8], [121.0, 130.0], [116.4, 103.2], [103.3, 79.4]]
+family = "brick"
+curves = true
+damaged = 0.1
+ruined = 0.04
+
+[[city_block]]
+polygon_m = [[-67.0, -41.3], [-134.9, 29.0], [-240.0, 20.0], [-240.0, -195.0], [-70.0, -195.0], [-70.0, -110.0]]
+family = "brick"
+curves = true
+damaged = 0.1
+
+[[city_block]]
+polygon_m = [[134.8, -48.4], [57.6, -71.2], [-22.4, -62.1], [-50.0, -150.0], [140.0, -150.0]]
+family = "limestone"
+curves = true
+damaged = 0.05
+
+[[city_block]]
+polygon_m = [[241.5, 115.9], [227.3, 54.3], [194.7, 0.2], [286.0, -14.0], [286.0, 118.0]]
+family = "brick"
+curves = true
+damaged = 0.08
+
+[[city_block]]
+polygon_m = [[141.0, 304.9], [205.5, 245.9], [238.9, 165.1], [286.0, 145.0], [286.0, 386.0], [100.0, 386.0]]
+family = "brick"
+curves = true
+damaged = 0.12
+ruined = 0.06
+
+[[city_block]]
+polygon_m = [[-161.2, 147.6], [-145.5, 210.0], [-110.9, 264.3], [-61.0, 304.9], [-60.0, 386.0], [-248.0, 386.0], [-248.0, 150.0]]
+family = "limestone"
+curves = true
+damaged = 0.05
+
+[[council_hall]]
+from_m = [-430, -226]
+to_m = [-220, -226]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 16
+polygon_m = [[-490.0, -200.0], [-275.0, -200.0], [-275.0, -150.0], [-490.0, -150.0]]
+
+[[building]]
+kind = "env_big_wheel"
+position_m = [60, -192]
+heading_deg = 90
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 16
+polygon_m = [[10.0, -222.0], [130.0, -222.0], [130.0, -150.0], [10.0, -150.0]]
+
+[[city_palace]]
+center_m = [-330, 120]
+facing_m = [1, 0]
+forecourt_m = 55
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 15
+polygon_m = [[-490.0, -140.0], [-275.0, -140.0], [-275.0, 55.0], [-490.0, 55.0]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 15
+polygon_m = [[-490.0, 190.0], [-360.0, 190.0], [-360.0, 250.0], [-490.0, 250.0]]
+
+[[station]]
+front_m = [330, -40]
+facing_m = [-1, 0]
+bays = 3
+rail_m = 80
+
+[[power_station]]
+center_m = [380, 245]
+axis_m = [0, 1]

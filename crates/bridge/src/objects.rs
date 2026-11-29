@@ -159,10 +159,7 @@ pub(crate) fn object_height(map: &Map, object: &MapObject, shape: Shape, kind_id
     let tree = kind_id.starts_with("env_tree_");
     let shape = match shape {
         // The tower's feet (prompt 135): the lowest ground under the square.
-        Shape::Feet { half_span, .. } => Shape::Box {
-            half_length: half_span,
-            half_width: half_span,
-        },
+        feet @ Shape::Feet { .. } => feet.outline(),
         other => other,
     };
     match shape {
@@ -333,11 +330,15 @@ impl DecoRasters {
                     half_width: half_width + m,
                 },
                 Shape::Feet {
-                    half_span,
-                    half_foot,
+                    half_length,
+                    half_width,
+                    half_foot_length,
+                    half_foot_width,
                 } => Shape::Feet {
-                    half_span: half_span + m,
-                    half_foot: half_foot + m,
+                    half_length: half_length + m,
+                    half_width: half_width + m,
+                    half_foot_length: half_foot_length + m,
+                    half_foot_width: half_foot_width + m,
                 },
             };
             // Solid rocks' boxes are 0.4 m larger than their foot.

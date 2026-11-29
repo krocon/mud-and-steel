@@ -40,9 +40,15 @@ pub(super) struct CityBlockDef {
     /// piece, 6: the two long ones; default both).
     #[serde(default)]
     pub(super) storeys: Vec<u32>,
-    /// Facade family (only `limestone` so far).
+    /// Facade family: `limestone` (prompt 134, default) or `brick`
+    /// (prompt 137).
     #[serde(default)]
     pub(super) family: Option<String>,
+    /// Prompt 137: curved pieces at flat corners (turns up to 65°), outer
+    /// bends at convex and inner bends at concave corners (default false:
+    /// the fronts end short of such corners).
+    #[serde(default)]
+    pub(super) curves: Option<bool>,
     /// Share of damaged and of ruined houses.
     #[serde(default)]
     pub(super) damaged: f64,
@@ -73,6 +79,8 @@ pub(super) struct CityQuarterDef {
     #[serde(default)]
     pub(super) family: Option<String>,
     #[serde(default)]
+    pub(super) curves: Option<bool>,
+    #[serde(default)]
     pub(super) damaged: f64,
     #[serde(default)]
     pub(super) ruined: f64,
@@ -100,6 +108,8 @@ pub(super) struct WreckDef {
 /// Switches of a block.
 #[derive(Clone, Default)]
 pub(super) struct BlockStyle {
+    family: Family,
+    curves: bool,
     storeys: Vec<u32>,
     damaged: f64,
     ruined: f64,
@@ -107,20 +117,28 @@ pub(super) struct BlockStyle {
     court: Option<bool>,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn style_of(
     storeys: &[u32],
     family: Option<&String>,
+    curves: Option<bool>,
     damaged: f64,
     ruined: f64,
     gates: Option<u32>,
     court: Option<bool>,
 ) -> Result<BlockStyle, String> {
-    if let Some(f) = family.filter(|f| f.as_str() != "limestone") {
-        return Err(format!(
-            "city block: unknown facade family {f:?} (known: limestone)"
-        ));
-    }
+    let family = match family.map(String::as_str) {
+        None | Some("limestone") => Family::Limestone,
+        Some("brick") => Family::Brick,
+        Some(f) => {
+            return Err(format!(
+                "city block: unknown facade family {f:?} (known: limestone, brick)"
+            ));
+        }
+    };
     Ok(BlockStyle {
+        family,
+        curves: curves.unwrap_or(false),
         storeys: storeys.to_vec(),
         damaged,
         ruined,
@@ -197,6 +215,87 @@ const GATE: Straight = Straight {
     front: 6.2,
     storeys: 6,
 };
+/// Prompt 137: the brick family has the plans of the limestone houses,
+/// one storey lower.
+const BRICK_STRAIGHT: [Straight; 3] = [
+    Straight {
+        kind: "env_block_brick",
+        length: 24.0,
+        front: 6.2,
+        storeys: 5,
+    },
+    Straight {
+        kind: "env_block_brick_b",
+        length: 20.0,
+        front: 5.7,
+        storeys: 5,
+    },
+    Straight {
+        kind: "env_block_brick_c",
+        length: 16.0,
+        front: 5.7,
+        storeys: 4,
+    },
+];
+const BRICK_GATE: Straight = Straight {
+    kind: "env_block_brick_gate",
+    length: 12.0,
+    front: 6.2,
+    storeys: 5,
+};
+/// Curved pieces (prompt 137): the street wall on a radius of 120 m, 22 m
+/// of it, so one piece turns the front by 10.5°.
+const CURVE_RADIUS_M: f64 = 120.0;
+const CURVE_TURN_DEG: f64 = 22.0 / CURVE_RADIUS_M * 180.0 / std::f64::consts::PI;
+
+/// Facade family of a block's houses.
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+enum Family {
+    #[default]
+    Limestone,
+    Brick,
+}
+
+impl Family {
+    fn straight(self) -> &'static [Straight; 3] {
+        match self {
+            Self::Limestone => &STRAIGHT,
+            Self::Brick => &BRICK_STRAIGHT,
+        }
+    }
+
+    fn gate(self) -> &'static Straight {
+        match self {
+            Self::Limestone => &GATE,
+            Self::Brick => &BRICK_GATE,
+        }
+    }
+
+    fn corner(self) -> &'static str {
+        match self {
+            Self::Limestone => CORNER,
+            Self::Brick => "env_block_brick_corner",
+        }
+    }
+
+    fn wedge(self) -> &'static str {
+        match self {
+            Self::Limestone => WEDGE,
+            Self::Brick => "env_block_brick_wedge",
+        }
+    }
+
+    /// Curved piece (outer or inner bend) and the distance of the middle
+    /// of its street wall from the model origin along +X (built models).
+    fn curve(self, outer: bool) -> (&'static str, f64) {
+        match (self, outer) {
+            (Self::Limestone, true) => ("env_block_city_curve", 6.449),
+            (Self::Limestone, false) => ("env_block_city_curve_in", 5.975),
+            (Self::Brick, true) => ("env_block_brick_curve", 6.624),
+            (Self::Brick, false) => ("env_block_brick_curve_in", 6.149),
+        }
+    }
+}
 /// Depth of the houses behind the front (straight pieces end this far
 /// before a corner without a corner house, so their backs do not cross).
 const DEPTH_M: f64 = 13.0;
@@ -231,24 +330,24 @@ pub(super) struct CityReport {
     pub(super) left_out: usize,
 }
 
-type V = (f64, f64);
+pub(super) type V = (f64, f64);
 
-fn sub(a: V, b: V) -> V {
+pub(super) fn sub(a: V, b: V) -> V {
     (a.0 - b.0, a.1 - b.1)
 }
-fn add(a: V, b: V) -> V {
+pub(super) fn add(a: V, b: V) -> V {
     (a.0 + b.0, a.1 + b.1)
 }
-fn mul(a: V, k: f64) -> V {
+pub(super) fn mul(a: V, k: f64) -> V {
     (a.0 * k, a.1 * k)
 }
-fn dot(a: V, b: V) -> f64 {
+pub(super) fn dot(a: V, b: V) -> f64 {
     a.0 * b.0 + a.1 * b.1
 }
-fn len(a: V) -> f64 {
+pub(super) fn len(a: V) -> f64 {
     dot(a, a).sqrt()
 }
-fn norm(a: V) -> V {
+pub(super) fn norm(a: V) -> V {
     let l = len(a).max(1e-9);
     (a.0 / l, a.1 / l)
 }
@@ -258,7 +357,7 @@ fn cross(a: V, b: V) -> f64 {
 
 /// `(sin, cos)` of `deg` degrees from Taylor series after reducing to
 /// 0–45° (basic arithmetic only: the same on every platform).
-fn sin_cos(deg: f64) -> (f64, f64) {
+pub(super) fn sin_cos(deg: f64) -> (f64, f64) {
     let d = deg.rem_euclid(360.0);
     let q = (d / 90.0).floor();
     let r = d - q * 90.0;
@@ -290,13 +389,13 @@ fn taylor(deg: f64) -> (f64, f64) {
 
 /// Model axes `(right, forward)` (+X, +Y) of an integer heading, in map
 /// coordinates (x east, y south), as the simulation turns objects.
-fn axes(heading: u16) -> (V, V) {
+pub(super) fn axes(heading: u16) -> (V, V) {
     let (s, c) = sin_cos(f64::from(heading));
     ((c, s), (s, -c))
 }
 
 /// Heading that turns the model's +X towards `r`.
-fn heading_for_right(r: V) -> u16 {
+pub(super) fn heading_for_right(r: V) -> u16 {
     // forward = right turned by -90° in map coordinates: (r.y, -r.x)
     heading_of(r.1, -r.0)
 }
@@ -312,10 +411,13 @@ fn angle_deg(a: V, b: V) -> f64 {
     r * 180.0 / std::f64::consts::PI
 }
 
-struct Placer<'o, 'a> {
-    objects: &'o mut Objects<'a>,
+pub(super) struct Placer<'o, 'a> {
+    pub(super) objects: &'o mut Objects<'a>,
     random: Random,
     report: CityReport,
+    /// Prompt 137: houses may stand on roads and tracks (a station over
+    /// its tracks); water stays out.
+    pub(super) any_ground: bool,
     /// Footprints placed so far (center, right, forward, half x, half y)
     /// for the court's checks.
     boxes: Vec<(V, V, V, f64, f64)>,
@@ -325,7 +427,7 @@ impl Placer<'_, '_> {
     /// Writes a house unless its footprint (shrunk by `inset`) stands on a
     /// road, track or water, then blocks later objects with small boxes
     /// along it.
-    fn put(
+    pub(super) fn put(
         &mut self,
         kind: &str,
         variant: &str,
@@ -340,7 +442,7 @@ impl Placer<'_, '_> {
     /// As [`Self::put`]; `overlap` false skips the test against houses
     /// placed before (the pieces of a palace are made to fit).
     #[allow(clippy::too_many_arguments)]
-    fn put_checked(
+    pub(super) fn put_checked(
         &mut self,
         kind: &str,
         variant: &str,
@@ -364,10 +466,10 @@ impl Placer<'_, '_> {
             (0.0, -1.0),
         ] {
             let p = add(pos, add(mul(r, a * hx), mul(f, b * hy)));
-            if matches!(
-                self.objects.terrain_at(p.0, p.1),
-                ROAD | DIRT_TRACK | SHALLOW_WATER | DEEP_WATER
-            ) {
+            let t = self.objects.terrain_at(p.0, p.1);
+            if matches!(t, SHALLOW_WATER | DEEP_WATER)
+                || (!self.any_ground && matches!(t, ROAD | DIRT_TRACK))
+            {
                 self.report.left_out += 1;
                 return false;
             }
@@ -402,13 +504,15 @@ impl Placer<'_, '_> {
         }
         // small boxes every 3 m over the footprint keep trees and props out
         let (nx, ny) = ((half.0 / 1.5).ceil() as i32, (half.1 / 1.5).ceil() as i32);
+        // (prompt 137: railings and piers narrower than 1.6 m)
+        let (cx, cy) = ((half.0 - 0.8).max(0.0), (half.1 - 0.8).max(0.0));
         for i in -nx..=nx {
             for j in -ny..=ny {
                 let p = add(
                     pos,
                     add(
-                        mul(r, (f64::from(i) * 1.5).clamp(-half.0 + 0.8, half.0 - 0.8)),
-                        mul(f, (f64::from(j) * 1.5).clamp(-half.1 + 0.8, half.1 - 0.8)),
+                        mul(r, (f64::from(i) * 1.5).clamp(-cx, cx)),
+                        mul(f, (f64::from(j) * 1.5).clamp(-cy, cy)),
                     ),
                 );
                 self.objects.block(Rect {
@@ -424,7 +528,7 @@ impl Placer<'_, '_> {
         true
     }
 
-    fn variant(&mut self, damaged: f64, ruined: f64) -> &'static str {
+    pub(super) fn variant(&mut self, damaged: f64, ruined: f64) -> &'static str {
         let roll = self.random.unit();
         if roll < ruined {
             "Ruin"
@@ -497,10 +601,10 @@ fn area(poly: &[V]) -> f64 {
 fn fill(
     span: f64,
     allowed: &[&'static Straight],
-    gate: bool,
+    gate: Option<&'static Straight>,
     random: &mut Random,
 ) -> Vec<&'static Straight> {
-    let rest = if gate { span - GATE.length } else { span };
+    let rest = gate.map_or(span, |g| span - g.length);
     if rest < -1e-6 {
         return Vec::new();
     }
@@ -524,8 +628,8 @@ fn fill(
         out.push(*fits[k]);
         t -= fits[k].length as usize;
     }
-    if gate {
-        out.insert(out.len() / 2, &GATE);
+    if let Some(g) = gate {
+        out.insert(out.len() / 2, g);
     }
     out
 }
@@ -537,12 +641,14 @@ fn block(placer: &mut Placer, poly: &[V], style: &BlockStyle, biome: &str) {
     if n < 3 || area(&poly) < 400.0 {
         return;
     }
-    let allowed: Vec<&'static Straight> = STRAIGHT
+    let family = style.family;
+    let allowed: Vec<&'static Straight> = family
+        .straight()
         .iter()
         .filter(|p| style.storeys.is_empty() || style.storeys.contains(&p.storeys))
         .collect();
     let allowed = if allowed.is_empty() {
-        STRAIGHT.iter().collect()
+        family.straight().iter().collect()
     } else {
         allowed
     };
@@ -570,7 +676,7 @@ fn block(placer: &mut Placer, poly: &[V], style: &BlockStyle, biome: &str) {
             // the model's wall corner (7.7, 7.7) on the corner of the fronts
             let pos = sub(v, add(mul(r, CORNER_WALL_M), mul(f, CORNER_WALL_M)));
             let var = placer.variant(damaged, ruined);
-            placer.put(CORNER, var, pos, h, (8.5, 8.5), 1.0);
+            placer.put(family.corner(), var, pos, h, (8.5, 8.5), 1.0);
             take[i] = CORNER_TAKES_M;
         } else if (38.0..70.0).contains(&alpha) {
             let h = heading_for_right(b);
@@ -578,8 +684,59 @@ fn block(placer: &mut Placer, poly: &[V], style: &BlockStyle, biome: &str) {
             let pos = sub(v, mul(r, WEDGE_APEX_M));
             let var = placer.variant(damaged, ruined);
             // the wedge's own sim box (objects.toml): 21 x 10 m
-            placer.put(WEDGE, var, pos, h, (10.5, 5.0), 0.5);
+            placer.put(family.wedge(), var, pos, h, (10.5, 5.0), 0.5);
             take[i] = WEDGE_TAKES_M;
+        } else if style.curves
+            && (115.0 < alpha && alpha < 230.0)
+            && (alpha - 180.0).abs() >= CURVE_TURN_DEG / 2.0
+        {
+            // Prompt 137: curved pieces round the corner on an arc of the
+            // pieces' radius, symmetric about the bisector; the fronts end
+            // where the arc ends.
+            let outer = alpha < 180.0;
+            let theta = (180.0 - alpha).abs();
+            let k = (theta / CURVE_TURN_DEG).round().max(1.0) as usize;
+            let (kind, front) = family.curve(outer);
+            let (_, half_theta_cos) = sin_cos(theta / 2.0);
+            // the center of the arc: inside the block at a convex corner,
+            // on the street side at a concave one
+            let to_center = if outer { mul(b, -1.0) } else { b };
+            let c = add(v, mul(to_center, CURVE_RADIUS_M / half_theta_cos));
+            let mut reach: f64 = 0.0;
+            for j in 0..k {
+                let phi = (j as f64 - (k as f64 - 1.0) / 2.0) * CURVE_TURN_DEG;
+                let (s, co) = sin_cos(phi);
+                // from the center towards the street wall's middle
+                let away = mul(to_center, -1.0);
+                let w = (away.0 * co - away.1 * s, away.0 * s + away.1 * co);
+                let wall = add(c, mul(w, CURVE_RADIUS_M));
+                // the street normal: away from the center at an outer bend,
+                // towards it at an inner one
+                let r = if outer { w } else { mul(w, -1.0) };
+                let pos = sub(wall, mul(r, front));
+                let var = placer.variant(damaged, ruined);
+                placer.put_checked(
+                    kind,
+                    var,
+                    pos,
+                    heading_for_right(r),
+                    (7.0, 11.0),
+                    1.0,
+                    false,
+                );
+            }
+            // the ends of the arc, projected on the two fronts
+            for sgn in [-1.0, 1.0] {
+                let phi = sgn * k as f64 * CURVE_TURN_DEG / 2.0;
+                let (s, co) = sin_cos(phi);
+                let away = mul(to_center, -1.0);
+                let w = (away.0 * co - away.1 * s, away.0 * s + away.1 * co);
+                let end = add(c, mul(w, CURVE_RADIUS_M));
+                reach = reach
+                    .max(dot(sub(end, v), d_out))
+                    .max(dot(sub(v, end), d_in));
+            }
+            take[i] = reach.max(0.0);
         } else {
             take[i] = DEPTH_M / (alpha.clamp(20.0, 179.0) / 2.0).to_radians().tan();
         }
@@ -602,7 +759,9 @@ fn block(placer: &mut Placer, poly: &[V], style: &BlockStyle, biome: &str) {
         if span < 11.9 {
             continue;
         }
-        let gate = order.iter().take(gates).any(|&k| k == i) && span >= GATE.length + 16.0;
+        let gate = (order.iter().take(gates).any(|&k| k == i)
+            && span >= family.gate().length + 16.0)
+            .then(|| family.gate());
         let pieces = fill(span, &allowed, gate, &mut placer.random);
         if pieces.is_empty() {
             continue;
@@ -933,12 +1092,18 @@ pub(super) fn city(
     quarters: &[CityQuarterDef],
     palaces: &[PalaceDef],
     quads: &[QuadDef],
+    landmarks: &super::landmarks::Landmarks,
     biome: &str,
     seed: u64,
     half: (f64, f64),
     samples: (usize, usize),
 ) -> Result<CityReport, String> {
-    if blocks.is_empty() && quarters.is_empty() && palaces.is_empty() && quads.is_empty() {
+    if blocks.is_empty()
+        && quarters.is_empty()
+        && palaces.is_empty()
+        && quads.is_empty()
+        && landmarks.is_empty()
+    {
         return Ok(CityReport::default());
     }
     let mut found: Vec<(Vec<V>, BlockStyle)> = Vec::new();
@@ -946,6 +1111,7 @@ pub(super) fn city(
         let style = style_of(
             &q.storeys,
             q.family.as_ref(),
+            q.curves,
             q.damaged,
             q.ruined,
             q.gates,
@@ -972,8 +1138,11 @@ pub(super) fn city(
         objects,
         random: Random(sim::Rng::new(seed ^ 0x6369_7479_626c_6b73)),
         report: CityReport::default(),
+        any_ground: false,
         boxes: Vec::new(),
     };
+    // Prompt 137: the landmarks first, the blocks leave them room.
+    super::landmarks::place(&mut placer, landmarks);
     for p in palaces {
         palace(&mut placer, p);
     }
@@ -985,6 +1154,7 @@ pub(super) fn city(
         let style = style_of(
             &b.storeys,
             b.family.as_ref(),
+            b.curves,
             b.damaged,
             b.ruined,
             b.gates,
@@ -1117,11 +1287,11 @@ mod tests {
         let mut random = Random(sim::Rng::new(1));
         let all: Vec<&'static Straight> = STRAIGHT.iter().collect();
         for span in [40.0, 57.5, 83.0, 120.0] {
-            let p = fill(span, &all, false, &mut random);
+            let p = fill(span, &all, None, &mut random);
             let used: f64 = p.iter().map(|p| p.length).sum();
             assert!(span - used < 4.0 && used <= span, "{span}: {used}");
         }
-        let p = fill(60.0, &all, true, &mut random);
+        let p = fill(60.0, &all, Some(&GATE), &mut random);
         assert!(p.iter().any(|p| p.kind == GATE.kind));
     }
 

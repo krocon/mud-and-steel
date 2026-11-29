@@ -77,14 +77,18 @@ pub enum Shape {
         half_length: Fixed,
         half_width: Fixed,
     },
-    /// Four square feet at the corners of a square (prompt 135: the iron
-    /// tower stands on four masonry bases, open between and under them):
-    /// the square has the half edge `half_span` along both object axes, each
-    /// foot the half edge `half_foot`. Everything that tests a shape tests
-    /// the four feet ([`MapObject::parts`]); the bounding box is the square.
+    /// Four feet at the corners of a box (prompt 135: the iron tower stands
+    /// on four masonry bases, open between and under them; prompt 137: the
+    /// two side walls of a train shed bay, the legs of a big wheel): the
+    /// box has the half extents `half_length` along the heading and
+    /// `half_width` across, each foot `half_foot_length` × `half_foot_width`.
+    /// Everything that tests a shape tests the four feet
+    /// ([`MapObject::parts`]); the bounding box is the box.
     Feet {
-        half_span: Fixed,
-        half_foot: Fixed,
+        half_length: Fixed,
+        half_width: Fixed,
+        half_foot_length: Fixed,
+        half_foot_width: Fixed,
     },
 }
 
@@ -93,9 +97,45 @@ impl Shape {
     /// others).
     pub const fn part(self) -> Self {
         match self {
-            Self::Feet { half_foot, .. } => Self::Box {
-                half_length: half_foot,
-                half_width: half_foot,
+            Self::Feet {
+                half_foot_length,
+                half_foot_width,
+                ..
+            } => Self::Box {
+                half_length: half_foot_length,
+                half_width: half_foot_width,
+            },
+            other => other,
+        }
+    }
+
+    /// Half extents (along the heading, across) of the box around the
+    /// shape in object axes (a circle: its radius both ways).
+    pub const fn half_size(self) -> (Fixed, Fixed) {
+        match self {
+            Self::Circle { radius } => (radius, radius),
+            Self::Box {
+                half_length,
+                half_width,
+            }
+            | Self::Feet {
+                half_length,
+                half_width,
+                ..
+            } => (half_length, half_width),
+        }
+    }
+
+    /// The box around [`Shape::Feet`] (the shape itself for the others).
+    pub const fn outline(self) -> Self {
+        match self {
+            Self::Feet {
+                half_length,
+                half_width,
+                ..
+            } => Self::Box {
+                half_length,
+                half_width,
             },
             other => other,
         }
@@ -160,13 +200,15 @@ impl MapObject {
     pub fn parts(&self, shape: Shape) -> impl Iterator<Item = (Self, Shape)> + '_ {
         let feet = match shape {
             Shape::Feet {
-                half_span,
-                half_foot,
+                half_length,
+                half_width,
+                half_foot_length,
+                half_foot_width,
             } => {
                 let (f, r) = self.axes();
-                let d = half_span - half_foot;
+                let (dl, dw) = (half_length - half_foot_length, half_width - half_foot_width);
                 Some([(-1, -1), (1, -1), (-1, 1), (1, 1)].map(|(a, b)| {
-                    let at = self.position + f.scale(d * a) + r.scale(d * b);
+                    let at = self.position + f.scale(dl * a) + r.scale(dw * b);
                     (
                         Self {
                             position: at,
@@ -186,10 +228,7 @@ impl MapObject {
     pub fn half_extent(&self, shape: Shape) -> Vec2 {
         match shape {
             Shape::Circle { radius } => Vec2::new(radius, radius),
-            Shape::Feet { half_span, .. } => self.half_extent(Shape::Box {
-                half_length: half_span,
-                half_width: half_span,
-            }),
+            Shape::Feet { .. } => self.half_extent(shape.outline()),
             Shape::Box {
                 half_length,
                 half_width,
@@ -301,9 +340,11 @@ struct Entry {
     radius_mm: Option<u32>,
     length_mm: Option<u32>,
     width_mm: Option<u32>,
-    /// Prompt 135: four square feet of this edge at the corners of the
-    /// (square) box instead of the box itself ([`Shape::Feet`]).
+    /// Prompt 135: four feet of this length (along the heading) at the
+    /// corners of the box instead of the box itself ([`Shape::Feet`]).
     feet_mm: Option<u32>,
+    /// Prompt 137: their width across (default: `feet_mm`, square feet).
+    feet_width_mm: Option<u32>,
     /// Height of every variant instead of the catalog height (variants
     /// may override it).
     height_mm: Option<u32>,
@@ -371,16 +412,18 @@ impl ObjectRules {
                             half_length,
                             half_width,
                         },
-                        Some(_) if length != width => {
-                            return Err(err("feet need a square box".into()));
+                        Some(foot) => {
+                            let across = entry.feet_width_mm.unwrap_or(foot);
+                            if foot > length / 2 || across > width / 2 {
+                                return Err(err("feet larger than half the box".into()));
+                            }
+                            Shape::Feet {
+                                half_length,
+                                half_width,
+                                half_foot_length: mm(foot, MAX_SIZE_MM).map_err(err)? / 2,
+                                half_foot_width: mm(across, MAX_SIZE_MM).map_err(err)? / 2,
+                            }
                         }
-                        Some(foot) if foot >= length / 2 => {
-                            return Err(err("feet wider than half the box".into()));
-                        }
-                        Some(foot) => Shape::Feet {
-                            half_span: half_length,
-                            half_foot: mm(foot, MAX_SIZE_MM).map_err(err)? / 2,
-                        },
                     }
                 };
                 let deck = match (entry.deck, shape) {
@@ -553,12 +596,16 @@ impl ObjectList {
                     h.write_i64(half_width.to_bits());
                 }
                 Shape::Feet {
-                    half_span,
-                    half_foot,
+                    half_length,
+                    half_width,
+                    half_foot_length,
+                    half_foot_width,
                 } => {
                     h.write_u8(4);
-                    h.write_i64(half_span.to_bits());
-                    h.write_i64(half_foot.to_bits());
+                    h.write_i64(half_length.to_bits());
+                    h.write_i64(half_width.to_bits());
+                    h.write_i64(half_foot_length.to_bits());
+                    h.write_i64(half_foot_width.to_bits());
                 }
             }
             // Kinds without a deck hash exactly as before decks existed.

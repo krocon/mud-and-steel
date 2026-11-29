@@ -470,7 +470,14 @@ fn different_seed_gives_different_hash() {
 /// with its own caliber limit, area hits, fall steps and a debris band)
 /// extends the hashed rules (demo uses none of them: every unit ends on the
 /// same position, only the hash differs; before `0xea2c_0e3f_ec56_9f4e`).
-const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0x112c_e949_f4d4_b86e;
+/// Prompt 137: the city landmarks and brick houses in `data/objects.toml`
+/// (feet of any size: the shape hashes its length and width), `data/vision.toml`,
+/// `data/infantry.toml`, `data/fire.toml` and `data/destruction.toml` (debris
+/// bands as long as the object is high, a band ends at water) extend the
+/// hashed rules (demo uses none of them: every unit ends on the same position
+/// with the same hit points, only the hash differs; before
+/// `0x112c_e949_f4d4_b86e`).
+const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0xf67c_398a_f7e4_46c7;
 
 #[test]
 fn golden_hash() {

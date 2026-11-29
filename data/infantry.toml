@@ -576,6 +576,107 @@ capacity = 24
 exposure_pct = 8
 heavy_exposure_pct = 25
 
+# Prompt 137: the brick family one storey lower than the limestone houses of
+# 134 (30 / 24 / 18), curved pieces like their straight ones; the council
+# hall pieces, the palace middle and the station front by their length like
+# the palace wing (48), the power station by its size (60). Not occupiable:
+# clock tower, chimney, big wheel, train shed. [provisional]
+[[building.kind]]
+id = "env_block_brick"
+capacity = 30
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_block_brick_b"
+capacity = 24
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_block_brick_c"
+capacity = 18
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_block_brick_corner"
+capacity = 24
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_block_brick_wedge"
+capacity = 24
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_block_brick_gate"
+capacity = 15
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_block_brick_curve"
+capacity = 24
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_block_brick_curve_in"
+capacity = 24
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_block_city_curve"
+capacity = 30
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_block_city_curve_in"
+capacity = 30
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_council_hall"
+capacity = 48
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_council_hall_end"
+capacity = 48
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_city_palace"
+capacity = 48
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_city_palace_wing"
+capacity = 30
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_station_front"
+capacity = 48
+exposure_pct = 8
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_power_station"
+capacity = 60
+exposure_pct = 8
+heavy_exposure_pct = 25
+
 # Prompt 120: Mediterranean village. Capacities by floor area and storeys
 # like the town house; thick stone walls: exposure like the stone house,
 # the coastal tower with its narrow openings least. [provisional]

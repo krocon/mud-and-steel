@@ -450,6 +450,24 @@ impl Sim {
         }
     }
 
+    /// Prompt 137: a falling tower struck map bridge piece `bridge`: it
+    /// falls at the end of the tick like a blown one (what stands on it
+    /// falls with it).
+    pub(super) fn strike_bridge(&mut self, bridge: usize, by: UnitId) {
+        let Some(b) = self.map.bridges().get(bridge) else {
+            return;
+        };
+        if b.laid_by.is_some() || !b.intact {
+            return;
+        }
+        let key = u32::try_from(bridge).unwrap_or(u32::MAX);
+        if self.crossings.falling.iter().any(|&(f, _)| f == key) {
+            return;
+        }
+        self.crossings.falling.push((key, by));
+        self.crossings.active = true;
+    }
+
     /// Hit points a bridge piece has left (`None`: it cannot be shot to
     /// pieces or is down).
     pub fn bridge_hp(&self, bridge: usize) -> Option<u32> {

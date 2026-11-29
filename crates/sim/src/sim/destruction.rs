@@ -437,10 +437,7 @@ impl Destruction {
             }
             let object = &map.objects()[i as usize];
             let shape = match map.object_kinds()[usize::from(object.kind)].shape {
-                Shape::Feet { half_span, .. } => Shape::Box {
-                    half_length: half_span,
-                    half_width: half_span,
-                },
+                feet @ Shape::Feet { .. } => feet.outline(),
                 other => other,
             };
             if object.overlaps_square(shape, p, tiny) {
@@ -807,7 +804,19 @@ impl Sim {
         let map = Arc::clone(&self.map);
         let mut destroyed: Vec<(usize, UnitId, Vec3)> = Vec::new();
         for (b, by) in fresh {
-            let band = self.destruction.debris[b];
+            // Prompt 137: in the river it lies under water; bridges it
+            // falls on go down as if blown.
+            let water = |id: u8| {
+                self.terrain
+                    .types
+                    .get(usize::from(id))
+                    .is_some_and(|t| !t.passable && t.name.contains("water"))
+            };
+            let (band, bridges) = self.destruction.debris[b].clipped(&map, water);
+            self.destruction.debris[b] = band;
+            for bridge in bridges {
+                self.strike_bridge(bridge, by);
+            }
             let Some(rule) = self
                 .destruction
                 .class(&map, band.object)

@@ -1411,3 +1411,49 @@ fn check(name: &str, sketches: &std::path::Path) {
         }
     }
 }
+
+/// Prompt 137: `city_landmarks` carries every landmark composition (council
+/// hall with both end pieces and the clock tower, palace with wings and a
+/// railed forecourt, station front with three shed bays, power station with
+/// chimney), brick blocks with curved pieces at the ring road, and a tank
+/// drives from the station's forecourt through the shed to the open end.
+#[test]
+fn city_landmarks_has_its_landmarks() {
+    let map = load_map("city_landmarks");
+    let count = |id: &str, variant: Option<&str>| {
+        map.objects()
+            .iter()
+            .filter(|o| {
+                let k = &map.object_kinds()[usize::from(o.kind)];
+                k.id == id && variant.is_none_or(|v| k.variant == v)
+            })
+            .count()
+    };
+    assert_eq!(count("env_council_hall_end", None), 2);
+    assert!(count("env_council_hall", None) >= 1);
+    assert_eq!(count("env_clock_tower", None), 1);
+    assert_eq!(count("env_city_palace", None), 1);
+    assert_eq!(count("env_city_palace_wing", None), 2);
+    assert_eq!(count("env_railing_iron", Some("Pier")), 4);
+    assert!(count("env_railing_iron", Some("Segment")) >= 20);
+    assert_eq!(count("env_station_front", None), 1);
+    assert_eq!(count("env_station_shed", None), 3);
+    assert_eq!(count("env_power_station", None), 1);
+    assert_eq!(count("env_chimney_tall", None), 1);
+    assert_eq!(count("env_big_wheel", None), 1);
+    let curves = count("env_block_brick_curve", None) + count("env_block_city_curve", None);
+    let inner = count("env_block_brick_curve_in", None) + count("env_block_city_curve_in", None);
+    assert!(curves >= 20, "{curves} outer bends");
+    assert!(inner >= 8, "{inner} inner bends");
+    assert!(count("env_block_brick", None) >= 10);
+    let grid = tank_and_squad(&map);
+    let forecourt = sim::Vec2::from_meters(300, -40);
+    let open_end = sim::Vec2::from_meters(490, -40);
+    assert!(reaches(
+        &grid,
+        open_end,
+        sim::Vec2::from_meters(360, -40),
+        0
+    ));
+    assert!(reaches(&grid, forecourt, open_end, 0));
+}

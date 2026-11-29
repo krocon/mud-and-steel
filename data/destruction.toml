@@ -52,11 +52,13 @@
 #                the last hit) is rounded to multiples of this (0: 1 degree)
 #   debris       prompt 135: a band of debris the object leaves in its fall
 #                direction (a table: length_mm, width_mm from the middle of
-#                the object; height_mm it blocks sight up to; vehicles
+#                the object, prompt 137: length_mm left out = the object's
+#                height; height_mm it blocks sight up to; vehicles
 #                cannot cross it; infantry_speed_pct, cover_pct for
 #                infantry in it; soldier_damage, vehicle_damage to what
 #                stands in it when it falls; objects with hit points in it
-#                are destroyed)
+#                are destroyed; prompt 137: a band ends where it reaches
+#                unbridged deep water, a bridge piece it falls on goes down)
 #   damaged_variant / ruin_variant  model variants (assets-src/blueprints/
 #                neutral/<id>.toml) a map places for an object that starts
 #                damaged or destroyed; the presentation shows them
@@ -777,3 +779,138 @@ min_caliber_mm = 100
 shelled = true
 fall_step_deg = 45
 debris = { length_mm = 250000, width_mm = 40000, height_mm = 3000, infantry_speed_pct = 33, cover_pct = 40, soldier_damage = 70, vehicle_damage = 700 }
+
+# --- Prompt 137: landmarks and brick houses of a northern European city ---------
+# Hit points by mass like the houses of 134: the brick houses one storey lower
+# (five storeys about 6 000 m3: 7 500; four storeys 6 000; the narrow gate
+# house 5 000), the curved limestone pieces like the straight ones (9 000).
+# Council hall pieces (about 20 000 m3), the palace middle and the station
+# front at 12 000 like the palace wing of 134, the palace side wings 9 000,
+# the power station twice a house (18 000). Ruins keep one or two storeys.
+# The train shed bay is less than a house (4 000) and, like the iron tower,
+# takes every shell bursting in its 40 x 66 m bay from 7.5 cm up (the glass
+# and iron roof over it is hit); the big wheel little (2 500), also from
+# bursts under it. Railing segments and gate piers like a wall.
+# Clock tower and chimney like a church (6 000): destroyed, they fall in the
+# flight direction of the last hit, rounded to eight directions, and leave a
+# band of their own height (length_mm left out) and twice the width of their
+# footprint (24 m, 20 m), with the effects of the iron tower's band; the
+# lowest quarter stands as a stump. A band that reaches unbridged deep water
+# ends there (it lies under water); a bridge piece under it falls like a
+# blown one. Game values. [provisional]
+
+[[class]]
+ids = ["env_block_brick", "env_block_brick_b", "env_block_brick_corner", "env_block_brick_wedge",
+       "env_block_brick_curve", "env_block_brick_curve_in"]
+hp = 7500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_block_brick_c"]
+hp = 6000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_block_brick_gate"]
+hp = 5000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_block_city_curve", "env_block_city_curve_in", "env_city_palace_wing"]
+hp = 9000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_council_hall", "env_council_hall_end", "env_city_palace", "env_station_front"]
+hp = 12000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_power_station"]
+hp = 18000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_station_shed"]
+hp = 4000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 45
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+min_caliber_mm = 75
+shelled = true
+
+[[class]]
+ids = ["env_big_wheel"]
+hp = 2500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 20
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+min_caliber_mm = 75
+shelled = true
+
+[[class]]
+ids = ["env_railing_iron"]
+hp = 1200
+damaged_pct = 0
+remains = "gone"
+crush_min_mass_kg = 18000
+
+[[class]]
+ids = ["env_clock_tower"]
+hp = 6000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+fall_step_deg = 45
+debris = { width_mm = 24000, height_mm = 3000, infantry_speed_pct = 33, cover_pct = 40, soldier_damage = 70, vehicle_damage = 700 }
+
+[[class]]
+ids = ["env_chimney_tall"]
+hp = 6000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+fall_step_deg = 45
+debris = { width_mm = 20000, height_mm = 3000, infantry_speed_pct = 33, cover_pct = 40, soldier_damage = 70, vehicle_damage = 700 }

@@ -156,6 +156,9 @@ pub struct ClassRule {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct DebrisRule {
+    /// Prompt 137: 0 (or left out) = the object's height (a tall chimney
+    /// falls its own length).
+    #[serde(default)]
     pub length_mm: u32,
     pub width_mm: u32,
     pub height_mm: u32,
@@ -341,8 +344,7 @@ impl DestructionRules {
                 return Err(err("fall_step_deg must be below 360"));
             }
             if let Some(d) = class.debris
-                && (d.length_mm == 0
-                    || d.width_mm == 0
+                && (d.width_mm == 0
                     || d.length_mm > 1_000_000
                     || d.width_mm > 1_000_000
                     || d.infantry_speed_pct == 0
@@ -595,7 +597,11 @@ pub struct DebrisBand {
 impl DebrisBand {
     pub fn new(map: &Map, object: u32, heading_deg: u16, rule: DebrisRule) -> Self {
         let o = &map.objects()[object as usize];
-        let half_length = Fixed::from_num(rule.length_mm) / 2000;
+        let half_length = if rule.length_mm == 0 {
+            map.object_kinds()[usize::from(o.kind)].height / 2
+        } else {
+            Fixed::from_num(rule.length_mm) / 2000
+        };
         let (sin, cos) = sin_cos_deg(heading_deg);
         Self {
             object,
@@ -619,6 +625,51 @@ impl DebrisBand {
                 half_length: self.half_length,
                 half_width: self.half_width,
             },
+        )
+    }
+
+    /// The band cut short where its axis first reaches water that is not
+    /// bridged (prompt 137: what falls into the river lies under water and
+    /// blocks nothing); `water` tells water terrain ids. Also the bridge
+    /// pieces (indices into [`Map::bridges`]) whose intact decks the axis
+    /// crosses before that, in the order it crosses them.
+    pub fn clipped(self, map: &Map, water: impl Fn(u8) -> bool) -> (Self, Vec<usize>) {
+        let start = map.objects()[self.object as usize].position;
+        let (sin, cos) = sin_cos_deg(self.heading_deg);
+        let dir = Vec2::new(sin, -cos);
+        let full = self.half_length * 2;
+        let step = Fixed::from_num(2);
+        let mut bridges = Vec::new();
+        let mut end = full;
+        let mut along = Fixed::ZERO;
+        while along <= full {
+            let p = start + dir.scale(along);
+            let deck = map
+                .bridges()
+                .iter()
+                .position(|b| b.intact && b.laid_by.is_none() && b.covers(p));
+            match deck {
+                Some(i) => {
+                    if !bridges.contains(&i) {
+                        bridges.push(i);
+                    }
+                }
+                None if water(map.ground_terrain_at(p)) => {
+                    end = along;
+                    break;
+                }
+                None => {}
+            }
+            along += step;
+        }
+        let half_length = end / 2;
+        (
+            Self {
+                center: start + dir.scale(half_length),
+                half_length,
+                ..self
+            },
+            bridges,
         )
     }
 

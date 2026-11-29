@@ -173,6 +173,18 @@ pub(super) struct Sketch {
     /// Prompt 136: roads with rows of trees on them (boulevards, quays).
     #[serde(default)]
     pub(super) avenue: Vec<AvenueDef>,
+    /// Prompt 137: a neo-gothic council hall on a quay with its clock tower.
+    #[serde(default)]
+    pub(super) council_hall: Vec<super::landmarks::CouncilHallDef>,
+    /// Prompt 137: a classicist city palace behind a forecourt.
+    #[serde(default)]
+    pub(super) city_palace: Vec<super::landmarks::CityPalaceDef>,
+    /// Prompt 137: a terminal station (head building, train shed, tracks).
+    #[serde(default)]
+    pub(super) station: Vec<super::landmarks::StationDef>,
+    /// Prompt 137: a power station with its chimney and coal yard.
+    #[serde(default)]
+    pub(super) power_station: Vec<super::landmarks::PowerStationDef>,
     /// Prompt 136: areas a symmetric map leaves as drawn (landmarks that
     /// differ between the halves), see [`Self::unmirrored_at`].
     #[serde(default)]

@@ -14,8 +14,10 @@
 #              "none", "small" (infantry), "large" (tanks, trucks) or "all"
 #   radius_mm  circular ground shape (trunks, poles), or
 #   length_mm / width_mm  box (defaults: catalog values when radius_mm is absent)
-#   feet_mm    prompt 135: instead of the (square) box, four square feet of
-#              this edge at its corners (the iron tower: open between them)
+#   feet_mm    prompt 135: instead of the box, four feet of this length
+#              (along the heading) at its corners (the iron tower: open
+#              between them); prompt 137: feet_width_mm their width across
+#              (default feet_mm)
 #   height_mm  height of every variant instead of the catalog height
 #   deck       bridges only (needs a box): the drivable roadway along the
 #              length (prompt 014), a table with
@@ -1059,3 +1061,133 @@ variants = ["Intact", "Damaged", "Ruin"]
 blocks = "all"
 feet_mm = 25000
 height_mm = 8000
+
+# --- Prompt 137: brick blocks, curved pieces and city landmarks ------------------
+# The brick family has the plans of the limestone houses of 134 (same boxes,
+# the wedge's 10 x 21 m box, the gate house stops vehicles only). Curved
+# pieces: the catalog box round the arc. The train shed bay blocks with its
+# two side walls (feet 40 x 2 m at its corners: two walls along it, 12 m high
+# for sight and projectiles): vehicles and infantry drive and walk through
+# the hall from end to end. The big wheel blocks with the concrete pads of
+# its two A-frames (3 m feet at the corners of 36 x 22 m) only; the wheel
+# hides nothing (data/vision.toml), projectiles hit the frames up to the
+# axle (34 m). The railing stops vehicles like a wall. [provisional]
+
+[[object]]
+id = "env_block_brick"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_brick_b"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_brick_c"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_brick_corner"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_brick_wedge"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+length_mm = 10000
+width_mm = 21000
+
+[[object]]
+id = "env_block_brick_gate"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "large"
+
+[[object]]
+id = "env_block_brick_curve"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_brick_curve_in"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_city_curve"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_block_city_curve_in"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_council_hall"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_council_hall_end"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_city_palace"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_city_palace_wing"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_station_front"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_power_station"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_clock_tower"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_chimney_tall"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_station_shed"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+feet_mm = 20000
+feet_width_mm = 2000
+height_mm = 12000
+
+[[object]]
+id = "env_big_wheel"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+length_mm = 36000
+width_mm = 22000
+feet_mm = 3000
+height_mm = 34000
+
+[[object]]
+id = "env_railing_iron"
+variants = ["Segment", "Pier"]
+blocks = "large"
+
+[object.variant.Pier]
+length_mm = 1200
+width_mm = 1200
+height_mm = 3600
