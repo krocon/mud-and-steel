@@ -1148,6 +1148,7 @@ mod tests {
         let options = Options {
             name: "gen_test",
             size_m: 300,
+            depth_m: None,
             seed: 5,
             players: 2,
             biome: "forest",

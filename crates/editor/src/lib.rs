@@ -29,9 +29,11 @@ use sim::{Biome, Map, ObjectRules, TerrainRules, Vec2};
 
 /// Distance between samples of new maps (the grid of all maps so far).
 pub const CELL_MM: u32 = 2000;
-/// Smallest and largest side of a new map in meters.
+/// Smallest and largest side of a new map in meters (prompt 143: the
+/// largest is the simulation's, and the area stays within
+/// [`sim::map::MAX_AREA_M2`], 6 km × 4 km).
 pub const MIN_SIZE_M: u32 = 64;
-pub const MAX_SIZE_M: u32 = 8000;
+pub const MAX_SIZE_M: u32 = sim::map::MAX_SIDE_M;
 /// Edited heights stay within ±this many millimeters, so the saved height
 /// encoding stays within the simulation's ±10 km.
 pub const HEIGHT_LIMIT_MM: i32 = 9_000_000;
@@ -194,6 +196,7 @@ impl EditMap {
                 ));
             }
         }
+        sim::map::check_extent(u64::from(width_m), u64::from(depth_m))?;
         let samples_x = width_m * 1000 / CELL_MM + 1;
         let samples_y = depth_m * 1000 / CELL_MM + 1;
         let count = samples_x as usize * samples_y as usize;

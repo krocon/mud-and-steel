@@ -37,6 +37,10 @@ struct Sample {
     alive: usize,
     projectiles: usize,
     phases: [Duration; PHASES],
+    /// Bytes of every player's lockstep command frame of this tick
+    /// together, and of the largest one (prompt 143).
+    frame_bytes: usize,
+    frame_max: usize,
 }
 
 const PHASES: usize = Phase::ALL.len();
@@ -106,6 +110,20 @@ fn play(config: &SimConfig, map: &Arc<Map>, options: &Options) -> Result<Run, St
         let start = Instant::now();
         let decisions = game.think();
         let think = start.elapsed();
+        // What the lockstep session would send: one frame per player.
+        let tick = game.sim().tick();
+        let sizes: Vec<usize> = players
+            .iter()
+            .enumerate()
+            .map(|(k, &player)| {
+                net::encode(&net::Message::Frame(net::CommandFrame {
+                    tick,
+                    player,
+                    commands: decisions.get(k).cloned().unwrap_or_default(),
+                }))
+                .len()
+            })
+            .collect();
         let start = Instant::now();
         let mut phases = [Duration::ZERO; PHASES];
         let mut last = start;
@@ -126,6 +144,8 @@ fn play(config: &SimConfig, map: &Arc<Map>, options: &Options) -> Result<Run, St
             phases,
             alive,
             projectiles: snapshot.projectiles.len(),
+            frame_bytes: sizes.iter().sum(),
+            frame_max: sizes.iter().copied().max().unwrap_or(0),
         });
         if game.sim().outcome().is_some() {
             break;
@@ -215,6 +235,29 @@ pub fn run(config: &SimConfig, map: Arc<Map>, options: &Options) -> Result<Strin
         out,
         "  paths: {} requests, {} found, {} failed, {} dropped, {} nodes expanded",
         p.requests, p.found, p.failed, p.dropped, p.expanded
+    );
+    // Network (prompt 143): frames of all players per tick; in a LAN or
+    // Steam match the host relays every client's frame to the others.
+    let n = samples.len().max(1);
+    let frames: usize = samples.iter().map(|s| s.frame_bytes).sum();
+    let frame_peak = samples.iter().map(|s| s.frame_bytes).max().unwrap_or(0);
+    let frame_max = samples.iter().map(|s| s.frame_max).max().unwrap_or(0);
+    let hash = net::encode(&net::Message::Hash(net::HashReport {
+        tick: result.ticks,
+        player: PlayerId(0),
+        hash: result.end_hash,
+    }))
+    .len();
+    let _ = writeln!(
+        out,
+        "  lockstep: command frames of all {} players {:.0} bytes per tick on average (most {frame_peak}, largest single frame {frame_max}); a hash report {hash} bytes per player every 20 ticks; host relay to {} peers about {:.1} KB/s",
+        players.len(),
+        frames as f64 / n as f64,
+        players.len().saturating_sub(1),
+        frames as f64 / n as f64
+            * players.len().saturating_sub(1) as f64
+            * f64::from(config.tick_hz)
+            / 1024.0
     );
     let _ = writeln!(out);
     let _ = writeln!(

@@ -331,12 +331,23 @@ pub fn series(
                 r.ticks,
                 // Prompt 125: the winning side (team of player 0 or 1), so
                 // equal AIs show the map's side balance.
+                // Prompt 143: with more than two teams the winner's team.
                 r.winner.map_or("-".to_string(), |w| {
-                    if config.teams.allied(w, sim::PlayerId(0)) {
-                        "0".to_string()
-                    } else {
-                        "1".to_string()
-                    }
+                    config
+                        .teams
+                        .members
+                        .iter()
+                        .find(|&&(p, _)| p == w)
+                        .map_or_else(
+                            || {
+                                if config.teams.allied(w, sim::PlayerId(0)) {
+                                    "0".to_string()
+                                } else {
+                                    "1".to_string()
+                                }
+                            },
+                            |&(_, t)| t.to_string(),
+                        )
                 }),
                 r.alive.iter().map(|&(_, n)| n).collect::<Vec<_>>(),
                 r.commands.iter().map(|&(_, n)| n).collect::<Vec<_>>(),

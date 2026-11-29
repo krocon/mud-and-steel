@@ -63,7 +63,7 @@ pub(crate) const FIELD_PLOUGHED: u8 = 11;
 /// Folder of the sketches.
 pub const SKETCH_DIR: &str = "data/map_sketches";
 /// The maps made from sketches (`just gen-sketch` without a name).
-pub const ALL: [&str; 31] = [
+pub const ALL: [&str; 32] = [
     "river_fields",
     "river_fields_winter",
     "river_fork",
@@ -95,6 +95,7 @@ pub const ALL: [&str; 31] = [
     "taunus_fever",
     "alpine_town_test",
     "alpine_city",
+    "test_huge_city",
 ];
 
 const START_CLEAR_M: f64 = 60.0;
@@ -164,9 +165,10 @@ pub fn generate(options: &Options) -> Result<String, String> {
     let terrain_rules = TerrainRules::builtin().map_err(|e| e.to_string())?;
     let object_rules = ObjectRules::builtin().map_err(|e| e.0)?;
     let [width, depth] = sketch.size_m.ok_or("the sketch has no size_m")?;
-    if width % 4 != 0 || depth % 4 != 0 || width > 4000 || depth > 4000 {
-        return Err("size_m must be multiples of 4 m, at most 4000".into());
+    if width % 4 != 0 || depth % 4 != 0 {
+        return Err("size_m must be multiples of 4 m".into());
     }
+    sim::map::check_extent(u64::from(width), u64::from(depth))?;
     let seed = sketch.seed.unwrap_or(88);
     let biome = sketch.biome.clone().unwrap_or_else(|| "forest".into());
     let half = (f64::from(width) / 2.0, f64::from(depth) / 2.0);

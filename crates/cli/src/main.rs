@@ -15,6 +15,7 @@ mod mission_po;
 mod path_bench;
 mod salvo_bench;
 mod save_bench;
+mod scale_bench;
 #[cfg(feature = "steam")]
 mod steam;
 mod stuck_audit;
@@ -82,6 +83,12 @@ enum CliCommand {
         /// Difficulty of both computer players.
         #[arg(long, default_value = "hard")]
         ai: ai::Difficulty,
+        /// Teams with shared vision as for `bench` (prompt 143).
+        #[arg(long, default_value_t = 0)]
+        teams: u8,
+        /// Keep only this many units of the armies, as for `bench`.
+        #[arg(long)]
+        units: Option<usize>,
     },
     /// Generates a test map (height field, terrain) from a seed.
     GenMap {
@@ -91,6 +98,10 @@ enum CliCommand {
         /// Width and depth in meters (multiple of 4).
         #[arg(long, default_value_t = 500)]
         size_m: u32,
+        /// Depth in meters (prompt 143): keeps only the middle of the
+        /// square map, e.g. `--size-m 6000 --depth-m 4000`.
+        #[arg(long)]
+        depth_m: Option<u32>,
         #[arg(long, default_value_t = 1)]
         seed: u64,
         /// Climate look written into map.toml (presentation only).
@@ -103,8 +114,9 @@ enum CliCommand {
         /// Output folder (default: data/maps/<name>).
         #[arg(long)]
         out: Option<PathBuf>,
-        /// Start positions for 2, 4 or 6 players in two teams (prompt 037).
-        #[arg(long, default_value_t = 2, value_parser = clap::value_parser!(u8).range(2..=6))]
+        /// Start positions for 2 to 12 players in two teams (prompt 037,
+        /// prompt 143; odd numbers round up).
+        #[arg(long, default_value_t = 2, value_parser = clap::value_parser!(u8).range(2..=12))]
         players: u8,
         /// Terrain profile (prompt 060): gentle (the test maps), hilly or
         /// mountains.
@@ -424,9 +436,12 @@ enum CliCommand {
         /// `de,su` (default: the scenario's).
         #[arg(long, value_delimiter = ',')]
         factions: Vec<String>,
-        /// Team games (prompt 037): `2v2` or `3v3`; A plays every slot of
-        /// one team, B the other's. Allies share their vision.
-        #[arg(long, value_parser = ["1v1", "2v2", "3v3"])]
+        /// Team games (prompt 037): `2v2` to `6v6` (prompt 143), or more
+        /// teams as `<teams>x<size>`, e.g. `4x3` (four teams of three) or
+        /// `3x4`; player p is on team p % teams. A plays every slot of the
+        /// team of player 0 (even games) or 1 (odd games), B all the other
+        /// teams. Allies share their vision.
+        #[arg(long)]
         teams: Option<String>,
         /// `battle` (the demo armies) or `base` (base building, prompt 023).
         #[arg(long, default_value = "battle")]
@@ -454,6 +469,27 @@ enum CliCommand {
         /// Time of day of every game; default: the map's.
         #[arg(long)]
         daytime: Option<String>,
+    },
+    /// Very large maps and many players (prompt 143): loading, memory,
+    /// the longest path per size class and after blown bridges, vision of
+    /// every player with shared vision.
+    ScaleBench {
+        /// Map folder, e.g. data/maps/test_huge.
+        #[arg(long, default_value = "data/maps/test_huge")]
+        map: PathBuf,
+        /// Players (the map needs a start for each).
+        #[arg(long, default_value_t = 12)]
+        players: u8,
+        /// Teams: player p is on team p % teams (2: the map's teams).
+        #[arg(long, default_value_t = 2)]
+        teams: u8,
+        /// Moving tanks per player in the vision part.
+        #[arg(long, default_value_t = 40)]
+        vision_units: u32,
+        #[arg(long, default_value_t = 400)]
+        vision_ticks: u64,
+        #[arg(long, default_value_t = 1)]
+        seed: u64,
     },
     /// Benchmarks vision (prompt 018): many moving units of two players.
     VisionBench {
@@ -502,6 +538,14 @@ enum CliCommand {
         /// Time of day: morning, day, evening, night; default: the map's.
         #[arg(long)]
         daytime: Option<String>,
+        /// Teams with shared vision (prompt 143): 2 = the teams of the map's
+        /// starts, more = player p on team p % N; 0 = every player alone.
+        #[arg(long, default_value_t = 0)]
+        teams: u8,
+        /// Keep only this many units of the armies, an even share of every
+        /// player's (prompt 143); the units at the starts stay.
+        #[arg(long)]
+        units: Option<usize>,
     },
     /// Generates the procedural ground textures of the terrain shader.
     GenTerrainTextures {
@@ -747,8 +791,14 @@ fn run_cli() {
             ticks,
             seed,
             ai,
+            teams,
+            units,
         } => {
-            let (config, map) = bench_config(&scenario).unwrap_or_else(|e| fail(&e));
+            let (mut config, map) = bench_config(&scenario).unwrap_or_else(|e| fail(&e));
+            set_teams(&mut config, &map, teams);
+            if let Some(units) = units {
+                thin_units(&mut config, &map, units);
+            }
             let options = save_bench::Options { ticks, seed, ai };
             match save_bench::run(&config, map, &options) {
                 Ok(report) => println!("{report}"),
@@ -758,6 +808,7 @@ fn run_cli() {
         CliCommand::GenMap {
             name,
             size_m,
+            depth_m,
             seed,
             biome,
             start_distance_m,
@@ -772,6 +823,7 @@ fn run_cli() {
             let options = gen_map::Options {
                 name: &name,
                 size_m,
+                depth_m,
                 seed,
                 players,
                 biome: &biome,
@@ -1109,15 +1161,14 @@ fn run_cli() {
             weather,
             daytime,
         } => {
-            let team_size = match teams.as_deref() {
-                Some("2v2") => 2,
-                Some("3v3") => 3,
-                _ => 1,
-            };
-            let map = find_map(map.as_deref().unwrap_or(match team_size {
-                1 => sim::scenario::BUILTIN_MAP_NAME,
-                2 => "twin_meadow",
-                _ => "test_large",
+            let (team_count, team_size) =
+                parse_teams(teams.as_deref()).unwrap_or_else(|e| fail(&e));
+            let players = team_count * team_size;
+            let map = find_map(map.as_deref().unwrap_or(match players {
+                0..=2 => sim::scenario::BUILTIN_MAP_NAME,
+                3..=4 => "twin_meadow",
+                5..=6 => "test_large",
+                _ => "test_huge",
             }));
             let scenario = match mode.as_str() {
                 "battle" => sim::scenario::DEMO_SCENARIO,
@@ -1125,8 +1176,8 @@ fn run_cli() {
                 other => fail(&format!("unknown mode '{other}' (battle, base)")),
             };
             let mut config = sim::scenario::build_in_variant(&map, &variant, seed, |m| {
-                if team_size > 1 {
-                    team_tournament_config(m, &factions, scenario, team_size)
+                if players > 2 {
+                    team_tournament_config(m, &factions, scenario, team_count, team_size)
                 } else {
                     tournament_config(m, &factions, scenario)
                 }
@@ -1154,6 +1205,26 @@ fn run_cli() {
             }
             println!("{:.1} s", start.elapsed().as_secs_f64());
         }
+        CliCommand::ScaleBench {
+            map,
+            players,
+            teams,
+            vision_units,
+            vision_ticks,
+            seed,
+        } => {
+            let options = scale_bench::Options {
+                players,
+                teams,
+                vision_units,
+                vision_ticks,
+                seed,
+            };
+            match scale_bench::run(&map, &options) {
+                Ok(report) => println!("{report}"),
+                Err(e) => fail(&e),
+            }
+        }
         CliCommand::VisionBench {
             map,
             units,
@@ -1176,10 +1247,16 @@ fn run_cli() {
             runs,
             weather,
             daytime,
+            teams,
+            units,
         } => {
             let (mut config, map) = bench_config(&scenario).unwrap_or_else(|e| fail(&e));
             set_weather(&mut config, weather.as_deref(), daytime.as_deref())
                 .unwrap_or_else(|e| fail(&e));
+            set_teams(&mut config, &map, teams);
+            if let Some(units) = units {
+                thin_units(&mut config, &map, units);
+            }
             let options = bench::Options {
                 ticks,
                 seed,
@@ -1400,6 +1477,68 @@ fn bench_config(file: &Path) -> Result<(sim::SimConfig, Arc<sim::Map>), String> 
     Ok((config, map))
 }
 
+/// Teams with shared vision for a bench (prompt 143): 2 = the teams of the
+/// map's starts (else even against odd players), more = player p on team
+/// p % `teams`; 0 or 1 leaves the scenario as it is.
+fn set_teams(config: &mut sim::SimConfig, map: &sim::Map, teams: u8) {
+    if teams < 2 {
+        return;
+    }
+    let members: Vec<(sim::PlayerId, u8)> = config
+        .players()
+        .into_iter()
+        .map(|p| {
+            let start = map.starts().iter().find(|s| s.player == p.0);
+            let team = match start.and_then(|s| s.team) {
+                Some(t) if teams == 2 => t,
+                _ => p.0 % teams,
+            };
+            (p, team)
+        })
+        .collect();
+    config.teams = sim::Teams::new(&members, true);
+}
+
+/// Keeps `units` of the scenario's armies, an even share of every player's
+/// units (prompt 143). Units within 60 m of their player's start (the
+/// trucks the scenario moves there) always stay.
+fn thin_units(config: &mut sim::SimConfig, map: &sim::Map, units: usize) {
+    let near_start = |s: &sim::Spawn| {
+        map.starts()
+            .iter()
+            .find(|st| st.player == s.owner.0)
+            .is_some_and(|st| (st.position - s.position).length() <= sim::Fixed::from_num(60))
+    };
+    let players = config.players();
+    let per = units / players.len().max(1);
+    let mut extra = units % players.len().max(1);
+    let mut keep = vec![false; config.spawns.len()];
+    for p in players {
+        let army: Vec<usize> = (0..config.spawns.len())
+            .filter(|&i| config.spawns[i].owner == p)
+            .filter(|&i| {
+                let stay = near_start(&config.spawns[i]);
+                keep[i] |= stay;
+                !stay
+            })
+            .collect();
+        let want = per + usize::from(extra > 0);
+        extra = extra.saturating_sub(1);
+        let n = army.len();
+        for (k, &i) in army.iter().enumerate() {
+            // Evenly spread: index k is kept when the running share grows.
+            if n > 0 && (k + 1) * want / n != k * want / n {
+                keep[i] = true;
+            }
+        }
+    }
+    let mut k = 0;
+    config.spawns.retain(|_| {
+        k += 1;
+        keep[k - 1]
+    });
+}
+
 /// The demo scenario on `map`; `factions` (one per player, may be empty)
 /// replaces the units like the skirmish setup.
 fn tournament_config(
@@ -1427,18 +1566,49 @@ fn tournament_config(
 /// Players `0..2 * team_size`, even ones on team 0, odd ones on team 1
 /// (the teams of the maps' starts), with shared vision; `factions` are
 /// those of team 0 and team 1.
+/// `--teams` of `ai-tournament`: `NvN` (two teams of N) or `TxS` (T teams
+/// of S players), at most twelve players (prompt 143); none: 1 against 1.
+fn parse_teams(teams: Option<&str>) -> Result<(u8, u8), String> {
+    let Some(text) = teams else {
+        return Ok((2, 1));
+    };
+    let bad = || format!("--teams '{text}': use NvN (1v1 to 6v6) or TxS like 4x3");
+    let (count, size) = if let Some((a, b)) = text.split_once('v') {
+        let (a, b) = (
+            a.parse::<u8>().map_err(|_| bad())?,
+            b.parse::<u8>().map_err(|_| bad())?,
+        );
+        if a != b {
+            return Err(bad());
+        }
+        (2, a)
+    } else if let Some((t, n)) = text.split_once('x') {
+        (
+            t.parse::<u8>().map_err(|_| bad())?,
+            n.parse::<u8>().map_err(|_| bad())?,
+        )
+    } else {
+        return Err(bad());
+    };
+    if !(2..=6).contains(&count) || size == 0 || u16::from(count) * u16::from(size) > 12 {
+        return Err(bad());
+    }
+    Ok((count, size))
+}
+
 fn team_tournament_config(
     map: &sim::Map,
     factions: &[String],
     scenario: &str,
+    team_count: u8,
     team_size: u8,
 ) -> Result<sim::SimConfig, String> {
-    let slots: Vec<sim::scenario::SlotSetup> = (0..2 * team_size)
+    let slots: Vec<sim::scenario::SlotSetup> = (0..team_count * team_size)
         .map(|p| sim::scenario::SlotSetup {
             player: sim::PlayerId(p),
-            team: p % 2,
+            team: p % team_count,
             faction: factions
-                .get(usize::from(p % 2))
+                .get(usize::from(p % team_count))
                 .filter(|f| !f.is_empty())
                 .cloned(),
         })

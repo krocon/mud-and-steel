@@ -1,0 +1,1045 @@
+# Map sketch of `test_huge_city` (prompt 143): the dense test map for very
+# large maps. `river_city` (3.6 km x 2.4 km) scaled by 5/3 to 6 km x 4 km
+# with `tools/scale_sketch.py` (coordinates and radii x 5/3, building counts
+# of the villages x 25/9; widths, spacings and heights as they were), so the
+# city keeps the density of river_city over the larger area, plus twelve
+# starts in two teams (west against east). Generated with
+# `just gen-sketch test_huge_city` (docs/MAPS.md, docs/PERFORMANCE.md).
+name = "test_huge_city"
+size_m = [6000, 4000]
+biome = "forest"
+weather = "clear"
+seed = 8813
+water_flow_deg = 135
+
+[[start]]
+player = 0
+team = 0
+position_m = [-2730, 820]
+
+[[start]]
+player = 1
+team = 1
+position_m = [2850, -20]
+
+[[start]]
+player = 2
+team = 0
+position_m = [-2100, -1250]
+
+[[start]]
+player = 3
+team = 1
+position_m = [2580, 1600]
+
+[[start]]
+player = 4
+team = 0
+position_m = [-2850, 360]
+
+[[start]]
+player = 5
+team = 1
+position_m = [2850, -1500]
+
+[[start]]
+player = 6
+team = 0
+position_m = [-2350, 1750]
+
+[[start]]
+player = 7
+team = 1
+position_m = [2850, 600]
+
+[[start]]
+player = 8
+team = 0
+position_m = [-2800, -1350]
+
+[[start]]
+player = 9
+team = 1
+position_m = [2900, -900]
+
+[[start]]
+player = 10
+team = 0
+position_m = [-2500, -500]
+
+[[start]]
+player = 11
+team = 1
+position_m = [2200, 1850]
+
+[[supply]]
+name = "supply_central_place"
+position_m = [450, -20]
+
+[[supply]]
+name = "supply_station"
+position_m = [600, 772]
+
+[[supply]]
+name = "supply_park_rondel"
+position_m = [1788, -848]
+
+[[supply]]
+name = "supply_loop_village"
+position_m = [-1560, 100]
+
+[[supply]]
+name = "supply_quarry"
+position_m = [-2340, -608]
+
+[[supply]]
+name = "supply_north_quarter"
+position_m = [-300, -1280]
+
+[[supply]]
+name = "supply_south_east_quarter"
+position_m = [2100, 880]
+
+[[supply]]
+name = "supply_south_park"
+position_m = [600, 1180]
+
+[[river]]
+width_m = 70
+points_m = [[3060, -1797], [2753, -1838], [2340, -1857], [2220, -1857], [2100, -1857], [1932, -1857], [1523, -1838], [1193, -1753], [948, -1610], [822, -1423], [803, -1280], [803, -1040], [702, -848], [498, -770], [288, -728], [42, -687], [-127, -583], [-457, -440], [-600, -380], [-720, -380], [-948, -357], [-1278, -357], [-1643, -380], [-1890, -313], [-2017, -193], [-2058, -32], [-2040, 220], [-2040, 370], [-1890, 460], [-1728, 520], [-1567, 628], [-1357, 748], [-1193, 820], [-1193, 970], [-1092, 1030], [-1050, 1072], [-1050, 1210], [-990, 1300], [-907, 1450], [-787, 1570], [-540, 1630], [-288, 1612], [-42, 1570], [180, 1492], [300, 1492], [372, 1468], [702, 1528], [1032, 1653], [1237, 1773], [1440, 1900], [1560, 2057]]
+
+[[river]]
+width_m = 14
+points_m = [[1193, 868], [1290, 1060], [1380, 1270], [1452, 1540], [1470, 1750], [1410, 1840]]
+
+[[crossing]]
+kind = "stone"
+position_m = [-660, -380]
+axis = "ns"
+
+[[crossing]]
+kind = "stone"
+position_m = [-2040, 298]
+axis = "we"
+
+[[crossing]]
+kind = "wood"
+position_m = [-1193, 892]
+axis = "we"
+
+[[crossing]]
+kind = "stone"
+position_m = [-1050, 1143]
+axis = "we"
+
+[[crossing]]
+kind = "stone"
+position_m = [803, -1160]
+axis = "we"
+
+[[crossing]]
+kind = "wood"
+position_m = [2160, -1857]
+axis = "ns"
+
+[[crossing]]
+kind = "stone"
+position_m = [240, 1492]
+axis = "ns"
+
+[[crossing]]
+kind = "stone"
+position_m = [-1260, -357]
+axis = "ns"
+
+[[lake]]
+kind = "shallow"
+polygon_m = [[1223, -1208], [1410, -1232], [1452, -1100], [1410, -932], [1248, -950], [1200, -1070]]
+
+[[lake]]
+kind = "shallow"
+polygon_m = [[1632, -1460], [1752, -1472], [1770, -1377], [1643, -1363]]
+
+[[lake]]
+kind = "shallow"
+polygon_m = [[0, 1120], [210, 1097], [240, 1270], [30, 1300]]
+
+[[rail]]
+points_m = [[-3060, 1552], [-2592, 1408], [-2178, 1282], [-1770, 1162], [-1357, 1102], [-948, 1060], [-540, 958], [-127, 873], [288, 820], [600, 797], [907, 772], [1110, 712], [1500, 592], [1932, 502], [2400, 472], [3060, 460]]
+
+[[rail]]
+points_m = [[120, 857], [360, 832], [840, 797], [1080, 737]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-3060, -1280], [-2520, -1430], [-2100, -1520], [-1500, -1640], [-1020, -1730], [-720, -1880], [-600, -2060]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[-2460, -2060], [-2400, -1640], [-2100, -1340], [-1800, -1100], [-1728, -800], [-1800, -560], [-1560, -428], [-1260, -452]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-3060, 1690], [-2400, 1480], [-1800, 1330], [-1320, 1270], [-1050, 1240]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[360, 2057], [1110, 1942], [1932, 1653], [2550, 1367], [3060, 1150]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-3060, 370], [-2640, 352], [-2280, 328], [-2137, 298]]
+
+[[road]]
+class = "road"
+width_m = 16
+points_m = [[-1943, 298], [-1560, 280], [-1200, 220], [-600, 100], [0, 40], [450, -20], [960, -140], [1560, -200], [2280, -290], [3060, -380]]
+
+[[road]]
+class = "road"
+width_m = 16
+points_m = [[-660, -283], [-480, -200], [0, -110], [450, -20]]
+
+[[road]]
+class = "road"
+width_m = 16
+points_m = [[-480, -2060], [-300, -1520], [-120, -1100], [0, -800], [120, -620], [450, -20], [840, 520], [1140, 820], [1440, 1120], [1800, 1360]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-660, -477], [-720, -800], [-780, -1280], [-720, -1640], [-600, -2060]]
+
+[[road]]
+class = "road"
+width_m = 16
+points_m = [[900, -1160], [1200, -800], [1320, -500], [1440, -20], [1560, 640], [1680, 1120], [1740, 1600], [1800, 2057]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[450, -20], [540, 520], [600, 820], [360, 1360], [240, 1397]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[240, 1588], [180, 1840], [120, 2057]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[450, -20], [-180, 400], [-780, 760], [-1050, 1048]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[450, -20], [960, -500], [1200, -800], [1440, -1280], [1800, -1640], [2160, -1760]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[2160, -1952], [2220, -2060]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-1260, -260], [-1260, -20], [-1200, 400], [-1193, 797]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-1193, 988], [-1260, 1120], [-1380, 1360], [-1500, 1720], [-1560, 2057]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[708, -1160], [360, -1220], [0, -1280], [-300, -1340]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[2280, -290], [2340, -800], [2280, -1280], [2220, -1760]]
+
+[[ring_road]]
+center_m = [1788, -848]
+radius_m = 203
+width_m = 10
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1022, -147], [-853, -223]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1035, 30], [552, -685]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1053, 208], [758, -607]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1065, 385], [882, -492]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1062, 555], [1148, -440]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1003, 700], [1328, -350]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-912, 830], [1353, -190]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-667, 890], [1378, -30]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-340, 915], [1405, 130]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[248, 820], [1430, 288]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[728, 775], [1457, 448]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1082, 788], [1213, 728]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1058, 270], [-793, 862]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1032, -50], [-600, 907]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-932, -208], [-422, 925]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-772, -233], [-262, 900]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-610, -253], [-103, 873]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-470, -323], [57, 848]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-330, -393], [217, 822]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-190, -462], [378, 802]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-45, -522], [538, 777]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[103, -568], [707, 772]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[253, -615], [882, 780]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[405, -658], [1055, 787]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[565, -683], [1203, 733]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[783, -578], [1328, 632]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1005, -467], [1453, 528]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1192, -433], [1387, 0]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[652, -1998], [743, -1930]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[373, -1998], [833, -1652]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[95, -1997], [777, -1485]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-188, -1998], [713, -1322]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-467, -1998], [690, -1130]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-663, -1935], [667, -938]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-860, -1873], [527, -832]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1052, -1807], [307, -788]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1197, -1705], [95, -737]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1197, -1495], [-117, -685]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1197, -1285], [-293, -608]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1197, -1075], [-477, -535]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1192, -862], [-735, -520]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1158, -627], [-1000, -507]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-880, -1865], [-1198, -1443]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-602, -1957], [-1197, -1165]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-363, -1995], [-1195, -887]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-153, -1995], [-1162, -652]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[57, -1995], [-1060, -507]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[267, -1995], [-842, -517]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[477, -1995], [-625, -527]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[687, -1995], [-380, -575]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[773, -1832], [-83, -690]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[837, -1635], [178, -757]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[697, -1170], [430, -815]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2828, -1680], [2828, -493]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2648, -1663], [2648, -487]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2468, -1650], [2468, -475]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2995, -1603], [2342, -1603]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2995, -1423], [2348, -1423]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2995, -1243], [2353, -1243]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2995, -1063], [2360, -1063]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2995, -883], [2360, -883]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2995, -703], [2365, -703]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2995, -523], [2372, -523]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1630, -310], [2998, -310]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1642, -142], [2998, -142]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1655, 27], [2998, 27]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1667, 195], [2998, 195]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1678, 362], [2998, 362]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1655, -405], [1655, 87]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1822, -412], [1822, 452]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1990, -418], [1990, 440]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2158, -418], [2158, 435]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2327, -423], [2327, 428]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2495, -423], [2495, 422]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2662, -430], [2662, 410]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2830, -435], [2830, 405]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2998, -435], [2998, 398]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1563, 738], [1733, 678]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1583, 923], [2580, 573]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1598, 1108], [2997, 618]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1618, 1292], [3000, 808]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1728, 1443], [2997, 1000]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1895, 1577], [2240, 1455]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1582, 700], [1887, 1572]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1763, 675], [2063, 1530]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[1948, 655], [2228, 1458]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2130, 630], [2393, 1383]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2313, 610], [2557, 1307]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2495, 585], [2718, 1225]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2678, 565], [2883, 1148]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[2860, 540], [3000, 935]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1720, -210], [-1343, -135]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1920, -67], [-1285, 62]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1920, 117], [-1273, 247]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1832, 318], [-1308, 423]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1857, -200], [-1922, 123]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1672, -212], [-1793, 400]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1485, -223], [-1623, 470]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1327, -100], [-1443, 488]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-2420, 522], [-1300, 857]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-2637, 657], [-1252, 1072]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-2640, 857], [-1363, 1238]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-2638, 1057], [-1632, 1358]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-2465, 520], [-2640, 1107]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-2265, 525], [-2467, 1197]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-2063, 522], [-2288, 1275]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1865, 525], [-2112, 1353]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1685, 597], [-1913, 1355]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1515, 698], [-1713, 1360]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-1347, 805], [-1512, 1357]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-2693, -152], [-2100, -152]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-2693, 40], [-2100, 40]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-2693, 232], [-2100, 232]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-2592, -193], [-2592, 280]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-2400, -193], [-2400, 280]]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [[-2208, -193], [-2208, 280]]
+
+[[town]]
+kinds = ["env_block_town", "env_house_town", "env_block_town", "env_house_stone", "env_house_town"]
+gap_m = 2.0
+polygon_m = [[-1020, -200], [-600, -260], [-120, -500], [360, -650], [690, -710], [840, -500], [1320, -410], [1470, 520], [1140, 790], [600, 772], [0, 857], [-480, 940], [-960, 820], [-1080, 520]]
+
+[[town]]
+kinds = ["env_block_town", "env_house_town", "env_block_town", "env_house_stone", "env_house_town"]
+gap_m = 2.0
+polygon_m = [[-1200, -1760], [-480, -2000], [720, -2000], [840, -1640], [720, -1340], [660, -860], [240, -770], [-120, -680], [-480, -530], [-1140, -500], [-1200, -920]]
+
+[[town]]
+kinds = ["env_block_town", "env_house_town", "env_block_town", "env_house_stone", "env_house_town"]
+gap_m = 2.0
+polygon_m = [[1620, -410], [3000, -440], [3000, 400], [1680, 460]]
+
+[[town]]
+kinds = ["env_house_town", "env_house_farm_brick", "env_house_stone", "env_house_farm"]
+polygon_m = [[2340, -1640], [3000, -1700], [3000, -500], [2370, -470]]
+
+[[town]]
+kinds = ["env_house_town", "env_house_farm_brick", "env_house_stone", "env_house_farm"]
+polygon_m = [[1560, 700], [3000, 520], [3000, 1090], [2520, 1330], [1920, 1600], [1620, 1360]]
+
+[[town]]
+kinds = ["env_house_town", "env_house_farm_brick", "env_house_stone", "env_house_farm"]
+polygon_m = [[-1920, -200], [-1380, -230], [-1290, -20], [-1260, 400], [-1500, 520], [-1800, 400], [-1932, 100]]
+
+[[town]]
+kinds = ["env_house_town", "env_house_farm_brick", "env_house_stone", "env_house_farm"]
+polygon_m = [[-2640, 520], [-1800, 520], [-1320, 820], [-1200, 1000], [-1440, 1360], [-2100, 1360], [-2640, 1120]]
+
+[[town]]
+kinds = ["env_house_town", "env_house_farm_brick", "env_house_stone", "env_house_farm"]
+polygon_m = [[-2700, -200], [-2100, -200], [-2100, 280], [-2700, 280]]
+
+[[village]]
+kinds = ["env_block_town", "env_house_town", "env_block_town", "env_house_stone", "env_house_town"]
+count = 167
+polygon_m = [[-1020, -200], [-600, -260], [-120, -500], [360, -650], [690, -710], [840, -500], [1320, -410], [1470, 520], [1140, 790], [600, 772], [0, 857], [-480, 940], [-960, 820], [-1080, 520]]
+
+[[village]]
+kinds = ["env_warehouse", "env_warehouse", "env_barn"]
+count = 44
+polygon_m = [[-1920, 1090], [-1020, 1030], [-960, 1360], [-1080, 1720], [-1800, 1720]]
+
+[[village]]
+kinds = ["env_warehouse", "env_warehouse"]
+count = 22
+polygon_m = [[-2292, -710], [-1950, -710], [-1950, -380], [-2292, -380]]
+
+[[village]]
+kinds = ["env_warehouse", "env_warehouse"]
+count = 22
+polygon_m = [[2040, -1520], [2280, -1520], [2280, -1160], [2040, -1160]]
+
+[[building]]
+kind = "env_church"
+position_m = [360, -200]
+heading_deg = 60
+
+[[building]]
+kind = "env_town_hall"
+position_m = [600, 100]
+heading_deg = 60
+
+[[building]]
+kind = "env_warehouse"
+position_m = [600, 730]
+heading_deg = 90
+
+[[square]]
+polygon_m = [[360, -92], [540, -92], [540, 52], [360, 52]]
+
+[[paint]]
+terrain = "sand"
+polygon_m = [[-2820, -920], [-2280, -950], [-1950, -740], [-1890, -500], [-2280, -320], [-2760, -410]]
+
+[[wood]]
+kind = "rock"
+spacing_m = 9.0
+polygon_m = [[-2850, -950], [-2280, -980], [-2280, -860], [-2730, -800], [-2820, -560], [-2850, -560]]
+
+[[wood]]
+kind = "mixed"
+polygon_m = [[-3060, -2060], [-2490, -2060], [-2430, -1640], [-2160, -1400], [-1860, -1100], [-1800, -980], [-2820, -980], [-3060, -950]]
+
+[[wood]]
+kind = "mixed"
+polygon_m = [[-2340, -2060], [-600, -2060], [-1200, -1760], [-1500, -1640], [-2040, -1520], [-2280, -1760]]
+
+[[wood]]
+kind = "mixed"
+polygon_m = [[-1800, -1280], [-1200, -1640], [-1200, -920], [-1440, -500], [-1740, -560], [-1710, -980]]
+
+[[wood]]
+kind = "mixed"
+polygon_m = [[-3060, -320], [-2760, -320], [-2700, -200], [-2700, 520], [-3060, 640]]
+
+[[wood]]
+kind = "mixed"
+polygon_m = [[-3060, 1120], [-2640, 1120], [-2100, 1390], [-2400, 1480], [-3060, 1672]]
+
+[[wood]]
+kind = "mixed"
+polygon_m = [[-3060, 1780], [-2400, 1570], [-1800, 1420], [-1500, 1600], [-1560, 2057], [-3060, 2057]]
+
+[[wood]]
+kind = "mixed"
+polygon_m = [[-900, 1660], [0, 1720], [360, 1600], [360, 2057], [-1020, 2057]]
+
+[[wood]]
+kind = "mixed"
+polygon_m = [[720, 1600], [1200, 1840], [1560, 2057], [600, 2057]]
+
+[[wood]]
+kind = "mixed"
+polygon_m = [[3000, 1360], [3060, 1360], [3060, 2057], [2160, 2057], [2520, 1720]]
+
+[[wood]]
+kind = "deciduous"
+polygon_m = [[960, -1640], [2280, -1640], [2280, -500], [1200, -500], [900, -920]]
+spacing_m = 24.0
+
+[[wood]]
+kind = "deciduous"
+polygon_m = [[-120, 1000], [1200, 940], [1320, 1360], [840, 1450], [360, 1408], [-120, 1360]]
+spacing_m = 22.0
+
+[[wood]]
+kind = "mixed"
+polygon_m = [[2400, -2060], [3060, -2060], [3060, -1730], [2400, -1760]]
+
+[[scatter]]
+kind = "mixed"
+spacing_m = 30
+polygon_m = [[-3060, -2060], [3060, -2060], [3060, 2057], [-3060, 2057]]
+
+[[patchwork]]
+kinds = ["grain", "green", "ploughed", "grain"]
+size_m = [130, 90]
+meadow = 0.1
+axis = [1, -0.3]
+polygon_m = [[-2640, 1600], [-2100, 1450], [-1980, 1840], [-2580, 1960]]
+
+[[patchwork]]
+kinds = ["green", "grain", "ploughed"]
+size_m = [130, 90]
+meadow = 0.1
+axis = [1, -0.4]
+polygon_m = [[2160, 1240], [3000, 1150], [3000, 1960], [2280, 1900]]
+
+[[patchwork]]
+kinds = ["grain", "green", "ploughed", "grain"]
+size_m = [130, 90]
+meadow = 0.1
+axis = [1, 0]
+polygon_m = [[-2880, 40], [-2520, 40], [-2520, 370], [-2880, 370]]
+
+[[hill]]
+center_m = [-2340, -680]
+radius_m = 267
+height_m = 8
+
+[[hill]]
+center_m = [2400, 1840]
+radius_m = 500
+height_m = 6
+
+[[hill]]
+center_m = [-2100, -1520]
+radius_m = 500
+height_m = 6
+
+[[road]]
+class = "track"
+width_m = 8
+points_m = [[-2730, 820], [-2640, 580], [-2640, 352]]
+
+[[road]]
+class = "track"
+width_m = 8
+points_m = [[-2100, -1250], [-2100, -1340]]
+
+[[road]]
+class = "track"
+width_m = 8
+points_m = [[2850, -20], [2760, -290]]
+
+[[road]]
+class = "track"
+width_m = 8
+points_m = [[2580, 1600], [2550, 1367]]
+

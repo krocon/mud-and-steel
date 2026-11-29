@@ -24,6 +24,26 @@ use std::io::Cursor;
 
 /// Largest supported number of samples per axis.
 pub const MAX_SAMPLES: u32 = 8193;
+/// Longest side of a map in meters (prompt 143: measured in
+/// `docs/PERFORMANCE.md`, "Very large maps and twelve players").
+pub const MAX_SIDE_M: u32 = 6000;
+/// Largest area of a map in square meters (prompt 143: 6 km × 4 km).
+pub const MAX_AREA_M2: u64 = 24_000_000;
+
+/// Whether a map of `width_m` × `depth_m` stays within [`MAX_SIDE_M`] and
+/// [`MAX_AREA_M2`] (the editor, the generators and [`Map::load`] share
+/// it).
+pub fn check_extent(width_m: u64, depth_m: u64) -> Result<(), String> {
+    let side = u64::from(MAX_SIDE_M);
+    if width_m > side || depth_m > side || width_m * depth_m > MAX_AREA_M2 {
+        return Err(format!(
+            "a map may be at most {MAX_SIDE_M} m on a side and {} km² in area \
+             (6 km × 4 km), got {width_m} m × {depth_m} m",
+            MAX_AREA_M2 / 1_000_000
+        ));
+    }
+    Ok(())
+}
 /// Supported cell sizes in millimeters.
 pub const CELL_SIZE_RANGE_MM: std::ops::RangeInclusive<u32> = 100..=100_000;
 /// Every height must lie within ±this many millimeters (10 km). Keeps the
@@ -510,6 +530,7 @@ impl Map {
                 "width and depth must be even whole meters, got {width_mm} x {depth_mm} mm"
             )));
         }
+        check_extent(width_mm / 1000, depth_mm / 1000).map_err(MapError)?;
         let count = usize::try_from(u64::from(samples_x) * u64::from(samples_y))
             .map_err(|_| MapError("map too large".into()))?;
         if heights_mm.len() != count || terrain.len() != count {

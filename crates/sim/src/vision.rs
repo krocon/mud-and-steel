@@ -389,6 +389,23 @@ fn deck_low(map: &Map, p: Vec2) -> i32 {
 const BLOCK_CELLS: u32 = 8;
 
 impl VisionGrid {
+    /// Bytes of the grid's per-cell tables and ray tables (prompt 143).
+    pub fn memory_bytes(&self) -> usize {
+        use std::mem::size_of_val;
+        let tables: usize = self
+            .tables
+            .iter()
+            .map(|t| size_of_val(&t.offsets[..]) + size_of_val(&t.starts[..]))
+            .sum();
+        size_of_val(&self.ground_mm[..])
+            + size_of_val(&self.solid_mm[..])
+            + size_of_val(&self.foliage_mm[..])
+            + size_of_val(&self.smoke_mm[..])
+            + size_of_val(&self.block_min_mm[..])
+            + size_of_val(&self.deck_low_mm[..])
+            + tables
+    }
+
     /// Builds the grid of `map`; `radii` are the sight radii (cells) used.
     pub fn new(map: &Map, rules: &VisionRules, radii: &[i32]) -> Self {
         let size = map.size();
@@ -1043,6 +1060,11 @@ pub(crate) struct PlayerVision {
 }
 
 impl PlayerVision {
+    /// Bytes of the counts and the explored bits (prompt 143).
+    pub(crate) fn memory_bytes(&self) -> usize {
+        std::mem::size_of_val(&self.counts[..]) + std::mem::size_of_val(&self.explored[..])
+    }
+
     pub(crate) fn new(cells: usize) -> Self {
         Self {
             counts: vec![0; cells],
@@ -1086,6 +1108,29 @@ impl PlayerVision {
         }
     }
 
+    /// Raises every cell of `out` to this player's state where that is
+    /// better (visible over explored over unexplored): merging the players
+    /// of a team in any order gives the best state of the team.
+    pub(crate) fn merge_into(&self, out: &mut [CellState]) {
+        for (w, &word) in self.explored.iter().enumerate() {
+            if word == 0 {
+                continue;
+            }
+            let start = w * 64;
+            let end = (start + 64).min(out.len());
+            for (b, cell) in out[start..end].iter_mut().enumerate() {
+                if word & (1 << b) != 0 && *cell == CellState::Unexplored {
+                    *cell = CellState::Explored;
+                }
+            }
+        }
+        for (cell, &count) in out.iter_mut().zip(&self.counts) {
+            if count > 0 {
+                *cell = CellState::Visible;
+            }
+        }
+    }
+
     pub(crate) fn hash_into(&self, h: &mut StableHasher) {
         // Counts follow from the hashed viewsheds; the explored cells are
         // history, so they are hashed as a summary.
@@ -1102,6 +1147,42 @@ fn to_mm(h: Fixed) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Prompt 143: merging the players of a team gives, cell by cell, the
+    /// best of their states, whatever the order.
+    #[test]
+    fn merging_players_gives_the_best_state_of_the_team() {
+        let cells = 300;
+        let mut a = PlayerVision::new(cells);
+        let mut b = PlayerVision::new(cells);
+        let explore = |pv: &mut PlayerVision, i: usize| pv.explored[i / 64] |= 1 << (i % 64);
+        for i in 0..cells {
+            if i % 3 == 0 {
+                a.counts[i] = 1;
+                explore(&mut a, i);
+            }
+            if i % 7 == 0 {
+                explore(&mut a, i);
+            }
+            if i % 5 == 0 {
+                explore(&mut b, i);
+            }
+            if i % 11 == 0 {
+                b.counts[i] = 2;
+                explore(&mut b, i);
+            }
+        }
+        for order in [[&a, &b], [&b, &a]] {
+            let mut out = vec![CellState::Unexplored; cells];
+            for pv in order {
+                pv.merge_into(&mut out);
+            }
+            for (i, &state) in out.iter().enumerate() {
+                let best = (a.state(i) as u8).max(b.state(i) as u8);
+                assert_eq!(state as u8, best, "cell {i}");
+            }
+        }
+    }
 
     #[test]
     fn builtin_rules_parse() {

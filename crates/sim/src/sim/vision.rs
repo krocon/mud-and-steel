@@ -607,6 +607,17 @@ impl Sim {
         Some(Fixed::from_num(cells) * v.rules.cell_m())
     }
 
+    /// Bytes of the vision state (prompt 143): the shared grid, all
+    /// players' cell counts together, and the number of players.
+    pub fn vision_memory(&self) -> (usize, usize, usize) {
+        let v = &self.vision;
+        (
+            v.grid.memory_bytes(),
+            v.per_player.iter().map(PlayerVision::memory_bytes).sum(),
+            v.per_player.len(),
+        )
+    }
+
     /// The vision grid of this match (cell size, origin, dimensions).
     pub fn vision_grid(&self) -> &VisionGrid {
         &self.vision.grid
@@ -630,18 +641,13 @@ impl Sim {
                 if let [pv] = shared[..] {
                     out.extend((0..cells).map(|i| pv.state(i)));
                 } else {
-                    // Shared vision (prompt 037): the best state of the team.
-                    out.extend((0..cells).map(|i| {
-                        shared
-                            .iter()
-                            .map(|pv| pv.state(i))
-                            .max_by_key(|&state| match state {
-                                CellState::Unexplored => 0,
-                                CellState::Explored => 1,
-                                CellState::Visible => 2,
-                            })
-                            .unwrap_or(CellState::Unexplored)
-                    }));
+                    // Shared vision (prompt 037): the best state of the team,
+                    // merged player by player (prompt 143: a team of six
+                    // on a 6 km map took 2.4 ms cell by cell).
+                    out.resize(cells, CellState::Unexplored);
+                    for pv in &shared {
+                        pv.merge_into(out);
+                    }
                 }
             }
             None => out.resize(cells, CellState::Unexplored),

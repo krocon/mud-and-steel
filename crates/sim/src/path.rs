@@ -934,6 +934,42 @@ impl PathGrid {
         self.profiles.len()
     }
 
+    /// Bytes held by the grid's per-cell tables (prompt 143: memory of very
+    /// large maps, `cli scale-bench`).
+    pub fn memory_bytes(&self) -> usize {
+        use std::mem::size_of_val;
+        let components: usize = self
+            .components
+            .iter()
+            .map(|c| {
+                size_of_val(&c.component[..])
+                    + size_of_val(&c.block_comp[..])
+                    + size_of_val(&c.comp_bounds[..])
+            })
+            .sum();
+        let classes: usize = self.classes.iter().map(|c| c.passable.len()).sum();
+        size_of_val(&self.base[..])
+            + size_of_val(&self.crush_kg[..])
+            + size_of_val(&self.work_crush_kg[..])
+            + size_of_val(&self.slope_pml[..])
+            + classes
+            + components
+            + size_of_val(&self.deck[..])
+            + size_of_val(&self.tunnel[..])
+            + self.cost_grid_bytes()
+            + size_of_val(&self.water_level[..])
+            + size_of_val(&self.water_depth[..])
+            + size_of_val(&self.no_deck[..])
+            + size_of_val(&self.boat_open[..])
+            + size_of_val(&self.split_owner[..])
+    }
+
+    /// Number of connected-region grids (one per size class, load tier,
+    /// crush tier and tunnel clearance used by a profile; prompt 143).
+    pub fn component_grid_count(&self) -> usize {
+        self.components.len()
+    }
+
     /// Number of deduplicated cost tables allocated (prompt 210).
     pub fn cost_grid_count(&self) -> usize {
         self.cost_grids.len()
@@ -2963,6 +2999,12 @@ pub struct Workspace {
 }
 
 impl Workspace {
+    /// Bytes of the search arrays (prompt 143).
+    pub fn memory_bytes(&self) -> usize {
+        std::mem::size_of_val(&self.nodes[..])
+            + self.open.capacity() * std::mem::size_of::<Reverse<(u32, u32, u32)>>()
+    }
+
     fn reset(&mut self, cells: usize) {
         if self.nodes.len() != cells || self.generation >= u32::MAX / 2 - 1 {
             self.nodes = vec![Node::default(); cells];
@@ -3263,6 +3305,11 @@ impl<'de> Deserialize<'de> for Pathfinder {
 }
 
 impl Pathfinder {
+    /// Bytes of the search arrays (prompt 143).
+    pub fn workspace_bytes(&self) -> usize {
+        self.workspace.memory_bytes()
+    }
+
     pub fn new(grid: PathGrid) -> Self {
         Self {
             grid,

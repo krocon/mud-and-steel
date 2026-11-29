@@ -949,6 +949,11 @@ impl Sim {
         &self.paths.grid
     }
 
+    /// Bytes of the path search arrays (prompt 143).
+    pub fn path_search_bytes(&self) -> usize {
+        self.paths.workspace_bytes()
+    }
+
     /// Counters of the path request queue.
     pub const fn path_stats(&self) -> PathStats {
         self.paths.stats

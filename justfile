@@ -337,6 +337,7 @@ test-maps:
     just gen-map test_small 500 7 60
     just gen-map test_large 4000 11 120 --players 6
     just gen-map twin_meadow 1000 21 120 --players 4
+    just gen-map test_huge 6000 11 120 --depth-m 4000 --players 12
 
 # Generate the mountain map (prompt 060) into data/maps/mountain_pass/: basins, a pass, a serpentine, 4 starts
 [group('maps')]
@@ -983,6 +984,11 @@ water-shots prefix="after": build
 [group('godot')]
 cloud-shots prefix="after" *args: build
     bash tools/cloud-shots.sh {{ prefix }} {{ args }}
+
+# Very large maps and many players (prompt 143): loading, memory (rasters, path grid, vision per player), longest path per size class and after blown bridges, vision with shared sight; e.g. `just scale-bench test_huge 12`
+[group('performance')]
+scale-bench map="test_huge" players="12" *args:
+    cargo run -q --release -p cli -- scale-bench --map data/maps/{{ map }} --players {{ players }} {{ args }}
 
 # Benchmark (prompt 018): moving units of two players with vision, time per tick
 [group('pathfinding')]

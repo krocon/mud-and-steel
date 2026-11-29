@@ -102,9 +102,13 @@ pub struct PlacedBridge {
 pub struct Options<'a> {
     pub name: &'a str,
     pub size_m: u32,
+    /// Depth (north-south) of a map that is not square (prompt 143): the
+    /// square map of `size_m` is generated and only the middle `depth_m`
+    /// meters are kept (`None`: square).
+    pub depth_m: Option<u32>,
     pub seed: u64,
-    /// Number of start positions: 2, 4 or 6 (prompt 037, see
-    /// [`start_positions`]).
+    /// Number of start positions: 2 to 12 in pairs (prompt 037, prompt
+    /// 143; see [`start_positions`]).
     pub players: u8,
     /// `biome` in map.toml (presentation only).
     pub biome: &'a str,
@@ -900,6 +904,28 @@ fn paint_tall_grass(layout: &Layout, options: &Options, samples: usize, terrain:
     out
 }
 
+/// Objects closer than this to the north or south edge of a cropped map
+/// (`--depth-m`, prompt 143) are dropped, so no footprint hangs over the
+/// edge.
+const CROP_MARGIN_M: f64 = 12.0;
+
+/// The rows of `objects.csv` whose position satisfies `inside` (the y
+/// coordinate in meters); comments and the header are kept.
+fn crop_objects(csv: &str, inside: &dyn Fn(f64) -> bool) -> String {
+    let mut out = String::with_capacity(csv.len());
+    for line in csv.lines() {
+        let y_mm = line
+            .split(',')
+            .nth(3)
+            .and_then(|v| v.trim().parse::<i64>().ok());
+        if y_mm.is_none_or(|y| inside(y as f64 / 1000.0)) {
+            out.push_str(line);
+            out.push('\n');
+        }
+    }
+    out
+}
+
 /// Start positions `(player, team, x, y)` (prompt 037): two teams, south
 /// (even players) and north (odd players), side by side around the points
 /// `start_distance_m / 2` south and north of the center, every start
@@ -907,10 +933,16 @@ fn paint_tall_grass(layout: &Layout, options: &Options, samples: usize, terrain:
 /// those points (the demo scenario's places with the default distance).
 pub fn start_positions(players: u8, start_distance_m: u32) -> Vec<(u8, u8, i32, i32)> {
     let base = i32::try_from(start_distance_m / 2).unwrap_or(0);
+    // Prompt 143: up to six per side, in a second row further out; all
+    // within 150 m of the center (the start meadow has 160 m).
+    const SIX: [(i32, i32); 6] = [(0, 0), (-90, 15), (90, 15), (-45, 50), (45, 50), (0, 85)];
     let south: &[(i32, i32)] = match players {
         0..=2 => &[(0, 0)],
         3 | 4 => &[(-55, 5), (55, 5)],
-        _ => &[(0, 0), (-90, 15), (90, 15)],
+        5 | 6 => &SIX[..3],
+        7 | 8 => &SIX[..4],
+        9 | 10 => &SIX[..5],
+        _ => &SIX,
     };
     let mut out = Vec::new();
     for (k, &(x, dy)) in (0u8..).zip(south) {
@@ -925,6 +957,11 @@ pub fn start_positions(players: u8, start_distance_m: u32) -> Vec<(u8, u8, i32, 
 pub fn generate(options: &Options) -> Result<String, String> {
     if options.size_m < 100 || !options.size_m.is_multiple_of(4) || options.size_m > 16_000 {
         return Err("--size-m must be a multiple of 4 between 100 and 16000".into());
+    }
+    if let Some(depth) = options.depth_m
+        && (depth < 100 || !depth.is_multiple_of(4) || depth > options.size_m)
+    {
+        return Err("--depth-m must be a multiple of 4 between 100 and --size-m".into());
     }
     let rules = TerrainRules::builtin().map_err(|e| e.to_string())?;
     let size = f64::from(options.size_m);
@@ -978,7 +1015,26 @@ pub fn generate(options: &Options) -> Result<String, String> {
 
     std::fs::create_dir_all(options.out).map_err(|e| e.to_string())?;
     let side = samples as u32;
-    write_png(&options.out.join("height.png"), side, &encoded, None)?;
+    // Prompt 143: a map deeper than wide keeps only the middle rows of the
+    // square (`--depth-m`).
+    let depth_m = options.depth_m.unwrap_or(options.size_m);
+    let rows = depth_m / 2 + 1;
+    let skip = ((options.size_m - depth_m) / 4) as usize;
+    let crop = |data: &[u8], per_sample: usize| -> Vec<u8> {
+        let row = samples * per_sample;
+        data[skip * row..(skip + rows as usize) * row].to_vec()
+    };
+    let (encoded, painted) = (crop(&encoded, 2), crop(&painted, 1));
+    // Objects and markers within this distance of the north and south
+    // edges are dropped.
+    let half_depth = f64::from(depth_m) / 2.0;
+    let inside = |y: f64| depth_m == options.size_m || y.abs() <= half_depth - CROP_MARGIN_M;
+    write_png_rect(
+        &options.out.join("height.png"),
+        (side, rows),
+        &encoded,
+        None,
+    )?;
     let palette: Vec<u8> = rules
         .types
         .iter()
@@ -990,9 +1046,9 @@ pub fn generate(options: &Options) -> Result<String, String> {
             ]
         })
         .collect();
-    write_png(
+    write_png_rect(
         &options.out.join("terrain.png"),
-        side,
+        (side, rows),
         &painted,
         Some(palette),
     )?;
@@ -1008,11 +1064,23 @@ pub fn generate(options: &Options) -> Result<String, String> {
         &bridges,
         options.rocks,
     );
+    let (csv, cropped) = if depth_m == options.size_m {
+        (csv, String::new())
+    } else {
+        let kept = crop_objects(&csv, &inside);
+        let note = format!(
+            " (middle {depth_m} m of the square: {} of the objects below kept)",
+            kept.lines()
+                .count()
+                .saturating_sub(csv.lines().count() - summary.total)
+        );
+        (kept, note)
+    };
     std::fs::write(options.out.join("objects.csv"), csv).map_err(|e| e.to_string())?;
     let village = &layout.squares[0];
     let mut bridge_markers = String::new();
     for kind in ["env_bridge_stone", "env_bridge_wood"] {
-        if let Some(b) = bridges.iter().find(|b| b.kind == kind) {
+        if let Some(b) = bridges.iter().find(|b| b.kind == kind && inside(b.y)) {
             let _ = write!(
                 bridge_markers,
                 "\n\n[[marker]]\nname = \"{}\"\nposition_m = [{}, {}]",
@@ -1023,12 +1091,14 @@ pub fn generate(options: &Options) -> Result<String, String> {
         }
     }
     let (ford_x, ford_y) = ford_point(&layout);
-    let _ = write!(
-        bridge_markers,
-        "\n\n[[marker]]\nname = \"ford\"\nposition_m = [{}, {}]",
-        ford_x.round() as i32,
-        ford_y.round() as i32
-    );
+    if inside(ford_y) {
+        let _ = write!(
+            bridge_markers,
+            "\n\n[[marker]]\nname = \"ford\"\nposition_m = [{}, {}]",
+            ford_x.round() as i32,
+            ford_y.round() as i32
+        );
+    }
     // Supply points (prompt 023, docs/GAME_DESIGN.md): the village, the
     // landmark hill and the ford, worth fighting over.
     for (name, x, y) in [
@@ -1040,6 +1110,9 @@ pub fn generate(options: &Options) -> Result<String, String> {
         ("supply_hill", hill_x, hill_y),
         ("supply_ford", ford_x.round() as i32, ford_y.round() as i32),
     ] {
+        if !inside(f64::from(y)) {
+            continue;
+        }
         let _ = write!(
             bridge_markers,
             "\n\n[[marker]]\nname = \"{name}\"\nposition_m = [{x}, {y}]"
@@ -1110,33 +1183,43 @@ pub fn generate(options: &Options) -> Result<String, String> {
         (false, true) => " --rocks",
         (false, false) => "",
     };
+    let mut landmarks = Vec::new();
+    if inside(f64::from(hill_y)) {
+        landmarks.push(format!(
+            "[[marker]]\nname = \"hill_top\"\nposition_m = [{hill_x}, {hill_y}]"
+        ));
+    }
+    if inside(village.y) {
+        landmarks.push(format!(
+            "[[marker]]\nname = \"village\"\nposition_m = [{}, {}]",
+            village.x.round() as i32,
+            village.y.round() as i32
+        ));
+    }
+    let landmarks = landmarks.join("\n\n");
+    let depth_arg = options
+        .depth_m
+        .map_or(String::new(), |d| format!(" --depth-m {d}"));
     let mut toml = String::new();
     let _ = writeln!(
         toml,
         "# Generated by `cli gen-map`; edit the PNGs freely (docs/MAPS.md).\n\
          name = \"{}\"\n\
-         generator = \"cli gen-map --name {} --size-m {} --seed {}{start_arg}{generator_players}{relief_arg}{tall_arg}\"\n\
+         generator = \"cli gen-map --name {} --size-m {}{depth_arg} --seed {}{start_arg}{generator_players}{relief_arg}{tall_arg}\"\n\
          cell_size_mm = 2000\n\
-         samples = [{side}, {side}]\n\
+         samples = [{side}, {rows}]\n\
          height_base_mm = {base_mm}\n\
          height_step_mm = {step_mm}\n\
          biome = \"{}\"\n\
          water_flow_deg = 180\n\n\
          {starts}\
-         [[marker]]\nname = \"hill_top\"\nposition_m = [{hill_x}, {hill_y}]\n\n\
-         [[marker]]\nname = \"village\"\nposition_m = [{}, {}]{bridge_markers}",
-        options.name,
-        options.name,
-        options.size_m,
-        options.seed,
-        options.biome,
-        village.x.round() as i32,
-        village.y.round() as i32,
+         {landmarks}{bridge_markers}",
+        options.name, options.name, options.size_m, options.seed, options.biome,
     );
     std::fs::write(options.out.join("map.toml"), toml).map_err(|e| e.to_string())?;
 
     Ok(format!(
-        "wrote {}: {side} x {side} samples, heights {low:.2} .. {high:.2} m, step {step_mm} mm, \
+        "wrote {}: {side} x {rows} samples{cropped}, heights {low:.2} .. {high:.2} m, step {step_mm} mm, \
          {} hills, hill_top at ({hill_x}, {hill_y}), {} bridges, {} objects ({} trees, \
          {} hedge segments, {} buildings)",
         options.out.display(),
@@ -1200,6 +1283,7 @@ mod tests {
             let options = Options {
                 name: "tall",
                 size_m: 400,
+                depth_m: None,
                 seed: 7,
                 players: 2,
                 biome: "forest",
@@ -1237,6 +1321,7 @@ mod tests {
         let options = Options {
             name: "test_small",
             size_m: 500,
+            depth_m: None,
             seed: 7,
             players: 2,
             biome: "forest",
@@ -1262,6 +1347,7 @@ mod tests {
         let options = Options {
             name: "mountain_test",
             size_m: 1200,
+            depth_m: None,
             seed: 60,
             players: 2,
             biome: "forest",
