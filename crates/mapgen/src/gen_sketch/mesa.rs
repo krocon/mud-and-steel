@@ -66,6 +66,11 @@ pub(super) struct MesaDef {
     pub(super) ramp_paths_m: Vec<Vec<P>>,
     #[serde(default)]
     pub(super) stop_vehicles: bool,
+    /// Prompt 140: width over which a rock band sector blends into the
+    /// open slope across its bounding rays (default 8 m; wider: the band
+    /// fades out gradually instead of ending in a steep spoke).
+    #[serde(default)]
+    pub(super) cliff_blend_m: Option<f64>,
 }
 
 /// A step (`height_m` above the plateau's height) or a hollow (below it)
@@ -91,6 +96,11 @@ pub(super) struct TierDef {
     pub(super) ramp_paths_m: Vec<Vec<P>>,
     #[serde(default)]
     pub(super) stop_vehicles: bool,
+    /// Prompt 140: width over which a rock band sector blends into the
+    /// open slope across its bounding rays (default 8 m; wider: the band
+    /// fades out gradually instead of ending in a steep spoke).
+    #[serde(default)]
+    pub(super) cliff_blend_m: Option<f64>,
 }
 
 /// Prompt 129: the edge of a mesa or tier as an even slope of
@@ -101,7 +111,8 @@ pub(super) struct TierDef {
 /// mean of the outline's points; two equal points: all round) where the
 /// top `cliff_m` of the slope (default half the step) is a rock band
 /// (180 %, impassable) and the rest below it gentler, the edge keeping its
-/// width; blended over 8 m across the sector's bounding rays.
+/// width; blended over `cliff_blend_m` (default 8 m) across the sector's
+/// bounding rays.
 /// `ramp_paths_m`: ramps along lines (from the foot on the lower level to
 /// the top on the higher one) whose bed rises evenly along them, so a
 /// winding ramp keeps a low grade; built like ramps (half cut, half
@@ -116,6 +127,7 @@ pub(super) struct SlopeDef<'a> {
     pub(super) center_m: Option<P>,
     pub(super) ramp_paths_m: &'a [Vec<P>],
     pub(super) stop_vehicles: bool,
+    pub(super) cliff_blend_m: Option<f64>,
 }
 
 /// The slope fields of a mesa or a tier.
@@ -128,6 +140,7 @@ macro_rules! slope_def {
             center_m: $d.center_m,
             ramp_paths_m: &$d.ramp_paths_m,
             stop_vehicles: $d.stop_vehicles,
+            cliff_blend_m: $d.cliff_blend_m,
         }
     };
 }
@@ -325,15 +338,22 @@ pub(super) struct Slope {
     /// first to the second); equal directions: all round.
     pub(super) sectors: Vec<((f64, f64), (f64, f64))>,
     pub(super) stop_vehicles: bool,
+    /// Blend of the sectors across their bounding rays (m).
+    pub(super) blend: f64,
 }
 
-/// Blend of a rock band sector across its bounding rays (m).
+/// Blend of a rock band sector across its bounding rays (m; default of
+/// `cliff_blend_m`).
 pub(super) const SLOPE_BLEND_M: f64 = 8.0;
 
 impl Slope {
     pub(super) fn new(def: &SlopeDef<'_>, polygon: &[P]) -> Result<Option<Self>, String> {
         let Some(grade) = def.slope_grade else {
-            if !def.cliffs_m.is_empty() || def.stop_vehicles || def.cliff_m.is_some() {
+            if !def.cliffs_m.is_empty()
+                || def.stop_vehicles
+                || def.cliff_m.is_some()
+                || def.cliff_blend_m.is_some()
+            {
                 return Err("cliffs_m, cliff_m and stop_vehicles need a slope_grade".into());
             }
             return Ok(None);
@@ -366,6 +386,7 @@ impl Slope {
                 .map(|[a, b]| (unit(*a), unit(*b)))
                 .collect(),
             stop_vehicles: def.stop_vehicles,
+            blend: def.cliff_blend_m.unwrap_or(SLOPE_BLEND_M),
         }))
     }
 
@@ -392,7 +413,7 @@ impl Slope {
             };
             let s = ray(a).min(ray(b));
             let s = if inside { s } else { -s };
-            w = w.max(smoothstep(-SLOPE_BLEND_M, SLOPE_BLEND_M, s));
+            w = w.max(smoothstep(-self.blend, self.blend, s));
         }
         w
     }

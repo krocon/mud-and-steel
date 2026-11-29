@@ -1651,3 +1651,378 @@ fn spa_town_test_has_its_buildings() {
     assert!(reaches(&grid, town, court, 0), "tank");
     assert!(reaches(&grid, town, court, 1), "squad");
 }
+
+/// Prompt 140: `taunus_fever` carries its landmarks and its ways: the castle
+/// ruin with a breach in the north wall, the old town, the villa quarters,
+/// spa house, station, lookout tower and the wall remains on the ridge;
+/// every start and supply point is open to tanks, the ridge's summit only
+/// to infantry; a tank reaches the castle's court (through the gate) and
+/// the mountain's summit.
+#[test]
+fn taunus_fever_has_its_buildings_and_ways() {
+    let map = load_map("taunus_fever");
+    let count = |id: &str, variant: Option<&str>| {
+        map.objects()
+            .iter()
+            .filter(|o| {
+                let k = &map.object_kinds()[usize::from(o.kind)];
+                k.id == id && variant.is_none_or(|v| k.variant == v)
+            })
+            .count()
+    };
+    assert_eq!(count("env_ruin_gate", None), 1);
+    assert_eq!(count("env_ruin_bastion", None), 5);
+    assert!(count("env_ruin_wall", Some("Breach")) >= 1);
+    let timber = [
+        "env_house_timber",
+        "env_house_timber_b",
+        "env_house_timber_c",
+        "env_house_timber_corner",
+    ]
+    .iter()
+    .map(|id| count(id, None))
+    .sum::<usize>();
+    assert!(timber >= 150, "{timber} half-timbered houses");
+    let villas = count("env_villa", None) + count("env_villa_brick", None);
+    assert!(villas >= 300, "{villas} villas");
+    for id in [
+        "env_spa_house",
+        "env_lookout_tower",
+        "env_station",
+        "env_church",
+    ] {
+        assert_eq!(count(id, None), 1, "{id}");
+    }
+    let grid = tank_and_squad(&map);
+    let camp = map.starts()[0].position;
+    for m in map
+        .markers()
+        .iter()
+        .filter(|m| m.name.starts_with("supply"))
+    {
+        assert!(reaches(&grid, camp, m.position, 0), "tank to {}", m.name);
+    }
+    for s in map.starts() {
+        assert!(
+            reaches(&grid, camp, s.position, 0),
+            "tank to start {}",
+            s.player
+        );
+    }
+    for name in [
+        "castle_court",
+        "serpentine_top",
+        "east_road_foot",
+        "supply_summit",
+    ] {
+        assert!(
+            reaches(&grid, camp, marker_of(&map, name), 0),
+            "tank to {name}"
+        );
+    }
+    let summit = marker_of(&map, "ridge_summit");
+    assert!(
+        !reaches(&grid, camp, summit, 0),
+        "tank on the ridge's summit"
+    );
+    assert!(
+        reaches(&grid, camp, summit, 1),
+        "squad on the ridge's summit"
+    );
+}
+
+/// Prompt 140: the drive test of `taunus_fever`. The heaviest tank (Jagdtiger)
+/// and a halftrack towing a light field howitzer drive from the foot of the
+/// serpentine up to the mountain's summit, down the east road and through
+/// the castle gate into the court; the first start of each side reaches the
+/// castle gate in about the same time (at most 15 % apart, a Panzer IV).
+#[test]
+fn taunus_fever_drive_test() {
+    use sim::{Command, FireMode, PlayerCommand, PlayerId, Sim, SimConfig, Spawn, UnitId, Vec2};
+    use std::sync::Arc;
+    let map = Arc::new(load_map("taunus_fever"));
+    let catalog = sim::Catalog::builtin().unwrap();
+    let scale = sim::Scale::builtin().unwrap();
+    let marker = |n: &str| marker_of(&map, n);
+    let config = |spawns: Vec<Spawn>| SimConfig {
+        tick_hz: 20,
+        unit_types: sim::unit_types_from_catalog(
+            &catalog,
+            &scale,
+            &[
+                "de_inf_rifle_squad",
+                "de_jagdtiger",
+                "de_sdkfz251_1",
+                "de_lefh18",
+                "de_pz4_h",
+            ],
+        )
+        .unwrap(),
+        spawns,
+        map: map.reference(),
+        terrain: sim::TerrainRules::builtin().unwrap(),
+        combat: sim::CombatRules::builtin().unwrap(),
+        vision: sim::VisionRules::builtin().unwrap(),
+        infantry: sim::InfantryRules::builtin().unwrap(),
+        teams: sim::Teams::default(),
+        weather: sim::WeatherSetup::default(),
+        mission: None,
+        variant: None,
+    };
+    let spawn = |owner: u8, unit_type: &str, position: Vec2| Spawn {
+        owner: PlayerId(owner),
+        unit_type: unit_type.into(),
+        position,
+        fire_mode: FireMode::HoldFire,
+    };
+    let far = Vec2::from_meters(1700, 1100);
+    let position = |sim: &Sim, id: UnitId| {
+        sim.snapshot()
+            .units
+            .iter()
+            .find(|u| u.id == id)
+            .unwrap()
+            .position
+    };
+    // Drives `unit` to each target in turn; seconds per leg.
+    let drive = |sim: &mut Sim, unit: UnitId, targets: &[(&str, Vec2)]| {
+        let mut times = Vec::new();
+        for &(name, target) in targets {
+            sim.step(&[PlayerCommand::new(
+                PlayerId(0),
+                Command::MoveTo {
+                    units: vec![unit],
+                    target,
+                },
+            )]);
+            let start = sim.tick();
+            while (position(sim, unit) - target).length() > sim::Fixed::from_num(15) {
+                assert!(
+                    sim.tick() - start < 20 * 900,
+                    "{name}: not arrived, at {:?}",
+                    position(sim, unit)
+                );
+                sim.step(&[]);
+            }
+            times.push((sim.tick() - start) / 20);
+        }
+        times
+    };
+    let route = [
+        ("summit", marker("supply_summit")),
+        ("east road foot", marker("east_road_foot")),
+        ("castle court", marker("castle_court")),
+    ];
+    // The heaviest tank.
+    let mut sim = Sim::new(
+        &config(vec![
+            spawn(0, "de_jagdtiger", marker("serpentine_foot")),
+            spawn(1, "de_inf_rifle_squad", far),
+        ]),
+        Arc::clone(&map),
+        7,
+    )
+    .unwrap();
+    let tank = drive(&mut sim, UnitId(0), &route);
+    eprintln!(
+        "taunus_fever Jagdtiger: up the serpentine {} s, down the east road {} s, into the castle court {} s",
+        tank[0], tank[1], tank[2]
+    );
+    // A halftrack towing a light field howitzer.
+    let foot = marker("serpentine_foot");
+    let mut sim = Sim::new(
+        &config(vec![
+            spawn(0, "de_sdkfz251_1", foot),
+            spawn(0, "de_lefh18", foot + Vec2::from_meters(0, 14)),
+            spawn(1, "de_inf_rifle_squad", far),
+        ]),
+        Arc::clone(&map),
+        7,
+    )
+    .unwrap();
+    assert!(sim.can_tow(UnitId(0), UnitId(1)));
+    sim.step(&[PlayerCommand::new(
+        PlayerId(0),
+        Command::Tow {
+            units: vec![UnitId(0)],
+            gun: UnitId(1),
+        },
+    )]);
+    let start = sim.tick();
+    while !sim
+        .snapshot()
+        .units
+        .iter()
+        .any(|u| u.id == UnitId(1) && u.carrier == Some(UnitId(0)))
+    {
+        assert!(sim.tick() - start < 20 * 120, "not hitched");
+        sim.step(&[]);
+    }
+    let towed = drive(&mut sim, UnitId(0), &route);
+    eprintln!(
+        "taunus_fever halftrack with howitzer: up the serpentine {} s, down the east road {} s, into the castle court {} s",
+        towed[0], towed[1], towed[2]
+    );
+    let gun = position(&sim, UnitId(1));
+    assert!(
+        (gun - marker("castle_court")).length() < sim::Fixed::from_num(40),
+        "the gun stayed behind at {gun:?}"
+    );
+    // The first start of each side to the castle gate.
+    let gate = marker("castle_gate");
+    let mut times = Vec::new();
+    for player in [0usize, 1] {
+        let camp = map.starts()[player].position;
+        let mut sim = Sim::new(
+            &config(vec![
+                spawn(0, "de_pz4_h", camp),
+                spawn(1, "de_inf_rifle_squad", far),
+            ]),
+            Arc::clone(&map),
+            7,
+        )
+        .unwrap();
+        times.push(drive(&mut sim, UnitId(0), &[("gate", gate)])[0]);
+    }
+    eprintln!(
+        "taunus_fever Panzer IV to the castle gate: west {} s, east {} s",
+        times[0], times[1]
+    );
+    let (lo, hi) = (times[0].min(times[1]), times[0].max(times[1]));
+    assert!(
+        hi * 100 <= lo * 115,
+        "west {} s, east {} s",
+        times[0],
+        times[1]
+    );
+}
+
+/// Prompt 140: shelling `taunus_fever`. Rockets on an intact piece of the
+/// castle's south wall make a fresh breach: a squad on the plateau outside
+/// it then walks through it into the court (before, it went round to an
+/// old breach). A half-timbered house of the old town set on fire
+/// burns down and the fire spreads to a neighbour.
+#[test]
+fn taunus_fever_shelling() {
+    use sim::{
+        Command, FireMode, ObjectStage, PlayerCommand, PlayerId, Sim, SimConfig, Spawn, UnitId,
+        Vec2,
+    };
+    use std::sync::Arc;
+    let map = Arc::new(load_map("taunus_fever"));
+    let catalog = sim::Catalog::builtin().unwrap();
+    let scale = sim::Scale::builtin().unwrap();
+    let nearest = |id: &str, p: Vec2| {
+        map.objects()
+            .iter()
+            .enumerate()
+            .filter(|(_, o)| map.object_kinds()[usize::from(o.kind)].id.starts_with(id))
+            .min_by_key(|(_, o)| (o.position - p).length())
+            .map(|(i, o)| (i as u32, o.position))
+            .unwrap()
+    };
+    let new_sim = || {
+        let spawn = |owner: u8, unit_type: &str, position: Vec2| Spawn {
+            owner: PlayerId(owner),
+            unit_type: unit_type.into(),
+            position,
+            fire_mode: FireMode::HoldFire,
+        };
+        let config = SimConfig {
+            tick_hz: 20,
+            unit_types: sim::unit_types_from_catalog(
+                &catalog,
+                &scale,
+                &["de_inf_rifle_squad", "de_pz4_h"],
+            )
+            .unwrap(),
+            spawns: vec![
+                spawn(0, "de_inf_rifle_squad", Vec2::from_meters(-377, 34)),
+                spawn(0, "de_pz4_h", Vec2::from_meters(-700, 300)),
+                spawn(1, "de_inf_rifle_squad", Vec2::from_meters(1700, 1100)),
+            ],
+            map: map.reference(),
+            terrain: sim::TerrainRules::builtin().unwrap(),
+            combat: sim::CombatRules::builtin().unwrap(),
+            vision: sim::VisionRules::builtin().unwrap(),
+            infantry: sim::InfantryRules::builtin().unwrap(),
+            teams: sim::Teams::default(),
+            weather: sim::WeatherSetup::default(),
+            mission: None,
+            variant: None,
+        };
+        Sim::new(&config, Arc::clone(&map), 11).unwrap()
+    };
+    let court = marker_of(&map, "castle_court");
+    let (wall, at) = nearest("env_ruin_wall", Vec2::from_meters(-377, 6));
+    assert_eq!(
+        map.object_kinds()[usize::from(map.objects()[wall as usize].kind)].variant,
+        "Intact"
+    );
+    // Walks the squad into the court; the closest it came to the piece (m).
+    let walk = |sim: &mut Sim| {
+        sim.step(&[PlayerCommand::new(
+            PlayerId(0),
+            Command::MoveTo {
+                units: vec![UnitId(0)],
+                target: court,
+            },
+        )]);
+        let start = sim.tick();
+        let mut closest = f64::MAX;
+        loop {
+            let p = sim.snapshot().units[0].position;
+            closest = closest.min((p - at).length().to_num::<f64>());
+            if (p - court).length() < sim::Fixed::from_num(15) {
+                return closest;
+            }
+            assert!(
+                sim.tick() - start < 20 * 900,
+                "the squad did not reach the court"
+            );
+            sim.step(&[]);
+        }
+    };
+    let mut sim = new_sim();
+    let around = walk(&mut sim);
+    let mut sim = new_sim();
+    for _ in 0..40 {
+        if sim.object_stage(wall) != Some(ObjectStage::Intact) {
+            break;
+        }
+        assert!(sim.debug_rocket(UnitId(1), at, 1500));
+        for _ in 0..400 {
+            sim.step(&[]);
+        }
+    }
+    assert_ne!(
+        sim.object_stage(wall),
+        Some(ObjectStage::Intact),
+        "the wall stood"
+    );
+    let through = walk(&mut sim);
+    eprintln!(
+        "taunus_fever: the squad came within {around:.1} m of the wall piece before, {through:.1} m after the breach"
+    );
+    assert!(
+        around > 2.0 && through < 2.0,
+        "{around:.1} m before, {through:.1} m after"
+    );
+    // Fire in the old town.
+    let (house, _) = nearest("env_house_timber", marker_of(&map, "supply_market"));
+    let mut sim = new_sim();
+    assert!(sim.ignite_object(house, UnitId(1)));
+    for _ in 0..14_000 {
+        sim.step(&[]);
+    }
+    assert!(sim.object_burnt(house));
+    let spread = map
+        .objects()
+        .iter()
+        .enumerate()
+        .filter(|&(i, _)| i as u32 != house)
+        .filter(|&(i, _)| sim.object_burnt(i as u32) || sim.object_burning(i as u32))
+        .count();
+    eprintln!("taunus_fever: {spread} more objects caught fire from one house");
+    assert!(spread >= 1, "the fire did not spread");
+}

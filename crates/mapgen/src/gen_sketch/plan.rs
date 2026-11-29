@@ -898,6 +898,12 @@ pub(super) fn stands(kind: &str, biome: &str) -> Vec<(&'static str, &'static [&'
         ],
         // Prompt 226: late-autumn broadleaf woodland with occasional bare trees.
         ("autumn", _) => vec![OAK, OAK, OAK, BIRCH, OAK, BARE],
+        // Prompt 140: orchards of fruit trees (bare in winter).
+        ("orchard", _) if winter => vec![("env_tree_blossom", &["Bare"])],
+        ("orchard", _) => vec![
+            ("env_tree_blossom", &["Blossom", "BlossomYoung"]),
+            ("env_tree_blossom", &["Blossom"]),
+        ],
         (_, "desert") => vec![PALM],
         ("conifer", _) => vec![CONIFER],
         ("birch", _) => vec![BIRCH],

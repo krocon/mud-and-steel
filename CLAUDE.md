@@ -76,6 +76,8 @@ Embed it in the game (here), with a message id like `enemy_aircraft`:
    for how often (examples: `hud/alerts.gd attack`, `world/air_view.gd _warn`).
 5. `web/sounds/usage.toml`, `[announce]`: one German remark on when it plays.
 6. `just audio announce`, then `just import`; `git status` must show no audio file.
+   Then `just sounds-web --index` and check that the page lists the new rows
+   (`announce/<faction>/<message id>` under "Stimmen").
 7. Add the message id to the list in `_announce_test` of
    `godot/scenes/tools/hud_self_test.gd`; `just selftest` and `just check`.
 
@@ -88,6 +90,17 @@ repository (the user does) before a release tag.
 Languages map to factions in `synth.py` (`de` → `de`, `en` → `us` and `uk`, `ru` →
 `su`). All lines are brought to the same loudness; the level in the game is
 `announce.volume_db` in `godot/assets/audio/sounds.json`.
+
+## Sound page
+
+Every sound of the game, also every spoken line, must appear on the sound page
+`web/sounds/index.html` (served by `just sounds-web`; `web/sounds/README.md`). After
+adding, replacing or removing a sound (class, weapon recording, ambience layer, music,
+voice line): write or update its German remark in `web/sounds/usage.toml`, run
+`just sounds-web --index` (writes `web/sounds/index.json`, the list the page loads;
+gitignored) and confirm that the row is there with its files. A new kind of sound
+folder needs a table in `tools/sounds_web.py`. `just check` fails on a folder without
+a remark.
 
 ## Commands
 
@@ -119,7 +132,7 @@ just bench / just bench-view  # overall benchmark: simulation / frame rate (docs
 just catalog-doc           # regenerate docs/UNIT_CATALOG.md after catalog changes
 just vehicle-db / just vehicle-db-check  # write data/vehicles/*.json from the reference folder / check it against the catalog
 just units-web             # unit browser in the web browser: pictures, 3D models, values (web/units/)
-just sounds-web            # every sound playable in the browser, with when the game plays it (web/sounds/, local only)
+just sounds-web            # every sound playable in the browser, with when the game plays it (web/sounds/, local only; --index: only refresh its list)
 just trailer-shots         # record the demo video's shots to build/trailer/ (--only=<shot>, --stills; docs/ARCHITECTURE.md)
 just trailer-scout / just trailer-cut  # scout a trailer scene over seeds / cut recorded shots `<prefix>_*` into <prefix>_final.mp4
 just export / just export-selftest  # exported .pck and its self-test; release builds: docs/RELEASE.md

@@ -47,6 +47,10 @@ pub(super) struct CastleRuinDef {
     pub(super) damaged: f64,
     #[serde(default)]
     pub(super) bastions: Option<bool>,
+    /// Prompt 140: edges (corner index to the next) whose middle wall piece
+    /// is always an old breach (`Breach`: a way in for infantry).
+    #[serde(default)]
+    pub(super) breach_edges: Vec<usize>,
 }
 
 /// A villa quarter (`[[villas]]`): along every road and track inside
@@ -182,6 +186,11 @@ fn castle(placer: &mut Placer, c: &CastleRuinDef) {
                     if odd { "Breach" } else { "BreachSide" }
                 } else {
                     "Intact"
+                };
+                let var = if c.breach_edges.contains(&k) && i == pieces / 2 {
+                    "Breach"
+                } else {
+                    var
                 };
                 placer.put_checked(
                     "env_ruin_wall",

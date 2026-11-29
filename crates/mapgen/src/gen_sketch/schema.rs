@@ -726,6 +726,10 @@ pub(super) struct Area {
     #[serde(default)]
     pub(super) spacing_m: Option<f64>,
     pub(super) polygon_m: Vec<P>,
+    /// Prompt 140 (woods): no trees where the ground is steeper than this
+    /// grade (rock bands stay bare); none: everywhere as before.
+    #[serde(default)]
+    pub(super) max_grade: Option<f64>,
 }
 
 #[derive(Deserialize, Clone)]

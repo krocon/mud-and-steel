@@ -1191,6 +1191,40 @@ spread over the basins. [open: using heights for guns and observers,
 attacking up a ramp; a prompt of its own (not part of prompt 126)]
 
 
+### Taunus fever (prompt 140)
+
+`taunus_fever` (3.6 km × 2.4 km, a spa town in wooded low mountains,
+deliberately not symmetric: the west holds the high mountain with its
+serpentine and the shorter way to the castle ruin, the east the old town,
+the station and the main road; team 0 west, team 1 east; 1v1 player 0
+north-west against player 1 north-east) needed no AI change; measured on
+29.11.2026, battle mode, `--max-ticks 36000` (30 min), `--jobs 4`,
+`--verbose`, sides alternating every game (every pairing also played with
+swapped sides). Equal AIs and equal factions, wins west / east / timeouts:
+
+| Pairing | de | su | us | uk | west share of decided games |
+|---|---|---|---|---|---|
+| 1v1 normal vs normal, 20 games each (seed 101) | 8 / 9 / 3 | 8 / 9 / 3 | 8 / 11 / 1 | 13 / 7 / 0 | 51 % (73 decided) |
+| 2v2 normal vs normal, 10 games each (seed 201) | 7 / 1 / 2 | 4 / 5 / 1 | 2 / 3 / 5 | 3 / 6 / 1 | 52 % (31 decided) |
+| 1v1 hard vs hard, 10 games each (seed 301) | 7 / 2 / 1 | 2 / 8 / 0 | 3 / 7 / 0 | 1 / 9 / 0 | 33 % (39 decided) |
+
+1v1 normal and 2v2 lie within the prompt's 60 % for one side, so the map
+was not changed for balance (the one balance change was made before: a
+forest road from the north-east camp into the old town, so that the first
+east start reaches the castle gate at most 15 % later than the first west
+start; test `taunus_fever_drive_test`). Hard against hard leans east (26 of
+39 decided games), the same 1v1 hard east bias as on `clock_tower` (35 %
+west) and `iron_tower`, which was larger still on a fully symmetric
+variant of that map: it comes from outside the map, not from the town or
+the mountain. 2v2 games are decided after 10–20 minutes. The AI drives the
+serpentine and the castle drive like any road when its orders lead there,
+but it does not seek the heights: at the timeouts no unit stood on the
+summit, the ridge's shoulder or in the castle; the fights run along the
+heights road, the old town and the north quarter. [open: the AI does not
+take the castle, the summit or the ridge as positions and does not put
+its guns on the heights; 1v1 hard east bias (outside the map); no AI
+changes in prompt 140]
+
 ### The clock tower (prompt 138)
 
 `clock_tower` (3.6 km × 2.4 km city map, point-symmetric but for the

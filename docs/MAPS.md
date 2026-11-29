@@ -2316,6 +2316,9 @@ origin in the map center):
 | `[[scatter]] kind = "scrub"` | prompt 126: dry scrub of bushes and stones (desert hollows) |
 | `[[mesa]] climbs_m` | prompt 128: points on the outline of a mesa where a climb for infantry leads up: built like a ramp (half cut, half heaped) but `climb_grade` steep (default 38 %: under the 60 % limit also on a slant to the path grid, where the grid adds both gradient components) and `climb_width_m` wide (default 12 m; 16 m on a slant to the grid, so that a staircase of open path cells fits), without a track; two rows of large boulders (`env_rock` `Large`, 3 m apart, 4 m between the rows) across its cut stop vehicles, and its bed is kept free of other objects (woods, scree boulders). Markers `climb_<name>_<k>` (with `_image` on symmetric maps) 12 m beyond the top. A ring of rock is two C-shaped mesas (arc bands) with their ends apart: the gaps are passages at the level of the ground (`kessel_lake`) |
 | `[[mesa]] slope_grade` (and on `[[mesa.tier]]`) | prompt 129: a terraced hill instead of a table mountain: the edge of the mesa (or tier) is an even slope of `slope_grade` (under 60 %; keep it at about a third: the path grid adds both gradient components on a slant, √2 × the grade) instead of scree and a cliff; its outline is frayed by the broad noise octave only (`rough_m`), the fine ones would steepen it. `cliffs_m`: sectors as pairs of points, clockwise on the map from the direction of the first to that of the second as seen from `center_m` (default the mean of the outline's points; two equal points: all round), where the top `cliff_m` of the slope (default half the step) is a rock band (180 %, impassable) and the slope below it gentler, the edge keeping its width; blended over 8 m across the bounding rays; debris boulders at the foot of the bands. `ramp_paths_m`: ramps along lines from the foot (on the lower level) to the top (on the higher one) whose bed rises evenly along them, so a ramp winding round a hill keeps a low grade; built like ramps (half cut, half heaped, `ramp_width_m`, a track, kept free of objects), markers `ramp_<name>_p<k>` (tiers `ramp_<name>_t<i>_p<k>`) 12 m beyond the last point; the generator prints each one's length and grade. `stop_vehicles = true`: two rows of large boulders (3 m apart, rows 4 m apart) along the middle of the slope outside its rock bands, ramps and climbs stop vehicles, not infantry (a track across the rows leaves a gap: draw foot ways with a gap there). A pit is a hollow tier with a ramp (`pit_hill`). Without `slope_grade` nothing changes (`cliffs_m`, `cliff_m`, `stop_vehicles` need it) |
+| `[[mesa]] cliff_blend_m` (and on `[[mesa.tier]]`) | prompt 140: the width over which a rock band sector (`cliffs_m`) blends into the open slope across its bounding rays (default 8 m). Wider (40–50 m) the band fades out gradually instead of ending in a steep radial spoke. Without it nothing changes |
+| `[[wood]] max_grade` | prompt 140: no trees where the ground is steeper than this grade (largest difference to the four neighbour samples over 2 m), so rock bands and the cut walls of ramps stay bare and show their rock; without it trees stand everywhere as before. `kind = "orchard"`: fruit trees (`env_tree_blossom`, bare in winter) on the wood's loose grid, for orchards in a `[[scatter]]` or small `[[wood]]` |
+| `[[castle_ruin]] breach_edges` | prompt 140: edges (corner index to the next) whose middle wall piece is always an old breach (`Breach`, a way in for infantry), drawn after the random roll so the stream stays the same |
 | `[[cliff]]` | prompt 243: modular rock cliff walls (`env_rock_cliff`) along `points_m` with valley direction vector `facing_m` (`[fx, fy]`, x east, y south) so each module's steep `+X` face points into the valley. Optional `height_m` (default `0.0`): when `> 0`, shapes a smooth upper ridge behind the wall (`-facing` side) with a level valley foot in front. Optional `boulders` (default `true`): scatters leaning outcrops, scree rocks and bushes along the valley foot. Optional `forest_top` (default `true` outside desert): crowns the upper edge (`-facing`) with dense conifers, occasional deciduous accents and bushes. Automatically clears roads, tracks, railways, bridges, starts, supply points, mesa ramps and water; respects `mirror` (`point`, `north`, `west`) including asymmetric `+X` valley facing; sketches without `[[cliff]]` stay bit-for-bit unchanged |
 
 The generator shares the object placer, woods and farmsteads with
@@ -2352,6 +2355,7 @@ sketch map twice and compares the files.
 | `clock_tower` ("Uhrturm", prompt 138) | a brick city after a template picture (below): a river in a Z through the map (from the west along the south edge, in a wide knee north through the middle, in a second knee east along the north edge) with quay walls, wide promenades and quay roads, five long stone bridges (the middle one west–east, two north–south on each outer reach); the west land holds the north strip beyond the north-east reach, the east land the south strip. West: the city palace with its railed forecourt in a 740 m round park, the council hall with the clock tower behind a quay park and the council garden, a large church; east: the big wheel by the quay, the terminal station with four shed bays and its tracks to the east edge, a rail yard, the power station with chimney, coal yard and pier. Ring boulevards with curved house rows round the palace park and two round parks, a great arc boulevard through each land, boulevards from the starts to the bridges, four small roundabouts, side streets in turned grids and radials, about 175 brick blocks (22 in ruins or half ruins), quay warehouses and piers on the strips, parks in the four corners. Point-symmetric except the landmark areas (`[[unmirrored]]`) | 3.6 × 2.4 km | forest, overcast | team 0 west (players 0 north-west corner, 2 west edge), team 1 east (1 south-east corner, 3 east edge); 1v1 player 0 against 1 | the middle bridge, council garden and station square, palace park and east park, the two round parks, power station and church square, the corner parks north-east (north strip) and south-west (south strip) |
 | `city_landmarks` (prompt 137) | a viewing map of the landmarks after the building types of `docs/.vorlagen/uhrturm/`: a river with quay walls along the north, on the quay the council hall with its clock tower (`[[council_hall]]`), a long stone bridge, the big wheel in a riverside park, a ring road with four brick blocks inside it round a garden and five blocks outside it whose fronts follow the ring (`curves = true`, outer and inner bends), the palace with its railed forecourt in a park in the west (`[[city_palace]]`), the terminal station with three shed bays and its tracks in the east (`[[station]]`), the power station with chimney and coal yard in the south-east (`[[power_station]]`). Used by `just city-landmarks-shots`, `just chimney-fight` (scenario `chimney_fight`: a battery shells the chimney from the south-west until it falls east) and the benchmark over the marker `blocks`; the test `city_landmarks_has_its_landmarks` checks the compositions | 1.0 × 0.8 km | forest, clear | player 0 south-west, player 1 north | none (markers `clock_tower`, `palace`, `station`, `chimney`, `big_wheel`, `ring`, `blocks`) |
 | `spa_town_test` (prompt 139) | a viewing map of the buildings of a small spa town in the low mountains after the building types of `docs/.vorlagen/taunusfieber/`: the castle ruin on a wooded dome in the west (`[[castle_ruin]]`: five bastions, wall pieces with old breaches, gate to the town, keep, great hall), the old town below it with a market square, a church and closed rows of half-timbered houses along narrow lanes (`[[town]] terrace = true`), the villa slope in the north-east (`[[villas]]`), the spa house in its park in the south-east, the lookout tower on the highest summit in the north-west, a few villas and stone houses on the southern edge. Used by `just spa-town-shots` and `just block-fight build/... spa_town_test` (the storm on the castle ruin: a squad holds the great hall, tanks drive in through the gate and shell it); the test `spa_town_test_has_its_buildings` checks the compositions and the way through the gate | 0.8 × 0.6 km | forest, clear | player 0 south-east, player 1 south-west | none (markers `castle`, `old_town` and `village` (the same place, for `--roofs-bench`), `villas`, `spa_house`, `lookout_tower`) |
+| `taunus_fever` ("Taunusfieber", prompt 140) | a small spa town in wooded low mountains after a template picture (below), deliberately not symmetric: a castle ruin (`[[castle_ruin]]`) on a 48 m rock hill west of the old town (rock walls south and west, a drive in one hairpin up the east flank, a ring road at the foot, a path of log steps up the north slope to a breach), the north-west mountain (120 m over its foot, two rock bands on the south flank, a serpentine of four hairpins over the west and north side and a second road down the east flank, a stone lookout tower on the summit), a rock ridge in the north-east (74 m, rock wall north-west, a track to its shoulder, the summit with wall remains only for infantry); the old town of half-timbered rows round the market with church, town hall and fountain, the spa house in its park, a branch line station with goods shed, a sawmill, four villa quarters (about 480 villas), a meadow valley with fields, orchards, hedges, a brook (hedges on both banks; two bridges, a ford) and two farms in the west, wooded ridges south-west and south-east, dense mixed woods all round, four camps on forest clearings. Look `rock` | 3.6 × 2.4 km | forest (rock), clear | team 0 west (players 0 north-west, 2 south-west), team 1 east (1 north-east, 3 south-east); 1v1 player 0 against 1 | castle ruin, market, foot of the mountain, summit, ridge shoulder, station, south quarter, farm in the valley, east quarter |
 | `city_quarter` (prompt 134) | a viewing map of the city houses after the house types of `docs/.vorlagen/eisenturm/`: about 740 m of town inside a ring boulevard, fifteen perimeter blocks from `[[city_quarter]]` between a street grid of 120 × 240 m, a diagonal avenue from the palace terrace over the paved square to the quadrangle and a slanted street (acute corners with wedge houses), a curved palace (`[[palace]]`, two pieces per wing) in the north-west, a quadrangle (`[[quad]]` 110 × 170 m) in the south-east; 12 % of the houses damaged, 6 % ruins. Tests and benchmarks do not depend on it | 0.9 × 0.9 km | forest, clear | player 0 south, player 1 north | square, palace terrace, quadrangle |
 
 #### Mirror-symmetric maps (prompt 123)
@@ -3721,6 +3725,166 @@ palace, power station, church, a round park, the north strip, a side
 street, ruins). AI and frame rate:
 [AI.md](AI.md#the-clock-tower-prompt-138),
 [PERFORMANCE.md](PERFORMANCE.md#clock-tower-prompt-138).
+
+#### `taunus_fever` ("Taunusfieber", prompt 140)
+
+A small spa town in wooded low mountains after the template
+`docs/.vorlagen/taunusfieber/` (an AI picture of a spa town with a castle
+ruin, not true to any place; an invented place, no place names in map,
+markers or menus), 3.6 km × 2.4 km (the picture's aspect, its title box
+and scale bar are ignored), forest with look `rock` (no snow at a relief
+over 120 m, rock bands with strata), clear, for 2 against 2 (also 1 against
+1). **Deliberately not symmetric**: the balance comes from what each side
+holds (below), not from a mirror. 1944 instead of the picture's present:
+a stone lookout tower instead of the radio mast, a branch line station
+with goods shed and a sawmill instead of the sports ground and the halls,
+squares instead of roundabouts. The sketch was written by a design script
+(radial tables round the summits, serpentines as legs between angles with
+hairpins 45 m apart across the slope) and is edited like any other.
+
+**Relief** (heights over the market, 22 m above the map's base): the
+north-west mountain 110 m (summit 132 m), the rock ridge 71 m, the castle
+hill 47 m, the wooded ridges south-west and south-east 40–55 m, the meadow
+valley 14 m below the market. The town lies in a saddle between the
+mountain and the ridge in the north and the castle hill and the ridges in
+the south (broad `[[hill]]` bumps); the three heights are terraced hills
+(`[[mesa]] slope_grade = 0.36` / `0.33`: 0.36 × √2 stays under the 60 %
+of the path grid on a slant, also with the ground noise).
+
+- **Mountain** round (−600, −960): a base to 58 m (foot 425–540 m from the
+  summit) and the summit tier to 126 m (foot 225–262 m, a summit plateau
+  of about 80 m radius with the lookout tower); rock bands in the top
+  30 / 34 m of both slopes on the south flank (`cliffs_m`, two steps),
+  faded out over 50 m at their ends (`cliff_blend_m`). The **serpentine**
+  from the square at the foot (−950, −600): three legs with two hairpins on
+  the west flank of the base (638 m, 9.1 %), along the wide west terrace,
+  three legs with two hairpins over the north-west flank of the tier
+  (549 m, 12.4 %): four hairpins, a 20 m bed with a paved road. The
+  **east road** from the summit down: four legs on the tier's east flank
+  (579 m, 11.7 %), three on the base (610 m, 9.5 %), to the north street at
+  (−118, −785). Grade and width from the rules: under 60 % everything is
+  passable; uphill a vehicle loses 2 % speed per 1 % grade (`data/terrain.toml`
+  `[slope]`), so 9–12 % keep about 75–80 %; a 20 m bed lets a tank turn in
+  the rounded hairpins on the 4 m path grid (prompt 132).
+- **Castle hill** round (−321, −36), foot about 490 × 460 m, 48 m: rock
+  walls in the top 30 m on the south and west, a steep wooded slope north
+  and east, boulder rows on the open slopes (`stop_vehicles`); the plateau
+  (about 210 × 165 m) carries the ruin (`[[castle_ruin]]`: five bastions,
+  the gate on the east wall, keep, great hall, an old breach always in the
+  north wall, `breach_edges`). The **drive** from the old town: two legs
+  with one hairpin up the east flank (454 m, 10.6 %), over the plateau
+  into the gate; the **path** for infantry: log steps up the north slope to
+  the breach. A ring road round the foot.
+- **Rock ridge** from (480, −350) to (800, −700): a 50 m ridge with a rock
+  wall north-west (`cliff_m = 32`), its top falling to the wooded
+  south-east side, a shoulder lobe in the east (supply point (850, −560))
+  reached by a track from the east (559 m, 8.9 %); the summit tier to 74 m
+  over its foot (93 m, 71 m over the market) with boulder rows
+  and a rock band north-west, only for infantry (log steps from the
+  shoulder); three wall pieces and a keep stump (`env_ruin_wall`,
+  `env_ruin_keep` `Damaged`) on top.
+
+**Town.** The old town of closed half-timbered rows (`[[town]] terrace`,
+about 260 houses) along lanes round the market (fountain basin, church,
+town hall) between the castle's foot and the cross square (520, 310) where
+the main road (south edge → cross square → east edge) and the north street
+(north edge → spa quarter → market → cross square → south edge) meet. The
+spa house (`env_spa_house`, door to the north street) in its park (old
+trees, paths, a pond, a rondel with a column). The branch line station
+(`env_station`, goods shed, two tracks) south of the main road, its line
+south-east to the edge; a sawmill (barn, sheds, log yard) by the road to
+the south-east camp. Four villa quarters (`[[villas]]`, 484 houses with
+gardens): north between the mountain and the ridge on curved slope
+streets, east, south, and the street village in the south-west. Heights
+road from the west edge past the foot of the mountain into the old town,
+a valley road, forest roads and tracks from every camp, a forest road from
+the north-east camp along the ridge into the old town.
+
+**Meadow valley** (x −1 200 … −400): four patchworks of grain, green and
+ploughed fields, three orchards (`kind = "orchard"`), field hedges, two
+farms; a 5 m brook (`shallow`) from north to south with hedges on both
+banks that stop vehicles, open at two timber road bridges (valley road
+y = 301, street village y = 885) and a ford on a farm track (y = 49);
+infantry crosses everywhere. The valley lies under the west wall of the
+castle.
+
+**Woods** dense mixed (conifers on the north slopes) everywhere else:
+6.5 m spacing on the mountain, the castle hill and the ridge (dense stands
+that no tank breaks through, so vehicles keep to the serpentine and the
+drives), 8 m in the edge woods (heavy tanks push through there); no trees
+on ground steeper than 75 % (`max_grade`: the rock bands show their rock),
+the castle's south and west slopes only scattered trees, clearings on the
+summit, the castle plateau and the ridge's shoulder; four camps on forest
+clearings with barracks.
+
+**Starts and supply points.** Team 0 west (−1 540, −800) and
+(−1 520, 790), team 1 east (1 560, −850) and (1 530, 780); 1v1 uses
+players 0 and 1. Nine supply points: castle court (−305, −40), market,
+foot of the mountain (−950, −600; moved 70 m from the prompt's point so
+that its flat place does not cut into the mountain's slope), summit,
+ridge shoulder, station (690, 215), south quarter (100, 540), the farm in
+the valley (−790, 410), east quarter (1 250, −100).
+
+**What each side has.** West: the mountain with its serpentine (the
+highest gun position: from the summit a light howitzer reaches castle and
+market) and the shorter way to the castle (a Panzer IV from the first west
+camp to the gate in 247 s, from the first east camp in 274 s, 11 % apart;
+test `taunus_fever_drive_test`), but the open valley at its door and few
+houses. East: the old town and most quarters (cover up to the castle
+hill), the station and the main road, the ridge as an observation point;
+the castle only uphill through the gate.
+
+**Drive test** (`taunus_fever_drive_test`): a Jagdtiger (71.7 t, the
+heaviest tank) from the foot of the serpentine to the summit in 165 s,
+down the east road in 118 s, through the gate into the castle court in
+179 s; a Sd.Kfz. 251 towing a 10.5 cm leFH 18 the same in 149 / 105 /
+169 s, the gun behind it in the court. `map-reach`: every start and supply
+point is open to vehicles (74.8 % of the land, 20.2 % infantry only:
+woods, brook hedges, boulder rows), the ridge's summit only to infantry,
+rock bands and ramp cut walls to nobody; test
+`taunus_fever_has_its_buildings_and_ways`.
+
+**Sight** (`just map-sight taunus_fever`, eye 2 m; the game's sight is
+250 m plus up to 25 % downhill): the woods keep most views short. The
+castle's west bastion (`height_castle_sw`) looks down over the bare rock
+wall into the valley (11.5 ha, 10 ha of it 20 m or more below: test
+`taunus_fever_ranges_and_sight`); the other bastions see the plateau and
+the wooded slopes only; the summit and the shoulder see their clearings
+and the rock bands below (0.6–2 ha); the market 1.9 ha of lanes; the
+valley (`view_valley`) 16 ha of meadow and both crossings. Market and
+valley lie beyond the game's sight from the castle (480 m, 300 m); the
+heights are gun positions, not look-outs. Pictures:
+`build/taunus_fever/sight_sheet.png`.
+
+**Ranges** (indirect fire 1/8, sight and direct fire 1/4; distances in m;
+lh+ = also the 7.5 cm pack howitzer (1 099 m), lh = the light field
+howitzers from the 105 mm M2A1 (1 409 m), fh = leFH 18 / 25-pdr
+(1 532–1 541 m), hum = Hummel (1 666 m), ML-20 = only the 152 mm ML-20
+(2 154 m), – = none):
+
+| from \ to | castle | market | spa park | foot | station | south quarter | start 0 (W) | start 2 (W) | start 1 (E) | start 3 (E) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| summit | 963 lh+ | 1 308 lh | 850 lh+ | 501 | 1 741 ML-20 | 1 652 hum | 953 | 1 972 | 2 163 – | 2 746 – |
+| ridge shoulder | 1 264 lh | 959 lh+ | 800 lh+ | 1 800 ML-20 | 792 | 1 330 lh | 2 400 – | 2 725 – | 770 | 1 503 |
+| castle court | – | 487 | 526 | 856 | 1 024 lh+ | 707 | 1 451 fh | 1 471 fh | 2 033 ML-20 | 2 007 ML-20 |
+| foot | 856 lh+ | 1 318 lh | 1 028 lh+ | – | 1 832 ML-20 | 1 551 hum | 621 | 1 500 | 2 525 – | 2 838 – |
+| start 0 (W) | 1 451 fh | 1 927 ML-20 | 1 645 hum | 621 | 2 449 – | 2 118 ML-20 | – | 1 588 | 3 100 – | 3 451 – |
+| start 2 (W) | 1 471 fh | 1 812 ML-20 | 1 989 ML-20 | 1 500 | 2 281 – | 1 639 hum | 1 588 | – | 3 489 – | 3 048 – |
+| start 1 (E) | 2 033 ML-20 | 1 698 ML-20 | 1 561 hum | 2 525 – | 1 379 lh | 2 017 ML-20 | 3 100 – | 3 489 – | – | 1 632 |
+| start 3 (E) | 2 007 ML-20 | 1 524 fh | 1 896 ML-20 | 2 838 – | 1 012 lh+ | 1 448 fh | 3 451 – | 3 048 – | 1 632 | – |
+
+As the prompt asks: from the summit a light howitzer reaches castle and
+market, no gun the east's camps; from the ridge shoulder market and spa
+park, no gun the west's camps (test `taunus_fever_ranges_and_sight`). The
+castle reaches the whole town with mortars and light guns, the camps only
+with the heavy guns.
+
+**Destruction** (`taunus_fever_shelling`): rockets on an intact piece of
+the castle's south wall make a fresh breach through which a squad walks
+into the court (before it went round to an old breach); one half-timbered
+house set on fire by the market burns down and 22 more objects catch.
+Path search on a copy with 274 houses of the old town and the castle in
+ruins: docs/PERFORMANCE.md.
 
 ### Models of prompt 202, group E on the maps
 

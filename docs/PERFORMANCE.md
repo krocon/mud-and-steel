@@ -1066,6 +1066,33 @@ As on the other sketch maps the shadows of the dense conifer stands keep
 the wood views under 60 FPS on "high" [open, as `archipelago`]; medium
 stays above 60 everywhere.
 
+## Taunus fever (prompt 140)
+
+`taunus_fever` (3.6 km × 2.4 km sketch map, 1 801 × 1 201 samples, relief
+131 m; about 85 000 objects: 69 600 trees (6.5 m spacing on the mountain,
+the castle hill and the ridge, 8 m in the edge woods), 256 half-timbered
+row houses, 484 villas with fences, hedges and garden trees, the castle
+ruin, the landmarks, brook hedges, boulder rows and log steps) measured on
+29.11.2026, Apple M1 Max, no other game window open.
+
+| What | Command | taunus_fever | Budget |
+|---|---|---|---|
+| Grid | `Sim::new` (path-bench "built in") | 0.16 s | – |
+| Path search | `cli path-bench --map data/maps/taunus_fever --range-m 1400` (200 single orders) | 1 665 requests (all found), 7 900 nodes per request, planning ticks mean 4.4 ms (p99 5.4, max 6.0), all ticks mean 0.36 ms (p99 4.1) | 32 768 nodes per tick |
+| Path search, shelled | the same on a copy with 274 houses of the old town and the castle's pieces in ruins (walls half rubble, half breaches) | 8 000 nodes per request, planning ticks mean 4.5 ms (p99 5.7, max 6.1) | 32 768 nodes per tick |
+| Frame rate, high | `just objects-bench taunus_fever --markers=supply_market,castle,supply_summit,serpentine_foot,spa_house,station,villas,supply_south,view_valley` (1280 × 720) | densest wood (mountain) near 77.0, middle 64.5, overview 71.1, bare 104.1, old town 102.1, market 99.9, castle 70.6, summit 59.3, foot of the serpentine 53.5, spa house 92.9, station 98.8, north villas 73.5, south quarter 80.0, valley 97.4 FPS | 60 FPS |
+| Frame rate, medium | the same with `--quality=medium` | middle 82.6, overview 97.5, castle 86.5, summit 76.8, foot of the serpentine 69.1, north villas 97.0 FPS | 60 FPS |
+| Generating | `just gen-sketch taunus_fever` | about 18 s (release) | – |
+
+With the first woods (6.5 m everywhere, 92 000 trees) the wood views ran
+at 54–60 FPS on high; the edge woods were thinned to 8 m (heavy tanks
+push through them; the mountain, the castle hill and the ridge keep dense
+stands so that vehicles stay on the serpentine and the drives). The views
+over the mountain's wood stay just under 60 FPS on "high" like the other
+wooded sketch maps (`river_front`, `archipelago`) [open]; medium stays
+above 60 everywhere. The houses (about 850) cost nothing measurable: old
+town and market 100 FPS.
+
 ## Clock tower (prompt 138)
 
 `clock_tower` (3.6 km × 2.4 km city sketch map, 1 801 × 1 201 samples,

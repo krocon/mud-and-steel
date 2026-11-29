@@ -7,6 +7,9 @@ On start this tool writes web/sounds/index.json (gitignored), the only file the 
 loads besides the audio files themselves, then serves the repository root on
 http://localhost:8138/web/sounds/ (`--port N`, `--no-open`). Usage: `just sounds-web`.
 
+`--index` only writes web/sounds/index.json and exits: run it after adding sounds, so
+the page shows them however it is served (also from the IDE's own web server).
+
 `--check` (in `just check` and CI): exit code 1 if a folder with audio files has no
 remark, a remark has no folder, or a manifest class has no folder. It looks at folder
 and file names only, so it runs without Git LFS and without the private sound
@@ -341,9 +344,14 @@ def main():
     parser.add_argument("--port", type=int, default=8138)
     parser.add_argument("--no-open", action="store_true", help="do not open the browser")
     parser.add_argument("--check", action="store_true", help="check the remarks and exit")
+    parser.add_argument("--index", action="store_true", help="write web/sounds/index.json and exit")
     args = parser.parse_args()
     if args.check:
         raise SystemExit(0 if check() else 1)
+    if args.index:
+        ok = check()
+        build_index()
+        raise SystemExit(0 if ok else 1)
     if not check():
         print("sounds-web: serving anyway; rows without a remark show none", flush=True)
     build_index()

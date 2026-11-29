@@ -1447,6 +1447,57 @@ mod tests {
         }
     }
 
+    /// Prompt 140: `taunus_fever`. From the summit of the north-west
+    /// mountain a light howitzer (the 105 mm M2A1, the shortest-ranged of
+    /// the divisional field howitzers) reaches the castle and the market,
+    /// no gun reaches a start of the east; from the shoulder of the rock
+    /// ridge it reaches the market and the spa park, no gun a start of the
+    /// west. The west bastion of the castle looks down into the meadow
+    /// valley.
+    #[test]
+    fn taunus_fever_ranges_and_sight() {
+        let map = load("taunus_fever");
+        let weapons = super::indirect_weapons().unwrap();
+        let light = weapons.iter().find(|w| w.0 == "us_m2a1_105").unwrap().1;
+        let farthest = weapons.last().unwrap().1;
+        let marker = |n: &str| map.markers().iter().find(|m| m.name == n).unwrap().position;
+        let d = |a: sim::Vec2, b: sim::Vec2| (a - b).length().to_num::<f64>();
+        let summit = marker("supply_summit");
+        let shoulder = marker("supply_shoulder");
+        for target in ["supply_castle", "supply_market"] {
+            let r = d(summit, marker(target));
+            assert!(r <= light, "summit -> {target}: {r:.0} m");
+        }
+        for target in ["supply_market", "spa_house"] {
+            let r = d(shoulder, marker(target));
+            assert!(r <= light, "shoulder -> {target}: {r:.0} m");
+        }
+        for s in map.starts() {
+            let (from, name) = if s.team == Some(1) {
+                (summit, "summit")
+            } else {
+                (shoulder, "shoulder")
+            };
+            let r = d(from, s.position);
+            assert!(r > farthest, "{name} -> start {}: {r:.0} m", s.player);
+        }
+        let (grid, sights) = super::sights(&map).unwrap();
+        let bastion = sights
+            .iter()
+            .find(|s| s.name == "height_castle_sw")
+            .unwrap();
+        let valley = super::valley_cells_towards(
+            &grid,
+            bastion,
+            marker("castle_court"),
+            marker("supply_farm"),
+        );
+        assert!(
+            valley >= 50,
+            "{valley} valley cells seen from the west bastion"
+        );
+    }
+
     /// Prompt 113: from every start towed guns reach at least two gun
     /// positions on the heights that look down into a valley towards the
     /// enemy.

@@ -3,7 +3,8 @@
 A local page to listen to every sound of the game (prompt 083). Each row is one sound
 class, weapon recording, ambience layer, music mood or spoken announcement (one row per
 faction), with a remark on when the game plays it, one button per file (length, origin, whether the game plays it) and the
-manifest values of the class. Start it with `just sounds-web`: it serves the repository
+manifest values of the class. After adding or removing sounds run `just sounds-web
+--index` (writes the list the page loads). Start it with `just sounds-web`: it serves the repository
 root on `http://localhost:8138/web/sounds/` (`--port N`, `--no-open`) next to
 `just units-web` (8137). `…/web/sounds/#<name>` jumps to a row (`#shot_mg`,
 `#weapon/mg_42`, `#ambience/rain`, `#music/combat`, `#announce/de/under_attack`).

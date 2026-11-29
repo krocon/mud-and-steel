@@ -386,6 +386,7 @@ pub(super) fn patchwork_plots(patchworks: &[Patchwork], seed: u64) -> Vec<Area> 
                     plots.push(Area {
                         kind: pw.kinds[k.min(pw.kinds.len() - 1)].clone(),
                         spacing_m: None,
+                        max_grade: None,
                         polygon_m: polygon,
                     });
                 }

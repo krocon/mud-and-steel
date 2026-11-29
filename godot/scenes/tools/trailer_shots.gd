@@ -1315,6 +1315,96 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(-305, -228), "dist": 140.0, "yaw": 120.0}],
 	},
+	# Prompt 140: the taunus fever map beside the template
+	# (`just taunus-fever-shots`): from above, oblique, the mountain with the
+	# serpentine and its summit, the castle hill and its gate, the rock ridge,
+	# the meadow valley, market and old town, spa quarter, station, the villa
+	# quarters south, north and east, the street village.
+	"survey_taunus_fever_top": {
+		"map": "taunus_fever", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 0), "dist": 4800.0, "yaw": 0.0, "pitch": 89.0, "haze": 9000.0}],
+	},
+	"survey_taunus_fever_oblique": {
+		"map": "taunus_fever", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 250), "dist": 3600.0, "yaw": 0.0, "pitch": 40.0, "haze": 8000.0}],
+	},
+	"survey_taunus_fever_mountain": {
+		"map": "taunus_fever", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-640, -760), "dist": 1250.0, "yaw": 0.0, "pitch": 48.0, "haze": 6000.0}],
+	},
+	"survey_taunus_fever_serpentine": {
+		"map": "taunus_fever", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-985, -800), "dist": 420.0, "yaw": 20.0}],
+	},
+	"survey_taunus_fever_summit": {
+		"map": "taunus_fever", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-600, -955), "dist": 260.0, "yaw": 200.0}],
+	},
+	"survey_taunus_fever_castle": {
+		"map": "taunus_fever", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-330, 10), "dist": 900.0, "yaw": 0.0, "pitch": 45.0, "haze": 6000.0}],
+	},
+	"survey_taunus_fever_castle_gate": {
+		"map": "taunus_fever", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-260, -40), "dist": 230.0, "yaw": 300.0}],
+	},
+	"survey_taunus_fever_ridge": {
+		"map": "taunus_fever", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(690, -560), "dist": 1000.0, "yaw": 200.0, "pitch": 42.0, "haze": 6000.0}],
+	},
+	"survey_taunus_fever_valley": {
+		"map": "taunus_fever", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-820, 260), "dist": 1300.0, "yaw": 270.0, "pitch": 42.0, "haze": 6000.0}],
+	},
+	"survey_taunus_fever_market": {
+		"map": "taunus_fever", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(160, 110), "dist": 380.0, "yaw": 0.0}],
+	},
+	"survey_taunus_fever_old_town": {
+		"map": "taunus_fever", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(140, 80), "dist": 800.0, "yaw": 340.0, "pitch": 45.0, "haze": 6000.0}],
+	},
+	"survey_taunus_fever_spa": {
+		"map": "taunus_fever", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(130, -420), "dist": 420.0, "yaw": 0.0}],
+	},
+	"survey_taunus_fever_station": {
+		"map": "taunus_fever", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(730, 320), "dist": 420.0, "yaw": 0.0}],
+	},
+	"survey_taunus_fever_south": {
+		"map": "taunus_fever", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(100, 560), "dist": 480.0, "yaw": 0.0}],
+	},
+	"survey_taunus_fever_north": {
+		"map": "taunus_fever", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(300, -850), "dist": 520.0, "yaw": 0.0}],
+	},
+	"survey_taunus_fever_east": {
+		"map": "taunus_fever", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1250, -100), "dist": 480.0, "yaw": 0.0}],
+	},
+	"survey_taunus_fever_village_sw": {
+		"map": "taunus_fever", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-900, 880), "dist": 480.0, "yaw": 0.0}],
+	},
 	# Prompt 133: the desert plateau map beside the template
 	# (`just desert-plateau-shots`).
 	"survey_desert_plateau_top": {

@@ -20,6 +20,10 @@
 //! (`slope_grade`) with rock bands in sectors (`cliffs_m`), ramps winding
 //! along lines (`ramp_paths_m`) and boulder rows that stop vehicles on the
 //! open slopes (`stop_vehicles`).
+//! Prompt 140 added a wider fade of rock bands into the open slope
+//! (`cliff_blend_m`), woods that leave steep ground bare (`max_grade`),
+//! orchards (`kind = "orchard"`) and fixed breaches in a castle ruin's
+//! walls (`breach_edges`).
 //!
 //! Prompt 122 added long stone bridges (`stone_long`: chains of high
 //! arches), rock mountains (`[[hill]] kind = "peak"`, coarser height steps
@@ -59,7 +63,7 @@ pub(crate) const FIELD_PLOUGHED: u8 = 11;
 /// Folder of the sketches.
 pub const SKETCH_DIR: &str = "data/map_sketches";
 /// The maps made from sketches (`just gen-sketch` without a name).
-pub const ALL: [&str; 28] = [
+pub const ALL: [&str; 29] = [
     "river_fields",
     "river_fields_winter",
     "river_fork",
@@ -88,6 +92,7 @@ pub const ALL: [&str; 28] = [
     "city_landmarks",
     "clock_tower",
     "spa_town_test",
+    "taunus_fever",
 ];
 
 const START_CLEAR_M: f64 = 60.0;
@@ -907,16 +912,37 @@ pub fn generate(options: &Options) -> Result<String, String> {
             FIELD_GRAIN | FIELD_GREEN | FIELD_PLOUGHED | SAND | SHALLOW_WATER | DEEP_WATER
         )
     };
+    // Prompt 140: the steepest grade of the ground around a point (largest
+    // of the differences to the four neighbour samples over 2 m).
+    let grade_at = |x: f64, y: f64| {
+        let i = ((x + half.0) / CELL_M).round().clamp(1.0, (sx - 2) as f64) as usize;
+        let j = ((y + half.1) / CELL_M).round().clamp(1.0, (sy - 2) as f64) as usize;
+        let h = heights[j * sx + i];
+        [
+            heights[j * sx + i - 1],
+            heights[j * sx + i + 1],
+            heights[(j - 1) * sx + i],
+            heights[(j + 1) * sx + i],
+        ]
+        .iter()
+        .map(|o| (o - h).abs() / CELL_M)
+        .fold(0.0, f64::max)
+    };
     for (n, w) in sketch.wood.iter().enumerate() {
         let list = stands(&w.kind, &biome);
         let polygon = w.polygon_m.clone();
         let stand_noise = noise(seed, 10 + n as u64, 60.0);
         let area = bounds(&polygon);
+        let max_grade = w.max_grade.unwrap_or(f64::INFINITY);
         objects.wood(
             &list,
             w.spacing_m.unwrap_or(6.5),
             area,
-            &|x, y| inside((x, y), &polygon) && !field_at(x, y, &terrain),
+            &|x, y| {
+                inside((x, y), &polygon)
+                    && !field_at(x, y, &terrain)
+                    && (max_grade.is_infinite() || grade_at(x, y) <= max_grade)
+            },
             &stand_noise,
         );
     }
