@@ -104,7 +104,7 @@ position_m = [1620, 220]
 
 [[marker]]
 name = "supply_sawmill"
-position_m = [-2150, 475]
+position_m = [-2220, 470]
 
 [[marker]]
 name = "portal_west_a"
@@ -388,11 +388,11 @@ position_m = [-165, -1411]
 
 [[marker]]
 name = "descent_mountain_house_foot"
-position_m = [-2219, -282]
+position_m = [-2451, -466]
 
 [[marker]]
 name = "descent_mountain_house_top"
-position_m = [-1751, -688]
+position_m = [-1749, -684]
 
 [[marker]]
 name = "descent_weather_house_foot"
@@ -420,11 +420,11 @@ position_m = [-1483, -376]
 
 [[marker]]
 name = "descent_notch_w_b_foot"
-position_m = [-2112, -298]
+position_m = [-2412, -360]
 
 [[marker]]
 name = "descent_notch_w_b_top"
-position_m = [-1518, -378]
+position_m = [-1518, -379]
 
 [[marker]]
 name = "descent_notch_sw_a_foot"
