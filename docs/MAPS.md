@@ -2504,6 +2504,8 @@ sketch map twice and compares the files.
 | `snow_pass` ("Schneepass", prompt 150) | a high mountain map after a template picture (below), for twelve players, not symmetric: a basin with a village round its church, valleys cut into a range of rock and snow up to +400 m (`[[canyon]]` branches with rock walls over a gentle foot, `[range]`), a mountain river in a gorge east and south of the basin with four falls, two 120 m steel arch viaducts, a stone bridge and two small bridges; four road tunnels (west, north, east, south), the west, north, east and south pass in serpentines over saddles, the monastery on its spur, the mountain house and the weather house on the west and east pass, the fortress on its knoll over the gorge; stair paths to every height and four notches for infantry; works, sawmill, twelve camps on clearings, forest below +90 m | 6.0 × 4.0 km | winter, clear | team 0 west (even players), team 1 east (odd players); 1v1 player 0 against 1 (the camps at the west and east edge by the sawmill and the works), 2v2 adds 2 and 3, 3v3 4 and 5 | the village, both viaducts (north: west head, south: east head), the monastery, the fortress, the mountain house, the weather house, the works, the sawmill |
 | `canal_test` (prompt 151) | a test map of the polder building blocks: a main canal of 36 m from west to east between two dikes with tracks on their crowns, a towpath and reeds on the south bank and a tree row behind the north dike; stone bridges A (x = -199 m) and B (x = 201 m) 400 m apart and the lock between them; a side canal of 16 m with a weir in the south-west, a wetering of 8 m in the north-east (for bridge-laying tanks); polders in strips with ditches, a cross dike, a farm and a reed corner. Used by the tests in `gen_sketch/polder_tests.rs` and `just canal-test-shots` | 0.8 × 0.5 km | forest, clear | player 0 north, player 1 south | north and south farm ways (markers `bridge_a`, `bridge_b`, `lock`, `weir`, `column`, `target`, `side_canal`, `wetering`, `cross_dike`) |
 | `polder_small` ("Polder (klein)", prompt 151) | a small Dutch polder land after the small map of a template sheet (below): a round island with a small town of gabled brick houses round its brick church, a ring canal round it and the main canal on the axis from edge to edge, dikes with tracks on both banks of the main canal and outside the ring, a cross dike before the west bridge; four crossings only (two stone bridges onto the island, the north lock and the south weir for up to 10 t); polders in strips with ditches and willows, a large open field north and south on each side, a polder farm, a windmill, a polder mill, a pumping station and a reed corner a side. Mirror-symmetric (`mirror = "west"`) | 1.0 × 1.0 km | forest, clear | team 0 west (players 0 north-west, 2 south-west), team 1 east (1, 3); 1v1 player 0 against 1 | church square, lock, weir, the two windmills |
+| `polder_medium` ("Polder (mittel)", prompt 152) | a Dutch polder land after the medium map of the template sheet of `polder_small` (below): a town on an island in the middle (a rounded octagon of about 560 m: brick church and market, 70 gabled houses in rows, stepped-gable houses along three ring lanes and the radial lanes, a quay), the ring canal (35 m), the main canal on the axis (40 m) and a cross canal per side (20 m) that part each side into a north and a south polder; fourteen crossings (four stone bridges and two timber bridges onto the island, two long stone bridges, the lock and the weir over the main canal, a stone and a timber bridge over each cross canal); inner dikes, field blocks of strips between ditches, an open field per polder, two villages, three polder farms and two windmills a side. Mirror-symmetric (`mirror = "west"`) | 2.0 × 2.0 km | forest, clear | team 0 west (even players), team 1 east (odd players), 4v4; 1v1 player 0 against 1, see below | market, the two main canal bridges, lock, weir, the four villages |
+| `polder_large` ("Polder (groß)", prompt 152) | a wide Dutch polder land after the large map of the same sheet: a fortress town in the middle (six bastions, earth ramparts of 6 m, a moat of 45 m, the west and east gates, four posterns for infantry; market and church, 158 gabled houses in rows, barracks), the main canal on the axis (45 m) with four long stone bridges, the works on both banks in the north and the lock works with a storage basin in the south, two cross canals per side (25 m) with a stone and a timber bridge each: three polders a side; the old dike line from north to south, sleeper dikes, field blocks, an open field per polder (the largest before the fortress), villages, ten polder farms, a row of three windmills. Mirror-symmetric (`mirror = "west"`) | 4.0 × 4.0 km | forest, clear | team 0 west (even players), team 1 east (odd players), 6v6; 4 × 3 and smaller lineups, see below | the fortress's market, the works, the lock works, per side the villages north, middle, south and the windmill row |
 | `city_quarter` (prompt 134) | a viewing map of the city houses after the house types of `docs/.vorlagen/eisenturm/`: about 740 m of town inside a ring boulevard, fifteen perimeter blocks from `[[city_quarter]]` between a street grid of 120 × 240 m, a diagonal avenue from the palace terrace over the paved square to the quadrangle and a slanted street (acute corners with wedge houses), a curved palace (`[[palace]]`, two pieces per wing) in the north-west, a quadrangle (`[[quad]]` 110 × 170 m) in the south-east; 12 % of the houses damaged, 6 % ruins. Tests and benchmarks do not depend on it | 0.9 × 0.9 km | forest, clear | player 0 south, player 1 north | square, palace terrace, quadrangle |
 
 #### Mirror-symmetric maps (prompt 123)
@@ -5523,6 +5525,247 @@ drive from the west polder towards the west bridge, the bridge is blown up
 take lock or weir (25 t) and stop on the west bank, the HUD says "Route
 cut – 8 units cannot reach their target". On `canal_test` the same column
 with a second bridge 400 m away plans again over it (MAPS.md, "Bridges").
+
+#### `polder_medium` ("Polder (mittel)", prompt 152)
+
+A Dutch polder land for eight players after the medium map (top right) of
+the template sheet `docs/.vorlagen/polder/polder.webp` and the user's
+figures (2 × 2 km, 4 against 4 west against east: close fights for
+bridges, villages and canal crossings; the sheet's scale bars are
+ignored). Mirror-symmetric about x = 1 m (`mirror = "west"`, test
+`polder_medium_is_mirror_symmetric`). Written by a design script
+(`build/polder_medium/design/design.py`, not in the repository) into
+`data/map_sketches/polder_medium.toml`; building blocks of prompt 151.
+
+| What | Where | Height |
+|---|---|---|
+| island town | a rounded octagon (ring canal's middle 298 m from the market, west and east sides straight for the bridges), brick church and market (1, −18) / (1, 28), 70 gabled houses in rows (the inner ring lane, the north and south lanes, the west lane), about 330 stepped-gable houses along the ring lanes (105, 152, 200 m), the radial lanes and the quay track, warehouses on the west quay, yards and gardens | 1.8 m (a warft), quay all round |
+| canals | ring canal 35 m; main canal 40 m on the axis from the north edge to the ring and from the ring to the south edge; per side a cross canal of 20 m from the ring to the west (east) edge, S-curved, flat at its bridges | water 1 m |
+| dikes | both banks of the main canal and the cross canals, outside the ring (crown 6 m with a track, 1 : 3), tree rows at their outer feet; inner dikes (3 m, a track on the crown) (−770, −306) – (−350, −320) and its image north–south | crowns 4 m, inner dikes 3 m |
+| polders | per side a north and a south polder: 36 field blocks of 170–260 m, each with its own axis (strips 24–42 × 90–210 m between ditches, willows, cattle fences), groves at block corners, tree lines; an open field in each polder (plots without ditches, 390 × 318 m north, 364 × 320 m south) | 0 m |
+
+**Crossings (fourteen):** per side the north-west (−297, −131) and
+south-west (−297, 133) stone bridges onto the island (ring narrowed to
+21 m) and a timber bridge onto its north side (−75, −298); the cross
+canal's stone bridge (−519, 46) and timber bridge (−819, 42); on the axis
+the north (1, −519) and south (1, 521) bridges (long stone bridges of
+three arches, 60 m, from dike crown to dike crown), the lock (1, −851)
+and the weir (1, 849). The prompt counts fourteen but lists twelve; the
+two timber bridges onto the island give it an emergency way like every
+polder (`prompts/done/152-*`, decisions).
+
+**Bridge probe** (test `polder_medium_ways`, path grids of a Tiger, a
+Panzer II C and a rifle squad): with any one of the 16 blowable bridges
+down every camp still reaches every supply point with a Tiger. Every
+polder has three crossings for heavy tanks to three other regions (island,
+the polder across the main canal, the other polder of its side) and two
+or three emergency ways (lock or weir, the timber bridges); the island
+four heavy crossings and two timber bridges. With every stone bridge down
+light vehicles and infantry still reach two supply points of the other
+side (over lock and weir). In the game a column of eight Panzer IV from the
+north-west polder to the north-east village takes 119 s over the north
+bridge and 294 s when the bridge falls before its head (a detour of 175 s
+over the island; test `polder_medium_column_before_a_blown_bridge`).
+
+**Starts and lineups:** team 0 west (even players), team 1 east (odd
+players, the images). Every lineup uses mirrored camps:
+
+| Players | Camps (west; the east ones are their images) |
+|---|---|
+| 0, 1 (1v1) | north polder inner (−860, −280) |
+| 2, 3 (2v2 with 0, 1) | south polder inner (−860, 300) |
+| 4, 5 (3v3) | north polder corner (−850, −800) |
+| 6, 7 (4v4) | south polder corner (−850, 800) |
+
+**Supply points (nine):** the market (1, 28), the north and south bridges
+(on their decks), the lock (1, −851) and the weir (1, 849), contested;
+the north village (−560, −480) and the south village (−560, 500) and their
+images. Villages: a street of stepped-gable and brick farm houses, a
+church, back lots; farms (−380, −235), (−945, −520), (−945, 540); windmills
+at the cross canal (−690, −52) and the main canal (−112, 700); a polder
+mill, a pumping station, reed corners (−912, ∓912).
+
+`just map-check` 0 errors, 0 warnings; `just map-reach`: land 3.86 km²,
+open to vehicles 92.0 %, infantry only 3.4 % (berms beside canal walls),
+nobody 4.6 % (canal walls, buildings). **Drive times** (Panzer IV, test
+`polder_medium_drive_times`; within a team at most twice as long):
+
+| Camp | to the market | to the nearest main canal bridge |
+|---|---|---|
+| 0 / 1 north inner | 100 s | 127 s (north) |
+| 2 / 3 south inner | 89 s | 139 s (south) |
+| 4 / 5 north corner | 157 s | 101 s (north) |
+| 6 / 7 south corner | 145 s | 111 s (south) |
+
+**Sight** (`just map-sight polder_medium`, eye 2 m; picture
+`build/polder_medium/stage3/sight/`; the game's sight is 250 m):
+
+| Point | Sees | What it shows |
+|---|---|---|
+| crown of the main canal's west dike (−32, −700), 4 m | 14.6 ha | over the canal into the east polder, the north bridge and the lock |
+| polder 34 m behind its foot (−66, −700) | 11.0 ha | its own side only: the dike hides it from the east |
+| open field (−285, −731) | 19.2 ha | the field and both dikes round it |
+| beside the windmill at the cross canal | 7.2 ha | the timber bridge, the cross canal's dike |
+| inner dike's crown (−560, −312), 3 m | 16.4 ha | over the polder to the island's dike and the village |
+| 28 m behind the inner dike (−560, −340) | 7.8 ha | the north half of the polder only |
+| north bridge's deck (`view_deck_bridge_n`), 4 m | 17.2 ha | both dikes and the polders behind them |
+| market | 2.0 ha | the houses close it in |
+
+The rule "seeing farther downhill" plays no part (relief 6.5 m). Dike
+crowns and bridge decks see over the polders' low cover; the camps see
+nothing of each other.
+
+**Ranges** (indirect fire, game range = real × 1/8, 30 divisional weapons
+of the catalog; test `map_sight::polder_medium_ranges` prints the table):
+
+| From | Targets, distance (weapons of 30 that reach) |
+|---|---|
+| north polder inner camp (0) | market 914 m (12), north bridge 894 m (12), lock 1 033 m (12), north-west bridge 582 m (19), north-east village 1 436 m (5), enemy camps 1 716–1 954 m (0) |
+| north polder corner camp (4) | lock 784 m (13), north bridge 823 m (13), market 1 124 m (9), enemy camps from 1 702 m (0) |
+| inner dike's crown | north village 168 m (27), north-west bridge 319 m (25), market 656 m (17), north bridge 598 m (17), enemy camps 1 422–1 730 m (5 / 1 / 0) |
+| main canal dike's crown (north) | lock 155 m (27), north bridge 184 m (27), market 729 m (16), north-east village 633 m (17), north-east corner camp 818 m (13) |
+| market | the island bridges 338 m (24), north bridge 547 m (19), south bridge 493 m (21), the villages 733–757 m (15–16), camps 903–1 124 m (9–12) |
+
+**No camp lies in range of a divisional gun from an enemy camp** (the
+closest pair 1 702 m apart; the Hummel, the longest, reaches 1 666 m).
+The corner camps were moved 70 m out from (−780, ∓780) for this.
+
+#### `polder_large` ("Polder (groß)", prompt 152)
+
+A wide Dutch polder land for twelve players after the large map (left) of
+the same template sheet and the user's figures (4 × 4 km, 6 against 6:
+large tank formations, several fronts, wide dike systems).
+Mirror-symmetric about x = 1 m (test `polder_large_is_mirror_symmetric`).
+Written by `build/polder_large/design/design.py` (not in the repository)
+into `data/map_sketches/polder_large.toml`.
+
+| What | Where | Height |
+|---|---|---|
+| fortress | six bastions (salients 455 m from the market, shoulders 400 m at ±12°, flank ends 360 m at ±18°), the moat 45 m round them; the rampart is the moat's inner dike (6 m, a 10 m crown with the wall walk), every bastion a platform of 6 m (a dike with a 96 m crown) with a ramp from the town's streets | town 1.8 m, ramparts and bastions 6 m |
+| fortress town | market and church (1, 30) / (1, −18), the main street from the west gate, the north and south streets, ring streets at 112, 200 and 290 m, radial lanes; 158 gabled houses in rows, about 340 stepped-gable houses along the streets, the fortress hall as barracks on each side (−243, 34); a small harbour (warehouses, crates) on the moat's outer bank north-west of the north bastion | 1.8 m |
+| canals | main canal 45 m on the axis from the north edge to the moat and from the moat over the lock works into the storage basin (about 560 × 460 m, low banks with reeds and trees); per side a north and a south cross canal of 25 m from the main canal to the edge (y ≈ ∓900 … ∓985), S-curved, flat at their bridges | water 1 m |
+| dikes | both banks of the main canal and the cross canals (crown 4 m with a track, tree rows), the ramparts; the old dike line per side from the north to the south edge at x ≈ −1 100 (3.5 m, a road on its crown; the cross canals pass through it); sleeper dikes (2.5 m, tracks) in the middle polder: two north–south at x ≈ −1 405, two short ones west–east at (−700 … −560, ∓770) north and south of the large field | 4 / 3.5 / 2.5 m |
+| polders | three a side: 117 field blocks of 200–300 m (strips 26–46 × 100–240 m between ditches), groves; open fields: north and south 700 × 490 m, middle 540 × 1 000 m before the fortress (plots without ditches; the country road and the gate road cross them) | 0 m |
+| works (north, both banks) | power station blocks with their chimneys by the canal, concrete halls, warehouses, a water tower, a yard; the works' timber bridge (1, −1519) | 0 m |
+| lock works (south) | lock (1, 1461), weir (1, 1529), pumping stations, then the basin | 0 m |
+
+**Crossings (21):** over the main canal four long stone bridges (three
+arches, 60 m, crown to crown) at y = −1151, −651, 649, 1149, the works'
+timber bridge (1, −1519) and the lock works' lock (1, 1461) and weir
+(1, 1529) as emergency ways; the fortress's west gate (−395, 1; stone
+bridge over the moat, gate house on the rampart's crown) and its image;
+four posterns (long footbridges for infantry, hedgehogs at both ends) at
+the north-west (−195, −343) and south-west (−195, 343) curtains and their
+images; per cross canal a stone bridge (∓699, ∓922) and a timber bridge
+(∓1 499, ∓958).
+
+**Bridge probe** (test `polder_large_ways`): with any one of the 35
+blowable bridge pieces down every camp still reaches every supply point
+with a Tiger. North and south polders: two heavy crossings to two other
+regions (the polder across the main canal, the middle polder) and two or
+three emergency ways (works bridge or lock and weir, the timber bridge);
+middle polders: five heavy crossings to four regions and two emergency
+ways; the fortress: its two gates (to the middle polders) and four
+posterns for infantry only. With every stone bridge (and every piece of
+the long ones) down light vehicles and infantry still reach four supply
+points of the other side. In the game a column of eight Panzer IV from the
+middle-west polder to the middle-east village takes 205 s over the second
+main canal bridge and 398 s when it falls before the head (a detour of
+193 s; test `polder_large_column_before_a_blown_bridge`). In the game
+(trailer scene `data/trailer/polder_large_bridge.toml`, `just
+polder-large-shots <prefix> "bridge_before bridge_after"`, pictures
+`build/polder_large/bridgetest/`): eight Panzer IV in the open polder north
+of the fortress head for the middle-east village over the second main
+canal bridge; the bridge is blown up 9 s after the order (mission action
+`demolish`) before the head reaches it; the column turns north along the
+canal towards the first main canal bridge. **Drive probe**
+(test `polder_large_drive_probe`): a Tiger reaches every bastion's
+platform (6.0 m) from the market (453–527 m) and drives from before the
+west gate onto the north-west bastion in 44 s; with both gates' bridges
+blown infantry still gets in over the posterns, tanks do not.
+
+**Starts and lineups:** team 0 west (even players), team 1 east (odd).
+
+| Players | Camps (west; the east ones are their images) | Polder |
+|---|---|---|
+| 0, 1 (1v1) | (−1 800, −350) | middle |
+| 2, 3 (2v2 with 0, 1) | (−1 700, −1 550) | north, outer |
+| 4, 5 (3v3) | (−1 700, 1 550) | south, outer |
+| 6, 7 (4v4) | (−1 800, 400) | middle |
+| 8, 9 (5v5) | (−880, −1 740) | north, inner |
+| 10, 11 (6v6) | (−880, 1 740) | south, inner |
+
+Four teams of three (`--teams 4x3`): a team per quarter, the middle camps
+shared out, not north, middle-west, middle-east and south over both sides
+(the middle polders would hold two enemies side by side):
+
+| Team | Players | Camps |
+|---|---|---|
+| north-west | 2, 8, 0 | north outer, north inner, middle north |
+| south-west | 4, 10, 6 | south outer, south inner, middle south |
+| north-east | 3, 9, 1 | their images |
+| south-east | 5, 11, 7 | their images |
+
+(The lobby sets teams per slot; the map's `team` is the two-team
+suggestion. `cli ai-tournament --teams 4x3` puts player p on team p % 4,
+which is not this table: 0, 4, 8 / 1, 5, 9 / 2, 6, 10 / 3, 7, 11.)
+
+**Supply points (eleven):** the fortress's market (1, 30), the works'
+bridge (1, −1519) and the lock (1, 1461), contested; per side the north
+village (−1 320, −1 330), the middle village (−1 235, −450) by the old
+dike, the windmill row (−1 245, 778) at the south canal and the south
+village (−1 320, 1 330). Ten polder farms, three windmills in a row at the
+south canal, single mills (−1 690, −250) and (−500, −1 250) (in the north
+open field), polder mills, reed and marsh corners. Unit limit: the 80 a
+player of prompt 143 (base matches), unchanged.
+
+`just map-check` 0 errors, 0 warnings; `just map-reach`: land 15.35 km²,
+open to vehicles 95.1 %, infantry only 2.3 %, nobody 2.6 %. **Drive
+times** (Panzer IV, test `polder_large_drive_times`):
+
+| Camp | to the market | to the nearest main canal bridge |
+|---|---|---|
+| 0 / 1 middle north | 220 s | 199 s (−651) |
+| 2 / 3 north outer | 302 s | 188 s (−1151) |
+| 4 / 5 south outer | 305 s | 191 s (1149) |
+| 6 / 7 middle south | 195 s | 253 s (649) |
+| 8 / 9 north inner | 247 s | 131 s (−1151) |
+| 10 / 11 south inner | 245 s | 131 s (1149) |
+
+Within a team the longest way to the market is 1.6 times, to a bridge
+1.9 times the shortest (at most twice).
+
+**Sight** (`just map-sight polder_large`; picture
+`build/polder_large/stage3/sight/`):
+
+| Point | Sees | What it shows |
+|---|---|---|
+| north-west bastion's platform, 6 m | 9.9 ha | the glacis, the moat and the gate road; the town behind it is closed in by houses |
+| crown of the main canal's west dike (−35, −800), 4 m | 13.3 ha | the second main canal bridge, the east dike |
+| polder 34 m behind its foot (−70, −800) | 8.5 ha | its own side only |
+| second main canal bridge's deck, 4 m | 16.2 ha | both dikes and the polders behind them |
+| beside the windmill (−1 674, −250) | 14.2 ha | the middle polder round camp 0 |
+| middle open field (−770, 30) | 19.2 ha | the field before the fortress |
+| old dike's crown (−1 100, 250), 3.5 m | 19.2 ha | over the polder on both sides of it |
+| 40 m behind the old dike (−1 140, 250) | 11.8 ha | the west side only |
+| sleeper dike's crown (−1 409, −450), 2.5 m | 17.1 ha | the middle polder between the camps and the old dike |
+
+**Ranges** (test `map_sight::polder_large_ranges`):
+
+| From | Targets, distance (weapons of 30 that reach) |
+|---|---|
+| middle-west camp (0) | middle village 574 m (19), west gate 1 448 m (5), market 1 841 m (0), second main canal bridge 1 826 m (0) |
+| north inner camp (8) | first main canal bridge 1 060 m (12), works 908 m (12), second bridge 1 401 m (6), market 1 977 m (0) |
+| north-west bastion | west gate 207 m (27), market 415 m (22), second main canal bridge 568 m (19), third 917 m (12), east gate 769 m (15), middle-west village 924 m (12), middle-east village 1 602 m (1) |
+| north bastion | second main canal bridge 254 m (26), first 752 m (16), east gate 592 m (17), works 1 120 m (9), north-east camp 1 626 m (1) |
+| old dike (−1 100, 250) | west gate 748 m (16), market 1 123 m (9), third main canal bridge 1 171 m (9), middle village 713 m (17) |
+| sleeper dike | middle village 165 m (27), west gate 1 102 m (9), market 1 481 m (4) |
+| main canal dike's crown (north) | second bridge 153 m (27), first 353 m (24), works 720 m (17), east gates 910 m (12), north-east inner camp 1 313 m (9) |
+
+No divisional gun reaches an enemy camp from any camp (closest 1 762 m).
+From the bastions guns reach both gates, three of the four main canal
+bridges and the middle villages: whoever holds the fortress covers the
+crossings of the middle front.
 
 ### Models of prompt 202, group E on the maps
 

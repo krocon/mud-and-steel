@@ -1347,6 +1347,57 @@ reference machine the comparable maps reach 60 FPS and more on medium
 [open]. The AI costs 1–2 µs per tick in 1v1 and 5–6 µs in 2v2 (normal;
 hard 4 / 10 µs; `docs/AI.md`).
 
+## Polder medium and large (prompt 152)
+
+`polder_medium` (2.0 km × 2.0 km, 1 001 × 1 001 samples, relief 6.5 m
+(canal beds −1.6 m to dike crowns 4 m, bridge ramps 4.95 m); 7 031 objects:
+about 400 houses on the island and in the villages, 2 700 trees, fences,
+18 bridges) and `polder_large` (4.0 km × 4.0 km, 2 001 × 2 001 samples,
+relief 7.6 m (ramparts 6 m); 17 800 objects: about 500 houses in the
+fortress, villages, works, 7 000 trees a half, 37 bridge pieces) measured on
+30.11.2026 on the **Mac mini (M1)** of the session, which is far slower than
+the reference machine (M1 Max: bare ground draws at 26–37 FPS on "high"
+here). So the maps are measured **beside comparable maps on the same
+machine, one run after the other**: `omega_bend` (2 × 2 km, villages and a
+river) beside the medium map, `red_canyon` (6 × 4 km, twelve players,
+prompt 146) beside the large one. Nothing was thinned for the absolute
+numbers; the field strips stayed as they are (the many ditches and strips
+cost nothing measurable against the comparable maps).
+
+| What | Command | polder_medium | polder_large | comparable (same machine, same session) |
+|---|---|---|---|---|
+| Loading and files | `cli map-info` | 0.78 MB files, 5.0 MB in memory, decode + validate + hash 28 ms, objects 26 ms; 46 % grass, 34 % fields, 5 % ways, 8 % water (4.8 % ditches, 3.4 % canals), 6 % tall grass | 2.62 MB, 20.0 MB, 102 ms, 40 ms; 39 % grass, 41 % fields, 3 % ways, 9 % water (4.9 / 4.1 %), 8 % tall grass | omega_bend 0.95 MB, 5.0 MB, 28 ms, 19 ms |
+| Game start | the log of `objects-bench` | 1 468 ms (simulation 221, terrain 581, objects 125 ms); water 233 902 triangles | 3 836 ms (893, 2 059, 233 ms); water 994 940 triangles | omega_bend 1 201 ms; red_canyon 4 365 ms |
+| Grid | `cli path-bench` "built in" | 74 ms | 269 ms | omega_bend 64 ms |
+| Path search | `cli path-bench --range-m 950` / `1950` (200 single orders) | 1 122 requests, all found, 6 529 nodes each; planning ticks mean 4.3 ms (p99 5.1); one squad never comes to rest (it loops at a waypoint of the island's west lane, re-planning: section "Polder small") | 994 requests, 32 376 nodes each; planning ticks 4.8 ms (p99 6.3); one squad loops the same way on the fortress's main street | omega_bend 211 requests, 24 402 nodes, all at rest after 355 s, 4.1 ms (p99 5.0) |
+| Tick at the unit limit | `cli bench --scenario data/scenarios/bench_polder_*.toml --teams 2 --units 640` / `960 --ai hard` (6 000 ticks) | 759 units of 8 players: sim step mean 6.8 ms, p99 10.0, max 26.5 (paths 3.6, movement 1.0); AI 1.4 ms (p99 5.0); command frames 51 bytes a tick, host relay 6.9 KB/s | 1 150 units of 12 players: 7.0 ms, p99 10.9, max 56.2 (the first tick; paths 4.4, movement 0.9); AI 1.1 ms (p99 9.8); 68 bytes, 14.6 KB/s | red_canyon 984 units: 6.2 ms, p99 7.6, max 34.9; AI 0.3 ms |
+| Frame rate, high | `just objects-bench <map> --markers=…` (1280 × 720) | near 28.4, middle 19.3, overview 34.2, bare 37.0, village 25.2; market 25.2, north bridge's deck 22.5, north-west bridge 22.3, lock 21.2, dike crown 20.8, north village 23.8, farm 23.7, open field 27.9, reed corner 20.2 FPS | near 30.9, middle 20.9, overview 23.8, bare 25.8, village 25.8; market 25.9, north-west bastion 24.0, west gate 22.2, main canal bridge's deck 21.7, works 23.0, lock works 22.4, middle village 23.2, windmill row 22.6, open field 24.6, old dike 21.9 FPS | omega_bend near 19.4, middle 21.5, overview 24.7, bare 26.5, village 24.8, markers 20.2–25.4; red_canyon near 28.4, middle 22.3, overview 25.9, bare 27.5, village 29.4, markers 22.7–28.8 |
+| Frame rate, medium | the same `--quality=medium` | near 35.5, middle 28.1, overview 49.5, bare 53.4, village 33.1; markers 28.6–36.5 FPS | near 38.8, middle 29.1, overview 32.7, bare 34.9, village 33.4; markers 30.0–33.6 FPS | – |
+| Armies in view | `--scenario=bench_polder_*.toml --ai=hard --perf-bench` (high) | 312 units of 8 players: standing 27.0 / 20.6 / 19.3 FPS (40 / 150 / 600 m), battle 19.1 / 16.9 / 17.4 FPS | 252 units of 12 players: standing 27.2 / 21.2 / 20.2, battle 20.9 / 19.7 / 17.8 FPS | red_canyon 252 units: standing 24.0 / 23.1 / 23.0, battle 22.1 / 24.6 / 23.7 FPS |
+| Stuck audit | `cli stuck-audit --no-ai` (every map) | 165 orders, 528 units: 526 arrived, 1 still on its way, 1 gave up at a bridgehead (0.6 % of the orders) | 195 orders, 624 units: 622 arrived, 2 gave up (1.0 %) | polder_small 85 orders: 1 gave up (1.2 %); all 70 maps 5 660 orders, 82 stopped short (1.0 %) |
+| Generating | `just gen-sketch <map>` | 2.4 s (release) | 20 s | – |
+
+The polder maps draw as fast as the comparable maps or within a few FPS:
+the medium map is faster than `omega_bend` over the open land (near +9,
+overview +9.5, bare +10.5 FPS: grass and fields instead of woods), slower
+looking along the canals with their tree rows (dike crown 20.8, lock 21.2,
+reed corner 20.2 against 20.2–25.4 there); the large map lies within 1–4 FPS
+of `red_canyon` in the overviews and 3–6 FPS below it at the villages and
+along the canals (its water mesh is the largest of the maps, 1 M
+triangles). With armies the polder maps draw 2–7 FPS below `red_canyon` at
+150 and 600 m (more draw calls from the houses of town and villages behind
+the units). Simulation: twelve players at the unit limit run 7.0 ms a tick
+on average (p99 10.9 ms), like `red_canyon` and the budget of prompt 143;
+the path search runs at its budget (4.4 ms). On the reference machine the
+comparable maps reach 60 FPS on medium; the polder maps were not measured
+there [open].
+
+**Stuck audit:** on the first version of `polder_large` the audit stopped
+114 of 624 units (31.8 % of the orders): vehicle groups driving along the
+long avenues ran into the tree rows 6 m off the road's middle; with the rows
+9 m off (8 m beside tracks) 2 remain. The path-search benchmark of
+`polder_small` and its squads looping at a ramp: section below.
+
 ## Polder small (prompt 151)
 
 `polder_small` (1.0 km × 1.0 km sketch map, 501 × 501 samples, relief
@@ -1382,7 +1433,17 @@ three units never come to rest: one with a target beyond the map's east
 edge (`--range-m 700` reaches past the 500 m half) and two that circle at
 the waypoint where an avenue climbs the cross dike on its ramp (both
 following the same way north); they re-plan now and then, hence the 1 942
-requests [open: the movement at that ramp]. The column tests of
+requests. Prompt 152 traced it: two rifle squads heading for the ramp (a
+6 m road between tree rows) block each other on the leg after its waypoint;
+the one pushed off its leg is blocked, plans again from where it stands,
+reaches the new route's first waypoint, turns onto the blocked leg and is
+blocked again. Reaching a waypoint resets the count of re-plans (and a new
+route the progress clock of the last-resort rule), so the loop never ends.
+A rule that let only a later waypoint reset the count ended the loop (every
+unit at rest after 282 s, 817 requests), but in the stuck audit over every
+map 45 more units gave up (139 instead of 82 stopped short, worse on 21
+maps: re-planning round a crowd usually gets through); it was not kept
+[open: a loop breaker that does not stop the units that get through]. The column tests of
 `canal_test` (twelve tanks, a blown bridge) and the stuck audit show no
 jam at the bridges.
 

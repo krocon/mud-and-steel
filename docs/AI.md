@@ -1193,6 +1193,105 @@ spread over the basins. [open: using heights for guns and observers,
 attacking up a ramp; a prompt of its own (not part of prompt 126)]
 
 
+### Polder medium and large (prompt 152)
+
+`polder_medium` (2 × 2 km, eight players, 4 against 4 west against east:
+an island town, a ring canal, the main canal and a cross canal per side,
+four polders; fourteen crossings) and `polder_large` (4 × 4 km, twelve
+players, 6 against 6: a fortress with gates and posterns, the main canal
+with four long bridges, two cross canals per side, six polders; 21
+crossings) needed no AI change and got none (the prompt says not to
+change the AI). Measured on 30.11.2026 on the Mac mini (M1), battle mode,
+`--max-ticks 36000` (30 minutes), `--jobs 7`, `--verbose`, normal against
+normal, equal factions, sides alternating every game; wins west / east /
+timeouts (logs `build/polder_medium/ai/`, `build/polder_large/ai/`, not in
+the repository; script `build/polder_medium/ai/run_tournaments.sh`).
+
+**polder_medium:**
+
+| Pairing | de | su | us | uk | west share of decided games | mean length of decided games |
+|---|---|---|---|---|---|---|
+| 4v4, 10 games each (seed 1521) | 4 / 3 / 3 | 5 / 3 / 2 | 4 / 4 / 2 | 3 / 5 / 2 | **52 %** (16 : 15, 9 timeouts) | 11–16 min |
+| 2v2, 20 games each (seed 1523) | 2 / 12 / 6 | 17 / 0 / 3 | 5 / 13 / 2 | 7 / 11 / 2 | **46 %** (31 : 36, 13 timeouts) | 10–15 min |
+| 1v1, 20 games each (seed 1525) | 5 / 13 / 2 | 9 / 9 / 2 | 11 / 9 / 0 | 12 / 7 / 1 | **49 %** (37 : 38, 5 timeouts) | 5–11 min |
+
+Even over all factions; single factions spread widely (2v2 su 17 : 0, de
+2 : 12), as on the other west-against-east maps since prompt 136; the map
+is mirror-symmetric (test) and was not bent for it. A first series on an
+earlier state of the map (the tree rows of the avenues 3 m closer to the
+roads) and with a movement rule tried and dropped in this prompt
+(PERFORMANCE.md, "Polder small") gave 4v4 60 %, 2v2 67 %, 1v1 37 % west:
+the shares swing with small changes. The computer players think 16–24 µs
+a tick for all eight on average (peaks up to 29 ms), 5–7 µs for four, 2 µs
+for two.
+
+Four games were traced (`--trace 600`; 4v4 de seed 1521, 4v4 su seed 1522,
+2v2 us seed 1523, 1v1 uk seed 1525 (a timeout); positions classified by
+`build/polder_medium/design/trace_places.py`):
+
+- **Several fronts:** in 4v4 the armies spread over all four polders and
+  the island (de: 250–270 positions in each polder, 570 on the island);
+  in 2v2 the island and all four polders, in 1v1 the two north polders and
+  the island. The armies meet on the island, its four stone bridges carry
+  most of the traffic; the north and south bridges over the main canal are
+  used in both 4v4 games, the east cross canal's stone bridge in one, the
+  timber bridge onto the island once by a squad; lock, weir and the cross
+  canals' timber bridges never.
+- **Jams at bridges:** none in these games (once tanks stood at the
+  north-east bridge for 90 s while fighting). In the first series a player's
+  T-34 halted on the deck of a cross canal's stone bridge to fight and stood
+  there, several at one point of the one-lane deck, for the last 15 minutes
+  of a timed-out game, shutting the bridge [open: the AI halts tanks to fight
+  on a deck].
+- **Help across the cross canals:** rare: one or two players a game crossed
+  into their side's other polder.
+- **Standstill at the main canal:** none: at the end 0–9 units stood within
+  90 m of the main canal's axis.
+
+**polder_large:**
+
+| Pairing | de | su | us | uk | west share of decided games | mean length of decided games |
+|---|---|---|---|---|---|---|
+| 6v6, 10 games each (seed 1521) | 3 / 1 / 6 | 0 / 4 / 6 | 3 / 2 / 5 | 6 / 1 / 3 | 60 % (12 : 8, **20 timeouts**) | 19–27 min |
+| 3v3, 20 games each (seed 1523) | 3 / 7 / 10 | 4 / 8 / 8 | 3 / 4 / 13 | 5 / 3 / 12 | **41 %** (15 : 22, 43 timeouts) | 14–22 min |
+| 1v1, 20 games each (seed 1525) | 7 / 3 / 10 | 3 / 10 / 7 | 0 / 18 / 2 | 8 / 10 / 2 | **31 %** (18 : 41, 21 timeouts) | 10–20 min |
+
+The computer players think 32–42 µs a tick for all twelve (peaks up to
+14 ms), 9–11 µs for six, 1–2 µs for two. **Half the 6v6 games time out**
+(20 of 40), as on the other twelve-player maps (prompts 143, 150: twelve
+AIs on a 4–6 km map), and half the 3v3 games. 1v1 leans east (us 0 : 18);
+the first series on the earlier map state gave 75 % west (su 17 : 0, us
+18 : 0): on this map the side that wins a faction's 1v1 series turns with
+small changes, so it does not come from the ground (mirror-symmetric,
+test) [open; not bent into the map].
+
+Four games were traced (`--trace 600`; 6v6 de seed 1521 and 6v6 su seed
+1522 (both timeouts), 3v3 us seed 1523, 1v1 uk seed 1525):
+
+- **Several fronts:** in 6v6 and 3v3 the armies spread over all six
+  polders (6v6 de: 720–1 430 positions in each), north, middle and south
+  fronts at once; they cross the main canal over the first, second and
+  fourth bridge, the third hardly. The fortress stays almost empty in the
+  team games (0–6 positions; a crew at the west gate); in 1v1 both armies
+  meet in the middle polders and pass through the fortress.
+- **Jams at bridges:** none (once a tank stood 90 s at a cross canal's
+  stone bridge).
+- **Help across the cross canals:** yes: in both 6v6 games six to eight
+  players sent units into another polder of their side over the cross
+  canals' stone bridges (up to 16 positions of one player on the
+  south-west one), in 3v3 three. The timber bridges and the works' bridge
+  carried only crews; lock, weir and the posterns were never used.
+- **Standstill at the main canal:** none at a bridge; at the end of the
+  6v6 su game 44 of 208 units stood within 90 m of the main canal's axis
+  (both teams in the north-east polder and on the dikes), in the others
+  0–2; the timeouts end with the remains spread over the polders.
+
+[open: half the 6v6 and 3v3 games undecided after 30 minutes (prompt 143);
+the 1v1 side share swings between series; the AI uses neither lock, weir,
+the works' bridge, timber bridges nor posterns, enters the fortress only in
+1v1 and may halt tanks to fight on a one-lane bridge deck (`polder_medium`,
+first series); no AI changes in prompt 152]
+
 ### Polder small (prompt 151)
 
 `polder_small` (1.0 km × 1.0 km, four players, 2 against 2 west against

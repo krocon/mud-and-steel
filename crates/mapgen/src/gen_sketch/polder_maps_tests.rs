@@ -206,8 +206,9 @@ fn bridge_probe(
             }
         }
     }
+    let blowable = map.bridges().iter().filter(|b| !b.massive).count();
     eprintln!(
-        "{name}: every one of {bridges} bridges blown alone, every start reaches every supply point with a Tiger"
+        "{name}: every one of {blowable} blowable bridges (of {bridges}) blown alone, every start reaches every supply point with a Tiger"
     );
     // The regions with every bridge down.
     let none = grid(&with_bridges(&map, &|_| false));
