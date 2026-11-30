@@ -4856,6 +4856,26 @@ fn height_steps_drive_test() {
             );
         }
     }
+    // The same way with the west tunnel's portals blown: round over the
+    // summit road and the valley.
+    let mut sim = Sim::new(
+        &config(vec![
+            spawn(0, "de_jagdtiger", marker("portal_sw_w")),
+            foe("de_inf_rifle_squad"),
+        ]),
+        Arc::clone(&map),
+        7,
+    )
+    .unwrap();
+    sim.set_tunnel_portal_open(0, 0, false);
+    sim.set_tunnel_portal_open(0, 1, false);
+    let round = drive(
+        &mut sim,
+        &[("round the tunnel north", marker("portal_n_w"))],
+        "tunnel blown",
+    );
+    eprintln!("height_steps Jagdtiger, west tunnel blown: {round:?}");
+    assert!(!round[0].2, "the tank went through a blown tunnel");
     // The half-track with the howitzer.
     let mut sim = Sim::new(
         &config(vec![

@@ -582,6 +582,11 @@ portal_heights_mm = [0, 0] # optional; defaults to ground height at each portal
   `tunnel_test` (`800 × 600 m`, central road tunnel, northern serpentine pass,
   southern railway tunnel). `just map-reach` reports connectivity both with open
   tunnels and with all tunnels collapsed.
+- The first playable map with tunnels is `height_steps` (prompt 149): a road
+  tunnel of 509 m under the rock flank of each plateau, with two bends of 45°
+  (a 90° bend in the 6 m bore stopped a Jagdtiger) and the portal heights
+  given, the rock above it built from mesas (the frame's wall, a ridge) rather
+  than `ridge_m`, whose noise is not mirrored on a symmetric map.
 
 ## Decisions (prompt 010)
 
@@ -2407,6 +2412,12 @@ origin in the map center):
 | `[[wood]] kind = "canyon"` | prompt 146: sparse growth of a red rock upland: low olive trees (grey-green in the desert look, standing in for junipers), camelthorn, agaves and stones |
 | `[[bocage]]` | prompt 147: bocage inside `polygon_m` (`gen_sketch/bocage.rs`): a lattice of irregular four-sided fields of `size_m` (shortest and longest edge, default 120–280 m; rows across `axis`, default east, each row cut into fields of its own widths, wavy row borders, jittered corners; an own random stream from the seed and the index), each with a crop from `kinds` (`grain`, `green`, `ploughed`, `stubble` (grain with rows of haystacks), `meadow` (single trees), `orchard` (young oaks 12 m apart in rows along x and y: a row of path cells stays free between two rows); default grain, green, stubble, meadow, ploughed) painted on its grass 4.5 m inside the border and 8 m off ways. Hedgerow banks (`env_hedge_bank`, 8 m pieces end to end with an overlap, `Short` 4 m for short runs, a share `trees` (default 0.25) with a tree, `thin` (0.05) with a gap in the growth) stand on every field border, on both sides of every way through the area (their middle `(width / 2 + 2.5).max(7.5)` m off the way's line: a lane keeps 13 m between the banks, so that a chain of path cells stays open at any heading, also where pieces meet) and along the outline (`edge`, default true; left out within 6 m of a wayside bank); runs are cut at ways, water and what stays out: villages, towns, woods, fields, patchworks, camps, castle ruins, villas, squares, lakes, farms (58 m), starts (72 m), supply points (28 m), crossings (32 m), buildings, works and `exclude_m` polygons. **Gaps:** the generator closes the 4 m path cells the pieces overlap (the simulation's rule) and labels the free ground: the parts that touch a way or the ground outside are the network, every other part of over 1 600 m² is a field (smaller pockets between banks, woods and water join nothing); the map's edge, deep water and woods are closed. Fields are joined in a random order, each over a gap to a part already joined (the network or a field), a field with at most `gaps` (min, max; default 1, 2) gaps, three where no neighbour is left; then a share of the fields with one gap gets a second one, a few (`three`, default 0.06) a third. A gap lies in the middle 70 % of the border two parts share, at least 24 m from another gap of the same run and never on the straight line through the field from another gap of it (within 22 % of the field's size of its middle), so a way across fields zigzags. It is cut as wide as needed to open a path cell across the bank (5 to 9 m, tried on the local grid; a place where no width up to 12 m opens one is not taken), most with a field gate (two `env_fence_wood` pieces, they block nothing). A share `open` of the field border runs stays without bank. The generator reports fields, gaps per field, pieces and gaps over 9 m in its summary. Without `[[bocage]]` nothing changes |
 | `[[road]] sunken_m` | prompt 147: a sunken lane: the way and its verges lie this much below the ground (1.2 m on the maps) and rise to it over 5 m beyond the banks of a bocage (under 40 %: infantry climbs out anywhere) |
+| `[[river]] levels_m` | prompt 149: a water level for every point of the line (m, in the heights of the map, interpolated along it): a brook that falls in steps, two points a few meters apart with different levels are a waterfall (add a `[[waterfall]]` for the picture). The water stays at least 0.3 m below the ground beside it (`h.min(natural) − 0.3`), the banks fall to it over `valley_m` like those of a river through hills; fords, bridges and narrowing work as before. Without it nothing changes |
+| `[[mesa]] climb_paths_m` | prompt 149: winding stair paths for infantry along lines from the foot to the top: the bed (`climb_width_m`, default 12 m; 16 m when the legs run on a slant to the path grid) rises evenly along the line, the wall is cut back above it (150 %), below it a wedge of fill drops at once (300 %, no shoulder a vehicle could drive along); two rows of large boulders (3 m apart, the rows 4 m apart) across the bed 28 m from the foot (above the scree, where the bed is already cut in) and 12 m from the top stop vehicles, log steps (`env_climb_steps`) run up the middle; the bed is kept free of other objects; markers `climb_<name>_p<k>` 12 m beyond the top. Keep the grade under 30 % (on a slant the grid adds both components) and a hairpin's radius at 15 m or more (a tighter turn left steep cells between the legs) |
+| `[[mesa]] over` | prompt 149: the mesa rises over the others instead of adding to them: the ground takes the higher of it and the sum of the other mesas (`max`). A frame of rock massifs whose walls stand on plateaus, pulpits and a summit that run on under it, without steps on its top where their hidden edges lie and without the trench that opens where two rock edges meet at their feet. Without it nothing changes |
+| `[[start]] blend_m` | prompt 149: the start's 60 m of flat ground blends back into the land over this distance (default 40 m); short (4 m) on a rock pulpit, whose walls would otherwise be smoothed into a slope |
+| `[[crossing]] infantry_only` (prompt 149) | also on a `wood` crossing (a footbridge: hedgehogs beyond both ends of the deck) and on a `ford`: stepping stones, two rows of large boulders (`env_rock` `Large`) across the way on each bank 3 m and 7 m beyond the water's edge (`v` ±9 m: wider than the 14 m of shallow water), small and medium stones in the water along the axis |
+| `[[unmirrored]] kind = "objects"` | prompt 149: only the objects inside stay as drawn (a church on one bank, a town hall on the other), the ground is mirrored like the rest |
 | `[[cliff]]` | prompt 243: modular rock cliff walls (`env_rock_cliff`) along `points_m` with valley direction vector `facing_m` (`[fx, fy]`, x east, y south) so each module's steep `+X` face points into the valley. Optional `height_m` (default `0.0`): when `> 0`, shapes a smooth upper ridge behind the wall (`-facing` side) with a level valley foot in front. Optional `boulders` (default `true`): scatters leaning outcrops, scree rocks and bushes along the valley foot. Optional `forest_top` (default `true` outside desert): crowns the upper edge (`-facing`) with dense conifers, occasional deciduous accents and bushes. Automatically clears roads, tracks, railways, bridges, starts, supply points, mesa ramps and water; respects `mirror` (`point`, `north`, `west`) including asymmetric `+X` valley facing; sketches without `[[cliff]]` stay bit-for-bit unchanged |
 
 The generator shares the object placer, woods and farmsteads with
@@ -2451,6 +2462,7 @@ sketch map twice and compares the files.
 | `hedgerow_coast` ("Heckenküste", prompt 147) | a stretch of coast with the bocage behind it after a template picture (below): a beach with three MG bunkers a side on the dune crest, hedgehogs, wire and concrete teeth, a dune step of 9 m that vehicles climb only on three ramps a side; small fields (120–260 m) enclosed by hedgerow banks with one to three gaps each (`[[bocage]]`, 550 fields, 33 700 bank pieces), lanes and sunken lanes between banks, an open strip with the bunkers behind the dune crest; a church village at a crossroads on the axis, a hamlet north and a village south of it, an abbey ruin on a knoll, farmsteads, a hamlet by the brook; the west brook and the south brook (shallow, in valleys, between belts of dense trees) with eight stone bridges and four fords; an open south field and two edge fields for tanks; woods at the edges. Mirror-symmetric (`mirror = "west"`), for 6 against 6 | 6.0 × 4.0 km | forest, clear | team 0 west (even players), team 1 east (odd players), mirrored pairs: 0/1 behind the beach near the axis, 2/3 south near the axis, 4/5 west and east edge north, 6/7 edge south, 8/9 behind the beach outside, 10/11 south-west and south-east | the church village, the north hamlet, the south village; the abbey, the farm, the hamlet by the brook and the beach battery a side |
 | `bocage_test` (prompt 147) | a viewing map of the bocage: sixteen fields enclosed by hedgerow banks with one or two gaps each (`[[bocage]]`), a country road, two sunken lanes, a farmstead, an open field without banks. Used by `just bocage-test-shots`; the test `bocage_test_fields_have_gaps_and_are_reached` | 0.8 × 0.8 km | forest, clear | player 0 south-east, player 1 north-west | the farm, the crossroads |
 | `ochre_city` ("Ockerstadt", prompt 145) | the largest map: a southern city round a great bend of a river after a template picture (below), for twelve players, deliberately not symmetric (the camps point-symmetric): a 110 m river in from the south edge, west round the inner city, back east along its north side and in a tight S-loop out at the north edge (quay walls in the city, banks and floodplain wood at the edges; no ford), eight long stone bridges and the north avenue's bridge over the loop; the inner city in the bend with the north-south axis (35 m, stone pines), a rondel with a fountain, two ring roads, radial streets, perimeter blocks of the southern family, three palazzi, a small stadium and squares with fountains at the bridgeheads; the stadium (250 × 190 m) with its forecourt, a hall and a palazzo on the west bank; blocks and palazzine on the north bank and in the loop, the north park, the round park on a 31 m hill, sports grounds in the north-east; a garden city of palazzine in the south-east with two squares and a church with campanile; the north avenue (40 m, four rows of pines, squares at its crossings) from edge to edge, the south road; quarters of palazzine at the edges; wooded ridges along every edge with twelve camps on knolls and clearings, two forest roads each | 6.0 × 4.0 km | mediterranean, clear | team 0 north-west (players 0 west 1, 2 north 2, 4 north 3, 6 west 2, 8 north 1, 10 north 4), team 1 south-east (1 east 1, 3 south 2, 5 south 3, 7 east 2, 9 south 1, 11 south 4); 1v1 player 0 against 1, 2v2 adds 2 and 3, 3v3 4 and 5 | rondel, axis bridge, axis south, stadium forecourt, west bridge south, north-west bank, north avenue, north park, sports grounds, park hill, east bridgehead, square of the south-east, square of the south |
+| `height_steps` ("Höhenstufen", prompt 149) | a small snowy pass basin on three levels after the user's description (below; the template picture was not there): the valley with a village on both banks of a brook on the axis, a mine on a knoll between its two arms, four stone bridges, a timber footbridge and two stepping stones for infantry, three small waterfalls and one from the summit's wall; two plateaus (+25 m) with ruins, each with a serpentine, two ramps and a climb for infantry; the summit (+48 m) with the intact fortress, a gun position, a serpentine up each flank and a stair path for infantry up the south wall on each side of the waterfall; a frame of rock massifs (72 m, peaks to about 110 m) with a road tunnel under each plateau's rock flank; four camps on 12 m rock pulpits. Mirror-symmetric (`mirror = "west"`), look `rock` | 1.2 × 1.0 km | winter (rock), clear | team 0 west (players 0 south-west, 2 north-west), team 1 east (1 south-east, 3 north-east); 1v1 player 0 against 1 | the village bridge, the mine, the west and east plateau, the fortress |
 | `city_quarter` (prompt 134) | a viewing map of the city houses after the house types of `docs/.vorlagen/eisenturm/`: about 740 m of town inside a ring boulevard, fifteen perimeter blocks from `[[city_quarter]]` between a street grid of 120 × 240 m, a diagonal avenue from the palace terrace over the paved square to the quadrangle and a slanted street (acute corners with wedge houses), a curved palace (`[[palace]]`, two pieces per wing) in the north-west, a quadrangle (`[[quad]]` 110 × 170 m) in the south-east; 12 % of the houses damaged, 6 % ruins. Tests and benchmarks do not depend on it | 0.9 × 0.9 km | forest, clear | player 0 south, player 1 north | square, palace terrace, quadrangle |
 
 #### Mirror-symmetric maps (prompt 123)
@@ -4912,6 +4924,216 @@ unit limit (docs/PERFORMANCE.md, "Ochre city"). `LAN_MAP=ochre_city
 LAN_CLIENTS=3 LAN_COMPUTERS=8 LAN_MISSION= just lan-selftest` fills the
 twelve slots of the lobby with four instances and eight computers and
 passes (docs/LAN.md).
+
+#### `height_steps` ("Höhenstufen", prompt 149)
+
+A small winter map after the **user's description** of a template picture
+("Alpenpass – Höhenstufen, 4 Spieler"; the picture itself was not in
+`docs/.vorlagen/hoehenstufen/` when the map was built, so it follows the
+description and the layout of prompt 149 alone): a snowy pass basin with
+**three clearly separate levels**, for four players, **2 against 2 west
+against east** (1v1 south-west against south-east), **1.2 km × 1.0 km**,
+biome `winter` with the look `rock` (`winter_rock.tres`: the winter preset
+with the mountain look at full strength, grey rock walls with strata;
+presentation only), clear. **Mirror-symmetric** (`mirror = "west"`, axis
+x = 1 m): the west half is drawn, starts, markers, waterfalls and the two
+tunnels are listed for both halves (image (2 − x, y)). The sketch is
+written by a design script (`build/height_steps/design/`, not in the
+repository: polygons densified so the corner rounding of mesas stays
+small, serpentines and stair paths with rounded hairpins, the brook's
+levels from its depths below the estimated valley floor) and is edited
+like any other. Heights below count from the valley floor at the village
+(24.9 m; a broad 20 m lift keeps everything above 0 m, a second broad hill
+lets the basin fall gently to the south: +5 m at the north foot of the
+summit, −3 m at the south edge).
+
+| Level | Height | What |
+|---|---|---|
+| 1 – valley | 0 m (−3 to +7, the brook's bed to −8) | village, mine, bridges, the valley road (10 m) and the roads to the camps, the summit road (9 m), the corridor north of the plateaus |
+| 2 – plateaus | +25 m | west and east plateau, top about 245 × 160 m, ruins |
+| 3 – summit | +48 m | top about 200 × 170 m on the axis, fortress and gun position |
+| camps | +11 / +18 m | four rock pulpits of 12 m in the corners (the north ones on the higher north of the basin) |
+| frame | +72 m, peaks to about +110 m | rock massifs round the basin, closed to everybody |
+
+**The frame** is one `[[mesa]]` of 72 m (a horseshoe open to the south)
+with `over` (prompt 149): the plateaus, the pulpits and the summit run on
+under it and the frame's walls stand on them, without steps on its top or
+trenches at its foot; seven peaks a side (35–45 m) on it and conifers with
+crags (none on the walls, `max_grade`). Its peninsula north of each
+plateau is the rock flank over the tunnel.
+
+**Plateaus** (`[[mesa]] plateau_w` 24 m and its image; rock walls of
+talus and cliff, rough 3 m): the west plateau about (−445 … −196,
+−190 … −26), the frame's wall on its west side, the rock ridge over the
+tunnel along its north side. **Three ways for vehicles**: a **serpentine**
+from the valley road at its south-east (`ramp_paths_m`, two legs and a
+hairpin cut into the south face as a ledge, 310 m at 7.8 %, foot
+(−166, 38)), a **ramp** at the north-east corner to the summit road (20 %,
+foot (−112, −165)) and a ramp at the south-west to the tunnel road (20 %,
+foot (−420, 58)); and a **climb for infantry** up the east wall from the
+village (`climbs_m`, 38 %, boulders, log steps). The template's "ascent
+from the north-west camp over the north rim" is not built: the north rim
+carries the ridge over the tunnel (one level per place, prompt 148), so
+the north-west camp reaches the plateau over the summit road and the
+north-east ramp. On the top two ruined stone houses, a ruined barn, four
+pieces of broken wall, a stand of conifers and loose trees; supply point
+in the middle.
+
+**Summit** (`[[mesa]] summit`, 42 m over its base, +48 m): its top runs
+north to the frame (y −471 … −295, x −100 … 100 beside the serpentines).
+The **fortress** (`[[castle_ruin]] intact`: ten round towers, the two on
+the axis their own image, the wall walk, a gate on the west and on the east
+side towards the serpentines, a hall on each side of the court, two parked
+trucks; the gate edges are 67 m, so that a 20 m wall piece stands between
+tower and gate – on a shorter edge the wall pieces closed the passage) and
+the **gun position** before it on the south terrace (`[[works]] battery`:
+four sandbag pits, parked guns, two trench sections, facing the valley).
+**Two serpentines** (`ramp_paths_m` with `ledges`, 20 m bed, three legs
+along the west flank 44 m apart joined by hairpins of 22 m radius, 450 m at
+9.3 %; the east one is the image), foot at (−262, −306) on the summit
+road. **Two stair paths for infantry** up the south wall on both sides of
+the waterfall (`climb_paths_m`, prompt 149: 189 m at 22 %, 16 m bed, a
+hairpin of 15 m radius, boulders 28 m from the foot and 12 m from the top,
+log steps; foot (−22, −252)).
+
+**Tunnels** (`[[tunnel]]` road, 6 m, 4.5 m clearance): under the rock
+flank of each plateau from the **south-west portal** (−478, 52) (facing
+south, on the road from the south-west camp) north under the frame's wall,
+two bends of 45°, east under the ridge north of the plateau to the **north
+portal** (−215, −208) (facing east, at the summit road beside the plateau's
+north-east corner and the serpentine's foot); 509 m, sole 25.6 → 28.3 m
+(0.5 %), portal heights given (`portal_heights_m`). The template's straight
+tunnel "under the plateau" from (−500, 20) to (−210, −270) would have run
+under the plateau's top, which one level per place forbids (prompt 148);
+the plateau is correspondingly narrower (245 × 160 m instead of 300 ×
+220 m). A 90° bend in the 6 m bore stopped a Jagdtiger (drive test): the
+bends are 45° each.
+
+**Brook** (`[[river]] levels_m`, prompt 149): 14 m wide on the axis from a
+pool cut into the summit's south wall (the water reaches the cliff, so
+nobody passes between pool and wall) to a split at y ≈ 185; two arms of
+12 m round the mine's knoll to the south edge at x = ±266. Water level
+from its depth below the valley floor (1–3.4 m, never rising
+downstream): **waterfalls** (`[[waterfall]]` ribbons) from the summit's
+top into the pool (about 45 m), at y −110 and y 90 (about 1.6 m each) and on
+each arm at (−223, 416) (about 2 m); bed down to about −8 m at the south
+edge. Deep in the middle: **only bridges carry vehicles**: the upper
+bridge of the summit road (1, −199) and the village bridge (1, 9) (stone,
+`Arch2`), the mine road's bridges over the arms (−164 / 166, 333)
+(`Arch3`); a **timber footbridge** (1, 149) with hedgehogs at both ends and
+**two stepping stones** for infantry (`[[crossing]] ford infantry_only`,
+prompt 149): above the village (1, −151) and on each arm below the mine
+(−198 / 200, 374).
+
+**Valley**: the **village** on both banks at the village bridge, a paved
+square, six houses a side (stone, farm and log houses, a barn), woodpiles;
+the **church** stands on the west bank, the east bank has the town hall in
+its place (`[[unmirrored]] kind = "objects"`: a single church cannot stand
+on the axis, where the brook runs). The **mine** on its knoll (a 95 m bump
+of 8 m, +6 m): the headframe (`env_mine_headframe`) on the axis, a mine hall,
+a spoil heap and two sheds a side. **Camps** on the pulpits (starts
+(−480, −355) and (−480, 315), 60 m flat, `blend_m` 4 so the walls stay):
+tents, crates, an ammunition dump; a stone watch tower (`env_tower_coast`)
+at the north-west camp stands in for the template's wooden one (a new
+model would change the golden hashes) [open]. Each pulpit has **two
+ledges** (110–117 m, 10–11 %): north-west east → serpentine, south → the
+corridor; south-west east → valley and mine roads, north → tunnel road.
+Conifer stands in the valley margins and on the plateau, loose conifers,
+rocks at the frame's foot; **deep snow** (`snow`, 60 % speed) in blotches
+off the ways (`[[paint]]` with noise, 45 %).
+
+**Supply points** (five): the village bridge (on the deck; units on both
+banks within 25 m count), the mine, the west and east plateau, the
+fortress court.
+
+**Drive test** (`height_steps_drive_test`, simulation, nothing else moves;
+seconds per leg):
+
+| Who | Route | Times |
+|---|---|---|
+| Jagdtiger | summit: foot → half the west serpentine → fortress court → down the east serpentine | 44, 72, 102 s |
+| Jagdtiger | west plateau: up the serpentine (half, top), down/up the north-east ramp, down/up the south-west ramp, down the serpentine | 28 + 67, 38 / 50, 47 / 56, 61 + 25 s |
+| Jagdtiger | north-west camp: up the east ledge, down/up the south ledge, down the east ledge | 42, 33 / 37, 37 s |
+| Jagdtiger | south-west camp: the same | 48, 44 / 43, 44 s |
+| Jagdtiger | west tunnel: south portal → north portal and back (through the bore) | 53 / 51 s |
+| Jagdtiger | the same with the tunnel blown (round over the valley and the summit road) | 126 s (the tunnel saves 73 s of 126) |
+| Sd.Kfz. 251 with leFH 18 | up the west serpentine into the fortress, down, through the tunnel, up the plateau's serpentine | 43 + 71, 97, 11 + 49, 70, 29 + 66 s |
+| rifle squad | up the stair path (half, top), down; up and down the plateau's climb; over the upper stepping stones, the footbridge, the arm's stepping stones | 59 + 59, 64; 67 / 50; 23, 11, 18 s |
+
+`height_steps_ways` (path grid of a Jagdtiger and a rifle squad): with any
+one vehicle way closed (each serpentine, ramp, ledge, also the images),
+with each tunnel and both collapsed, and with each bridge down, every start
+reaches every start and supply point by tank (a supply point on a bridge
+that is down is left out); with every vehicle way onto the summit and the
+west plateau shut no tank gets up, infantry does (stair paths, climb); with
+every bridge down and the summit's serpentines shut tanks cannot cross the
+brook or reach the mine, infantry can (stepping stones); every vehicle way
+under 13 %. `height_steps_is_mirror_symmetric`: heights, terrain, objects,
+starts, markers, open path cells and path costs, and the tunnels.
+
+**Sight** (`just map-sight height_steps`; picture
+`--only=height_summit_south_rim,height_summit_rim_w,height_plateau_east_rim_w,height_plateau_south_rim_w,view_village_w,view_portal_sw_w,view_camp_sw_w`,
+`build/height_steps/sight/`). The game's sight is 250 m (1/8 of 2 km) plus
+up to 25 % downhill:
+
+| Point | Sees | of it 20 m or more below | Farthest |
+|---|---|---|---|
+| summit, south rim (axis) | 11.3 ha | 8.9 ha | 283 m |
+| summit, rim 20 m west of the waterfall | 6.2 ha | 3.8 ha | 279 m |
+| gun position (36 m back from the rim) | 1.6 ha | 0 | 185 m |
+| plateau, east rim (over the village) | 7.7 ha | 4.9 ha | 255 m |
+| plateau, south rim | 10.8 ha | 6.5 ha | 260 m |
+| plateau, supply point (middle) | 2.8 ha | 0 | 220 m |
+| village square | 10.9 ha | 0 | 250 m |
+| tunnel, south-west portal | 6.8 ha | 0 | 250 m |
+| south-west camp | 4.9 ha | 0 | 250 m |
+
+The height's advantage is the **sight from the rim**: the summit's rim sees
+the upper valley, the village and the plateaus' faces, the most ground
+below it of all points; the plateau rims see the valley before them. A
+point back on a flat top sees only the top (the rim hides the slope below,
+as on every flat height): the gun position on its terrace is covered from
+the valley and needs an observer at the rim [the rule carries the
+statement only for the rim]. The sides differ by up to 0.4 ha (8 m vision
+cells, as on the other symmetric maps).
+
+**Ranges** (indirect fire, game range = real × 1/8, `just map-sight`):
+
+| From | Targets, distance | Reached by (of 31 weapons) |
+|---|---|---|
+| summit, gun position | village 346 m, plateaus 395 m, mine 586 m, arm bridges 690 m, stepping stones on the arms 737 m, south camps 809 m | 25, 23, 20, 18, 17, 14 |
+| a plateau | village 341 m, summit 431 m, mine 479 m, the other plateau 642 m, the far arm bridge 657 m, the enemy camps 840 / 905 m | 25, 23, 22, 18, 18, 14 / 13 |
+| village bridge | mine 240 m, plateaus 341 m, summit 402 m, camps 570 / 604 m | 27, 25, 23, 20 / 18 |
+| a south camp | the enemy camps 962 / 1 172 m | 13 / 10 (from the sFH 13 Lorraine and the leFH 18) |
+
+On a map this size **nearly every gun reaches everything** from anywhere:
+the farthest pair of points (opposite camps) is 1 172 m apart, every field
+howitzer of the catalog reaches 1 334–2 154 m; from the summit everything
+lies within 809 m (14 weapons, from the Panzerwerfer 42 on). The height
+adds no range (no such rule); its advantage is the sight for observers.
+
+**Camera** (`just camera-check-shots build/height_steps/camera
+--map=height_steps --spots=-250,20;-478,82;-20,-40;-436,30;-470,160`,
+prompt 149): own units under the plateau's south wall, in the south-west
+portal's forecourt under the 72 m frame, on the brook bank in the
+village, among the rocks at the frame's foot and on the road under the
+frame's west wall, each seen from 30, 80, 220 and 600 m and every quarter
+turn with the hidden-unit silhouettes on: every unit was picked at its
+drawn position in all 16 views (80 of 80); under trees they show as
+silhouettes. Pictures (not in the repository): `build/height_steps/camera/`.
+
+Checks: `just map-check height_steps` passes (0 errors, 0 warnings,
+367 ms); `just map-reach height_steps`: 66.7 % of the land open to vehicles
+and infantry, 7.9 % to infantry only (woods, stair paths, climbs, stepping
+stones), 23.4 % to nobody (walls, the frame), every start, supply point and
+marker in the main part; path lengths from the starts to the supply points
+the same for both sides (south camps 637–1 581 m, north camps 762–995 m);
+all tunnels collapsed: everything still in the main part. Pictures: `just
+height-steps-shots <prefix>` (top, oblique, the levels from the valley, the
+west half, the summit and its serpentine, the plateau and its serpentine,
+the village, the source waterfall, the mine, both portals, both west
+camps). AI and frame rate: [AI.md](AI.md#height-steps-prompt-149),
+[PERFORMANCE.md](PERFORMANCE.md#height-steps-prompt-149).
 
 ### Models of prompt 202, group E on the maps
 

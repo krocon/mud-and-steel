@@ -1239,6 +1239,38 @@ vision cell is 750 × 500 at 6 km), the path and vision budgets (rules).
   after 30 minutes; docs/AI.md, "Twelve players"): their choice of target
   needs work before a tournament on such a map.
 
+## Height steps (prompt 149)
+
+`height_steps` (1.2 km × 1.0 km sketch map, 601 × 501 samples, relief
+115 m (brook bed 16.5 m to the frame's peaks 131.5 m, 2 mm height steps);
+4 782 objects: conifers on the frame and in the valley, the fortress, a
+village, the mine, ruins, boulder rows; two road tunnels, five bridges,
+five waterfalls) measured on 30.11.2026 on the **Mac mini (M1)** of the
+session, which is far slower than the reference machine (M1 Max): bare
+ground draws at about 30 FPS on "high" here. So the map is measured
+**beside comparable maps on the same machine**, one after the other:
+`winter_village` (1 km, winter, snow drifts, woods and a village;
+`cli gen-land`) and `pit_hill` (2 km, relief 115 m, terraces and ramps).
+Nothing was thinned for the absolute numbers.
+
+| What | Command | height_steps | winter_village / pit_hill (same machine) |
+|---|---|---|---|
+| Loading and files | `just map-info height_steps` | 0.49 MB files, 1.51 MB in memory, decode + validate + hash 15 ms, objects parse + hash 13 ms; 55 % deep snow, 37 % grass, 6 % ways, 1.2 % water | winter_village 0.42 MB, 1.26 MB, 6 ms, 9 ms |
+| Grid | `cli path-bench` "built in" (`Sim::new`, with both tunnels' cells) | 105 ms | winter_village 32 ms |
+| Path search | `cli path-bench --map data/maps/height_steps --range-m 700` (200 single orders) | 328 requests (322 found, 6 dropped: targets on walls), 12 000 nodes per request (round walls and through the serpentines), planning ticks mean 4.1 ms (p99 4.8, max 5.2), all ticks mean 1.0 ms (p99 4.0) | winter_village 7 000 nodes per request, planning ticks mean 5.1 ms (p99 7.6) |
+| Frame rate, high | `just objects-bench height_steps --markers=height_summit_south_rim,supply_summit,supply_plateau_w,supply_village,portal_sw_w,battery_camp_sw_w,supply_mine` (1280 × 720) | densest wood (240 trees in a chunk, the conifers at the frame's foot) near 27.6, middle 18.6, overview 24.2, bare 30.2, village 24.7; summit rim 25.4, fortress 25.1, plateau 24.3, village bridge 25.1, tunnel portal under the frame 21.7, camp 23.5, mine 23.8 FPS; middle without shadows 19.5 | winter_village (345 trees in a chunk): near 23.2, middle 15.8, overview 23.7, bare 30.8, village 23.0; pit_hill (154 trees): near 23.6, middle 21.2, overview 25.0, bare 26.0, village 24.0 FPS |
+| Frame rate, medium | the same `--quality=medium` | near 34.3, middle 25.3, overview 34.3, bare 42.5, village 33.8; summit rim 35.2, fortress 34.3, plateau 33.1, village bridge 33.9, portal 29.1, camp 32.0, mine 32.2 FPS | winter_village: near 27.6, middle 21.8, overview 33.6, bare 43.1, village 30.9 FPS |
+| Generating | `just gen-sketch height_steps` | about 3 s (release) | – |
+
+Every view of `height_steps` is as fast as the same view of
+`winter_village` or faster (its densest wood is smaller) and within a few
+FPS of `pit_hill`; the slowest view is the tunnel portal under the 72 m
+frame with the conifers at its foot (21.7 FPS high, 29.1 medium). On the
+reference machine the comparable maps reach 60 FPS and more on medium
+([Pit hill](#pit-hill-prompt-129)); this one was not measured there
+[open]. The AI costs 1–2 µs per tick in 1v1 and 5–6 µs in 2v2 (normal;
+hard 4 / 10 µs; `docs/AI.md`).
+
 ## Red canyon (prompt 146)
 
 `red_canyon` (6.0 km × 4.0 km sketch map for twelve players, 3 001 × 2 001

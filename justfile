@@ -1286,6 +1286,11 @@ route-shots dir="build/route-lines" *args: build
 hidden-unit-shots dir="build/occluded-units" *args: build
     {{ GODOT }} --path godot --always-on-top res://scenes/main.tscn -- "--hidden-unit-shots={{ justfile_directory() }}/{{ dir }}" {{ args }}
 
+# Camera check under walls and in gorges (prompt 149; needs a window): own units walk to the spots, each is seen and picked from every zoom step and quarter turn with the hidden-unit silhouettes on; e.g. `just camera-check-shots build/height_steps/camera --map=height_steps --spots=-250,22;-478,78`
+[group('godot')]
+camera-check-shots dir="build/camera-check" *args: build
+    {{ GODOT }} --path godot --always-on-top res://scenes/main.tscn -- "--camera-check-shots={{ justfile_directory() }}/{{ dir }}" {{ args }}
+
 # Target preview and range circles in pictures (prompt 099; needs a window): line, wedge, column, circles; e.g. `just order-preview-shots build/order-preview --prefix=snow --biome=winter`
 [group('godot')]
 order-preview-shots dir="build/order-preview" *args: build

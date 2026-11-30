@@ -1193,6 +1193,82 @@ spread over the basins. [open: using heights for guns and observers,
 attacking up a ramp; a prompt of its own (not part of prompt 126)]
 
 
+### Height steps (prompt 149)
+
+`height_steps` (1.2 km × 1.0 km, four players, 2 against 2 west against
+east, mirror-symmetric: a valley with village and mine, two plateaus at
++25 m, the summit at +48 m reached by vehicles only over two serpentines,
+stair paths and climbs for infantry, a road tunnel under each plateau's
+rock flank; docs/MAPS.md) needed no AI change and got none (the prompt says
+not to change the AI). Measured on 30.11.2026 on the Mac mini (M1),
+battle mode, `--max-ticks 24000` (20 minutes), `--jobs 6`, `--verbose`,
+40 games per series, sides alternating, normal against normal unless named:
+
+| Pairing | 1v1 west / east / timeouts | 1v1 mean length | 2v2 west / east / timeouts | 2v2 mean length |
+|---|---|---|---|---|
+| de against de (seeds 2001, 2161) | 15 / 19 / 6 | 9.0 min | 21 / 9 / 10 | 8.5 min |
+| su against su (2041, 2201) | 12 / 28 / 0 | 4.8 min | 19 / 13 / 8 | 5.4 min |
+| us against us (2081, 2241) | 22 / 16 / 2 | 8.1 min | 20 / 15 / 5 | 7.4 min |
+| uk against uk (2121, 2281) | 25 / 15 / 0 | 5.1 min | 29 / 9 / 2 | 4.2 min |
+| **equal factions, all** | **74 / 78 (49 % west)** | | **89 / 46 (66 % west)** | |
+| de (west) against su (1491, 1651) | 9 / 30 / 1 | 5.8 min | 18 / 20 / 2 | 5.8 min |
+| su (west) against de (1531, 1691) | 25 / 12 / 3 | 6.7 min | 22 / 10 / 8 | 8.9 min |
+| us against de, uk against su, us against uk (2v2) | 17 / 21 / 2; 31 / 6 / 3 | 8.0; 5.9 min | 22 / 14 / 4 | 6.1 min |
+| hard: de against su (1v1, 1771), su against de (2v2, 1811) | 15 / 23 / 2 | 8.5 min | 23 / 7 / 10 | 9.9 min |
+
+With mixed factions the faction decides (the Soviet army beats the German
+one from either side, the British the Soviet), not the side. With equal
+factions **1v1 is even** (49 % west over 152 decided games), but the
+factions spread (su 30 % west, uk 63 %); **2v2 leans west** (66 % over 135
+games, every faction 57–76 % west). The map is mirror-symmetric (test:
+heights, terrain, objects, path cells, path costs within 2 %) and the
+north and south camps of a team are the images of the other team's; the
+lean comes from outside the map (on the other west-against-east maps the
+tournaments since prompt 136 lean east, here in 2v2 west: the order of the
+players and the 8 m vision cells, which lie 2 m off the axis, are the
+known asymmetries) [open: not bent into the map, as the user decided].
+
+**Length** (the prompt's aim: clearly shorter than on the 2 km maps): the
+same seeds and factions on the 2 km maps with four camps, normal against
+normal, 20 minutes:
+
+| Map | 1v1 su / uk | 2v2 su / uk |
+|---|---|---|
+| `height_steps` (1.2 × 1.0 km) | 4.8 / 5.1 min | 5.4 / 4.2 min |
+| `pit_hill` (2.0 × 2.0 km) | 8.9 / 7.4 min | 6.4 / 7.9 min |
+| `kessel_lake` (2.0 × 2.0 km) | 8.6 / 7.0 min | 6.8 / 6.2 min |
+
+A decided game takes 17–47 % less time than on the 2 km maps (about a
+third less on average); de against de lasts longest here too (9 min; on
+the 2 km maps such games often run into the time limit).
+
+**Ways, levels** (traced games, `--trace 200`, five pairs of games: 1v1 su,
+1v1 hard de/su, 2v2 de, 2v2 uk, base mode de/su with `--trace 600`; unit
+positions classified by level and way, script in
+`build/height_steps/design/trace_levels.py`):
+
+- *The camps' ledges* are the AI's only regular climb: every army drives
+  down the two ledges of its pulpit (70–170 positions a player on them).
+- *Plateaus*: in battle mode rarely (22 of 1 793 positions in one 2v2 uk
+  pair, none in the others); in base mode 17 / 20 positions a player (the
+  plateau serpentine). The AI does not hold a plateau.
+- *Summit*: never on the top; three positions of one player on a
+  serpentine in a 2v2 de game (passing). The AI does not take the summit
+  or its fortress, as on `pit_hill` and `red_canyon` (heights and their
+  supply points).
+- *Tunnel*: used through the path search: 2 positions in the bore in a 2v2
+  uk game (the north-west player on his way south), 22 / 12 in base mode.
+  The AI neither blows nor clears portals (prompt 148).
+- *Stair paths and climbs*: infantry on the summit's stair path in base
+  mode (14 positions); in battle mode none.
+- Fighting happens in the valley between the camps and the village and on
+  the mine's knoll; no unit stuck at a wall, a ford or in the tunnel was
+  seen.
+
+[open: the AI takes neither summit nor plateaus nor uses the heights for
+observers, and drives through the tunnel only when it is its shortest way;
+2v2 leans west (outside the map); no AI changes in prompt 149]
+
 ### Red canyon (prompt 146)
 
 `red_canyon` (6.0 km × 4.0 km, a red rock upland cut by a forked canyon

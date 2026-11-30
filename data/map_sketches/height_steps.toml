@@ -181,6 +181,14 @@ name = "height_plateau_south_rim_e"
 position_m = [362, -32]
 
 [[marker]]
+name = "height_summit_rim_w"
+position_m = [-20, -301]
+
+[[marker]]
+name = "height_summit_rim_e"
+position_m = [22, -301]
+
+[[marker]]
 name = "battery_plateau_w"
 position_m = [-320, -110]
 
@@ -246,11 +254,15 @@ position_m = [462, 315]
 
 [[marker]]
 name = "height_summit_battery"
-position_m = [1, -318]
+position_m = [1, -336]
+
+[[marker]]
+name = "height_summit_south_rim"
+position_m = [1, -297]
 
 [[marker]]
 name = "battery_summit"
-position_m = [1, -318]
+position_m = [1, -336]
 
 [[marker]]
 name = "bridge_upper"

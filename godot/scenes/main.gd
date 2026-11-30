@@ -133,6 +133,7 @@ const CLI_TOOL_PREFIXES: Dictionary[String, Array] = {
 	"--dof-shots=": ["res://scenes/tools/dof_shots.gd", true],
 	"--route-shots=": ["res://scenes/tools/route_shots.gd", true],
 	"--hidden-unit-shots=": ["res://scenes/tools/hidden_unit_shots.gd", true],
+	"--camera-check-shots=": ["res://scenes/tools/camera_check_shots.gd", true],
 	"--blast-shots=": ["res://scenes/tools/blast_shots.gd", true],
 	"--track-shots=": ["res://scenes/tools/track_shots.gd", false],
 	"--kill-shots=": ["res://scenes/tools/kill_shots.gd", true],
@@ -679,6 +680,9 @@ func _start_simulation() -> bool:
 	# The hidden unit shots (prompt 165) walk units behind cover.
 	sim_host.hold_fire_at_start = sim_host.hold_fire_at_start or Array(OS.get_cmdline_user_args()).any(
 		func(a: String) -> bool: return a.begins_with("--hidden-unit-shots="))
+	# The camera check (prompt 149) walks units under walls and into gorges.
+	sim_host.hold_fire_at_start = sim_host.hold_fire_at_start or Array(OS.get_cmdline_user_args()).any(
+		func(a: String) -> bool: return a.begins_with("--camera-check-shots="))
 	# The position shots (prompt 052) want a calm field.
 	sim_host.hold_fire_at_start = sim_host.hold_fire_at_start or Array(OS.get_cmdline_user_args()).any(
 		func(a: String) -> bool: return a.begins_with("--position-shots="))
