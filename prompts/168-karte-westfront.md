@@ -1,5 +1,7 @@
 # Prompt 168 – Karte nach Vorlage: Westfront (Bach mit drei Brücken, Grabenringe, Trichterfeld)
 
+**Zweck (Prompt 247, Kartentags):** Tag `multiplayer` – punktsymmetrisch, 1 gegen 1 und 2 gegen 2; Symmetrietest und KI-Turnier bleiben Pflicht. Alternative: zusätzlich `demo` (Trichterfeld als Schaubild). Der Tag steht in der Skizze bzw. in `map.toml` (`tags = [...]`, `docs/MAPS.md` „Map tags“) und mit Begründung und Alternative in der Entscheidungen-Tabelle.
+
 > In einer frischen Session im Repo-Ordner ausführen. **Voraussetzung:** Prompt
 > 124 (Grabenlinie: Skizzen-Tabellen `[[trench]]`, `[[crater_field]]`,
 > `[[wire]]`, Pfützen in Trichtern, Schlamm-Look) ist erledigt

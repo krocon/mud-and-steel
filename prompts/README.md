@@ -560,7 +560,22 @@ danach **242** für Skizzenkarte, deterministische Massen-Schlacht und 9:16-Vide
 |-----|--------|------|--------|
 | 246 | [Kamera flach neigen, bis der Himmel zu sehen ist](246-kamera-flach-neigen-bis-himmel.md) | Reine Darstellung: flachste Neigung je Perspektive so weit senken, dass der Horizont im oberen Bildteil liegt und darüber Himmel steht (Richtwert höchstens ~20 % Himmel: `wide` ~16°, `classic` ~9°); Standardansicht unverändert; Far-Plane, Schatten und Dunst mit festen Obergrenzen statt `ground_reach()`; Himmel mit Wolken nach Wetter, im Takt der Wolkenschatten; sauberer Horizont über dem Umland (222), Lösung für Qualität `low`; Bodenauswahl, Minimap-Trapez, Gizmo und Marker mit Himmel im Bild; Bildrate gemessen; Selftests und Vorher/Nachher-Bilder | offen |
 
+### Außer der Reihe: Kartentags (247)
+
+| Nr. | Prompt | Ziel | Status |
+|-----|--------|------|--------|
+| 247 | [Kartentags: Zweck einer Karte](done/247-kartentags-zweck-einer-karte.md) | Jede Karte nennt ihren Zweck in `tags` (`multiplayer`, `mission`, `demo`, `learning`, `test`); Kartenauswahl filtert danach, `test` nur mit Entwickler-Schalter; `map-check` verlangt Tags; Ausgleich und KI-Turnier nur für `multiplayer` Pflicht | erledigt (`sim::MapTag`, reine Metadaten, Golden Hashes unverändert; alle 71 Karten getaggt: 49 mit `multiplayer`, 15 `test`, 9 `mission`, 6 `demo`, 1 `learning`, manche mehrfach; Filter „Zweck“ in der Kartenauswahl, Schalter „Entwickler: Testkarten zeigen“ bzw. `--dev-maps`, Tags im Speichern-Dialog des Editors; Skizzen, Geodaten-`site.json` und Generatoren schreiben die Tags, Skizzenkarten sonst Bit für Bit gleich; „Zweck“-Zeile in 153–172; Regel für Kartenprompts unten) |
+
 ## Festgelegte Grundsätze
+
+- **Kartenprompts (seit 247):** Jeder Kartenprompt und jede Session, die eine Karte
+  baut oder taggt, schlägt den Zweck der Karte (Tag `multiplayer`, `mission`, `demo`,
+  `learning`, `test`; `docs/MAPS.md` „Map tags“) selbst vor, mit einem Satz Begründung
+  (Größe, Symmetrie, Wege, Vorlage, Vorgaben des Nutzers) und, wo ein anderer Tag
+  ebenso denkbar ist, der Alternative und was dafür spräche; entscheidet vorläufig und
+  trägt Vorschlag, Begründung und Alternative in die Entscheidungen-Tabelle ein.
+  Ausgleich (Symmetrie bzw. Fahrzeiten) und KI-Turnier sind nur für `multiplayer`
+  Pflicht; `map-check`, `map-reach`, `stuck-audit` und Bildrate für jede Karte.
 
 - **Größen 1:1** in echten Metern, auch Infanterie (1,80 m).
 - **Zeitfaktor 2:** Geschwindigkeiten × 2, Dauern ÷ 2; echte Werte im Katalog,

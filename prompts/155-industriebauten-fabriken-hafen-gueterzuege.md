@@ -1,5 +1,7 @@
 # Prompt 155 – Industriebauten: Fabriken, Schornsteine, Hafenkräne, Silos, Tanks, Güterzüge (zerstörbar)
 
+**Zweck (Prompt 247, Kartentags):** die Ansichtskarte `works_test` bekommt den Tag `test` – nur für Entwickler, zeigt die Bauten, keine Partie; Ausgleich und Turnier entfallen. Die Karte mit Spielern ist Prompt 156. Der Tag steht in der Skizze bzw. in `map.toml` (`tags = [...]`, `docs/MAPS.md` „Map tags“) und mit Begründung und Alternative in der Entscheidungen-Tabelle.
+
 > In einer frischen Session im Repo-Ordner ausführen. **Voraussetzung:** Die Prompts
 > 134 (Großstadthäuser: Blockrand-Baukasten, `[[city_block]]`, vorab zerstörte
 > Häuser) und 137 (Backstein-Fassaden, Bahnhofshalle, Kraftwerk, Schornstein,

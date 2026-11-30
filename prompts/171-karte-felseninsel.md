@@ -1,5 +1,7 @@
 # Prompt 171 – Karte nach Bildvorlage: Felseninsel (Steilküste, Kessel, sechs Lager)
 
+**Zweck (Prompt 247, Kartentags):** Tag `multiplayer` – sechs gleichwertige Lager, drehsymmetrisch, jeder gegen jeden und Teams; Symmetrietest und KI-Turnier bleiben Pflicht. Der Tag steht in der Skizze bzw. in `map.toml` (`tags = [...]`, `docs/MAPS.md` „Map tags“) und mit Begründung und Alternative in der Entscheidungen-Tabelle.
+
 > In einer frischen Session im Repo-Ordner ausführen. **Voraussetzung:** Prompt
 > 126 (Tafelberge: Skizzen-Tabelle `[[mesa]]` mit Abbruchkanten und Rampen) ist
 > erledigt (`prompts/done/126-*`). Empfohlen nach 133 (Wüstenplateau: Auffahrten

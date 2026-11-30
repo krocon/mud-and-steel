@@ -93,6 +93,10 @@ player's colour with its number (see [Twelve players](#twelve-players-prompt-143
   session, `StartInfo.computers` the computers with their difficulty; the
   other peers cannot tell them from humans.
 - `net::lobby::PROTOCOL_VERSION` is 3, the replay format 7.
+- **Map choice** (prompt 247): the map picker filters by purpose (map
+  tags: multiplayer, mission, demo, learning); maps tagged `test` appear only
+  with the developer switch ([MAPS.md](MAPS.md#map-tags-prompt-247)). Only
+  maps tagged `multiplayer` are balanced for teams.
 
 ## Computer players
 

@@ -1,5 +1,7 @@
 # Prompt 162 – Karte nach echten Geodaten: Fachwerkstadt (Vorbild Hameln an der Weser, Stand 1944)
 
+**Zweck (Prompt 247, Kartentags):** Tag `multiplayer` – vier Spieler, 2 gegen 2; Fahrzeitausgleich und KI-Turnier mit vertauschten Seiten bleiben Pflicht. Alternative: zusätzlich `mission`, falls später eine Brückenmission dazukommt. Der Tag steht in der Skizze bzw. in `map.toml` (`tags = [...]`, `docs/MAPS.md` „Map tags“) und mit Begründung und Alternative in der Entscheidungen-Tabelle.
+
 > In einer frischen Session im Repo-Ordner ausführen. **Voraussetzung:** Prompt 139
 > (Fachwerkhaus und Eckhaus, Villa, Villenviertel mit Gärten) ist erledigt
 > (`prompts/done/139-*`). **Empfohlen nach 112 bzw. 127** (Geodaten-Karten:

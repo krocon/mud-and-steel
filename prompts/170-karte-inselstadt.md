@@ -1,5 +1,7 @@
 # Prompt 170 – Karte nach Bildvorlage: Inselstadt (Altstadt im Flussring, sieben Brücken, Bahnhof)
 
+**Zweck (Prompt 247, Kartentags):** Tag `multiplayer` – 1 gegen 1 und 2 gegen 2, unsymmetrisch, aber gleichwertig gemacht; Fahrzeitausgleich und KI-Turnier mit vertauschten Teams bleiben Pflicht. Alternative: `demo`, wenn die Gleichwertigkeit nicht erreicht wird. Der Tag steht in der Skizze bzw. in `map.toml` (`tags = [...]`, `docs/MAPS.md` „Map tags“) und mit Begründung und Alternative in der Entscheidungen-Tabelle.
+
 > In einer frischen Session im Repo-Ordner ausführen. **Voraussetzung:** Prompts
 > 134 (Großstadthäuser: Blockrand, Eckhaus, je `Intact` / `Damaged` / `Ruin`),
 > 137 (Bahnhofshalle, Ratsbau) und 155 (Fabriken, Schornstein, Kaimauer,

@@ -1,5 +1,7 @@
 # Prompt 160 – Großer Wasserfall, Strom mit Gefälle und die Bauten einer Stadt am Hochrhein (zerstörbar)
 
+**Zweck (Prompt 247, Kartentags):** die Testkarten `falls_test` und `old_town_test` bekommen den Tag `test` – nur für Entwickler, zeigen Wasser und Bauten; Ausgleich und Turnier entfallen. Die Karte mit Spielern ist Prompt 161. Der Tag steht in der Skizze bzw. in `map.toml` (`tags = [...]`, `docs/MAPS.md` „Map tags“) und mit Begründung und Alternative in der Entscheidungen-Tabelle.
+
 > In einer frischen Session im Repo-Ordner ausführen. Lies zuerst `CLAUDE.md`, dann
 > in `docs/MAPS.md` „Water flow“, das Kartenformat mit `water_levels`
 > (Wasserhöhe je Ort), „Bridges“ und die Karte `valley_fields`

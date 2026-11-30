@@ -1,5 +1,7 @@
 # Prompt 161 – Karte nach echten Geodaten: Wasserfallstadt (Vorbild Schaffhausen mit Rheinfall, Stand 1944)
 
+**Zweck (Prompt 247, Kartentags):** Tag `multiplayer` – sechs Spieler, 3 gegen 3; Fahrzeitausgleich und KI-Turnier mit vertauschten Seiten bleiben Pflicht. Alternative: `multiplayer` + `demo` (Rheinfall als Schaubild). Der Tag steht in der Skizze bzw. in `map.toml` (`tags = [...]`, `docs/MAPS.md` „Map tags“) und mit Begründung und Alternative in der Entscheidungen-Tabelle.
+
 > In einer frischen Session im Repo-Ordner ausführen. **Voraussetzung:** Die Prompts
 > 160 (Strom mit Gefälle, großer Wasserfall, Rundfestung, Erkerhäuser,
 > Stadttore, Schloss über dem Fall, Weinberg) und 115 (lange Brücken über große

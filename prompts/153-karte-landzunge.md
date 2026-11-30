@@ -1,5 +1,7 @@
 # Prompt 153 – Karte nach Bildvorlage: Landzunge (Flussschlinge mit befestigten Kuppen, vier Spieler)
 
+**Zweck (Prompt 247, Kartentags):** Tag `multiplayer` – vier Lager, 2 gegen 2, an der Diagonale gespiegelt; Symmetrietest und KI-Turnier bleiben Pflicht. Alternative: keine (die Vorgaben des Nutzers sind ein Spielerduell). Der Tag steht in der Skizze bzw. in `map.toml` (`tags = [...]`, `docs/MAPS.md` „Map tags“) und mit Begründung und Alternative in der Entscheidungen-Tabelle.
+
 > In einer frischen Session im Repo-Ordner ausführen. Lies zuerst `CLAUDE.md`, dann
 > `prompts/done/088-karten-nach-bildvorlagen.md` ganz, in `docs/MAPS.md` „Maps from
 > picture sketches (prompt 088)“ ganz (besonders `[[river]]`, `[[crossing]]` mit

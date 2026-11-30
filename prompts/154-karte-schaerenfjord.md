@@ -1,5 +1,7 @@
 # Prompt 154 – Karte nach Bildvorlage: Schärenfjord (Fjord mit Inselkette, sechs Brücken, vier Spieler)
 
+**Zweck (Prompt 247, Kartentags):** Tag `multiplayer` – punktsymmetrisch, 2 gegen 2 (vom Nutzer angenommen); Symmetrietest und KI-Turnier bleiben Pflicht. Alternative: zusätzlich `demo`, wenn die Inselkette als Schaubild dienen soll. Der Tag steht in der Skizze bzw. in `map.toml` (`tags = [...]`, `docs/MAPS.md` „Map tags“) und mit Begründung und Alternative in der Entscheidungen-Tabelle.
+
 > In einer frischen Session im Repo-Ordner ausführen. Lies zuerst `CLAUDE.md`, dann
 > `prompts/done/088-karten-nach-bildvorlagen.md` ganz, in `docs/MAPS.md` „Maps from
 > picture sketches (prompt 088)“ ganz (besonders `sea`, `[[land]]`, `[[island]]`,

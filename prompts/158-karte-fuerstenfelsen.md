@@ -1,5 +1,7 @@
 # Prompt 158 – Karte nach echten Geodaten: Fürstenfelsen (Vorbild Monaco, Stand 1944)
 
+**Zweck (Prompt 247, Kartentags):** Tag `multiplayer` – sechs Spieler, 3 gegen 3, West gegen Ost; Fahrzeitausgleich und KI-Turnier mit vertauschten Seiten bleiben Pflicht. Alternative: `demo`, falls sich die Geodaten nicht ausgleichen lassen (dann Ausgleich und Turnier optional; in die Entscheidungen schreiben). Der Tag steht in der Skizze bzw. in `map.toml` (`tags = [...]`, `docs/MAPS.md` „Map tags“) und mit Begründung und Alternative in der Entscheidungen-Tabelle.
+
 > In einer frischen Session im Repo-Ordner ausführen. **Voraussetzung:** Die Prompts
 > 157 (Palast, Hafen mit Molen, Spielbank, Museum am Fels, Altstadthaus,
 > Stützmauern, Treppen), 120 (Mittelmeer-Biom) und 148 (Tunnel) sind erledigt

@@ -1,5 +1,7 @@
 # Prompt 157 – Bauten einer Rivierastadt: Fürstenpalast, Hafen mit Molen, Spielbank, Museum am Fels, Stützmauern und Treppen (zerstörbar)
 
+**Zweck (Prompt 247, Kartentags):** die Ansichtskarte `rock_harbor_test` bekommt den Tag `test` – nur für Entwickler, zeigt die Bauten; Ausgleich und Turnier entfallen. Die Karte mit Spielern ist Prompt 158. Der Tag steht in der Skizze bzw. in `map.toml` (`tags = [...]`, `docs/MAPS.md` „Map tags“) und mit Begründung und Alternative in der Entscheidungen-Tabelle.
+
 > In einer frischen Session im Repo-Ordner ausführen. **Voraussetzung:** Die Prompts
 > 120 (Mittelmeer-Biom: Pinie, Zypresse, Olive, Gebäudefamilie, Kirche mit
 > Campanile, Trockenmauern und Terrassenstufen) und 134 (Großstadthäuser:

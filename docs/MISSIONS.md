@@ -246,6 +246,10 @@ the catalog).
 
 ## Battles
 
+A map with menu missions carries the tag `mission` (prompt 247,
+[MAPS.md](MAPS.md#map-tags-prompt-247)); a map whose only scripts are
+battles may carry `demo` instead (`valley_fields`).
+
 `data/battles/<map>/<name>.toml` are mission scripts that are no menu
 missions: shows of fighting for testing performance, sound and effects.
 No test plays them and the missions screen does not list them; they need

@@ -735,6 +735,11 @@ Prompt 051: `--a hard-old` plays the Hard before the commander;
 not end); `--trace N` (with `--games 1`) prints every N ticks the living
 units, the commander's plan and every player's account and buildings.
 
+Which maps need a tournament: those tagged `multiplayer` (prompt 247,
+[MAPS.md](MAPS.md#map-tags-prompt-247)), with a west/east (or north/south)
+evaluation of the sides; for `mission`, `demo`, `learning` and `test` maps
+it is optional.
+
 `cli ai-tournament` plays the demo scenario (eight tanks per side, 60 m apart since prompt 097)
 on `test_small` (`--map` for others). Game *i* uses seed *seed + i*; A plays
 player 0 in even games and player 1 in odd ones, so with the scenario's

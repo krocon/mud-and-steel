@@ -22,6 +22,7 @@ data/maps/test_small/
 ```toml
 name = "test_small"
 generator = "cli gen-map --name test_small --size-m 500 --seed 7"   # informational
+tags = ["mission", "learning"]  # purpose of the map (prompt 247, "Map tags" below)
 cell_size_mm = 2000          # distance between samples
 samples = [251, 251]         # [x, y] = width and height of both PNGs
 height_base_mm = -6000       # height of PNG value 0
@@ -60,6 +61,132 @@ Since prompt 028 the scenario places every player's units at that player's
 the center of the player's first group (`sim::scenario`, layout unchanged).
 Maps without a start for a player keep the scenario's positions; the test maps
 have their starts at the demo's centers.
+
+### Map tags (prompt 247)
+
+`tags` in `map.toml` names the purpose of a map, one or more of:
+
+| Tag | Purpose | Checks beyond those of every map |
+|---|---|---|
+| `multiplayer` | players against each other; must be balanced | symmetry test (mirror or point symmetry) or a drive-time balance, and an AI tournament with a west/east (or north/south) evaluation |
+| `mission` | may be one-sided; belongs to a mission script (`missions/` of the map or `data/battles/<map>/`) | the script's own tests (`docs/MISSIONS.md`) |
+| `demo` | pictures, trailers, frame rate measurements | none |
+| `learning` | small and clear with plain ways, for learning (the tutorials) | none |
+| `test` | developers only: viewing and test maps | none; hidden in the lobby |
+
+Several tags are allowed (`["multiplayer", "demo"]`), each once, written in
+the order of the table. **Every map** needs `just map-check`, `just
+map-reach`, `just stuck-audit` and a frame rate measurement, whatever its
+tags; balance tests and the AI tournament are required only for
+`multiplayer` (optional for the others).
+
+- **Metadata only.** `sim::MapTag`, `Map::tags`: no rule reads them; they are
+  no part of the map hash or the state hash (the golden hashes stay).
+  `Map::load` refuses an unknown tag, an empty list and a tag named twice. A
+  `map.toml` without `tags` loads with the default `["multiplayer"]` (older
+  maps of players stay in the lobby), but `just map-check` and the editor's
+  check report it as an error: every map names its tags explicitly.
+- **Where they live.** Sketch maps: `tags` in the sketch
+  (`data/map_sketches/<name>.toml`, inherited through `base`); `gen_sketch`
+  writes them as they are. Geodata maps: `"tags"` in `"map"` of
+  `assets-src/geo/<site>/site.json`. The maps of the code generators
+  (`gen-map`, `gen-land`, `gen-city`, `gen-village`, `gen-borgo`,
+  `gen-town`, `gen-blocks`) keep the tags of the `map.toml` already in the
+  output folder (`mapgen::kept_tags_line`; a new folder gets
+  `["multiplayer"]`). The map editor keeps a loaded map's tags, gives a new
+  map `["multiplayer"]` and sets them in the save dialog ("Purpose").
+- **Lobby.** The map picker (single player, LAN, Steam) has a filter by
+  purpose and shows the purposes in the details. Maps tagged `test` are
+  hidden unless the developer switch is on (Settings → Interface,
+  "Developer: show test maps", or `--dev-maps` on the command line); then
+  the filter also offers "Test". The editor's "Open" always lists them.
+  Self-tests, tools and `--map=` choose any map by name.
+- **Tests.** `crates/mapgen/tests/map_tags.rs`: every map in `data/maps`
+  names known tags; `mission` only with a script and every map with menu
+  missions tagged `mission`; `multiplayer` with at least two starts; maps
+  named `*_test` tagged `test`; a sketch map's tags equal its sketch's.
+- **Rule for map prompts.** Every map prompt (and every session that builds
+  or tags a map) proposes the tag itself with a one-sentence reason (size,
+  symmetry, ways, template, the user's wishes), names an alternative where
+  one is as plausible and what would speak for it, decides provisionally
+  and writes proposal, reason and alternative into the prompt's decisions
+  table.
+
+The tags of every map (prompt 247):
+
+| Map | Tags | Reason |
+|---|---|---|
+| `alpine_city` | `multiplayer` | 6 starts, west against east; AI tournament (prompt 142) |
+| `alpine_town_test` | `test` | viewing map of the alpine buildings (prompt 141) |
+| `ambush_meadow` | `demo` | tall-grass ambush and night shots, never balanced |
+| `archipelago` | `multiplayer` | 4 starts, AI tournament (prompt 122) |
+| `autumn_village` | `demo` | video scene of the autumn artillery attack (prompt 226) |
+| `battery_heights` | `multiplayer` | point-symmetric 2 against 2, tournament (prompt 131) |
+| `bocage_test` | `test` | viewing map of the bocage (prompt 147) |
+| `bocage_village` | `demo` | video scene of the bocage artillery strike (prompt 221); base of the demo 248 |
+| `brick_quarter` | `multiplayer` | geodata map, 4 starts, tournament (prompt 112) |
+| `canal_test` | `test` | test map of the polder building blocks (prompt 151) |
+| `castle_rock` | `multiplayer` | geodata map, 4 starts, tournament (prompt 127) |
+| `city_blocks` | `test` | object benchmark and tests of the block quarter (prompt 078) |
+| `city_landmarks` | `test` | viewing map of the city landmarks (prompt 137) |
+| `city_large` | `multiplayer` | point-symmetric 3 km city, tournament (prompt 079) |
+| `city_quarter` | `test` | viewing map of the city houses (prompt 134) |
+| `clock_tower` | `multiplayer` | 4 starts, tournament (prompt 138) |
+| `coastal_heights` | `multiplayer` | geodata map, 4 starts, tournament (prompt 113) |
+| `desert_lagoon` | `multiplayer` | 6 starts in teams, a lobby map since prompt 088 |
+| `desert_plateau` | `multiplayer` | 2 against 2 with a ring track, tournament (prompt 133) |
+| `desert_village` | `multiplayer`, `mission` | start variant and tournaments (prompts 059, 182); two missions |
+| `dune_coast` | `multiplayer`, `mission` | geodata map, tournament (prompt 114); mission beach_landing |
+| `eastern_village_chaos` | `demo` | video scene of the eastern front village (prompt 242) |
+| `farms` | `multiplayer` | start variant and tournaments (prompts 056, 182) |
+| `harbor_city` | `multiplayer` | geodata map, tournament (prompt 081) |
+| `hedgerow_coast` | `multiplayer` | 12 players, west against east, tournament (prompt 147) |
+| `height_steps` | `multiplayer` | mirror-symmetric 2 against 2, tournament (prompt 149) |
+| `iron_tower` | `multiplayer` | 4 starts, tournament (prompt 136) |
+| `island_chain` | `multiplayer` | 2 starts at the ends of the chain, a lobby map since prompt 088 |
+| `kessel_lake` | `multiplayer` | point-symmetric, tournament (prompt 128) |
+| `landing_gulf` | `multiplayer`, `mission` | geodata map, tournament (prompt 121); mission gulf_landing |
+| `meander_valley` | `multiplayer` | 4 starts, tournament (prompt 132) |
+| `med_village` | `test` | test map of the Mediterranean buildings (prompt 120) |
+| `mesa_desert` | `multiplayer` | 4 starts, tournament (prompt 126) |
+| `mountain_pass` | `multiplayer` | 4 starts, tournaments of prompt 051 |
+| `ochre_city` | `multiplayer` | 12 players, tournament (prompt 145) |
+| `omega_bend` | `multiplayer` | 4 starts, tournament (prompt 130) |
+| `pit_hill` | `multiplayer` | point-symmetric, tournament (prompt 129) |
+| `polder_large` | `multiplayer` | 12 players, tournament (prompt 152) |
+| `polder_medium` | `multiplayer` | 8 players, tournament (prompt 152) |
+| `polder_small` | `multiplayer` | 4 players, tournament (prompt 151) |
+| `red_canyon` | `multiplayer` | 12 players, tournament (prompt 146) |
+| `rhine_bridge` | `multiplayer`, `mission` | geodata map, tournament (prompt 118); mission bridge_hold |
+| `river_city` | `multiplayer` | 4 starts in teams, a lobby map since prompt 088 |
+| `river_crossing` | `multiplayer`, `mission` | geodata map, tournament (prompt 116); mission bridge_assault |
+| `river_fields` | `multiplayer` | 4 starts in teams, a lobby map since prompt 088 |
+| `river_fields_winter` | `multiplayer` | the land of river_fields in winter |
+| `river_fork` | `multiplayer` | 4 starts in teams, a lobby map since prompt 088 |
+| `river_fork_front` | `multiplayer` | deliberately not symmetric; side balance measured in a tournament (prompt 125) |
+| `river_front` | `multiplayer` | mirror-symmetric artillery duel, tournament (prompt 123) |
+| `river_land` | `multiplayer`, `mission` | 2 against 2 lobby map, tournaments of prompt 051; mission two_bridges |
+| `river_town` | `multiplayer` | 4 starts in teams, a lobby map since prompt 088 |
+| `river_valley` | `multiplayer` | 4 starts in teams, a lobby map since prompt 088 |
+| `rock_hills` | `demo` | shows the grown rock (prompt 074); no tournament or balance series uses it |
+| `skirmish` | `multiplayer` | the default lobby map with a start variant and tournaments |
+| `snow_pass` | `multiplayer` | 12 players, tournament (prompt 150) |
+| `south_city_test` | `test` | viewing map of the southern buildings (prompt 144) |
+| `spa_town_test` | `test` | viewing map of the spa town buildings (prompt 139) |
+| `tall_grass_test` | `test` | test map of tall grass |
+| `taunus_fever` | `multiplayer` | deliberately unsymmetric 2 against 2, tournament (prompt 140) |
+| `test_huge` | `test` | measurement map of the size limit (prompt 143) |
+| `test_huge_city` | `test` | dense measurement map of the size limit (prompt 143) |
+| `test_large` | `test` | benchmark map (prompts 016, 143) |
+| `test_small` | `mission`, `learning` | built-in map of the five tutorials, 500 m, starts 120 m apart (also the golden hash and tests) |
+| `tower_test` | `test` | viewing map of the iron tower (prompt 135) |
+| `town_small` | `mission` | the mission Town in the snow; Soviet side loses on it (prompt 051) |
+| `trench_line` | `multiplayer` | point-symmetric, tournament (prompt 124) |
+| `tunnel_test` | `test` | test map of the tunnels (prompt 148) |
+| `twin_meadow` | `multiplayer`, `mission` | the 2 against 2 map with a start variant and tournaments; two missions |
+| `valley_fields` | `multiplayer`, `demo` | 4 starts in teams since prompt 088; the battle all_units is a show of fighting |
+| `winter_town` | `multiplayer` | 4 starts in teams, a lobby map since prompt 088 |
+| `winter_village` | `multiplayer` | start variant and tournaments (prompts 056, 182) |
 
 ### Start variants (prompt 182)
 

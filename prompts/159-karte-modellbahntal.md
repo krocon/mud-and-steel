@@ -1,5 +1,7 @@
 # Prompt 159 – Karte nach Bildvorlage: Modellbahntal (kleines Alpenstädtchen mit Burg, Wasserfällen und Ringbahn)
 
+**Zweck (Prompt 247, Kartentags):** Tag `multiplayer` – 1 gegen 1 und 2 gegen 2, bewusst unsymmetrisch (Dorf gegen Burg), deshalb Fahrzeitausgleich und KI-Turnier mit vertauschten Seiten Pflicht. Alternative: `demo` (Modellbahn-Optik als Schaubild), wenn der Ausgleich nicht gelingt. Der Tag steht in der Skizze bzw. in `map.toml` (`tags = [...]`, `docs/MAPS.md` „Map tags“) und mit Begründung und Alternative in der Entscheidungen-Tabelle.
+
 > In einer frischen Session im Repo-Ordner ausführen. **Voraussetzung:** Prompt 148
 > (Tunnel: `[[tunnel]]`, Bahnvariante, Portale) ist erledigt
 > (`prompts/done/148-*`). **Empfohlen nach 139** (Fachwerkhäuser, Burgteile),

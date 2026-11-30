@@ -1,5 +1,7 @@
 # Prompt 156 – Karte nach Bildvorlage: Fabrikstadt (Industriestadt mit Kanälen, Hafen und Rangierbahnhöfen, vier Spieler)
 
+**Zweck (Prompt 247, Kartentags):** Tag `multiplayer` – punktsymmetrisch, 2 gegen 2; Symmetrietest und KI-Turnier bleiben Pflicht. Alternative: zusätzlich `demo` (Industriestadt als Schaubild). Der Tag steht in der Skizze bzw. in `map.toml` (`tags = [...]`, `docs/MAPS.md` „Map tags“) und mit Begründung und Alternative in der Entscheidungen-Tabelle.
+
 > In einer frischen Session im Repo-Ordner ausführen. **Voraussetzung:** Die Prompts
 > 155 (Industriebauten, `[[factory]]`, `[[train]]`, `[[harbor]]`), 134
 > (`[[city_block]]`, vorab zerstörte Häuser) und 137 (Backstein-Fassaden,

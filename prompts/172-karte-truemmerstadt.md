@@ -1,5 +1,7 @@
 # Prompt 172 – Karte nach Bildvorlage: Trümmerstadt (Flussgabel, drei Brücken, Häuserkampf)
 
+**Zweck (Prompt 247, Kartentags):** Tag `multiplayer` – punktsymmetrisch, 1 gegen 1 und 2 gegen 2; Symmetrietest und KI-Turnier bleiben Pflicht. Der Tag steht in der Skizze bzw. in `map.toml` (`tags = [...]`, `docs/MAPS.md` „Map tags“) und mit Begründung und Alternative in der Entscheidungen-Tabelle.
+
 > In einer frischen Session im Repo-Ordner ausführen. Keine harte
 > Voraussetzung: Häuser mit `Intact` / `Damaged` / `Ruin` gibt es seit 078.
 > **Empfohlen nach** 134 (Großstadthäuser), 155 (Fabrik, Schornstein,
