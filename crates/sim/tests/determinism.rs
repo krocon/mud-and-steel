@@ -507,7 +507,14 @@ fn different_seed_gives_different_hash() {
 /// new code gives the old hash; before `0x0d0e_b707_39d9_ba26`).
 /// Prompt 147 ran in parallel with 144 and 146 and was merged after them
 /// (147 alone `0x283d_db88_7393_28a4`); the hash below holds all three.
-const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0xfa7d_77f7_9e5f_a6bd;
+/// Prompt 151: the polder buildings (windmill, polder farm, gabled houses,
+/// pumping station; lock and weir as massive crossings with a deck of
+/// their own) and the pollard willow extend the hashed object (`massive`
+/// decks), destruction, fire, vision and infantry rules (demo uses none of
+/// them: every unit ends on the same position with the same target, and
+/// with the old rule files the new code gives the old hash; before
+/// `0xfa7d_77f7_9e5f_a6bd`).
+const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0x60c5_d63a_5970_0649;
 
 #[test]
 fn golden_hash() {

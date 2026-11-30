@@ -405,7 +405,7 @@ impl Sim {
             .map
             .bridges()
             .iter()
-            .position(|b| b.intact && b.laid_by.is_none() && b.covers(p))
+            .position(|b| b.intact && b.laid_by.is_none() && !b.massive && b.covers(p))
         else {
             return;
         };
@@ -438,7 +438,7 @@ impl Sim {
     pub(super) fn demolish_bridges(&mut self, target: Vec2, radius_m: u16) {
         let r = Fixed::from_num(radius_m);
         for (index, b) in self.map.bridges().iter().enumerate() {
-            if b.laid_by.is_some() || !b.intact || (b.center - target).length() > r {
+            if b.laid_by.is_some() || !b.intact || b.massive || (b.center - target).length() > r {
                 continue;
             }
             let key = u32::try_from(index).unwrap_or(u32::MAX);
@@ -457,7 +457,7 @@ impl Sim {
         let Some(b) = self.map.bridges().get(bridge) else {
             return;
         };
-        if b.laid_by.is_some() || !b.intact {
+        if b.laid_by.is_some() || !b.intact || b.massive {
             return;
         }
         let key = u32::try_from(bridge).unwrap_or(u32::MAX);

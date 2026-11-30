@@ -90,7 +90,8 @@ impl SimHost {
         let nearest = (0u32..)
             .zip(game.sim.map().bridges())
             .map(|(i, b)| (i, b, (b.center - p).length()))
-            .filter(|&(_, b, d)| d <= limit + b.half_length)
+            // Prompt 151: locks and weirs are not demolished.
+            .filter(|&(_, b, d)| !b.massive && d <= limit + b.half_length)
             .min_by_key(|&(i, _, d)| (d, i));
         // Prompt 147: a click on a hedgerow, hedge or wall blows a gap in it
         // (not where it lies on a bridge).

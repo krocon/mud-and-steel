@@ -649,12 +649,16 @@ fn scripted_production_chain_is_deterministic() {
 /// on `test_small` uses none of them; with the old rule files the old hash;
 /// before `0x8948_37fd_bc98_c5da`).
 /// Merged after 144 and 146 (147 alone `0xa10f_ea4d_4c09_3d7e`).
+/// Prompt 151: the polder buildings, lock and weir (massive decks) and the
+/// pollard willow extend the hashed object, destruction, fire, vision and
+/// infantry rules (skirmish on `test_small` uses none of them; before
+/// `0xfd1d_2767_479e_6687`).
 #[test]
 fn economy_golden_hash() {
     let sim = run_economy(42, 5000);
     assert_eq!(
         sim.state_hash(),
-        0xfd1d_2767_479e_6687,
+        0xbfeb_c528_69da_68bb,
         "economy golden hash mismatch: got {:#018x}",
         sim.state_hash()
     );

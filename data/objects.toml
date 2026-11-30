@@ -50,7 +50,7 @@
 
 [[object]]
 id = "env_tree_deciduous"
-variants = ["Oak", "Beech", "OakYoung", "Bare"]
+variants = ["Oak", "Beech", "OakYoung", "Bare", "Willow"]
 blocks = "large"
 radius_mm = 500
 
@@ -1648,3 +1648,91 @@ height_mm = 1070
 length_mm = 172030
 width_mm = 87640
 height_mm = 100
+
+# --- Prompt 151: the polder land ------------------------------------------------
+# The windmill blocks everybody with its brick base (gallery mill 11.2 m,
+# polder mill 9.8 m across); body and cap hide what is behind them, the sails
+# hide nothing.
+[[object]]
+id = "env_windmill"
+variants = ["Intact", "Damaged", "Ruin", "Polder", "PolderDamaged", "PolderRuin"]
+blocks = "all"
+length_mm = 11200
+width_mm = 11200
+height_mm = 21600
+
+[object.variant.Polder]
+length_mm = 9800
+width_mm = 9800
+height_mm = 14600
+
+[object.variant.PolderDamaged]
+length_mm = 9800
+width_mm = 9800
+height_mm = 14600
+
+[object.variant.PolderRuin]
+length_mm = 9800
+width_mm = 9800
+height_mm = 14600
+
+[[object]]
+id = "env_farm_polder"
+variants = ["Intact", "Damaged", "Ruin", "Tile", "TileDamaged", "TileRuin"]
+blocks = "all"
+
+# Narrow gabled houses in rows: the box of design Intact (6.5 x 12 m), B is
+# wider and taller, C taller.
+[[object]]
+id = "env_house_gable"
+variants = ["Intact", "Damaged", "Ruin", "B", "BDamaged", "BRuin", "C", "CDamaged", "CRuin"]
+blocks = "all"
+
+[object.variant.B]
+width_mm = 7000
+height_mm = 17200
+
+[object.variant.BDamaged]
+width_mm = 7000
+height_mm = 17200
+
+[object.variant.BRuin]
+width_mm = 7000
+height_mm = 17200
+
+[object.variant.C]
+height_mm = 15000
+
+[object.variant.CDamaged]
+height_mm = 15000
+
+[object.variant.CRuin]
+height_mm = 15000
+
+[[object]]
+id = "env_house_gable_corner"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_pump_house"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+# Lock and weir are crossings of their own kind: a single-lane deck along
+# the way (the bridge across the lock chamber, the service bridge of the
+# weir) for infantry and vehicles up to 10 t; `massive`: engineers do not
+# blow them up and no fire brings them down (docs/MAPS.md, "Bridges").
+[[object]]
+id = "env_lock"
+variants = ["Gate20"]
+blocks = "none"
+width_mm = 4000
+deck = { width_mm = 3500, max_load_kg = 10000, terrain = 2, massive = true }
+
+[[object]]
+id = "env_weir"
+variants = ["Span28"]
+blocks = "none"
+width_mm = 3400
+deck = { width_mm = 3000, max_load_kg = 10000, terrain = 2, massive = true }

@@ -1001,6 +1001,38 @@ capacity = 40
 exposure_pct = 15
 heavy_exposure_pct = 40
 
+# Prompt 151: the polder land. The windmill holds a squad in its brick base
+# and on the stage; the narrow gabled houses fewer than a town house.
+[[building.kind]]
+id = "env_windmill"
+capacity = 8
+exposure_pct = 10
+heavy_exposure_pct = 35
+
+[[building.kind]]
+id = "env_farm_polder"
+capacity = 16
+exposure_pct = 10
+heavy_exposure_pct = 35
+
+[[building.kind]]
+id = "env_house_gable"
+capacity = 8
+exposure_pct = 10
+heavy_exposure_pct = 35
+
+[[building.kind]]
+id = "env_house_gable_corner"
+capacity = 12
+exposure_pct = 10
+heavy_exposure_pct = 35
+
+[[building.kind]]
+id = "env_pump_house"
+capacity = 12
+exposure_pct = 10
+heavy_exposure_pct = 30
+
 [grenades]
 # Prompt 232: infantry fragmentation and smoke hand grenades.
 # Historical models per faction (docs/SOURCES.md): DE Stielhandgranate 24 /

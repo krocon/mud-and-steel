@@ -72,7 +72,7 @@ impl SimHost {
     /// kind: String, variant: String, center: Vector3 (y = deck height in
     /// the middle), heading_deg: int, half_length: float, half_width: float
     /// (roadway), height_start: float, height_end: float, max_load_kg: int,
-    /// intact: bool}`. Bridges laid by bridge-laying tanks (prompt 055,
+    /// intact: bool, massive: bool (a lock or weir, prompt 151)}`. Bridges laid by bridge-laying tanks (prompt 055,
     /// after the map's own) are left out: `bridge_decks` has them.
     #[func]
     fn bridges(&self) -> Array<VarDictionary> {
@@ -105,6 +105,7 @@ impl SimHost {
                 d.set("height_end", fixed_to_f32(b.height_end));
                 d.set("max_load_kg", i64::from(b.max_load_kg));
                 d.set("intact", b.intact);
+                d.set("massive", b.massive);
                 d
             })
             .collect()

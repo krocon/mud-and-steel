@@ -159,6 +159,9 @@ pub struct Deck {
     /// Chance (percent) that the railing catches a round aimed from the
     /// side at a prone soldier on the deck (prompt 115; 0 = no cover).
     pub railing_cover_pct: u32,
+    /// Prompt 151: a massive crossing (a lock, a weir): engineers do not
+    /// demolish it and nothing brings it down.
+    pub massive: bool,
 }
 
 /// One placeable kind: a catalog id with one model variant.
@@ -332,6 +335,8 @@ struct DeckEntry {
     see_through: bool,
     #[serde(default)]
     railing_cover_pct: u32,
+    #[serde(default)]
+    massive: bool,
 }
 
 #[derive(Deserialize)]
@@ -447,6 +452,7 @@ impl ObjectRules {
                             terrain: d.terrain,
                             see_through: d.see_through,
                             railing_cover_pct: d.railing_cover_pct,
+                            massive: d.massive,
                         })
                     }
                     (Some(_), Shape::Circle { .. } | Shape::Feet { .. }) => {
@@ -629,6 +635,10 @@ impl ObjectList {
                     h.write_u8(3);
                     h.write_u8(u8::from(deck.see_through));
                     h.write_u32(deck.railing_cover_pct);
+                }
+                // Prompt 151: massive decks only; the others hash as before.
+                if deck.massive {
+                    h.write_u8(6);
                 }
             }
             // Prompt 147: kinds that do not slow infantry hash as before.

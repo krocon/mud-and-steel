@@ -144,7 +144,9 @@ ids = ["env_house_farm", "env_house_log", "env_barracks", "env_house_thatch", "e
        # Prompt 141: the signal box (timber operating room on a brick ground floor).
        "env_signal_box",
        # Prompt 144: the wooden kiosk.
-       "env_kiosk"]
+       "env_kiosk",
+       # Prompt 151: the windmill (timber body, thatch) and the thatched polder farm.
+       "env_windmill", "env_farm_polder"]
 hit_pct = 20
 catch_pct = 35
 reach_mm = 8000
@@ -154,6 +156,8 @@ smoke_radius_mm = 10000
 
 [[class]]
 ids = ["env_house_town", "env_town_house_arcade", "env_warehouse", "env_mine_hall",
+       # Prompt 151: the gabled houses of the polder town (timber floors and roofs).
+       "env_house_gable", "env_house_gable_corner",
        # Prompt 144: the concrete hall burns out like a warehouse (its stores).
        "env_hall_concrete"]
 hit_pct = 12
@@ -166,6 +170,8 @@ smoke_radius_mm = 12000
 # Masonry: roof and floors burn out, the walls stay (damaged stage).
 [[class]]
 ids = ["env_house_farm_brick", "env_house_stone", "env_town_hall",
+       # Prompt 151: the pumping station (brick, timber floors and roof).
+       "env_pump_house",
        # Prompt 120: Mediterranean houses (stone walls, timber floors and roof).
        "env_house_med_small", "env_house_med_two", "env_house_med_row", "env_house_med_row_corner",
        "env_house_med_casale", "env_barn_med", "env_town_hall_med",

@@ -1018,9 +1018,11 @@ impl Sim {
         } else {
             self.works.rules.bridge.demolish_cost
         };
-        // Laid bridges (prompt 055) are taken up by their tank, not rebuilt.
+        // Laid bridges (prompt 055) are taken up by their tank, not rebuilt;
+        // massive crossings (locks, weirs, prompt 151) are not blown up.
         if b.intact == repair
             || (repair && b.laid_by.is_some())
+            || b.massive
             || !self.economy.can_pay(player, cost)
         {
             return;

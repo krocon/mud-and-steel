@@ -166,7 +166,7 @@ remains = "fallen"
 blast = true
 damaged_clear = true
 damaged_height_pct = 50
-crush_variants = { BirchYoung = 18000, SpruceYoung = 18000, OakYoung = 40000, Birch = 40000, Palm = 40000, PalmShort = 40000, PalmLeaning = 40000, StonePineYoung = 40000, CypressShort = 40000, OliveYoung = 18000 }
+crush_variants = { BirchYoung = 18000, SpruceYoung = 18000, OakYoung = 40000, Willow = 40000, Birch = 40000, Palm = 40000, PalmShort = 40000, PalmLeaning = 40000, StonePineYoung = 40000, CypressShort = 40000, OliveYoung = 18000 }
 stand_radius_mm = 10000
 stand_min_objects = 6
 
@@ -1331,3 +1331,39 @@ hp = 800
 damaged_pct = 0
 remains = "gone"
 crush_min_mass_kg = 18000
+
+# --- Prompt 151: the polder land ------------------------------------------------
+# The windmill: a timber body and a thatched cap on a brick base, like a
+# timber house: it burns down to the base (ruin: the stump stops vehicles,
+# 25 % of its height still stops rounds). The polder farm burns like the
+# thatched house (thatch catches easily), the gabled houses stand like the
+# town house, the pumping station like a stone house.
+[[class]]
+ids = ["env_windmill"]
+hp = 2500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_farm_polder"]
+hp = 3000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_house_gable", "env_house_gable_corner", "env_pump_house"]
+hp = 3500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 40
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"

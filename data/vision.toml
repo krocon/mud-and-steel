@@ -198,6 +198,12 @@ solid = [
     "env_palazzo_corner",
     "env_hall_concrete",
     "env_hedge",
+    # Prompt 151: the polder land (the windmill up to its cap; lock and weir hide nothing).
+    "env_windmill",
+    "env_farm_polder",
+    "env_house_gable",
+    "env_house_gable_corner",
+    "env_pump_house",
     # Prompt 147: the hedgerow bank (up to its height; 9 m with a tree).
     "env_hedge_bank",
     "env_wall_stone",

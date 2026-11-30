@@ -63,6 +63,9 @@ pub struct Bridge {
     pub see_through: bool,
     /// See [`Deck::railing_cover_pct`] (prompt 115).
     pub railing_cover_pct: u32,
+    /// See [`Deck::massive`] (prompt 151): a lock or a weir that cannot be
+    /// demolished or shot down.
+    pub massive: bool,
     /// The start (`hangs[0]`) or end (`hangs[1]`) of the deck does not meet
     /// the ground (more than [`crate::map::DECK_SIDE_STEP_MM`] apart): the
     /// inner joints of a long bridge of several pieces (prompt 115). Units
@@ -108,6 +111,7 @@ impl Bridge {
             laid_by: None,
             see_through: deck.see_through,
             railing_cover_pct: deck.railing_cover_pct,
+            massive: deck.massive,
             hangs: [false; 2],
             lo: object.position - extent,
             hi: object.position + extent,
@@ -137,6 +141,7 @@ impl Bridge {
             laid_by: Some(l.layer),
             see_through: false,
             railing_cover_pct: 0,
+            massive: false,
             hangs: [false; 2],
             lo: l.center - extent,
             hi: l.center + extent,
