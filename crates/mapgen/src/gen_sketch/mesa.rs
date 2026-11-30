@@ -947,36 +947,7 @@ pub(super) fn climb_stoppers(objects: &mut Objects, mesas: &[MesaPlan]) -> usize
     for m in mesas {
         for e in &m.edges {
             for r in &e.climb_paths {
-                let (foot, top) = (CLIMB_ROWS_M[0], CLIMB_ROWS_M[1]);
-                let rows = [foot, foot + 4.0, r.len - top - 4.0, r.len - top];
-                for (row, &s) in rows.iter().enumerate() {
-                    let (c, d) = r.at(s);
-                    let side = (-d.1, d.0);
-                    let mut v = -r.half_w + 1.5;
-                    let mut k = 0;
-                    while v <= r.half_w - 1.5 + 1e-9 {
-                        let p = (c.0 + side.0 * v, c.1 + side.1 * v);
-                        let heading = ((row * 7 + k) * 67 % 360) as u16;
-                        if objects.place("env_rock", "Large", p, heading, -0.2) {
-                            placed += 1;
-                        }
-                        v += 3.0;
-                        k += 1;
-                    }
-                }
-                let mut s = 2.0;
-                let mut k = 0;
-                while s <= r.len - 2.0 {
-                    if !(foot - 2.5..=foot + 6.5).contains(&s)
-                        && !(r.len - top - 6.5..=r.len - top + 2.5).contains(&s)
-                    {
-                        let (c, d) = r.at(s);
-                        let variant = if k % 5 == 3 { "Ladder" } else { "Steps" };
-                        objects.place("env_climb_steps", variant, c, heading_of(d.0, d.1), -0.2);
-                        k += 1;
-                    }
-                    s += 3.5;
-                }
+                placed += stair_stoppers(objects, r);
             }
         }
     }
@@ -1003,6 +974,44 @@ pub(super) fn climb_stoppers(objects: &mut Objects, mesas: &[MesaPlan]) -> usize
         }
     }
     objects.reserved.extend(keep);
+    placed
+}
+
+/// Prompt 149: the boulder rows across a winding stair path near each end
+/// (above the scree at the foot) and the log steps up its middle between
+/// them (prompt 150: also on the climbs of canyons). Returns the boulders.
+pub(super) fn stair_stoppers(objects: &mut Objects, r: &PathRamp) -> usize {
+    let mut placed = 0;
+    let (foot, top) = (CLIMB_ROWS_M[0], CLIMB_ROWS_M[1]);
+    let rows = [foot, foot + 4.0, r.len - top - 4.0, r.len - top];
+    for (row, &s) in rows.iter().enumerate() {
+        let (c, d) = r.at(s);
+        let side = (-d.1, d.0);
+        let mut v = -r.half_w + 1.5;
+        let mut k = 0;
+        while v <= r.half_w - 1.5 + 1e-9 {
+            let p = (c.0 + side.0 * v, c.1 + side.1 * v);
+            let heading = ((row * 7 + k) * 67 % 360) as u16;
+            if objects.place("env_rock", "Large", p, heading, -0.2) {
+                placed += 1;
+            }
+            v += 3.0;
+            k += 1;
+        }
+    }
+    let mut s = 2.0;
+    let mut k = 0;
+    while s <= r.len - 2.0 {
+        if !(foot - 2.5..=foot + 6.5).contains(&s)
+            && !(r.len - top - 6.5..=r.len - top + 2.5).contains(&s)
+        {
+            let (c, d) = r.at(s);
+            let variant = if k % 5 == 3 { "Ladder" } else { "Steps" };
+            objects.place("env_climb_steps", variant, c, heading_of(d.0, d.1), -0.2);
+            k += 1;
+        }
+        s += 3.5;
+    }
     placed
 }
 

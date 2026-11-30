@@ -147,6 +147,9 @@ pub(super) struct Crossing {
     pub(super) rise: f64,
     /// Long bridges: reach of the water measurement along the way (m).
     pub(super) reach: f64,
+    /// Prompt 150: a steel arch's variant and length (`Arch244`, 244 m by
+    /// default; `Arch120`, 120 m).
+    pub(super) arch: (&'static str, f64),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -167,6 +170,8 @@ pub(super) enum CrossingKind {
 
 /// Length of the steel arch over a gorge (`Arch244`, m).
 pub(super) const STEEL_ARCH_M: f64 = 244.0;
+/// Prompt 150: the shorter steel arch (`Arch120`, m).
+pub(super) const STEEL_ARCH_SHORT_M: f64 = 120.0;
 
 impl CrossingKind {
     /// Half width of the water at the crossing (the longest bridge of the
@@ -457,7 +462,8 @@ impl Plan<'_> {
                 h = h_bank
                     - SHALLOW_DEPTH_M * smoothstep(w, w * 0.55, d)
                     - CHANNEL_DEPTH_M * channel * smoothstep(w * 0.55, w * 0.25, d);
-                terrain = if d < w * 0.55 && !ford {
+                // (Prompt 150: a deep river is deep to its edges.)
+                terrain = if (d < w * 0.55 || river.deep) && !ford {
                     DEEP_WATER
                 } else {
                     SHALLOW_WATER
@@ -920,7 +926,7 @@ fn steel_arch(
         let j = ((y + half.1) / CELL_M).round().clamp(0.0, (sy - 1) as f64) as usize;
         heights[j * sx + i]
     };
-    let end = STEEL_ARCH_M / 2.0;
+    let end = c.arch.1 / 2.0;
     let (a, b) = (ground(-end), ground(end));
     if (a - b).abs() > 3.0 {
         return Err(format!(
@@ -941,7 +947,7 @@ fn steel_arch(
     Ok(BridgeRow {
         crossing: index,
         kind: "env_bridge_steel_arch",
-        variant: "Arch244",
+        variant: c.arch.0,
         x: c.x,
         y: c.y,
         heading: if c.ns { 0 } else { 90 },

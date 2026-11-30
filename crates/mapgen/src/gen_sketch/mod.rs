@@ -30,6 +30,15 @@
 //! steel arches over a gorge (`kind = "steel_arch"`) and canyon scrub
 //! (`kind = "canyon"`).
 //!
+//! Prompt 150 added a mountain range of rock cones over the canyons'
+//! plain (`[range]`; the walls then rise until they meet it), even canyon
+//! walls with a gentler foot (`wall_grade`, `lower_wall`), stair paths for
+//! infantry cut into canyon walls (`[[canyon_ramp]] climb`), the 120 m
+//! steel arch (`variant = "Arch120"`), rivers deep to their edges (`deep`),
+//! the tree line and a least grade for woods and scatter (`max_height_m`,
+//! `min_grade`), nothing standing over a tunnel's bore and relief up to
+//! 500 m.
+//!
 //! Prompt 122 added long stone bridges (`stone_long`: chains of high
 //! arches), rock mountains (`[[hill]] kind = "peak"`, coarser height steps
 //! above 60 m of relief), islands in bays, crag woods, waterfalls (markers
@@ -212,7 +221,13 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
                 _ => CrossingKind::Ford,
             };
             let (x, y) = (c.position_m[0], c.position_m[1]);
+            // Prompt 150: the shorter steel arch.
+            let arch = match c.variant.as_deref() {
+                Some("Arch120") => ("Arch120", STEEL_ARCH_SHORT_M),
+                _ => ("Arch244", STEEL_ARCH_M),
+            };
             Crossing {
+                arch,
                 kind,
                 x: if ns { snap(x, half.0) } else { x },
                 y: if ns { y } else { snap(y, half.1) },
@@ -246,7 +261,7 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
         // Prompt 146: a steel arch over a gorge: roads up to both ends on
         // the plain, none over the gap below the deck.
         if c.kind == CrossingKind::SteelArch {
-            let (inner, outer) = (STEEL_ARCH_M / 2.0 - 16.0, STEEL_ARCH_M / 2.0 + 70.0);
+            let (inner, outer) = (c.arch.1 / 2.0 - 16.0, c.arch.1 / 2.0 + 70.0);
             for sign in [-1.0, 1.0] {
                 let (a, b) = if c.ns {
                     ((c.x, c.y + sign * inner), (c.x, c.y + sign * outer))
@@ -379,7 +394,13 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
             noise(seed, 127, 20.0),
             noise(seed, 128, 7.0),
         ],
-        canyon: canyon::CanyonPlan::new(&sketch.canyon, &sketch.canyon_ramp, seed)?,
+        canyon: canyon::CanyonPlan::new(
+            &sketch.canyon,
+            &sketch.canyon_ramp,
+            sketch.range.as_ref(),
+            half,
+            seed,
+        )?,
     };
     let mut flat_spots: Vec<((f64, f64), f64)> = Vec::new();
     for s in &sketch.start {
@@ -689,6 +710,16 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
                     }
                 }
             }
+            // Prompt 150: nothing stands over the bore (an object on the
+            // surface closes the tunnel's cell below it as well).
+            for seg in tun.points_m.windows(2) {
+                let (a, b) = ((seg[0][0], seg[0][1]), (seg[1][0], seg[1][1]));
+                let steps = (dist(a, b) / 4.0).ceil().max(1.0) as usize;
+                for s in 0..=steps {
+                    let t = s as f64 / steps as f64;
+                    tunnel_reserved.push(((a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t), 7.0));
+                }
+            }
             let pts_m: Vec<[i32; 2]> = tun
                 .points_m
                 .iter()
@@ -794,8 +825,10 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
             } else {
                 (1.0, 0.0)
             };
-            let mut u = -125.0;
-            while u <= 125.0 {
+            // (Prompt 150: the shorter arch keeps less free.)
+            let end = if b.variant == "Arch120" { 65.0 } else { 125.0 };
+            let mut u = -end;
+            while u <= end {
                 objects
                     .reserved
                     .push(((b.x + along.0 * u, b.y + along.1 * u), 14.0));
@@ -1034,7 +1067,12 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
     // (none on maps without climbs).
     wadi_stoppers(&mut objects, &sketch.wadi, &bridges);
     let stoppers = climb_stoppers(&mut objects, &plan.mesas)
-        + slope_stoppers(&mut objects, &plan.mesas, &plan.fray);
+        + slope_stoppers(&mut objects, &plan.mesas, &plan.fray)
+        // Prompt 150: the climbs of canyons.
+        + plan
+            .canyon
+            .as_ref()
+            .map_or(0, |c| c.climb_stoppers(&mut objects));
     let boulders = mesa_boulders(&mut objects, &plan.mesas, &plan.fray, seed) + stoppers;
     for r in &sketch.rail {
         let points: Vec<(f64, f64)> = r.points_m.iter().map(|p| (p[0], p[1])).collect();
@@ -1070,12 +1108,20 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
         .map(|o| (o - h).abs() / CELL_M)
         .fold(0.0, f64::max)
     };
+    let height_at = |x: f64, y: f64| {
+        let i = ((x + half.0) / CELL_M).round().clamp(0.0, (sx - 1) as f64) as usize;
+        let j = ((y + half.1) / CELL_M).round().clamp(0.0, (sy - 1) as f64) as usize;
+        heights[j * sx + i]
+    };
     for (n, w) in sketch.wood.iter().enumerate() {
         let list = stands(&w.kind, &biome);
         let polygon = w.polygon_m.clone();
         let stand_noise = noise(seed, 10 + n as u64, 60.0);
         let area = bounds(&polygon);
         let max_grade = w.max_grade.unwrap_or(f64::INFINITY);
+        // Prompt 150: the tree line; forest only on the mountain sides.
+        let max_height = w.max_height_m.unwrap_or(f64::INFINITY);
+        let min_grade = w.min_grade.unwrap_or(0.0);
         objects.wood(
             &list,
             w.spacing_m.unwrap_or(6.5),
@@ -1084,6 +1130,8 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
                 inside((x, y), &polygon)
                     && !field_at(x, y, &terrain)
                     && (max_grade.is_infinite() || grade_at(x, y) <= max_grade)
+                    && (max_height.is_infinite() || height_at(x, y) <= max_height)
+                    && (min_grade <= 0.0 || grade_at(x, y) >= min_grade)
             },
             &stand_noise,
         );
@@ -1094,11 +1142,20 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
         let stand_noise = noise(seed, 40 + n as u64, 60.0);
         let clump = noise(seed, 60 + n as u64, 70.0);
         let area = bounds(&polygon);
+        // Prompt 150: the tree line and the steepness limits of woods.
+        let max_grade = w.max_grade.unwrap_or(f64::INFINITY);
+        let max_height = w.max_height_m.unwrap_or(f64::INFINITY);
         objects.wood(
             &list,
             w.spacing_m.unwrap_or(30.0),
             area,
-            &|x, y| inside((x, y), &polygon) && !field_at(x, y, &terrain) && clump.at(x, y) > 0.45,
+            &|x, y| {
+                inside((x, y), &polygon)
+                    && !field_at(x, y, &terrain)
+                    && clump.at(x, y) > 0.45
+                    && (max_grade.is_infinite() || grade_at(x, y) <= max_grade)
+                    && (max_height.is_infinite() || height_at(x, y) <= max_height)
+            },
             &stand_noise,
         );
     }
@@ -1302,8 +1359,9 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
     let low = heights.iter().copied().fold(f64::MAX, f64::min);
     let high = heights.iter().copied().fold(f64::MIN, f64::max);
     // Prompt 142: up to 300 m (alpine_city: snow summits over 200 m
-    // mountains; 4.6 mm height steps); 250 m before.
-    if high - low > 300.0 {
+    // mountains; 4.6 mm height steps); 250 m before. Prompt 150: up to
+    // 500 m (snow_pass: a gorge under 400 m summits; 7.7 mm steps).
+    if high - low > 500.0 {
         return Err(format!("relief of {:.1} m is too high", high - low));
     }
     // 1 mm steps up to 60 m of relief (every sketch map before prompt 122),

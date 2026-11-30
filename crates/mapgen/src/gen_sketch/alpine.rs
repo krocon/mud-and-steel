@@ -317,6 +317,8 @@ pub(super) fn expand(sketch: &mut Sketch) {
             kind: String::new(),
             spacing_m: None,
             max_grade: None,
+            max_height_m: None,
+            min_grade: None,
             polygon_m: rect(apron, d, along / 2.0, n, across / 2.0),
         });
         // the taxiway from the apron's middle to the runway
@@ -368,6 +370,8 @@ pub(super) fn expand(sketch: &mut Sketch) {
             kind: String::new(),
             spacing_m: None,
             max_grade: None,
+            max_height_m: None,
+            min_grade: None,
             polygon_m: rect(front, d, STATION_HALF_M.1 + 10.0, station, 13.0),
         });
     }

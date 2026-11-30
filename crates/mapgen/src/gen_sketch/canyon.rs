@@ -15,7 +15,7 @@
 //! into the wall (`ledge`); their levels are the canyon's at the first and
 //! the last point. Without `[[canyon]]` nothing changes.
 
-use super::mesa::{PathRamp, RAMP_CUT_GRADE, RAMP_FILL_GRADE, RAMP_SHOULDER_M};
+use super::mesa::{PathRamp, RAMP_CUT_GRADE, RAMP_FILL_GRADE, RAMP_SHOULDER_M, stair_stoppers};
 use super::schema::P;
 use crate::gen_land::{Noise, Objects, dist, noise, smoothstep};
 use serde::Deserialize;
@@ -41,6 +41,40 @@ pub(super) struct CanyonDef {
     pub(super) rough_m: Option<f64>,
     #[serde(default)]
     pub(super) terrace: Vec<TerraceDef>,
+    /// Prompt 150: the walls rise at this even grade (a steep mountain
+    /// side, over the 60 % limit) above the scree instead of in bands of
+    /// 210 %. Without it the banded walls of before.
+    #[serde(default)]
+    pub(super) wall_grade: Option<f64>,
+    /// Prompt 150, with `wall_grade` and without terraces: the lowest
+    /// `[height, grade]` of the wall rise at this gentler grade (a foot of
+    /// forest and snow under the rock).
+    #[serde(default)]
+    pub(super) lower_wall: Option<P>,
+}
+
+/// Prompt 150: a mountain range over the canyons' plain (`[range]`): the
+/// plain carries cones on a jittered grid (`spacing_m` apart, heights drawn
+/// from `heights_m` above the plain) and the big `summits_m` (`[x, y,
+/// height above the plain]`), all with flanks of `grade`; the ground is the
+/// highest cone (a field of rock pyramids, steeper than the 60 % limit
+/// everywhere). The canyons' walls then rise on beyond the plain at their
+/// grade until they meet the range. Without it the plain stays flat.
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub(super) struct RangeDef {
+    #[serde(default)]
+    pub(super) spacing_m: Option<f64>,
+    #[serde(default)]
+    pub(super) heights_m: Option<P>,
+    #[serde(default)]
+    pub(super) grade: Option<f64>,
+    /// The cones' flank grades drawn between these (min, max) instead of
+    /// `grade` (steeper ones show rock, gentler ones keep snow).
+    #[serde(default)]
+    pub(super) grades: Option<P>,
+    #[serde(default)]
+    pub(super) summits_m: Vec<[f64; 3]>,
 }
 
 /// A bench halfway up one wall of a stretch of a branch.
@@ -70,9 +104,16 @@ pub(super) struct CanyonRampDef {
     /// `descent_<name>_top` (beyond the last point).
     pub(super) name: String,
     pub(super) points_m: Vec<P>,
-    /// Width of the bed (m, default 18: two tanks pass each other).
+    /// Width of the bed (m, default 18: two tanks pass each other; 12 for
+    /// a climb).
     #[serde(default)]
     pub(super) width_m: Option<f64>,
+    /// Prompt 150: a stair path for infantry instead of a ramp: no track,
+    /// a steep drop below the bed instead of a shoulder of fill, boulder
+    /// rows near both ends that stop vehicles and log steps up the middle
+    /// (as a mesa's `climb_paths_m`).
+    #[serde(default)]
+    pub(super) climb: bool,
 }
 
 /// Scree at the foot of a wall: at most 4 m, a grade from 35 to 60 %.
@@ -147,6 +188,131 @@ fn wall_width(h: f64, talus: f64) -> f64 {
     th / TALUS_GRADE + (h - th) / BAND_GRADE
 }
 
+/// Prompt 150: a wall of `h` m that rises at an even `grade` above the
+/// scree (a steep mountain side instead of bands).
+fn even_wall(x: f64, h: f64, talus: f64, grade: f64) -> f64 {
+    if x <= 0.0 || h <= 0.0 {
+        return 0.0;
+    }
+    let th = (h * TALUS_SHARE).min(TALUS_MAX_M) * talus;
+    let tw = th / TALUS_GRADE;
+    if x < tw {
+        let t = x / tw;
+        return th * t * (0.737 + 0.263 * t);
+    }
+    (th + (x - tw) * grade).min(h)
+}
+
+fn even_wall_width(h: f64, talus: f64, grade: f64) -> f64 {
+    if h <= 0.0 {
+        return 0.0;
+    }
+    let th = (h * TALUS_SHARE).min(TALUS_MAX_M) * talus;
+    th / TALUS_GRADE + (h - th) / grade
+}
+
+/// Spacing of the jitter grid's cells (m) and the share of it a cone may
+/// move off its cell's middle.
+const RANGE_JITTER: f64 = 0.3;
+
+/// The cones of a `[range]` ready to sample.
+pub(super) struct Range {
+    plain: f64,
+    grade: f64,
+    spacing: f64,
+    origin: (f64, f64),
+    columns: usize,
+    rows: usize,
+    /// One cone per grid cell: center, height above the plain and grade.
+    cones: Vec<(f64, f64, f64, f64)>,
+    /// Cells around a point that may hold the highest cone.
+    reach: i64,
+    summits: Vec<(f64, f64, f64)>,
+    /// The highest a cone rises above the plain.
+    pub(super) top: f64,
+}
+
+impl Range {
+    fn new(def: &RangeDef, plain: f64, half: (f64, f64), seed: u64) -> Result<Self, String> {
+        let spacing = def.spacing_m.unwrap_or(80.0);
+        let [low, high] = def.heights_m.unwrap_or([70.0, 130.0]);
+        let grade = def.grade.unwrap_or(0.8);
+        let [g0, g1] = def.grades.unwrap_or([grade, grade]);
+        if spacing < 20.0 || low <= 0.0 || high < low || grade <= 0.6 || g0 <= 0.6 || g1 < g0 {
+            return Err(
+                "range: spacing_m of 20 m or more, heights_m (min, max) over 0 and grades over 0.6"
+                    .into(),
+            );
+        }
+        // Every point lies within this distance of its nearest cone (the
+        // jitter moves the cones of the 3 x 3 cells around it at most so
+        // far): the lowest cone must still reach it, or the plain shows
+        // flat between them.
+        let worst = (0.5_f64.sqrt() + 2.0_f64.sqrt() * RANGE_JITTER) * spacing;
+        if low < worst * g1 {
+            return Err(format!(
+                "range: cones of at least {:.0} m are needed to cover the plain at {spacing} m spacing and grade {g1}",
+                worst * g1
+            ));
+        }
+        let margin = 2.0 * spacing;
+        let origin = (-half.0 - margin, -half.1 - margin);
+        let columns = ((2.0 * (half.0 + margin)) / spacing).ceil() as usize;
+        let rows = ((2.0 * (half.1 + margin)) / spacing).ceil() as usize;
+        let mut random = crate::gen_map::Random(sim::Rng::new(seed ^ 0x7261_6e67_6531_3530));
+        let mut cones = Vec::with_capacity(columns * rows);
+        for r in 0..rows {
+            for c in 0..columns {
+                let x = origin.0 + (c as f64 + 0.5) * spacing;
+                let y = origin.1 + (r as f64 + 0.5) * spacing;
+                let jx = random.range(-RANGE_JITTER, RANGE_JITTER) * spacing;
+                let jy = random.range(-RANGE_JITTER, RANGE_JITTER) * spacing;
+                let h = random.range(low, high);
+                let g = if g1 > g0 { random.range(g0, g1) } else { g0 };
+                cones.push((x + jx, y + jy, h, g));
+            }
+        }
+        let summits: Vec<(f64, f64, f64)> =
+            def.summits_m.iter().map(|s| (s[0], s[1], s[2])).collect();
+        let top = summits.iter().map(|s| s.2).fold(high, f64::max);
+        Ok(Self {
+            plain,
+            grade,
+            spacing,
+            origin,
+            columns,
+            rows,
+            cones,
+            reach: (high / g0 / spacing).ceil() as i64 + 1,
+            summits,
+            top,
+        })
+    }
+
+    /// Height of the range at `p` (the plain plus the highest cone).
+    fn at(&self, p: (f64, f64)) -> f64 {
+        let c0 = ((p.0 - self.origin.0) / self.spacing).floor() as i64;
+        let r0 = ((p.1 - self.origin.1) / self.spacing).floor() as i64;
+        let mut best: f64 = 0.0;
+        for r in r0 - self.reach..=r0 + self.reach {
+            if r < 0 || r >= self.rows as i64 {
+                continue;
+            }
+            for c in c0 - self.reach..=c0 + self.reach {
+                if c < 0 || c >= self.columns as i64 {
+                    continue;
+                }
+                let (x, y, h, g) = self.cones[r as usize * self.columns + c as usize];
+                best = best.max(h - g * dist(p, (x, y)));
+            }
+        }
+        for &(x, y, h) in &self.summits {
+            best = best.max(h - self.grade * dist(p, (x, y)));
+        }
+        self.plain + best
+    }
+}
+
 struct Terrace {
     /// `true`: right of the line's direction.
     right: bool,
@@ -164,6 +330,12 @@ struct Branch {
     plain: f64,
     rough: f64,
     terraces: Vec<Terrace>,
+    /// Prompt 150: even walls of this grade instead of bands.
+    wall_grade: Option<f64>,
+    /// Prompt 150: the wall's gentler foot (height, grade).
+    lower_wall: Option<P>,
+    /// Prompt 150: with a `[range]` the walls rise on beyond the plain.
+    open: bool,
     /// Bucket grid over the branch's reach: origin, columns, rows and the
     /// segments within reach of each bucket.
     origin: (f64, f64),
@@ -202,8 +374,16 @@ fn project(
 }
 
 impl Branch {
-    fn new(def: &CanyonDef) -> Result<Self, String> {
+    /// `range`: the highest the range rises above the plain (prompt 150;
+    /// `None` without a range: the walls end at the plain).
+    fn new(def: &CanyonDef, range: Option<f64>) -> Result<Self, String> {
         let n = def.points_m.len();
+        if def.lower_wall.is_some() && (def.wall_grade.is_none() || !def.terrace.is_empty()) {
+            return Err(format!(
+                "canyon {:?}: lower_wall needs wall_grade and no terraces",
+                def.name
+            ));
+        }
         if n < 2 || def.floors_m.len() != n || def.levels_m.len() != n {
             return Err(format!(
                 "canyon {:?}: needs two points and a floor width and level per point",
@@ -250,6 +430,9 @@ impl Branch {
             plain: def.plain_m,
             rough,
             terraces,
+            wall_grade: def.wall_grade,
+            lower_wall: def.lower_wall,
+            open: range.is_some(),
             origin: (0.0, 0.0),
             columns: 0,
             rows: 0,
@@ -260,8 +443,10 @@ impl Branch {
         let lowest = branch.levels.iter().copied().fold(f64::INFINITY, f64::min);
         let widest_terrace = branch.terraces.iter().map(|t| t.width).fold(0.0, f64::max);
         let h = branch.plain - lowest;
+        // Prompt 150: open walls reach on until they rise over the range.
         let reach = widest_floor / 2.0
-            + wall_width(h / 2.0, 1.0) * 2.0
+            + branch.width(h / 2.0, 1.0) * 2.0
+            + range.map_or(0.0, |top| top / branch.grade())
             + widest_terrace
             + 3.0 * rough
             + 8.0;
@@ -333,16 +518,72 @@ impl Branch {
             .fold(0.0, f64::max)
     }
 
-    /// The branch's ground at `p` (the plain away from it).
+    /// The mean grade of a wall (bands or prompt 150's even walls).
+    fn grade(&self) -> f64 {
+        self.wall_grade.unwrap_or(BAND_GRADE)
+    }
+
+    /// Rise of a wall of `h` m `x` m from its foot.
+    fn rise(&self, x: f64, h: f64, talus: f64) -> f64 {
+        match self.wall_grade {
+            Some(g) => even_wall(x, h, talus, g),
+            None => wall(x, h, talus),
+        }
+    }
+
+    /// Horizontal width of a wall of `h` m.
+    fn width(&self, h: f64, talus: f64) -> f64 {
+        if let (Some([hl, gl]), Some(g)) = (self.lower_wall, self.wall_grade) {
+            // (Prompt 150: the gentler foot is wider.)
+            return even_wall_width(h.min(hl), talus, gl) + (h - hl).max(0.0) / g;
+        }
+        match self.wall_grade {
+            Some(g) => even_wall_width(h, talus, g),
+            None => wall_width(h, talus),
+        }
+    }
+
+    /// Prompt 150: a wall with a gentler foot: scree, then `gl` up to `hl`
+    /// above the floor, then the wall grade (the plain caps it unless the
+    /// range is there).
+    fn footed(&self, x: f64, floor: f64, (hl, gl): (f64, f64)) -> f64 {
+        let g = self.grade();
+        let th = (self.plain - floor).max(0.0) * TALUS_SHARE;
+        let th = th.min(TALUS_MAX_M);
+        let tw = th / TALUS_GRADE;
+        let rise = if x < tw {
+            let t = x / tw;
+            th * t * (0.737 + 0.263 * t)
+        } else {
+            let x = x - tw;
+            let a = (hl - th).max(0.0);
+            let xa = a / gl;
+            if x < xa {
+                th + x * gl
+            } else {
+                th + a + (x - xa) * g
+            }
+        };
+        if self.open {
+            floor + rise
+        } else {
+            (floor + rise).min(self.plain)
+        }
+    }
+
+    /// The branch's ground at `p` (the plain away from it; prompt 150:
+    /// with a range the walls rise on beyond the plain, and far from the
+    /// branch it does not count).
     fn lift(&self, p: (f64, f64), fray: &[Noise; 3]) -> f64 {
+        let far = if self.open { f64::INFINITY } else { self.plain };
         let c = (p.0 - self.origin.0) / BUCKET_M;
         let r = (p.1 - self.origin.1) / BUCKET_M;
         if c < 0.0 || r < 0.0 || c >= self.columns as f64 || r >= self.rows as f64 {
-            return self.plain;
+            return far;
         }
         let segments = &self.buckets[r as usize * self.columns + c as usize];
         if segments.is_empty() {
-            return self.plain;
+            return far;
         }
         let (s, d, side) = project(&self.points, &self.along, segments, p);
         let floor = self.at(&self.levels, s);
@@ -353,26 +594,39 @@ impl Branch {
         if x <= 0.0 {
             return floor;
         }
+        if let Some([hl, gl]) = self.lower_wall {
+            return self.footed(x, floor, (hl, gl));
+        }
         let terrace = floor + (self.plain - floor) / 2.0;
         let width = self.terrace_width(side > 0.0, s, &fray[2]);
         let lower = terrace - floor;
-        let w1 = wall_width(lower, 1.0);
+        let w1 = self.width(lower, 1.0);
         if x < w1 {
-            return floor + wall(x, lower, 1.0);
+            return floor + self.rise(x, lower, 1.0);
         }
         if x < w1 + width {
             return terrace;
         }
         // The scree at the foot of the upper wall only on a terrace.
         let talus = smoothstep(0.0, 30.0, width);
-        terrace + wall(x - w1 - width, self.plain - terrace, talus)
+        let x = x - w1 - width;
+        let upper = self.plain - terrace;
+        let w2 = self.width(upper, talus);
+        if self.open && x > w2 {
+            return self.plain + (x - w2) * self.grade();
+        }
+        terrace + self.rise(x, upper, talus)
     }
 }
 
 /// The canyons of a map ready to sample.
 pub(super) struct CanyonPlan {
     branches: Vec<Branch>,
+    /// Prompt 150: the mountain range over the plain.
+    range: Option<Range>,
     pub(super) ramps: Vec<(String, PathRamp, f64, f64)>,
+    /// Prompt 150: which of the ramps are climbs for infantry.
+    climbs: Vec<bool>,
     /// Fray of the walls (two octaves) and the width of the terraces.
     fray: [Noise; 3],
 }
@@ -381,17 +635,28 @@ impl CanyonPlan {
     pub(super) fn new(
         defs: &[CanyonDef],
         ramps: &[CanyonRampDef],
+        range: Option<&RangeDef>,
+        half: (f64, f64),
         seed: u64,
     ) -> Result<Option<Self>, String> {
         if defs.is_empty() {
-            if !ramps.is_empty() {
-                return Err("canyon ramps need a [[canyon]]".into());
+            if !ramps.is_empty() || range.is_some() {
+                return Err("canyon ramps and a range need a [[canyon]]".into());
             }
             return Ok(None);
         }
+        let range = range
+            .map(|r| Range::new(r, defs[0].plain_m, half, seed))
+            .transpose()?;
+        let top = range.as_ref().map(|r| r.top);
         let mut plan = Self {
-            branches: defs.iter().map(Branch::new).collect::<Result<_, _>>()?,
+            branches: defs
+                .iter()
+                .map(|d| Branch::new(d, top))
+                .collect::<Result<_, _>>()?,
+            range,
             ramps: Vec::new(),
+            climbs: Vec::new(),
             fray: [
                 noise(seed, 1461, 45.0),
                 noise(seed, 1462, 14.0),
@@ -399,7 +664,8 @@ impl CanyonPlan {
             ],
         };
         for r in ramps {
-            let path = PathRamp::new(&r.points_m, r.width_m.unwrap_or(18.0) / 2.0)?;
+            let width = r.width_m.unwrap_or(if r.climb { 12.0 } else { 18.0 });
+            let path = PathRamp::new(&r.points_m, width / 2.0)?;
             let (first, last) = (path.points[0], path.points[path.points.len() - 1]);
             let (lo, hi) = (plan.cut(first), plan.cut(last));
             if hi <= lo + 1.0 {
@@ -409,24 +675,35 @@ impl CanyonPlan {
                 ));
             }
             plan.ramps.push((r.name.clone(), path, lo, hi));
+            plan.climbs.push(r.climb);
         }
         Ok(Some(plan))
     }
 
     /// The canyons without their ramps: the deepest cut of all branches.
     fn cut(&self, p: (f64, f64)) -> f64 {
-        self.branches
+        let cut = self
+            .branches
             .iter()
             .map(|b| b.lift(p, &self.fray))
-            .fold(f64::INFINITY, f64::min)
+            .fold(f64::INFINITY, f64::min);
+        // Prompt 150: the walls rise until they meet the range.
+        match &self.range {
+            Some(range) => cut.min(range.at(p)),
+            None => cut,
+        }
     }
 
     /// Height of the ground at `p` above the map's datum (before the ground
     /// noise): the plain, the walls, terraces and floors, the ramps.
     pub(super) fn lift(&self, p: (f64, f64)) -> f64 {
         let mut v = self.cut(p);
-        for (_, r, lo, hi) in &self.ramps {
-            v = ledge(r, p, v, *lo, *hi);
+        for ((_, r, lo, hi), &climb) in self.ramps.iter().zip(&self.climbs) {
+            v = if climb {
+                r.climb(p, v, *lo, *hi)
+            } else {
+                ledge(r, p, v, *lo, *hi)
+            };
         }
         v
     }
@@ -435,7 +712,8 @@ impl CanyonPlan {
     pub(super) fn on_track(&self, p: (f64, f64)) -> bool {
         self.ramps
             .iter()
-            .any(|(_, r, _, _)| r.near(p, -RAMP_SHOULDER_M))
+            .zip(&self.climbs)
+            .any(|((_, r, _, _), &climb)| !climb && r.near(p, -RAMP_SHOULDER_M))
     }
 
     /// Markers beyond the foot and the top of every ramp.
@@ -457,9 +735,11 @@ impl CanyonPlan {
     pub(super) fn report(&self) -> String {
         self.ramps
             .iter()
-            .map(|(name, r, lo, hi)| {
+            .zip(&self.climbs)
+            .map(|((name, r, lo, hi), &climb)| {
                 format!(
-                    "{name} {lo:.0}->{hi:.0} m along {:.0} m at {:.1} %",
+                    "{name}{} {lo:.0}->{hi:.0} m along {:.0} m at {:.1} %",
+                    if climb { " (climb)" } else { "" },
                     r.len,
                     (hi - lo) / r.len * 100.0
                 )
@@ -468,24 +748,41 @@ impl CanyonPlan {
             .join(", ")
     }
 
-    /// Keeps the ramps' beds free of objects.
+    /// Keeps the ramps' beds free of objects (prompt 150: the climbs'
+    /// beds after their boulders, [`Self::climb_stoppers`]).
     pub(super) fn reserve(&self, objects: &mut Objects) {
-        for (_, r, _, _) in &self.ramps {
-            let mut s = 0.0;
-            while s <= r.len {
-                let mut i = 0;
-                while i + 2 < r.along.len() && r.along[i + 1] < s {
-                    i += 1;
-                }
-                let t = (s - r.along[i]) / (r.along[i + 1] - r.along[i]);
-                let (a, b) = (r.points[i], r.points[i + 1]);
-                objects.reserved.push((
-                    (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t),
-                    r.half_w + 2.0,
-                ));
-                s += 4.0;
-            }
+        for ((_, r, _, _), _) in self.ramps.iter().zip(&self.climbs).filter(|(_, c)| !**c) {
+            reserve_bed(objects, r);
         }
+    }
+
+    /// Prompt 150: the boulder rows and log steps of the climbs, then their
+    /// beds kept free. Returns the boulders placed.
+    pub(super) fn climb_stoppers(&self, objects: &mut Objects) -> usize {
+        let mut placed = 0;
+        for ((_, r, _, _), _) in self.ramps.iter().zip(&self.climbs).filter(|(_, c)| **c) {
+            placed += stair_stoppers(objects, r);
+            reserve_bed(objects, r);
+        }
+        placed
+    }
+}
+
+/// Keeps a ramp's bed (and 2 m beside it) free of objects.
+fn reserve_bed(objects: &mut Objects, r: &PathRamp) {
+    let mut s = 0.0;
+    while s <= r.len {
+        let mut i = 0;
+        while i + 2 < r.along.len() && r.along[i + 1] < s {
+            i += 1;
+        }
+        let t = (s - r.along[i]) / (r.along[i + 1] - r.along[i]);
+        let (a, b) = (r.points[i], r.points[i + 1]);
+        objects.reserved.push((
+            (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t),
+            r.half_w + 2.0,
+        ));
+        s += 4.0;
     }
 }
 

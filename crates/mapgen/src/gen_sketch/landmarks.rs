@@ -166,6 +166,8 @@ pub(super) fn expand(sketch: &mut Sketch) {
             kind: String::new(),
             spacing_m: None,
             max_grade: None,
+            max_height_m: None,
+            min_grade: None,
             polygon_m: rect(
                 add(front, mul(f, 16.0)),
                 a,
@@ -184,6 +186,8 @@ pub(super) fn expand(sketch: &mut Sketch) {
             kind: String::new(),
             spacing_m: None,
             max_grade: None,
+            max_height_m: None,
+            min_grade: None,
             polygon_m: rect(
                 add(v(c.center_m), mul(f, depth / 2.0)),
                 a,

@@ -158,6 +158,9 @@ pub(super) struct Sketch {
     /// Prompt 146: ramps from a canyon's floor or terraces to a higher level.
     #[serde(default)]
     pub(super) canyon_ramp: Vec<super::canyon::CanyonRampDef>,
+    /// Prompt 150: a mountain range of rock cones over the canyons' plain.
+    #[serde(default)]
+    pub(super) range: Option<super::canyon::RangeDef>,
     /// Prompt 243: modular rock cliff walls (`env_rock_cliff`) along polylines.
     #[serde(default)]
     pub(super) cliff: Vec<CliffDef>,
@@ -763,6 +766,10 @@ pub(super) struct RiverDef {
     /// 40 m). Empty: the water follows the ground as before.
     #[serde(default)]
     pub(super) levels_m: Vec<f64>,
+    /// Prompt 150: deep water over the whole width (a river in a gorge:
+    /// no shallow margin to wade along). Fords stay shallow.
+    #[serde(default)]
+    pub(super) deep: bool,
 }
 
 impl RiverDef {
@@ -870,6 +877,15 @@ pub(super) struct Area {
     /// grade (rock bands stay bare); none: everywhere as before.
     #[serde(default)]
     pub(super) max_grade: Option<f64>,
+    /// Prompt 150 (woods): no trees above this height of the map (m, the
+    /// tree line); none: at every height as before.
+    #[serde(default)]
+    pub(super) max_height_m: Option<f64>,
+    /// Prompt 150 (woods): trees only where the ground is at least this
+    /// steep (forest on the lower mountain sides, none on the valley
+    /// floors); none: everywhere as before.
+    #[serde(default)]
+    pub(super) min_grade: Option<f64>,
 }
 
 #[derive(Deserialize, Clone)]
@@ -896,6 +912,10 @@ pub(super) struct CrossingDef {
     /// axis beyond each end of the deck stops vehicles, not infantry.
     #[serde(default)]
     pub(super) infantry_only: bool,
+    /// Prompt 150 (`steel_arch`): the arch, `Arch244` (default) or the
+    /// 120 m `Arch120`.
+    #[serde(default)]
+    pub(super) variant: Option<String>,
 }
 
 #[derive(Deserialize, Clone)]
