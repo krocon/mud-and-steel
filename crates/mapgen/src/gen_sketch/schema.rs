@@ -232,6 +232,15 @@ pub(super) struct Sketch {
     /// Prompt 147: bocage: small fields enclosed by hedgerow banks.
     #[serde(default)]
     pub(super) bocage: Vec<BocageDef>,
+    /// Prompt 151: canals between steep banks, with dikes.
+    #[serde(default)]
+    pub(super) canal: Vec<super::polder::CanalDef>,
+    /// Prompt 151: earth dikes along lines.
+    #[serde(default)]
+    pub(super) dike: Vec<super::polder::DikeDef>,
+    /// Prompt 151: polders: low land in strips between ditches.
+    #[serde(default)]
+    pub(super) polder: Vec<super::polder::PolderDef>,
 }
 
 /// Prompt 147: bocage inside `polygon_m`: a lattice of irregular four-sided

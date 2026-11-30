@@ -848,6 +848,17 @@ snow-pass-shots prefix="after" views="top oblique basin gorge north_viaduct sout
         echo "comparison pictures: $dir/compare_*.png (template, game)"
     fi
 
+# The polder building blocks of prompt 151 on canal_test (needs a window): from above, oblique, along the canal between its dikes (the dike in section), a dike, the polder strips, a bridge in the game camera and the reed corner as stills into build/canal_test/<prefix>/
+[group('godot')]
+canal-test-shots prefix="after" views="top oblique section dike polder bridge reeds": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shots=""
+    for view in {{ views }}; do shots="$shots,survey_canal_test_${view}"; done
+    bash tools/trailer-shots.sh --stills --only="${shots#,}"
+    dir=build/canal_test/{{ prefix }}
+    mkdir -p "$dir" && mv build/trailer/stills/survey_canal_test_*.png "$dir"/
+
 # The ochre city map (prompt 145; needs a window): top, oblique, the inner city, the rondel, the axis bridge, the stadium, the park hill, the S-loop, the south-east quarter and its palazzine, the north, north-west and south-west quarters, the south bridge, a camp and the sports grounds as stills into build/ochre_city/<prefix>/, then top, oblique, inner city, stadium, park hill, loop and south-east beside the template if docs/.vorlagen/ockerstadt/ is there (compare_*.png); `views` picks some
 [group('godot')]
 ochre-city-shots prefix="after" views="top oblique inner_city rondel axis_bridge stadium park_hill loop south_east palazzine north north_west south_west south_bridge camp sports": build

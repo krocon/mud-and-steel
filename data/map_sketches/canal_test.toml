@@ -1,0 +1,181 @@
+# Map sketch of `canal_test` (prompt 151): a test map of the polder building
+# blocks. A main canal from west to east (36 m, deep from wall to wall, its
+# water 1 m above the polder) between two dikes with a track on each crown,
+# a towpath and reeds on the south bank, a tree row behind the north dike;
+# two stone bridges 400 m apart (A west, B east); a side canal of 16 m to
+# the south-west and a wetering of 8 m to the north-east (narrow enough for
+# a bridge-laying tank); polders in strips with ditches on both sides, a
+# cross dike in the south-west polder, a farm and a reed corner. Used by
+# the tests of prompt 151 (columns before a blown bridge, the lock and the
+# weir as crossings, bridge-laying tanks) and `just canal-test-shots`.
+# Generated with `just gen-sketch canal_test` (docs/MAPS.md).
+name = "canal_test"
+size_m = [800, 500]
+biome = "forest"
+weather = "clear"
+seed = 15101
+water_flow_deg = 90
+
+[[start]]
+player = 0
+team = 0
+position_m = [-40, -190]
+
+[[start]]
+player = 1
+team = 1
+position_m = [-40, 190]
+
+[[supply]]
+name = "supply_north"
+position_m = [120, -150]
+
+[[supply]]
+name = "supply_south"
+position_m = [120, 150]
+
+[[marker]]
+name = "bridge_a"
+position_m = [-199, 0]
+
+[[marker]]
+name = "bridge_b"
+position_m = [201, 0]
+
+[[marker]]
+name = "column"
+position_m = [-199, -205]
+
+[[marker]]
+name = "target"
+position_m = [-199, 205]
+
+[[marker]]
+name = "side_canal"
+position_m = [-320, 160]
+
+[[marker]]
+name = "wetering"
+position_m = [300, -160]
+
+[[marker]]
+name = "cross_dike"
+position_m = [-250, 120]
+
+# --- Water and dikes -------------------------------------------------------------
+
+[[canal]]
+points_m = [[-430, 0], [430, 0]]
+width_m = 36
+level_m = 1.0
+dikes = "both"
+dike_top_m = 4.0
+crest_way = "track"
+towpath = "right"
+reeds = "right"
+trees = "left"
+
+# The side canal (Nebenkanal) ends short of the main canal's dike.
+[[canal]]
+points_m = [[-320, 58], [-320, 130], [-300, 170], [-300, 270]]
+width_m = 16
+level_m = 0.6
+dikes = "none"
+reeds = "both"
+
+# The wetering (Wetering) a bridge-laying tank spans.
+[[canal]]
+points_m = [[300, -56], [300, -270]]
+width_m = 8
+level_m = 0.5
+dikes = "none"
+
+[[dike]]
+points_m = [[-410, 115], [-232, 115]]
+top_m = 3.8
+way = "track"
+
+[[crossing]]
+kind = "stone"
+position_m = [-199, 0]
+axis = "ns"
+rise_m = 2.4
+
+[[crossing]]
+kind = "stone"
+position_m = [201, 0]
+axis = "ns"
+rise_m = 2.4
+
+# --- Polders ---------------------------------------------------------------------
+
+[[polder]]
+polygon_m = [[-410, -260], [410, -260], [410, -4], [-410, -4]]
+level_m = 0.0
+axis = [0, 1]
+exclude_m = [[[-160, -230], [-40, -230], [-40, -100], [-160, -100]]]
+
+[[polder]]
+polygon_m = [[-410, 4], [410, 4], [410, 260], [-410, 260]]
+level_m = 0.0
+axis = [1, 0]
+
+# --- Ways ------------------------------------------------------------------------
+
+[[road]]
+class = "road"
+width_m = 6
+points_m = [[-199, -260], [-199, 260]]
+
+[[road]]
+class = "road"
+width_m = 6
+points_m = [[201, -260], [201, 260]]
+
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-199, -190], [-40, -190], [120, -150], [201, -150]]
+
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-199, 190], [-40, 190], [120, 150], [201, 150]]
+
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-199, -150], [-100, -150]]
+
+# --- Farm and reed corner --------------------------------------------------------
+
+[[farm]]
+center_m = [-100, -165]
+house = "env_house_farm_brick"
+
+[[paint]]
+terrain = "tall_grass"
+polygon_m = [[250, 170], [410, 170], [410, 260], [250, 260]]
+
+[[paint]]
+terrain = "mud"
+polygon_m = [[262, 180], [410, 180], [410, 260], [262, 260]]
+noise_m = 18
+cover = 0.45
+
+# Open water between the reeds (shallow, at the ground's level).
+[[paint]]
+terrain = "shallow_water"
+polygon_m = [[230, 150], [460, 150], [460, 300], [230, 300]]
+noise_m = 11
+cover = 0.5
+
+[[marsh]]
+polygon_m = [[270, 185], [400, 185], [400, 250], [270, 250]]
+count = 14
+radius_m = [2.5, 6.0]
+
+[[scatter]]
+kind = "birch"
+polygon_m = [[270, 190], [400, 190], [400, 250], [270, 250]]
+spacing_m = 7

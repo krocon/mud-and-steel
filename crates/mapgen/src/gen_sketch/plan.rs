@@ -236,6 +236,8 @@ pub(super) struct Plan<'a> {
     pub(super) fray: Fray,
     /// Prompt 146: canyons cut into a plain (none on older maps).
     pub(super) canyon: Option<super::canyon::CanyonPlan>,
+    /// Prompt 151: canals, dikes and polders (none on older maps).
+    pub(super) land: Option<super::polder::Land>,
 }
 
 impl Plan<'_> {
@@ -283,6 +285,10 @@ impl Plan<'_> {
                 h += a * peak_profile(d2.sqrt(), self.crag.at(x, y));
             }
         }
+        // Prompt 151: the polders' level.
+        if let Some(land) = &self.land {
+            h = land.natural((x, y), h);
+        }
         h
     }
 
@@ -323,6 +329,10 @@ impl Plan<'_> {
                     _ => FIELD_GRAIN,
                 };
             }
+        }
+        // Prompt 151: the strips and ditches of the polders.
+        if let Some(land) = &self.land {
+            (h, terrain) = land.fields(p, h, terrain, &self.ways, &self.flats);
         }
         // Prompt 124: lanes keep their ground (firm ways through the mud).
         let lane = s
@@ -508,6 +518,13 @@ impl Plan<'_> {
             }
             if (d < w + 3.0 || island <= 0.0) && terrain == GRASS {
                 terrain = SAND;
+            }
+        }
+        // Prompt 151: canals (water between walls) and dikes.
+        if let Some(land) = &self.land {
+            match land.water_and_dikes(p, h, terrain, &self.crossings) {
+                Err(water) => return water,
+                Ok(ground) => (h, terrain) = ground,
             }
         }
         // Prompt 133: dry wadis (a sand bed between rims, no water).

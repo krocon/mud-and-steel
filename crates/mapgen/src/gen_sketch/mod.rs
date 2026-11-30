@@ -39,6 +39,10 @@
 //! `min_grade`), nothing standing over a tunnel's bore and relief up to
 //! 500 m.
 //!
+//! Prompt 151 added canals between steep banks with dikes (`[[canal]]`),
+//! earth dikes (`[[dike]]`) and polders in strips between water ditches
+//! (`[[polder]]`), `gen_sketch/polder.rs`.
+//!
 //! Prompt 122 added long stone bridges (`stone_long`: chains of high
 //! arches), rock mountains (`[[hill]] kind = "peak"`, coarser height steps
 //! above 60 m of relief), islands in bays, crag woods, waterfalls (markers
@@ -77,7 +81,7 @@ pub(crate) const FIELD_PLOUGHED: u8 = 11;
 /// Folder of the sketches.
 pub const SKETCH_DIR: &str = "data/map_sketches";
 /// The maps made from sketches (`just gen-sketch` without a name).
-pub const ALL: [&str; 39] = [
+pub const ALL: [&str; 40] = [
     "river_fields",
     "river_fields_winter",
     "river_fork",
@@ -117,6 +121,7 @@ pub const ALL: [&str; 39] = [
     "ochre_city",
     "height_steps",
     "snow_pass",
+    "canal_test",
 ];
 
 const START_CLEAR_M: f64 = 60.0;
@@ -158,6 +163,7 @@ mod city;
 mod landmarks;
 mod mesa;
 mod plan;
+mod polder;
 mod schema;
 mod settlements;
 mod south;
@@ -319,6 +325,12 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
         }
     }
 
+    // Prompt 151: the ways along canals and dikes (none on older maps);
+    // the ways before them cross dikes on ramps.
+    let ramp_ways = ways.len();
+    ways.extend(polder::ways(&sketch)?);
+    let land = polder::Land::new(&sketch, &ways[..ramp_ways], seed)?;
+
     // Ground: noise, a few random bumps, the sketch's hills; flat places.
     let bumps = (0..(width as usize * depth as usize / 160_000).max(4))
         .map(|_| {
@@ -402,6 +414,7 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
             half,
             seed,
         )?,
+        land,
     };
     let mut flat_spots: Vec<((f64, f64), f64)> = Vec::new();
     for s in &sketch.start {
@@ -1039,6 +1052,11 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
     }
     for g in &sketch.garden {
         garden_beds(&mut objects, g, &plan.ways);
+    }
+    // Prompt 151: willows, cattle fences and canal tree rows (none on
+    // older maps).
+    if let Some(land) = &plan.land {
+        polder::place(&mut objects, land, &sketch, &biome, seed);
     }
     cliff_lines(
         &mut objects,

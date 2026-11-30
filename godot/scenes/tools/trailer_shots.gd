@@ -1952,6 +1952,45 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(-2660, 420), "dist": 520.0, "yaw": 0.0}],
 	},
+	# Prompt 151: the polder building blocks on `canal_test` (`just canal-test-shots`):
+	# from above, oblique, along the canal between its dikes (the dike in
+	# section), the polder strips with their ditches, a bridge in the game's
+	# camera, the reed corner.
+	"survey_canal_test_top": {
+		"map": "canal_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 0), "dist": 1000.0, "yaw": 0.0, "pitch": 89.0, "haze": 6000.0}],
+	},
+	"survey_canal_test_oblique": {
+		"map": "canal_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 20), "dist": 620.0, "yaw": 0.0, "pitch": 34.0, "haze": 5000.0}],
+	},
+	"survey_canal_test_section": {
+		"map": "canal_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-90, 0), "dist": 120.0, "yaw": 90.0, "pitch": 9.0, "haze": 3000.0}],
+	},
+	"survey_canal_test_dike": {
+		"map": "canal_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-60, -40), "dist": 150.0, "yaw": 300.0, "pitch": 24.0, "haze": 3000.0}],
+	},
+	"survey_canal_test_polder": {
+		"map": "canal_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-260, -150), "dist": 330.0, "yaw": 20.0, "pitch": 38.0, "haze": 4000.0}],
+	},
+	"survey_canal_test_bridge": {
+		"map": "canal_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-199, 0), "dist": 260.0, "yaw": 0.0}],
+	},
+	"survey_canal_test_reeds": {
+		"map": "canal_test", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(330, 215), "dist": 180.0, "yaw": 330.0, "pitch": 30.0, "haze": 3000.0}],
+	},
 	# Prompt 145: the ochre city map beside the template (`just ochre-city-shots`):
 	# from above, oblique, the inner city with the rondel and the axis bridge, the stadium,
 	# the park hill, the S-loop, the south-east quarter of palazzine, the north, north-west
