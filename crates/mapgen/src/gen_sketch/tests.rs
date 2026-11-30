@@ -1478,8 +1478,12 @@ fn check_symmetry(name: &str, sym: Sym, image_name: &dyn Fn(&str) -> String) {
             .unwrap();
         // Prompt 126: `needle_*` markers stand on mesas without a ramp
         // (no path on purpose).
+        // Prompt 149: waterfall markers stand in the water (pictures only).
         for m in markers.iter().filter(|m| {
-            source(m.position) && !m.name.starts_with("needle_") && !landmark_at(m.position)
+            source(m.position)
+                && !m.name.starts_with("needle_")
+                && !m.name.starts_with("waterfall_")
+                && !landmark_at(m.position)
         }) {
             let other = markers
                 .iter()
@@ -1491,10 +1495,12 @@ fn check_symmetry(name: &str, sym: Sym, image_name: &dyn Fn(&str) -> String) {
             // hedgehogs) too.
             // Prompt 147: the sight points (`view_*`: in a gap, beside a
             // bank, behind a bunker) are for the eye, infantry stands there.
+            // Prompt 149: stepping stones (`ford_steps_*`) are for infantry.
             let infantry_only = m.name.starts_with("climb_")
                 || m.name.contains("_rim")
                 || m.name.starts_with("supply_island_")
-                || m.name.starts_with("view_");
+                || m.name.starts_with("view_")
+                || m.name.starts_with("ford_steps");
             for profile in usize::from(infantry_only)..2 {
                 let a = grid.find_path(n.position, m.position, profile);
                 let b = grid.find_path(s.position, other.position, profile);
@@ -4362,4 +4368,608 @@ fn ochre_city_shelling() {
             "{street} closed after the {id} fell"
         );
     }
+}
+
+// --- Prompt 149: the height steps ---------------------------------------------
+
+/// Prompt 149: the image of a marker of `height_steps` (`_w` and `_e`, the
+/// generated ramp and climb markers end in `_image`, the arms' waterfalls).
+fn height_steps_image(n: &str) -> String {
+    if let Some(west) = n.strip_suffix("_image") {
+        return west.to_string();
+    }
+    if n.starts_with("ramp_") || n.starts_with("climb_") {
+        return format!("{n}_image");
+    }
+    if let Some(rest) = n.strip_prefix("waterfall_4_") {
+        return format!("waterfall_5_{rest}");
+    }
+    if let Some(rest) = n.strip_prefix("waterfall_5_") {
+        return format!("waterfall_4_{rest}");
+    }
+    if let Some(w) = n.strip_suffix("_w") {
+        return format!("{w}_e");
+    }
+    if let Some(e) = n.strip_suffix("_e") {
+        return format!("{e}_w");
+    }
+    n.to_string()
+}
+
+/// Prompt 149: `height_steps` is mirror-symmetric west against east:
+/// heights, terrain, objects, starts, markers, tunnels' path cells, open
+/// path cells and the path costs of both sides.
+#[test]
+fn height_steps_is_mirror_symmetric() {
+    check_symmetry("height_steps", Sym::West, &height_steps_image);
+    let map = load_map("height_steps");
+    let t = map.tunnels();
+    assert_eq!(t.len(), 2, "a tunnel under each plateau's rock flank");
+    let two = sim::Fixed::from_num(2);
+    for (a, b) in t[0].points.iter().zip(&t[1].points) {
+        assert_eq!((two - a.x, a.y), (b.x, b.y), "the east tunnel is the image");
+    }
+    assert_eq!(t[0].portal_heights, t[1].portal_heights);
+}
+
+fn height_steps_sketch() -> super::Sketch {
+    let sketches = std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../data/map_sketches"
+    ));
+    super::load(sketches, "height_steps").unwrap()
+}
+
+/// The point halfway along a line (by length).
+fn halfway(l: &[super::P]) -> sim::Vec2 {
+    let total: f64 = l
+        .windows(2)
+        .map(|w| super::dist((w[0][0], w[0][1]), (w[1][0], w[1][1])))
+        .sum();
+    let mut s = 0.0;
+    for w in l.windows(2) {
+        let d = super::dist((w[0][0], w[0][1]), (w[1][0], w[1][1]));
+        if s + d >= total / 2.0 {
+            let t = (total / 2.0 - s) / d;
+            return v2([
+                w[0][0] + (w[1][0] - w[0][0]) * t,
+                w[0][1] + (w[1][1] - w[0][1]) * t,
+            ]);
+        }
+        s += d;
+    }
+    v2(l[l.len() - 1])
+}
+
+/// The cells a unit class reaches from `from` on the path grid (8
+/// neighbours, a diagonal step only past two open cells), with the cells
+/// for which `closed` holds shut.
+fn reached_cells(
+    grid: &sim::path::PathGrid,
+    map: &Map,
+    class: sim::path::SizeClass,
+    from: sim::Vec2,
+    closed: &dyn Fn(sim::Vec2) -> bool,
+) -> Vec<bool> {
+    let (w, h) = (map.samples().0 / 2, map.samples().1 / 2);
+    let open = |x: i32, y: i32| {
+        x >= 0
+            && y >= 0
+            && x < w as i32
+            && y < h as i32
+            && grid.passable(class, x as u32, y as u32)
+            && !closed(grid.center(x as u32, y as u32))
+    };
+    let mut seen = vec![false; (w * h) as usize];
+    let (x0, y0) = grid.cell_of(from);
+    let mut stack = vec![(x0 as i32, y0 as i32)];
+    seen[(y0 * w + x0) as usize] = true;
+    while let Some((x, y)) = stack.pop() {
+        for (dx, dy) in [
+            (1, 0),
+            (-1, 0),
+            (0, 1),
+            (0, -1),
+            (1, 1),
+            (1, -1),
+            (-1, 1),
+            (-1, -1),
+        ] {
+            let (nx, ny) = (x + dx, y + dy);
+            if !open(nx, ny) || (dx != 0 && dy != 0 && !(open(x + dx, y) && open(x, y + dy))) {
+                continue;
+            }
+            let i = (ny as u32 * w + nx as u32) as usize;
+            if !seen[i] {
+                seen[i] = true;
+                stack.push((nx, ny));
+            }
+        }
+    }
+    seen
+}
+
+/// Prompt 149: the ways of `height_steps` (on the path grid of a Jagdtiger
+/// and a rifle squad): with any one vehicle way closed (a ramp, a
+/// serpentine, a pulpit's ledge, a tunnel, a bridge) every start and supply
+/// point stays reachable from every start, and with both tunnels collapsed
+/// too; with every vehicle way onto the summit and the west plateau closed,
+/// vehicles get onto neither, infantry onto both (its stair paths and
+/// climbs); with every bridge down and the summit's serpentines closed,
+/// vehicles cannot cross the brook, infantry can (stepping stones and the
+/// footbridge); every way for vehicles climbs under 13 %.
+#[test]
+fn height_steps_ways() {
+    use sim::path::{PathGrid, SizeClass};
+    use sim::{Catalog, Scale, TerrainRules, Vec2};
+    let map = load_map("height_steps");
+    let sketch = height_steps_sketch();
+    let catalog = Catalog::builtin().unwrap();
+    let scale = Scale::builtin().unwrap();
+    let types =
+        sim::unit_types_from_catalog(&catalog, &scale, &["de_jagdtiger", "de_inf_rifle_squad"])
+            .unwrap();
+    let rules = TerrainRules::builtin().unwrap();
+    let grid = PathGrid::new(&map, &rules, &types);
+    let (w, _) = (map.samples().0 / 2, map.samples().1 / 2);
+    let at = |seen: &[bool], p: Vec2| {
+        let (x, y) = grid.cell_of(p);
+        seen[(y * w + x) as usize]
+    };
+    let image =
+        |l: &[super::P]| -> Vec<super::P> { l.iter().map(|p| [2.0 - p[0], p[1]]).collect() };
+    let near = |l: &[super::P], r: f64| {
+        let l = l.to_vec();
+        move |p: Vec2| super::polyline_distance((p.x.to_num::<f64>(), p.y.to_num::<f64>()), &l) < r
+    };
+    // The vehicle ways: ramp paths (and their images), straight ramps as a
+    // short line across their outline point.
+    let mut ways: Vec<(String, Vec<super::P>)> = Vec::new();
+    for m in &sketch.mesa {
+        for (k, l) in m.ramp_paths_m.iter().enumerate() {
+            let rise = m.height_m.abs();
+            let len: f64 = l
+                .windows(2)
+                .map(|w| super::dist((w[0][0], w[0][1]), (w[1][0], w[1][1])))
+                .sum();
+            assert!(
+                rise / len < 0.13,
+                "{} ramp {k}: {:.1} %",
+                m.name,
+                rise / len * 100.0
+            );
+            ways.push((format!("{} ramp {k}", m.name), l.clone()));
+            ways.push((format!("{} ramp {k} (east)", m.name), image(l)));
+        }
+        for (k, r) in m.ramps_m.iter().enumerate() {
+            let l = vec![
+                [r[0] - 12.0, r[1] - 12.0],
+                [r[0] + 12.0, r[1] + 12.0],
+                [r[0] - 12.0, r[1] + 12.0],
+                [r[0] + 12.0, r[1] - 12.0],
+            ];
+            ways.push((format!("{} straight ramp {k}", m.name), l.clone()));
+            ways.push((format!("{} straight ramp {k} (east)", m.name), image(&l)));
+        }
+    }
+    let targets: Vec<(String, Vec2)> = map
+        .starts()
+        .iter()
+        .map(|s| (format!("start {}", s.player), s.position))
+        .chain(
+            map.markers()
+                .iter()
+                .filter(|m| m.name.starts_with("supply_"))
+                .map(|m| (m.name.clone(), m.position)),
+        )
+        .collect();
+    let all_reached = |map: &Map, grid: &PathGrid, closed: &dyn Fn(Vec2) -> bool, what: &str| {
+        for s in map.starts() {
+            let seen = reached_cells(grid, map, SizeClass::Large, s.position, closed);
+            // (A supply point on a bridge that is down lies in the water.)
+            for (name, p) in targets
+                .iter()
+                .filter(|(_, p)| !map.bridges().iter().any(|b| !b.intact && b.covers(*p)))
+            {
+                let (x, y) = grid.cell_of(*p);
+                assert!(
+                    seen[(y * w + x) as usize],
+                    "{what}: start {} does not reach {name} by tank",
+                    s.player
+                );
+            }
+        }
+    };
+    all_reached(&map, &grid, &|_| false, "all open");
+    for (name, l) in &ways {
+        let shut = near(l, 12.0);
+        all_reached(&map, &grid, &shut, name);
+    }
+    // Each tunnel collapsed alone and both.
+    for closed in [vec![0usize], vec![1], vec![0, 1]] {
+        let mut m = map.clone();
+        for &t in &closed {
+            m.set_tunnel_portal_open(t, 0, false);
+            m.set_tunnel_portal_open(t, 1, false);
+        }
+        let g = PathGrid::new(&m, &rules, &types);
+        all_reached(&m, &g, &|_| false, &format!("tunnels {closed:?} collapsed"));
+    }
+    // Each bridge down alone.
+    for b in 0..map.bridges().len() {
+        let mut m = map.clone();
+        m.set_bridge_intact(b, false);
+        let g = PathGrid::new(&m, &rules, &types);
+        all_reached(&m, &g, &|_| false, &format!("bridge {b} down"));
+    }
+    // Every vehicle way onto the summit and the west plateau shut: no tank
+    // gets up, infantry does (stair paths, climbs).
+    let mesa = |n: &str| sketch.mesa.iter().find(|m| m.name == n).unwrap();
+    let mut shut_lines: Vec<Vec<super::P>> = Vec::new();
+    for n in ["summit", "plateau_w"] {
+        for (name, l) in &ways {
+            if name.starts_with(n) {
+                shut_lines.push(l.clone());
+            }
+        }
+    }
+    let shut_all = |p: Vec2| {
+        let q = (p.x.to_num::<f64>(), p.y.to_num::<f64>());
+        shut_lines
+            .iter()
+            .any(|l| super::polyline_distance(q, l) < 12.0)
+    };
+    let south_west = map
+        .starts()
+        .iter()
+        .find(|s| s.player == 0)
+        .unwrap()
+        .position;
+    // (The gun terrace: the shut serpentines also close the fortress gates.)
+    let summit = marker_of(&map, "height_summit_battery");
+    let plateau = marker_of(&map, "supply_plateau_w");
+    let tanks = reached_cells(&grid, &map, SizeClass::Large, south_west, &shut_all);
+    let squads = reached_cells(&grid, &map, SizeClass::Small, south_west, &shut_all);
+    for (name, p) in [("summit", summit), ("west plateau", plateau)] {
+        assert!(!at(&tanks, p), "a tank gets onto the {name} without a ramp");
+        assert!(
+            at(&squads, p),
+            "infantry does not get onto the {name} on foot"
+        );
+    }
+    assert!(!mesa("summit").climb_paths_m.is_empty() && !mesa("plateau_w").climbs_m.is_empty());
+    // Every bridge down and the summit's serpentines shut: the brook parts
+    // the land for vehicles, not for infantry.
+    let mut m = map.clone();
+    for b in 0..map.bridges().len() {
+        m.set_bridge_intact(b, false);
+    }
+    let g = PathGrid::new(&m, &rules, &types);
+    let serpentines: Vec<Vec<super::P>> = ways
+        .iter()
+        .filter(|(n, _)| n.starts_with("summit"))
+        .map(|(_, l)| l.clone())
+        .collect();
+    let shut = |p: Vec2| {
+        let q = (p.x.to_num::<f64>(), p.y.to_num::<f64>());
+        serpentines
+            .iter()
+            .any(|l| super::polyline_distance(q, l) < 12.0)
+    };
+    let east = map
+        .starts()
+        .iter()
+        .find(|s| s.player == 1)
+        .unwrap()
+        .position;
+    let tanks = reached_cells(&g, &m, SizeClass::Large, south_west, &shut);
+    let squads = reached_cells(&g, &m, SizeClass::Small, south_west, &shut);
+    assert!(!at(&tanks, east), "tanks cross the brook without a bridge");
+    assert!(
+        at(&squads, east),
+        "infantry does not cross the brook on foot"
+    );
+    assert!(
+        at(&squads, marker_of(&map, "supply_mine")),
+        "infantry does not reach the mine without bridges"
+    );
+    assert!(
+        !at(&tanks, marker_of(&map, "supply_mine")),
+        "tanks reach the mine without bridges"
+    );
+}
+
+/// Prompt 149: drive test of `height_steps` in the simulation (nothing
+/// else moves): a Jagdtiger (the heaviest tank) drives up every vehicle
+/// way of the summit, the west plateau and the two west camps and down
+/// again, and through the west tunnel both ways (it fits the bore: 3.6 m
+/// wide, 3.0 m high); a half-track towing a light field howitzer up the
+/// summit's serpentine into the fortress, through the tunnel and up the
+/// plateau's serpentine; a rifle squad up the summit's stair path and the
+/// plateau's climb, over both stepping stones and the footbridge. Prints
+/// the times (docs/MAPS.md).
+#[test]
+fn height_steps_drive_test() {
+    use sim::{Command, FireMode, PlayerCommand, PlayerId, Sim, SimConfig, Spawn, UnitId, Vec2};
+    use std::sync::Arc;
+    let map = Arc::new(load_map("height_steps"));
+    let sketch = height_steps_sketch();
+    let catalog = sim::Catalog::builtin().unwrap();
+    let scale = sim::Scale::builtin().unwrap();
+    let marker = |n: &str| marker_of(&map, n);
+    let mesa = |n: &str| sketch.mesa.iter().find(|m| m.name == n).unwrap();
+    let mid = |m: &str, k: usize| halfway(&mesa(m).ramp_paths_m[k]);
+    let start = |p: u8| {
+        map.starts()
+            .iter()
+            .find(|s| s.player == p)
+            .unwrap()
+            .position
+    };
+    let config = |spawns: Vec<Spawn>| SimConfig {
+        tick_hz: 20,
+        unit_types: sim::unit_types_from_catalog(
+            &catalog,
+            &scale,
+            &[
+                "de_inf_rifle_squad",
+                "de_jagdtiger",
+                "de_sdkfz251_1",
+                "de_lefh18",
+            ],
+        )
+        .unwrap(),
+        spawns,
+        map: map.reference(),
+        terrain: sim::TerrainRules::builtin().unwrap(),
+        combat: sim::CombatRules::builtin().unwrap(),
+        vision: sim::VisionRules::builtin().unwrap(),
+        infantry: sim::InfantryRules::builtin().unwrap(),
+        teams: sim::Teams::default(),
+        weather: sim::WeatherSetup::default(),
+        mission: None,
+        variant: None,
+    };
+    let spawn = |owner: u8, unit_type: &str, position: Vec2| Spawn {
+        owner: PlayerId(owner),
+        unit_type: unit_type.into(),
+        position,
+        fire_mode: FireMode::HoldFire,
+    };
+    // Drives unit 0 through the legs in turn: seconds per leg; whether it
+    // went through a tunnel on each leg.
+    let drive = |sim: &mut Sim, legs: &[(&str, Vec2)], what: &str| {
+        let mut out = Vec::new();
+        for &(name, target) in legs {
+            sim.step(&[PlayerCommand::new(
+                PlayerId(0),
+                Command::MoveTo {
+                    units: vec![UnitId(0)],
+                    target,
+                },
+            )]);
+            let begin = sim.tick();
+            let mut tunnel = false;
+            loop {
+                let p = sim
+                    .snapshot()
+                    .units
+                    .iter()
+                    .find(|u| u.id == UnitId(0))
+                    .unwrap()
+                    .position;
+                tunnel |= sim.unit_in_tunnel(UnitId(0)).is_some();
+                if (p - target).length() <= sim::Fixed::from_num(12) {
+                    break;
+                }
+                assert!(
+                    sim.tick() - begin < 20 * 600,
+                    "{what}, {name}: not arrived, at ({:.0}, {:.0})",
+                    p.x.to_num::<f64>(),
+                    p.y.to_num::<f64>()
+                );
+                sim.step(&[]);
+            }
+            out.push((name.to_string(), (sim.tick() - begin) / 20, tunnel));
+        }
+        out
+    };
+    let far = start(3);
+    let foe = |unit: &str| spawn(1, unit, far);
+    let summit = marker("supply_summit");
+    let plateau = marker("supply_plateau_w");
+    // The Jagdtiger.
+    // A route: its name, the spawn, the legs.
+    type Route<'a> = (&'a str, Vec2, Vec<(&'a str, Vec2)>);
+    let routes: Vec<Route> = vec![
+        (
+            "summit",
+            marker("foot_summit_serpentine_w"),
+            vec![
+                ("up the west serpentine", mid("summit", 0)),
+                ("into the fortress", summit),
+                (
+                    "down the east serpentine",
+                    marker("foot_summit_serpentine_e"),
+                ),
+            ],
+        ),
+        (
+            "west plateau",
+            marker("foot_plateau_serpentine_w"),
+            vec![
+                ("serpentine half way", mid("plateau_w", 0)),
+                ("up the serpentine", plateau),
+                ("down the north-east ramp", marker("foot_plateau_ne_w")),
+                ("up the north-east ramp", plateau),
+                ("down the south-west ramp", marker("foot_plateau_sw_w")),
+                ("up the south-west ramp", plateau),
+                ("serpentine half way down", mid("plateau_w", 0)),
+                ("down the serpentine", marker("foot_plateau_serpentine_w")),
+            ],
+        ),
+        (
+            "north-west camp",
+            marker("foot_camp_nw_east_w"),
+            vec![
+                ("up the east ledge", start(2)),
+                ("down the south ledge", marker("foot_camp_nw_south_w")),
+                ("up the south ledge", start(2)),
+                ("down the east ledge", marker("foot_camp_nw_east_w")),
+            ],
+        ),
+        (
+            "south-west camp",
+            marker("foot_camp_sw_east_w"),
+            vec![
+                ("up the east ledge", start(0)),
+                ("down the north ledge", marker("foot_camp_sw_north_w")),
+                ("up the north ledge", start(0)),
+                ("down the east ledge", marker("foot_camp_sw_east_w")),
+            ],
+        ),
+        (
+            "west tunnel",
+            marker("portal_sw_w"),
+            vec![
+                ("through the tunnel north", marker("portal_n_w")),
+                ("through the tunnel south", marker("portal_sw_w")),
+            ],
+        ),
+    ];
+    for (what, from, legs) in &routes {
+        let mut sim = Sim::new(
+            &config(vec![
+                spawn(0, "de_jagdtiger", *from),
+                foe("de_inf_rifle_squad"),
+            ]),
+            Arc::clone(&map),
+            7,
+        )
+        .unwrap();
+        let times = drive(&mut sim, legs, what);
+        eprintln!("height_steps Jagdtiger, {what}: {times:?}");
+        if *what == "west tunnel" {
+            assert!(
+                times.iter().all(|t| t.2),
+                "the tank went round the tunnel: {times:?}"
+            );
+        }
+    }
+    // The half-track with the howitzer.
+    let mut sim = Sim::new(
+        &config(vec![
+            spawn(0, "de_sdkfz251_1", marker("foot_summit_serpentine_w")),
+            spawn(
+                0,
+                "de_lefh18",
+                marker("foot_summit_serpentine_w") + Vec2::from_meters(0, 14),
+            ),
+            foe("de_inf_rifle_squad"),
+        ]),
+        Arc::clone(&map),
+        7,
+    )
+    .unwrap();
+    assert!(sim.can_tow(UnitId(0), UnitId(1)));
+    sim.step(&[PlayerCommand::new(
+        PlayerId(0),
+        Command::Tow {
+            units: vec![UnitId(0)],
+            gun: UnitId(1),
+        },
+    )]);
+    let begin = sim.tick();
+    while !sim
+        .snapshot()
+        .units
+        .iter()
+        .any(|u| u.id == UnitId(1) && u.carrier == Some(UnitId(0)))
+    {
+        assert!(sim.tick() - begin < 20 * 120, "not hitched");
+        sim.step(&[]);
+    }
+    let towed = drive(
+        &mut sim,
+        &[
+            ("serpentine half way", mid("summit", 0)),
+            ("into the fortress", summit),
+            (
+                "down the west serpentine",
+                marker("foot_summit_serpentine_w"),
+            ),
+            ("to the north portal", marker("portal_n_w")),
+            ("through the tunnel", marker("portal_sw_w")),
+            (
+                "to the plateau's serpentine",
+                marker("foot_plateau_serpentine_w"),
+            ),
+            ("serpentine half way", mid("plateau_w", 0)),
+            ("onto the plateau", plateau),
+        ],
+        "towing",
+    );
+    let gun = sim
+        .snapshot()
+        .units
+        .iter()
+        .find(|u| u.id == UnitId(1))
+        .unwrap()
+        .position;
+    assert!(
+        (gun - plateau).length() < sim::Fixed::from_num(40),
+        "the gun stayed behind at {gun:?}"
+    );
+    assert!(towed[4].2, "the half-track went round the tunnel");
+    eprintln!("height_steps Sd.Kfz. 251 with leFH 18: {towed:?}");
+    // The rifle squad.
+    let climb = |m: &str| halfway(&mesa(m).climb_paths_m[0]);
+    let mut sim = Sim::new(
+        &config(vec![
+            spawn(0, "de_inf_rifle_squad", marker("foot_climb_summit_w")),
+            foe("de_inf_rifle_squad"),
+        ]),
+        Arc::clone(&map),
+        7,
+    )
+    .unwrap();
+    let steps_upper = marker("ford_steps_upper");
+    let steps_arm = marker("ford_steps_arm_w");
+    let foot = drive(
+        &mut sim,
+        &[
+            ("stair path half way", climb("summit")),
+            ("up the stair path", marker("climb_summit_p1")),
+            ("down to its foot", marker("foot_climb_summit_w")),
+            ("to the plateau's climb", marker("foot_climb_plateau_w")),
+            ("up the climb", marker("climb_plateau_w_1")),
+            ("down the climb", marker("foot_climb_plateau_w")),
+            (
+                "to the stepping stones",
+                steps_upper + Vec2::from_meters(-30, 0),
+            ),
+            (
+                "over the stepping stones",
+                steps_upper + Vec2::from_meters(30, 0),
+            ),
+            (
+                "to the footbridge",
+                marker("footbridge") + Vec2::from_meters(24, 0),
+            ),
+            (
+                "over the footbridge",
+                marker("footbridge") + Vec2::from_meters(-24, 0),
+            ),
+            (
+                "to the arm's stepping stones",
+                steps_arm + Vec2::from_meters(-20, 0),
+            ),
+            (
+                "over them onto the mine's land",
+                steps_arm + Vec2::from_meters(20, 0),
+            ),
+        ],
+        "squad",
+    );
+    eprintln!("height_steps rifle squad: {foot:?}");
 }

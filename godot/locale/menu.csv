@@ -151,6 +151,8 @@ MAP_RED_CANYON,Red canyon,Roter Canyon
 MAP_HEDGEROW_COAST,Hedgerow coast,Heckenküste
 MAP_HEDGEROW_COAST_DESC,"A stretch of coast for twelve players, west against east: a beach with bunkers under a dune step with three exits a side, behind it small fields enclosed by hedgerow banks that vehicles pass only through their gaps, sunken lanes, a church village, an abbey ruin, brooks with stone bridges and fords.","Ein Küstenstrich für zwölf Spieler, West gegen Ost: ein Strand mit Bunkern unter einer Dünenstufe mit drei Ausgängen je Seite, dahinter kleine Felder zwischen Wallhecken, durch die Fahrzeuge nur an ihren Durchfahrten kommen, Hohlwege, ein Kirchdorf, eine Abteiruine, Bäche mit Steinbrücken und Furten."
 MAP_OCHRE_CITY,Ochre city,Ockerstadt
+MAP_HEIGHT_STEPS,Height steps,Höhenstufen
+MAP_HEIGHT_STEPS_DESC,"A small snowy pass basin for four players, west against east, on three levels: the valley with the village, the mine and a brook with waterfalls; two plateaus with ruins; the summit with its fortress and a gun position. Serpentines for tanks, stair paths for infantry, a tunnel under each plateau's rock flank.","Ein kleiner verschneiter Passkessel für vier Spieler, West gegen Ost, auf drei Ebenen: das Tal mit Dorf, Mine und einem Bach mit Wasserfällen; zwei Plateaus mit Ruinen; der Gipfel mit Festung und Geschützstellung. Serpentinen für Panzer, Steige für Infanterie, ein Tunnel unter der Felsflanke jedes Plateaus."
 MATCH_SLOT_OPEN,Open,Offen
 MATCH_SLOT_CLOSED,Closed,Geschlossen
 MATCH_SLOT_COMPUTER,Computer: %s,Computer: %s

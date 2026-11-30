@@ -1768,6 +1768,85 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(1900, 0), "dist": 2600.0, "yaw": 0.0, "pitch": 50.0, "haze": 8000.0}],
 	},
+	# Prompt 149: the height steps map (`just height-steps-shots`): from above,
+	# oblique, the three levels from the valley, the west half, the summit, its
+	# serpentine, the west plateau and its serpentine, the village, the source
+	# waterfall, the mine, both portals of the west tunnel and the two west camps.
+	"survey_height_steps_top": {
+		"map": "height_steps", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 0), "dist": 2100.0, "yaw": 0.0, "pitch": 89.0, "haze": 6000.0}],
+	},
+	"survey_height_steps_oblique": {
+		"map": "height_steps", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 120), "dist": 1250.0, "yaw": 0.0, "pitch": 38.0, "haze": 6000.0}],
+	},
+	"survey_height_steps_levels": {
+		"map": "height_steps", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, -170), "dist": 760.0, "yaw": 0.0, "pitch": 22.0, "haze": 5000.0}],
+	},
+	"survey_height_steps_west": {
+		"map": "height_steps", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-300, -60), "dist": 700.0, "yaw": 300.0, "pitch": 34.0, "haze": 4000.0}],
+	},
+	"survey_height_steps_summit": {
+		"map": "height_steps", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, -370), "dist": 520.0, "yaw": 0.0}],
+	},
+	"survey_height_steps_serpentine": {
+		"map": "height_steps", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-170, -365), "dist": 420.0, "yaw": 270.0, "pitch": 34.0, "haze": 3000.0}],
+	},
+	"survey_height_steps_plateau": {
+		"map": "height_steps", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-320, -105), "dist": 520.0, "yaw": 0.0}],
+	},
+	"survey_height_steps_plateau_serpentine": {
+		"map": "height_steps", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-240, -20), "dist": 360.0, "yaw": 0.0}],
+	},
+	"survey_height_steps_village": {
+		"map": "height_steps", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 10), "dist": 420.0, "yaw": 0.0}],
+	},
+	"survey_height_steps_waterfall": {
+		"map": "height_steps", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, -262), "dist": 260.0, "yaw": 0.0, "pitch": 22.0, "haze": 2000.0}],
+	},
+	"survey_height_steps_mine": {
+		"map": "height_steps", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 250), "dist": 420.0, "yaw": 0.0}],
+	},
+	"survey_height_steps_tunnel": {
+		"map": "height_steps", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-466, 70), "dist": 200.0, "yaw": 0.0, "pitch": 26.0, "haze": 2000.0}],
+	},
+	"survey_height_steps_portal_north": {
+		"map": "height_steps", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-230, -250), "dist": 200.0, "yaw": 180.0, "pitch": 26.0, "haze": 2000.0}],
+	},
+	"survey_height_steps_camp_nw": {
+		"map": "height_steps", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-470, -340), "dist": 420.0, "yaw": 0.0}],
+	},
+	"survey_height_steps_camp_sw": {
+		"map": "height_steps", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-470, 300), "dist": 420.0, "yaw": 0.0}],
+	},
 	# Prompt 145: the ochre city map beside the template (`just ochre-city-shots`):
 	# from above, oblique, the inner city with the rondel and the axis bridge, the stadium,
 	# the park hill, the S-loop, the south-east quarter of palazzine, the north, north-west

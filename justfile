@@ -808,6 +808,26 @@ red-canyon-shots prefix="after" views="top oblique island fork north_bridge conf
         echo "comparison pictures: $dir/compare_*.png (template, game)"
     fi
 
+# The height steps map (prompt 149; needs a window): top, oblique, the three levels from the valley, the west half, the summit and its serpentine, the west plateau and its serpentine, the village, the source waterfall, the mine, both portals of the west tunnel and the two west camps as stills into build/height_steps/<prefix>/, then top, oblique, levels and summit beside the template if docs/.vorlagen/hoehenstufen/ is there (compare_*.png); `views` picks some
+[group('godot')]
+height-steps-shots prefix="after" views="top oblique levels west summit serpentine plateau plateau_serpentine village waterfall mine tunnel portal_north camp_nw camp_sw": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shots=""
+    for view in {{ views }}; do shots="$shots,survey_height_steps_${view}"; done
+    bash tools/trailer-shots.sh --stills --only="${shots#,}"
+    dir=build/height_steps/{{ prefix }}
+    mkdir -p "$dir" && mv build/trailer/stills/survey_height_steps_*.png "$dir"/
+    ref=docs/.vorlagen/hoehenstufen/hoehenstufen.webp
+    if [ -f "$ref" ] && command -v magick >/dev/null; then
+        for view in top oblique levels summit; do
+            pic=$(ls "$dir"/survey_height_steps_${view}_0*.png 2>/dev/null | head -1 || true)
+            [ -n "$pic" ] || continue
+            magick \( "$ref" -resize x720 \) \( "$pic" -resize x720 \) +append "$dir/compare_$view.png"
+        done
+        echo "comparison pictures: $dir/compare_*.png (template, game)"
+    fi
+
 # The ochre city map (prompt 145; needs a window): top, oblique, the inner city, the rondel, the axis bridge, the stadium, the park hill, the S-loop, the south-east quarter and its palazzine, the north, north-west and south-west quarters, the south bridge, a camp and the sports grounds as stills into build/ochre_city/<prefix>/, then top, oblique, inner city, stadium, park hill, loop and south-east beside the template if docs/.vorlagen/ockerstadt/ is there (compare_*.png); `views` picks some
 [group('godot')]
 ochre-city-shots prefix="after" views="top oblique inner_city rondel axis_bridge stadium park_hill loop south_east palazzine north north_west south_west south_bridge camp sports": build
