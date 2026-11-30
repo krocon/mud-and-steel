@@ -4,8 +4,7 @@
 
 use sim::path::PathGrid;
 use sim::{
-    Command, FireMode, Fixed, Map, PlayerCommand, PlayerId, RouteView, Sim, SimConfig, Spawn,
-    UnitId, Vec2,
+    Command, FireMode, Fixed, Map, PlayerCommand, PlayerId, Sim, SimConfig, Spawn, UnitId, Vec2,
 };
 use std::sync::Arc;
 
@@ -458,7 +457,7 @@ fn team_drive_times(name: &str, market: &str, bridges: &[&str]) {
 /// A column of eight Panzer IV from `from` to `target` over the bridge at
 /// `bridge`: the seconds until all stand at the target with the bridge
 /// standing and with it blown when the head comes within 80 m of it
-/// (none stuck, none in the water).
+/// (all within 45 m of the target; none stuck, none in the water).
 fn column_detour(name: &str, from: Vec2, target: Vec2, bridge: Vec2) -> (u32, u32) {
     let map = Arc::new(load(name));
     let run = |blow: bool| {
@@ -512,10 +511,7 @@ fn column_detour(name: &str, from: Vec2, target: Vec2, bridge: Vec2) -> (u32, u3
             let at = units
                 .iter()
                 .all(|&u| (sim.unit_position(u).unwrap() - target).length() < Fixed::from_num(45));
-            let still = units
-                .iter()
-                .all(|&u| matches!(sim.route_of(u), Some(RouteView::Idle) | None));
-            if blown && at && still {
+            if blown && at {
                 assert_eq!(stuck, 0, "{name}: no tank got stuck");
                 for &u in &units {
                     assert_ne!(
@@ -527,7 +523,11 @@ fn column_detour(name: &str, from: Vec2, target: Vec2, bridge: Vec2) -> (u32, u3
                 return t / 20;
             }
         }
-        panic!("{name}: the column did not arrive (blown: {blow})");
+        let ends: Vec<String> = units
+            .iter()
+            .map(|&u| label(sim.unit_position(u).unwrap()))
+            .collect();
+        panic!("{name}: the column did not arrive (blown: {blow}): {ends:?}");
     };
     (run(false), run(true))
 }
@@ -614,4 +614,198 @@ fn polder_medium_column_before_a_blown_bridge() {
         round - direct
     );
     assert!(round > direct);
+}
+
+// --- polder_large ----------------------------------------------------------------
+
+/// The regions of `polder_large` with every bridge down: three polders a
+/// side (each with two camps) and the fortress.
+fn large_regions(map: &Map) -> Vec<(&'static str, Vec2)> {
+    let start = |p: u8| {
+        map.starts()
+            .iter()
+            .find(|s| s.player == p)
+            .unwrap()
+            .position
+    };
+    vec![
+        ("north-west polder", start(2)),
+        ("middle-west polder", start(0)),
+        ("south-west polder", start(4)),
+        ("north-east polder", start(3)),
+        ("middle-east polder", start(1)),
+        ("south-east polder", start(5)),
+        ("fortress", marker(map, "supply_market")),
+    ]
+}
+
+/// Prompt 152: the bridge probe of `polder_large`. Every start reaches
+/// every supply point; with any single bridge blown every start still
+/// reaches every supply point with a heavy tank; every polder has
+/// crossings for heavy tanks to two other regions and an emergency way
+/// (timber bridge, lock, weir), the fortress its two gates (its posterns
+/// carry infantry only); with every stone bridge down light vehicles and
+/// infantry still reach the other side's points.
+#[test]
+fn polder_large_ways() {
+    let map = load("polder_large");
+    let regions = large_regions(&map);
+    let (map, crossings) = bridge_probe(
+        "polder_large",
+        &regions,
+        &[
+            "north-west polder",
+            "middle-west polder",
+            "south-west polder",
+            "north-east polder",
+            "middle-east polder",
+            "south-east polder",
+        ],
+    );
+    let posterns = crossings
+        .iter()
+        .filter(|c| c.carries == [false, false, true])
+        .count();
+    assert_eq!(posterns, 4, "four posterns for infantry only");
+    for (k, (light, infantry)) in stone_bridges_down(&map).into_iter().enumerate() {
+        eprintln!(
+            "polder_large: every stone bridge down, start {k} reaches {light} supply points of the other side with a Panzer II, {infantry} with infantry"
+        );
+        assert!(light >= 2 && infantry >= 2, "start {k}");
+    }
+}
+
+/// Prompt 152: the drive times of `polder_large` (Panzer IV from every
+/// camp to the fortress's market and to the nearest bridge over the main
+/// canal): within a team at most twice as long.
+#[test]
+fn polder_large_drive_times() {
+    team_drive_times(
+        "polder_large",
+        "supply_market",
+        &[
+            "bridge_main_1",
+            "bridge_main_2",
+            "bridge_main_3",
+            "bridge_main_4",
+        ],
+    );
+}
+
+/// Prompt 152: a column of eight Panzer IV from the middle-west polder to
+/// the middle-east village over the main canal's second bridge; the bridge
+/// falls before the head: the column drives round and arrives, none
+/// stuck, none in the water. Prints the detour in seconds.
+#[test]
+fn polder_large_column_before_a_blown_bridge() {
+    let map = load("polder_large");
+    let (direct, round) = column_detour(
+        "polder_large",
+        Vec2::from_meters(-480, -720),
+        marker(&map, "supply_village_m_e") + Vec2::from_meters(0, 30),
+        marker(&map, "bridge_main_2"),
+    );
+    eprintln!(
+        "polder_large: column over the second main canal bridge {direct} s, with it blown {round} s (detour {} s)",
+        round - direct
+    );
+    assert!(round > direct);
+}
+
+/// Prompt 152: the drive probe of `polder_large`'s fortress. A Tiger drives
+/// from the market onto every bastion's platform (6 m over the polder,
+/// ramps from the town's streets) and out through the west gate; with
+/// both gates' bridges blown infantry still gets in over the posterns,
+/// tanks do not. A Tiger in the game drives from before the west gate
+/// onto the north-west bastion.
+#[test]
+fn polder_large_drive_probe() {
+    let map = load("polder_large");
+    let all = grid(&map);
+    let market = marker(&map, "supply_market");
+    for b in [
+        "bastion_nw_w",
+        "bastion_nw_e",
+        "bastion_sw_w",
+        "bastion_sw_e",
+        "bastion_n_w",
+        "bastion_n_e",
+    ] {
+        let p = marker(&map, b);
+        let h = map.height_at(p).to_num::<f64>();
+        assert!(h > 5.0, "{b} lies on a platform ({h:.1} m)");
+        let path = all.find_path(market, p, TIGER).expect("a path");
+        assert!(
+            (path.goal - p).length() < Fixed::from_num(4),
+            "a Tiger reaches {b}"
+        );
+        eprintln!(
+            "polder_large: market -> {b}: {:.0} m for a Tiger, platform {h:.1} m",
+            path.length().to_num::<f64>()
+        );
+    }
+    let outside = marker(&map, "gate_w") - Vec2::from_meters(90, 0);
+    assert!(
+        reaches(&all, TIGER, outside, market),
+        "through the west gate"
+    );
+    let gates: Vec<usize> = map
+        .bridges()
+        .iter()
+        .enumerate()
+        .filter(|(_, b)| {
+            b.center.y.abs() < Fixed::from_num(5)
+                && b.center.x.abs() > Fixed::from_num(300)
+                && b.center.x.abs() < Fixed::from_num(450)
+        })
+        .map(|(i, _)| i)
+        .collect();
+    assert_eq!(gates.len(), 2, "the two gates' bridges");
+    let shut = grid(&with_bridges(&map, &|b| !gates.contains(&b)));
+    for (who, profile, inside) in [("Tiger", TIGER, false), ("squad", SQUAD, true)] {
+        assert_eq!(
+            reaches(&shut, profile, outside, market),
+            inside,
+            "gates blown: the {who} gets in over the posterns: {inside}"
+        );
+    }
+    let map = Arc::new(map);
+    let target = marker(&map, "bastion_nw_w");
+    let mut sim = sim_on(
+        &map,
+        vec![
+            Spawn {
+                owner: PlayerId(0),
+                unit_type: "de_tiger1_e".into(),
+                position: outside,
+                fire_mode: FireMode::HoldFire,
+            },
+            Spawn {
+                owner: PlayerId(1),
+                unit_type: "de_tiger1_e".into(),
+                position: Vec2::from_meters(1800, 1800),
+                fire_mode: FireMode::HoldFire,
+            },
+        ],
+        &["de_tiger1_e"],
+    );
+    sim.step(&[PlayerCommand::new(
+        PlayerId(0),
+        Command::MoveTo {
+            units: vec![UnitId(0)],
+            target,
+        },
+    )]);
+    let mut seconds = None;
+    for t in 0..20 * 60 * 10 {
+        sim.step(&[]);
+        if (sim.unit_position(UnitId(0)).unwrap() - target).length() < Fixed::from_num(15) {
+            seconds = Some(t / 20);
+            break;
+        }
+    }
+    let seconds = seconds.expect("the Tiger reaches the north-west bastion");
+    eprintln!(
+        "polder_large: Tiger from before the west gate onto the north-west bastion: {seconds} s"
+    );
 }

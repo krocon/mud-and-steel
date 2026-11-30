@@ -2185,6 +2185,106 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(-120, 0), "dist": 420.0, "yaw": 0.0}],
 	},
+	# Prompt 152: the large polder map beside the template (`just polder-large-shots`):
+	# from above, oblique, the fortress, the west half, the north and south polders, the
+	# works, the lock works, the gate, a bastion, a postern, a main canal bridge, the cross
+	# canal's bridges, a village, the windmill row, the old dike line, the middle field and
+	# the game camera over the fortress.
+	"survey_polder_large_top": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 0), "dist": 6800.0, "yaw": 0.0, "pitch": 89.0, "haze": 16000.0}],
+	},
+	"survey_polder_large_oblique": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 250), "dist": 4600.0, "yaw": 0.0, "pitch": 40.0, "haze": 16000.0}],
+	},
+	"survey_polder_large_fortress": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 0), "dist": 1250.0, "yaw": 20.0, "pitch": 40.0, "haze": 7000.0}],
+	},
+	"survey_polder_large_west": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1000, 0), "dist": 2700.0, "yaw": 270.0, "pitch": 36.0, "haze": 12000.0}],
+	},
+	"survey_polder_large_north": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-900, -1300), "dist": 1700.0, "yaw": 330.0, "pitch": 36.0, "haze": 9000.0}],
+	},
+	"survey_polder_large_south": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-600, 1350), "dist": 1700.0, "yaw": 210.0, "pitch": 36.0, "haze": 9000.0}],
+	},
+	"survey_polder_large_works": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, -1520), "dist": 520.0, "yaw": 20.0, "pitch": 32.0, "haze": 5000.0}],
+	},
+	"survey_polder_large_lock_works": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 1560), "dist": 620.0, "yaw": 200.0, "pitch": 34.0, "haze": 5000.0}],
+	},
+	"survey_polder_large_gate": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-359, 1), "dist": 260.0, "yaw": 300.0, "pitch": 30.0, "haze": 3000.0}],
+	},
+	"survey_polder_large_bastion": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-345, -200), "dist": 320.0, "yaw": 300.0, "pitch": 32.0, "haze": 3000.0}],
+	},
+	"survey_polder_large_postern": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-179, -312), "dist": 220.0, "yaw": 330.0, "pitch": 30.0, "haze": 3000.0}],
+	},
+	"survey_polder_large_bridge_main": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1, -651), "dist": 240.0, "yaw": 20.0, "pitch": 30.0, "haze": 3000.0}],
+	},
+	"survey_polder_large_cross_stone": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-699, -922), "dist": 200.0, "yaw": 300.0, "pitch": 30.0, "haze": 3000.0}],
+	},
+	"survey_polder_large_cross_wood": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1499, -958), "dist": 170.0, "yaw": 300.0, "pitch": 30.0, "haze": 3000.0}],
+	},
+	"survey_polder_large_village": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1320, -1330), "dist": 380.0, "yaw": 30.0, "pitch": 34.0, "haze": 4000.0}],
+	},
+	"survey_polder_large_mills": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1100, 812), "dist": 360.0, "yaw": 200.0, "pitch": 24.0, "haze": 4000.0}],
+	},
+	"survey_polder_large_inner_dike": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1100, 250), "dist": 420.0, "yaw": 300.0, "pitch": 20.0, "haze": 4000.0}],
+	},
+	"survey_polder_large_field": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-770, 30), "dist": 900.0, "yaw": 270.0, "pitch": 34.0, "haze": 6000.0}],
+	},
+	"survey_polder_large_game": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-300, 0), "dist": 420.0, "yaw": 0.0}],
+	},
 	# Prompt 145: the ochre city map beside the template (`just ochre-city-shots`):
 	# from above, oblique, the inner city with the rondel and the axis bridge, the stadium,
 	# the park hill, the S-loop, the south-east quarter of palazzine, the north, north-west

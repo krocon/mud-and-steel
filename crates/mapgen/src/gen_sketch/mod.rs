@@ -81,7 +81,7 @@ pub(crate) const FIELD_PLOUGHED: u8 = 11;
 /// Folder of the sketches.
 pub const SKETCH_DIR: &str = "data/map_sketches";
 /// The maps made from sketches (`just gen-sketch` without a name).
-pub const ALL: [&str; 42] = [
+pub const ALL: [&str; 43] = [
     "river_fields",
     "river_fields_winter",
     "river_fork",
@@ -124,6 +124,7 @@ pub const ALL: [&str; 42] = [
     "canal_test",
     "polder_small",
     "polder_medium",
+    "polder_large",
 ];
 
 const START_CLEAR_M: f64 = 60.0;

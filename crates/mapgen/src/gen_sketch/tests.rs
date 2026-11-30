@@ -5721,3 +5721,9 @@ fn polder_small_is_mirror_symmetric() {
 fn polder_medium_is_mirror_symmetric() {
     check_symmetry("polder_medium", Sym::West, &polder_small_image);
 }
+
+/// Prompt 152: `polder_large` is mirror-symmetric west against east.
+#[test]
+fn polder_large_is_mirror_symmetric() {
+    check_symmetry("polder_large", Sym::West, &polder_small_image);
+}
