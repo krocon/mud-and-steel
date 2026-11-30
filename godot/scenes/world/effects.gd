@@ -5,8 +5,9 @@ extends Node3D
 ## trails and exhaust smoke behind vehicles, and scorch decals.
 ##
 ## Ground effects of driving vehicles (prompt 104, `drive_effect`): dust on
-## dry ground, heavy dark clods on mud and on soaked earth (rain), fine
-## snow dust on snow, bow spray and a foam wake in a ford.
+## dry ground, heavy dark clods on mud and on soaked earth (rain), the dust
+## trail in snow white on snow (prompt 150; prompt 104 had a second emitter of
+## fine snow dust, `snow_dust`), bow spray and a foam wake in a ford.
 ##
 ## Presentation only. Triggered by the combat events of the simulation
 ## (`combat_view.combat_event`) and by the snapshot (positions,
@@ -141,9 +142,14 @@ const TERRAIN_WATER_DEEP := 7
 ## Tall grass (prompt 073): dust and trails like grass.
 const TERRAIN_TALL_GRASS := 8
 ## Ground effects of driving (prompt 104) besides the dust trail, and the
-## emitters of each (effect_library.gd kinds).
+## emitters of each (effect_library.gd kinds). Snow has none since prompt
+## 150: on `snow_pass`, with a few hundred tanks driving off on the snow,
+## the snow dust emitters beside the exhausts stalled the GPU of the M1
+## ("timeout waiting for fence", 0.5 FPS, whatever their particle count or
+## material); without them, or without the exhausts, nothing stalled. The
+## dust trail in snow white (`PLAIN_EFFECTS`) draws the snow instead.
 const GROUND_EFFECTS: Dictionary[String, Array] = {
-	"mud": ["mud_clods"], "snow": ["snow_dust"], "wake": ["bow_spray", "wake_foam"],
+	"mud": ["mud_clods"], "wake": ["bow_spray", "wake_foam"],
 }
 ## Without `fx_ground_fx` (low quality): what is drawn instead ("" nothing).
 const PLAIN_EFFECTS: Dictionary[String, String] = {"snow": "dust", "wake": "dust", "mud": ""}
@@ -1445,7 +1451,7 @@ func _update_vehicles(delta: float) -> void:
 			fx.kind = _ground_kind(terrain)
 			fx.strength = _trail_strength(terrain)
 			fx.effect = drive_effect(terrain, wet)
-			if not ground_fx and fx.effect != "dust":
+			if (not ground_fx or fx.effect == "snow") and fx.effect != "dust":
 				fx.effect = PLAIN_EFFECTS.get(fx.effect, "")
 			(fx.dust as GPUParticles3D).set_instance_shader_parameter(&"tint", GROUND_COLORS[fx.kind])
 			if GROUND_EFFECTS.has(fx.effect):

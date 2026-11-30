@@ -73,7 +73,8 @@ func run(test: Node) -> void:
 	test._check(effects.drive_effect(0, false) == "dust", "dry meadow does not raise dust: %s" % effects.drive_effect(0, false))
 	test._check(effects.drive_effect(4, false) == "mud", "mud does not throw clods: %s" % effects.drive_effect(4, false))
 	test._check(effects.drive_effect(6, false) == "wake", "a ford does not splash: %s" % effects.drive_effect(6, false))
-	test._check(effects.drive_effect(5, false) == "snow", "snow does not raise snow dust: %s" % effects.drive_effect(5, false))
+	# Snow is drawn by the dust trail in snow white since prompt 150.
+	test._check(effects.drive_effect(5, false) == "snow", "snow is not told apart from dust: %s" % effects.drive_effect(5, false))
 	var look: Node = main.weather_look
 	var wetness: float = look.wetness
 	look.wetness = 0.6
