@@ -6,6 +6,7 @@
 # starts in two teams (west against east). Generated with
 # `just gen-sketch test_huge_city` (docs/MAPS.md, docs/PERFORMANCE.md).
 name = "test_huge_city"
+tags = ["test"]
 size_m = [6000, 4000]
 biome = "forest"
 weather = "clear"

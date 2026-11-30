@@ -13,6 +13,7 @@
 # Lines and areas in meters (x east, y south, origin in the map center);
 # generated with `just gen-sketch desert_plateau`.
 name = "desert_plateau"
+tags = ["multiplayer"]
 size_m = [4000, 4000]
 biome = "desert"
 weather = "clear"

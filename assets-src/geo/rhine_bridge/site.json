@@ -27,6 +27,7 @@
     "reference_1944": "Kadaster topographic map (Topotijdreis, Historische_tijdreis_1944, level 11 in RD tiles), street plan and blocks of the core traced into core_1944.json"
   },
   "map": {
+    "tags": ["multiplayer", "mission"],
     "biome": "forest",
     "water_flow_deg": 270
   },

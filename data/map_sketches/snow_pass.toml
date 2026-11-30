@@ -9,6 +9,7 @@
 # Heights in the comments count from the village floor (100 m on the map).
 # [provisional]
 name = "snow_pass"
+tags = ["multiplayer"]
 size_m = [6000, 4000]
 biome = "winter"
 weather = "clear"

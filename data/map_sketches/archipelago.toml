@@ -12,6 +12,7 @@
 # generated with `just gen-sketch archipelago` (crates/cli/src/gen_sketch.rs,
 # docs/MAPS.md). The look on top of the forest biome is `vivid`.
 name = "archipelago"
+tags = ["multiplayer"]
 size_m = [3600, 2400]
 biome = "forest"
 look = "vivid"

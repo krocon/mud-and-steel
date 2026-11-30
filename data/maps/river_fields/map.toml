@@ -2,6 +2,7 @@
 # change the sketch and generate again (docs/MAPS.md).
 name = "river_fields"
 generator = "cli gen-sketch river_fields"
+tags = ["multiplayer"]
 cell_size_mm = 2000
 samples = [801, 801]
 height_base_mm = -6000

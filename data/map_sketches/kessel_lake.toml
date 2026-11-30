@@ -15,6 +15,7 @@
 # drawing (docs/.vorlagen/kesselsee/, not in the repository) is 2 km wide,
 # 1 px = 3.57 m.
 name = "kessel_lake"
+tags = ["multiplayer"]
 size_m = [2000, 2000]
 biome = "forest"
 look = "rock"

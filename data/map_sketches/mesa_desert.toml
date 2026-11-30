@@ -12,6 +12,7 @@
 # center); generated with `just gen-sketch mesa_desert`
 # (crates/cli/src/gen_sketch.rs, docs/MAPS.md).
 name = "mesa_desert"
+tags = ["multiplayer"]
 size_m = [2400, 2400]
 biome = "desert"
 look = "mesa"

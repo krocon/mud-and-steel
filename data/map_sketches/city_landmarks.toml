@@ -11,6 +11,7 @@
 # `just gen-sketch city_landmarks` (docs/MAPS.md). Tests and benchmarks do not
 # depend on it. [provisional]
 name = "city_landmarks"
+tags = ["test"]
 size_m = [1000, 800]
 biome = "forest"
 weather = "clear"

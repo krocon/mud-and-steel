@@ -2,6 +2,7 @@
 # regenerate with `just gen-geo castle_rock` (docs/MAPS.md, "Maps from real geodata").
 name = "castle_rock"
 generator = "tools/geo_import.py generate assets-src/geo/castle_rock/site.json"
+tags = ["multiplayer"]
 cell_size_mm = 2000
 samples = [1801, 1701]
 height_base_mm = -4000

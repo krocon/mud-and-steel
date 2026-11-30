@@ -2,6 +2,7 @@
 # change the sketch and generate again (docs/MAPS.md).
 name = "eastern_village_chaos"
 generator = "cli gen-sketch eastern_village_chaos"
+tags = ["demo"]
 cell_size_mm = 2000
 samples = [401, 401]
 height_base_mm = -2000

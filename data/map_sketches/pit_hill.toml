@@ -16,6 +16,7 @@
 # 1 px = 3.57 m; its colours are height bands. The numbers were computed by a
 # small script (ellipses, winding ramps) and smoothed after the stage pictures.
 name = "pit_hill"
+tags = ["multiplayer"]
 size_m = [2000, 2000]
 biome = "forest"
 weather = "clear"

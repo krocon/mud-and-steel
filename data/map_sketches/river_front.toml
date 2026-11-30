@@ -31,6 +31,7 @@
 # Lines and areas in meters (x east, y south, origin in the map center);
 # generated with `just gen-sketch river_front` (crates/cli/src/gen_sketch.rs).
 name = "river_front"
+tags = ["multiplayer"]
 size_m = [3600, 2000]
 biome = "forest"
 weather = "clear"

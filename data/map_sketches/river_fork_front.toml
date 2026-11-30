@@ -43,6 +43,7 @@
 # support line y = -0.06 x - 260, south front y = -0.06 x + 140, south
 # support line y = -0.06 x + 260; no man's land around y = -0.06 x.
 name = "river_fork_front"
+tags = ["multiplayer"]
 size_m = [3600, 2000]
 biome = "forest"
 look = "front"

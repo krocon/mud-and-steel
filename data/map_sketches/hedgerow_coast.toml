@@ -11,6 +11,7 @@
 # (scratchpad of prompt 147); generated with `just gen-sketch hedgerow_coast`.
 # [provisional]
 name = "hedgerow_coast"
+tags = ["multiplayer"]
 size_m = [6000, 4000]
 biome = "forest"
 weather = "clear"

@@ -2,6 +2,7 @@
 # change the sketch and generate again (docs/MAPS.md).
 name = "height_steps"
 generator = "cli gen-sketch height_steps"
+tags = ["multiplayer"]
 cell_size_mm = 2000
 samples = [601, 501]
 height_base_mm = 15000

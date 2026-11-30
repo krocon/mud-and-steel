@@ -12,6 +12,7 @@
 # players 1 and 3). Lines and areas in meters (x east, y south, origin in the
 # map center); generated with `just gen-sketch meander_valley`.
 name = "meander_valley"
+tags = ["multiplayer"]
 size_m = [4000, 4000]
 biome = "forest"
 weather = "clear"

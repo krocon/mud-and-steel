@@ -8,6 +8,7 @@
 # y south, origin in the map center); generated with
 # `just gen-sketch island_chain` (crates/cli/src/gen_sketch.rs, docs/MAPS.md).
 name = "island_chain"
+tags = ["multiplayer"]
 size_m = [1600, 1600]
 biome = "forest"
 weather = "clear"

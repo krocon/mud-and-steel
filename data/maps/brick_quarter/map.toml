@@ -2,6 +2,7 @@
 # regenerate with `just gen-geo brick_quarter` (docs/MAPS.md, "Maps from real geodata").
 name = "brick_quarter"
 generator = "tools/geo_import.py generate assets-src/geo/brick_quarter/site.json"
+tags = ["multiplayer"]
 cell_size_mm = 2000
 samples = [1601, 1101]
 height_base_mm = -7000

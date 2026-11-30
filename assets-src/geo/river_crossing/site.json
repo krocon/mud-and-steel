@@ -27,6 +27,7 @@
     "reference_1944": "Kadaster topographic map 1944 (Topotijdreis, Historische_tijdreis_1944), only looked at"
   },
   "map": {
+    "tags": ["multiplayer", "mission"],
     "biome": "forest",
     "water_flow_deg": 270
   },

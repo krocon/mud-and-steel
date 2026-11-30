@@ -2,6 +2,7 @@
 # change the sketch and generate again (docs/MAPS.md).
 name = "desert_plateau"
 generator = "cli gen-sketch desert_plateau"
+tags = ["multiplayer"]
 cell_size_mm = 2000
 samples = [2001, 2001]
 height_base_mm = -7000

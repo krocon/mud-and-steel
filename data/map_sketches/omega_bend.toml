@@ -19,6 +19,7 @@
 # (docs/.vorlagen/omegaschleife/, not in the repository) is 2 km wide,
 # 1 px = 3.57 m.
 name = "omega_bend"
+tags = ["multiplayer"]
 size_m = [2000, 2000]
 biome = "forest"
 weather = "clear"

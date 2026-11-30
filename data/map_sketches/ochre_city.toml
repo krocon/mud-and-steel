@@ -18,6 +18,7 @@
 # script of prompt 145 (build/ochre_city/design/, not in the repository);
 # generated with `just gen-sketch ochre_city` (docs/MAPS.md). [provisional]
 name = "ochre_city"
+tags = ["multiplayer"]
 size_m = [6000, 4000]
 biome = "mediterranean"
 weather = "clear"

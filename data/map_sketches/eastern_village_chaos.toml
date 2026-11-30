@@ -5,6 +5,7 @@
 # craters) immediately adjacent to an open birch-tree meadow flank.
 # Generated with `just gen-sketch eastern_village_chaos` (docs/MAPS.md). [provisional]
 name = "eastern_village_chaos"
+tags = ["demo"]
 size_m = [800, 800]
 biome = "forest"
 weather = "clear"

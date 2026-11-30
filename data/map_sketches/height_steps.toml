@@ -10,6 +10,7 @@
 # `just gen-sketch height_steps` (docs/MAPS.md). Heights in the comments count
 # from the valley floor at the village. [provisional]
 name = "height_steps"
+tags = ["multiplayer"]
 size_m = [1200, 1000]
 biome = "winter"
 weather = "clear"

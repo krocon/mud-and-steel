@@ -2,6 +2,7 @@
 # change the sketch and generate again (docs/MAPS.md).
 name = "polder_small"
 generator = "cli gen-sketch polder_small"
+tags = ["multiplayer"]
 cell_size_mm = 2000
 samples = [501, 501]
 height_base_mm = -3000

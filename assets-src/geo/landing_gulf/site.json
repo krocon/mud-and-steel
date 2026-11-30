@@ -23,6 +23,7 @@
     "fortifications_retrieved": "2026-11-23T17:51Z"
   },
   "map": {
+    "tags": ["multiplayer", "mission"],
     "biome": "mediterranean",
     "water_flow_deg": 180
   },

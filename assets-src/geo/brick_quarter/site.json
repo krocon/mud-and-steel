@@ -19,6 +19,7 @@
     "dem_retrieved": "2026-11-23T06:10Z"
   },
   "map": {
+    "tags": ["multiplayer"],
     "biome": "forest",
     "water_flow_deg": 200
   },

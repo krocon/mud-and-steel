@@ -7,6 +7,7 @@
 # Generated with `just gen-sketch tower_test` (docs/MAPS.md). Tests and
 # benchmarks do not depend on it. [provisional]
 name = "tower_test"
+tags = ["test"]
 size_m = [600, 600]
 biome = "forest"
 weather = "clear"

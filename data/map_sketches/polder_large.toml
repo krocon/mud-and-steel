@@ -21,6 +21,7 @@
 # at 2.5 m, the fortress town at 1.8 m, its ramparts and bastions at 6 m.
 # [provisional]
 name = "polder_large"
+tags = ["multiplayer"]
 size_m = [4000, 4000]
 biome = "forest"
 weather = "clear"

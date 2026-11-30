@@ -18,6 +18,7 @@
 # center); generated with `just gen-sketch iron_tower` (docs/MAPS.md).
 # [provisional]
 name = "iron_tower"
+tags = ["multiplayer"]
 size_m = [3600, 2400]
 biome = "forest"
 weather = "clear"

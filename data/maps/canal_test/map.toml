@@ -2,6 +2,7 @@
 # change the sketch and generate again (docs/MAPS.md).
 name = "canal_test"
 generator = "cli gen-sketch canal_test"
+tags = ["test"]
 cell_size_mm = 2000
 samples = [401, 251]
 height_base_mm = -4000

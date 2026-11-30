@@ -2,6 +2,7 @@
 # change the sketch and generate again (docs/MAPS.md).
 name = "tunnel_test"
 generator = "cli gen-sketch tunnel_test"
+tags = ["test"]
 cell_size_mm = 2000
 samples = [401, 301]
 height_base_mm = -1000

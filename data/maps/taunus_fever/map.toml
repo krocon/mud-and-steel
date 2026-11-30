@@ -2,6 +2,7 @@
 # change the sketch and generate again (docs/MAPS.md).
 name = "taunus_fever"
 generator = "cli gen-sketch taunus_fever"
+tags = ["multiplayer"]
 cell_size_mm = 2000
 samples = [1801, 1201]
 height_base_mm = 0

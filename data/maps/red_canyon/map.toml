@@ -2,6 +2,7 @@
 # change the sketch and generate again (docs/MAPS.md).
 name = "red_canyon"
 generator = "cli gen-sketch red_canyon"
+tags = ["multiplayer"]
 cell_size_mm = 2000
 samples = [3001, 2001]
 height_base_mm = -1000

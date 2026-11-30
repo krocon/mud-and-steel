@@ -10,6 +10,7 @@
 # north-west. Generated with `just gen-sketch spa_town_test` (docs/MAPS.md).
 # Tests and benchmarks do not depend on it. [provisional]
 name = "spa_town_test"
+tags = ["test"]
 size_m = [800, 600]
 biome = "forest"
 weather = "clear"

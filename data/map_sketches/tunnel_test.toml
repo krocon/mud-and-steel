@@ -4,6 +4,7 @@
 # - Northern serpentine mountain pass road over the ridge (open, slow, always passable)
 # - Southern railway tunnel through the massif
 name = "tunnel_test"
+tags = ["test"]
 size_m = [800, 600]
 biome = "forest"
 look = "rock"

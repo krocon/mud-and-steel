@@ -23,6 +23,7 @@
 # ("battery_heights"). Lines and areas in meters (x east, y south, origin in
 # the map center); generated with `just gen-sketch battery_heights`.
 name = "battery_heights"
+tags = ["multiplayer"]
 size_m = [4000, 4000]
 biome = "forest"
 weather = "clear"

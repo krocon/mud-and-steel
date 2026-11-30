@@ -11,6 +11,7 @@
 # Generated with `just gen-sketch city_quarter` (docs/MAPS.md). Tests and
 # benchmarks do not depend on it. [provisional]
 name = "city_quarter"
+tags = ["test"]
 size_m = [900, 900]
 biome = "forest"
 weather = "clear"

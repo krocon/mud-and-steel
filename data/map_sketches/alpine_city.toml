@@ -17,6 +17,7 @@
 # (build/alpine_city/design/, not in the repository); generated with
 # `just gen-sketch alpine_city` (docs/MAPS.md). [provisional]
 name = "alpine_city"
+tags = ["multiplayer"]
 size_m = [4000, 2664]
 biome = "forest"
 weather = "clear"

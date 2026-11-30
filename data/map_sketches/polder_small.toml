@@ -17,6 +17,7 @@
 # (docs/MAPS.md). Heights: the polders at 0 m, the canals' water at 1 m, the
 # dikes' crowns at 4 m, the island at 1.8 m. [provisional]
 name = "polder_small"
+tags = ["multiplayer"]
 size_m = [1000, 1000]
 biome = "forest"
 weather = "clear"

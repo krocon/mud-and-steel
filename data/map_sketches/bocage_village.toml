@@ -6,6 +6,7 @@
 # the north horizon. Overcast Western Europe look (`look = "bocage"`).
 # Generated with `just gen-sketch bocage_village` (docs/MAPS.md). [provisional]
 name = "bocage_village"
+tags = ["demo"]
 size_m = [1000, 1000]
 biome = "forest"
 weather = "clear"

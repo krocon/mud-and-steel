@@ -2,6 +2,7 @@
 # regenerate with `just gen-geo landing_gulf` (docs/MAPS.md, "Maps from real geodata").
 name = "landing_gulf"
 generator = "tools/geo_import.py generate assets-src/geo/landing_gulf/site.json"
+tags = ["multiplayer", "mission"]
 cell_size_mm = 2000
 samples = [2501, 2201]
 height_base_mm = -11000

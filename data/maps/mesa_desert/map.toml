@@ -2,6 +2,7 @@
 # change the sketch and generate again (docs/MAPS.md).
 name = "mesa_desert"
 generator = "cli gen-sketch mesa_desert"
+tags = ["multiplayer"]
 cell_size_mm = 2000
 samples = [1201, 1201]
 height_base_mm = 1000

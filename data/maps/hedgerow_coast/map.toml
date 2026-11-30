@@ -2,6 +2,7 @@
 # change the sketch and generate again (docs/MAPS.md).
 name = "hedgerow_coast"
 generator = "cli gen-sketch hedgerow_coast"
+tags = ["multiplayer"]
 cell_size_mm = 2000
 samples = [3001, 2001]
 height_base_mm = -6000

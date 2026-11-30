@@ -5,6 +5,7 @@
 # mountain, four steel arches over it, terraces halfway down, table mountains
 # with camps and ruins; twelve players, west against east (docs/MAPS.md).
 name = "red_canyon"
+tags = ["multiplayer"]
 size_m = [6000, 4000]
 biome = "desert"
 look = "canyon"

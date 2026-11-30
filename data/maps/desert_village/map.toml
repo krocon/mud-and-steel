@@ -1,6 +1,7 @@
 # Saved by the map editor (prompt 028); format: docs/MAPS.md.
 name = "desert_village"
 generator = "cli gen-village --name desert_village --seed 59"
+tags = ["multiplayer", "mission"]
 cell_size_mm = 2000
 samples = [401, 401]
 height_base_mm = -4000

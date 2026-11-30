@@ -2,6 +2,7 @@
 # change the sketch and generate again (docs/MAPS.md).
 name = "city_quarter"
 generator = "cli gen-sketch city_quarter"
+tags = ["test"]
 cell_size_mm = 2000
 samples = [451, 451]
 height_base_mm = -2000

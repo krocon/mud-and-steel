@@ -2,6 +2,7 @@
 # change the sketch and generate again (docs/MAPS.md).
 name = "tower_test"
 generator = "cli gen-sketch tower_test"
+tags = ["test"]
 cell_size_mm = 2000
 samples = [301, 301]
 height_base_mm = -2000

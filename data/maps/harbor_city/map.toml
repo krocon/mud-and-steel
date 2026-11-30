@@ -2,6 +2,7 @@
 # regenerate with `just gen-geo harbor_city` (docs/MAPS.md, "Maps from real geodata").
 name = "harbor_city"
 generator = "tools/geo_import.py generate assets-src/geo/harbor_city/site.json"
+tags = ["multiplayer"]
 cell_size_mm = 2000
 samples = [1801, 1201]
 height_base_mm = -7000

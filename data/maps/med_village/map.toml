@@ -1,6 +1,7 @@
 # Saved by the map editor (prompt 028); format: docs/MAPS.md.
 name = "med_village"
 generator = "cli gen-borgo --name med_village --seed 120"
+tags = ["test"]
 cell_size_mm = 2000
 samples = [301, 301]
 height_base_mm = -3000

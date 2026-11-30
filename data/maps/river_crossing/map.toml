@@ -2,6 +2,7 @@
 # regenerate with `just gen-geo river_crossing` (docs/MAPS.md, "Maps from real geodata").
 name = "river_crossing"
 generator = "tools/geo_import.py generate assets-src/geo/river_crossing/site.json"
+tags = ["multiplayer", "mission"]
 cell_size_mm = 2000
 samples = [1801, 1601]
 height_base_mm = -7000

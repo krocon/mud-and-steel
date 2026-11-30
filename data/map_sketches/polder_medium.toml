@@ -19,6 +19,7 @@
 # canal dikes' crowns at 4 m, the inner dikes at 3 m, the island at 1.8 m.
 # [provisional]
 name = "polder_medium"
+tags = ["multiplayer"]
 size_m = [2000, 2000]
 biome = "forest"
 weather = "clear"

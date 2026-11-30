@@ -2,6 +2,7 @@
 # change the sketch and generate again (docs/MAPS.md).
 name = "omega_bend"
 generator = "cli gen-sketch omega_bend"
+tags = ["multiplayer"]
 cell_size_mm = 2000
 samples = [1001, 1001]
 height_base_mm = -1000

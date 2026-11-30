@@ -2,6 +2,7 @@
 # regenerate with `just gen-geo dune_coast` (docs/MAPS.md, "Maps from real geodata").
 name = "dune_coast"
 generator = "tools/geo_import.py generate assets-src/geo/dune_coast/site.json"
+tags = ["multiplayer", "mission"]
 cell_size_mm = 2000
 samples = [2301, 1601]
 height_base_mm = -7000

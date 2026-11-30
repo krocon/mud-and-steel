@@ -2,6 +2,7 @@
 # regenerate with `just gen-geo coastal_heights` (docs/MAPS.md, "Maps from real geodata").
 name = "coastal_heights"
 generator = "tools/geo_import.py generate assets-src/geo/coastal_heights/site.json"
+tags = ["multiplayer"]
 cell_size_mm = 2000
 samples = [3001, 1701]
 height_base_mm = -13000

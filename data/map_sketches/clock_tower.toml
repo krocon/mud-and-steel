@@ -21,6 +21,7 @@
 # 138 (offset curves of the river, ring blocks, turned grids); generated
 # with `just gen-sketch clock_tower` (docs/MAPS.md). [provisional]
 name = "clock_tower"
+tags = ["multiplayer"]
 size_m = [3600, 2400]
 biome = "forest"
 weather = "overcast"

@@ -9,6 +9,7 @@
 # generated with `just gen-sketch river_town` (crates/cli/src/gen_sketch.rs,
 # docs/MAPS.md).
 name = "river_town"
+tags = ["multiplayer"]
 size_m = [3000, 2000]
 biome = "forest"
 weather = "clear"

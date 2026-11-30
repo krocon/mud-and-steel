@@ -10,6 +10,7 @@
 # Mediterranean biome. Generated with `just gen-sketch south_city_test` (docs/MAPS.md).
 # [provisional]
 name = "south_city_test"
+tags = ["test"]
 size_m = [1000, 800]
 biome = "mediterranean"
 weather = "clear"

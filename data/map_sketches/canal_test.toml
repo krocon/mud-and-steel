@@ -10,6 +10,7 @@
 # weir as crossings, bridge-laying tanks) and `just canal-test-shots`.
 # Generated with `just gen-sketch canal_test` (docs/MAPS.md).
 name = "canal_test"
+tags = ["test"]
 size_m = [800, 500]
 biome = "forest"
 weather = "clear"

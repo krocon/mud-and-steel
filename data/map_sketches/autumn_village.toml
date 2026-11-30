@@ -6,6 +6,7 @@
 # on the right and a dense autumn forest wall closing the northern horizon.
 # Generated with `just gen-sketch autumn_village` (docs/MAPS.md). [provisional]
 name = "autumn_village"
+tags = ["demo"]
 size_m = [1000, 1000]
 biome = "forest"
 look = "autumn"

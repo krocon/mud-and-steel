@@ -11,6 +11,7 @@
 # in the south (`[[rail]] viaduct_m`) with a road under it. Generated with
 # `just gen-sketch alpine_town_test` (docs/MAPS.md). [provisional]
 name = "alpine_town_test"
+tags = ["test"]
 size_m = [1000, 800]
 biome = "forest"
 weather = "clear"
