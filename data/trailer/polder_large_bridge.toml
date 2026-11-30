@@ -1,0 +1,49 @@
+# Trailer scene (prompt 152): the bridge test on `polder_large`. A column of
+# German tanks drives from the middle-west polder towards the middle-east
+# village over the second main canal bridge (1, -651); the bridge is blown up
+# (the mission action `demolish`) before the head reaches it. The Panzer IV
+# plan again: south over the fortress's gates or the third main canal bridge.
+# Format: docs/MISSIONS.md; played by godot/scenes/tools/trailer_shots.gd
+# (`just polder-large-shots`, views bridge_before and bridge_after).
+
+[mission]
+title = "Trailer: polder large bridge"
+player = 0
+elimination = false
+
+[[spawn]]
+name = "east_village"
+position_m = [1237, -390]
+
+[[spawn]]
+name = "bridge_2"
+position_m = [1, -651]
+
+[[group]]
+name = "panzers"
+owner = 0
+unit = "de_pz4_h"
+count = 8
+position_m = [-240, -590]
+
+[[group]]
+name = "enemy"
+owner = 1
+unit = "su_inf_rifle_squad"
+count = 1
+position_m = [1800, 1800]
+
+[[trigger]]
+id = "go"
+when = "time"
+actions = [
+  { do = "order", group = "panzers", to = "east_village", order = "move" },
+]
+
+[[trigger]]
+id = "blow"
+when = "time"
+delay_s = 9
+actions = [
+  { do = "demolish", at = "bridge_2", radius_m = 40 },
+]

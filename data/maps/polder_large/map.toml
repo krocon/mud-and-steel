@@ -155,6 +155,10 @@ name = "height_market"
 position_m = [1, 30]
 
 [[marker]]
+name = "view_deck_main_2"
+position_m = [1, -651]
+
+[[marker]]
 name = "gate_w"
 position_m = [-395, 1]
 
@@ -372,11 +376,11 @@ position_m = [1142, 250]
 
 [[marker]]
 name = "height_sleeper_dike_w"
-position_m = [-1400, -450]
+position_m = [-1409, -450]
 
 [[marker]]
 name = "height_sleeper_dike_e"
-position_m = [1402, -450]
+position_m = [1411, -450]
 
 [[marker]]
 name = "height_camp_w"

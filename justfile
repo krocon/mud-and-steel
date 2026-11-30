@@ -899,9 +899,9 @@ polder-medium-shots prefix="after" views="top oblique town west north bridge_nw 
         echo "comparison pictures: $dir/compare_*.png (template, game)"
     fi
 
-# The large polder map (prompt 152; needs a window): top, oblique, the fortress, the west half, the north and the south polder, the works, the lock works, the west gate, a bastion, a postern, a main canal bridge, the cross canal's stone and timber bridges, a village, the windmill row, the old dike line, the middle field, the game camera as stills into build/polder_large/<prefix>/, then top, oblique, fortress and west beside the template if docs/.vorlagen/polder/ is there (compare_*.png); `views` picks some
+# The large polder map (prompt 152; needs a window): top, oblique, the fortress, the west half, the north and the south polder, the works, the lock works, the west gate, a bastion, a postern, a main canal bridge, the cross canal's stone and timber bridges, a village, the windmill row, the old dike line, the middle field, the game camera, the bridge test before and after the second main canal bridge fell as stills into build/polder_large/<prefix>/, then top, oblique, fortress and west beside the template if docs/.vorlagen/polder/ is there (compare_*.png); `views` picks some
 [group('godot')]
-polder-large-shots prefix="after" views="top oblique fortress west north south works lock_works gate bastion postern bridge_main cross_stone cross_wood village mills inner_dike field game": build
+polder-large-shots prefix="after" views="top oblique fortress west north south works lock_works gate bastion postern bridge_main cross_stone cross_wood village mills inner_dike field game bridge_before bridge_after": build
     #!/usr/bin/env bash
     set -euo pipefail
     shots=""

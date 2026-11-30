@@ -33,22 +33,22 @@ position_m = [862, 300]
 [[start]]
 player = 4
 team = 0
-position_m = [-780, -780]
+position_m = [-850, -800]
 
 [[start]]
 player = 5
 team = 1
-position_m = [782, -780]
+position_m = [852, -800]
 
 [[start]]
 player = 6
 team = 0
-position_m = [-780, 780]
+position_m = [-850, 800]
 
 [[start]]
 player = 7
 team = 1
-position_m = [782, 780]
+position_m = [852, 800]
 
 [[marker]]
 name = "supply_market"
@@ -321,6 +321,10 @@ position_m = [1, -519]
 [[marker]]
 name = "height_market"
 position_m = [1, 28]
+
+[[marker]]
+name = "view_deck_bridge_n"
+position_m = [1, -519]
 
 [[puddle]]
 radius_m = 5

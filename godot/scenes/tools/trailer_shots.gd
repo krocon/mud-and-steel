@@ -2280,6 +2280,16 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(-770, 30), "dist": 900.0, "yaw": 270.0, "pitch": 34.0, "haze": 6000.0}],
 	},
+	"survey_polder_large_bridge_before": {
+		"map": "polder_large", "scene": "polder_large_bridge", "seed": 3, "daytime": "day", "weather": "clear", "hud": true,
+		"start_s": 6.0, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-150, -600), "dist": 330.0, "yaw": 0.0, "pitch": 58.0, "haze": 5000.0}],
+	},
+	"survey_polder_large_bridge_after": {
+		"map": "polder_large", "scene": "polder_large_bridge", "seed": 3, "daytime": "day", "weather": "clear", "hud": true,
+		"start_s": 25.0, "seconds": 36.0, "stills": [0.5, 35.0],
+		"camera": [{"t": 0.0, "at": Vector2(-60, -560), "dist": 1250.0, "yaw": 0.0, "pitch": 72.0, "haze": 7000.0}],
+	},
 	"survey_polder_large_game": {
 		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],

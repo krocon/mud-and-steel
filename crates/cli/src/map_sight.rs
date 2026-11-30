@@ -1730,6 +1730,142 @@ mod tests {
         }
     }
 
+    /// Prompt 152: the range table of a polder map: from `froms` to
+    /// `targets` the distance and how many divisional indirect weapons (of
+    /// all) reach it (game range = real x 1/8). Returns the distance of the
+    /// closest camps of the two teams and the divisional weapons that reach
+    /// across it.
+    fn polder_ranges(name: &str, froms: &[&str], targets: &[&str]) -> (f64, Vec<String>) {
+        let map = load(name);
+        let (weapons, _) = divisional_indirect_weapons();
+        let marker = |n: &str| map.markers().iter().find(|m| m.name == n).unwrap().position;
+        let d = |a: sim::Vec2, b: sim::Vec2| (a - b).length().to_num::<f64>();
+        let reach = |r: f64| weapons.iter().filter(|w| w.1 >= r).count();
+        let mut closest = f64::MAX;
+        for a in map.starts().iter().filter(|s| s.team == Some(0)) {
+            for b in map.starts().iter().filter(|s| s.team == Some(1)) {
+                closest = closest.min(d(a.position, b.position));
+            }
+        }
+        let over: Vec<String> = weapons
+            .iter()
+            .filter(|w| w.1 >= closest)
+            .map(|w| format!("{} {:.0} m", w.0, w.1))
+            .collect();
+        println!(
+            "{name}: closest camps of the two teams {closest:.0} m; divisional weapons reaching that far: {} of {} ({})",
+            over.len(),
+            weapons.len(),
+            over.join(", ")
+        );
+        let start = |p: u8| {
+            map.starts()
+                .iter()
+                .find(|s| s.player == p)
+                .unwrap()
+                .position
+        };
+        let point = |n: &str| {
+            n.strip_prefix("start_")
+                .map_or_else(|| marker(n), |p| start(p.parse().unwrap()))
+        };
+        for from in froms {
+            let row: Vec<String> = targets
+                .iter()
+                .filter(|t| *t != from)
+                .map(|t| {
+                    let r = d(point(from), point(t));
+                    format!("{t} {r:.0} m ({})", reach(r))
+                })
+                .collect();
+            println!("{name}: {from}: {}", row.join(", "));
+        }
+        (closest, over)
+    }
+
+    /// Prompt 152: the ranges of `polder_medium` (docs/MAPS.md). The camps
+    /// lie at least 1.7 km from the enemy's: no divisional indirect gun (up
+    /// to the Hummel, 1 666 m) reaches a camp of the other team from any
+    /// camp, on a map only 2 km wide.
+    #[test]
+    fn polder_medium_ranges() {
+        let targets = [
+            "supply_market",
+            "bridge_n",
+            "bridge_s",
+            "lock",
+            "weir",
+            "bridge_nw_w",
+            "bridge_nw_e",
+            "supply_village_n_w",
+            "supply_village_n_e",
+            "supply_village_s_e",
+            "start_0",
+            "start_1",
+            "start_3",
+            "start_5",
+            "start_7",
+        ];
+        let (closest, over) = polder_ranges(
+            "polder_medium",
+            &[
+                "start_0",
+                "start_2",
+                "start_4",
+                "start_6",
+                "height_inner_dike_w",
+                "height_dike_crown_w",
+                "supply_market",
+                "height_mill_w",
+            ],
+            &targets,
+        );
+        assert!(closest > 1666.0, "camps {closest:.0} m apart");
+        assert!(over.is_empty(), "{over:?}");
+    }
+
+    /// Prompt 152: the ranges of `polder_large` (docs/MAPS.md). No
+    /// divisional indirect gun reaches a camp of the other team from any
+    /// camp.
+    #[test]
+    fn polder_large_ranges() {
+        let targets = [
+            "supply_market",
+            "gate_w",
+            "gate_e",
+            "bridge_main_1",
+            "bridge_main_2",
+            "bridge_main_3",
+            "bridge_main_4",
+            "supply_works",
+            "supply_lock_works",
+            "supply_village_m_w",
+            "supply_village_m_e",
+            "supply_village_n_e",
+            "supply_mills_e",
+            "start_1",
+            "start_3",
+            "start_9",
+        ];
+        let (_, over) = polder_ranges(
+            "polder_large",
+            &[
+                "start_0",
+                "start_2",
+                "start_4",
+                "start_8",
+                "height_bastion_w",
+                "bastion_sw_w",
+                "bastion_n_w",
+                "height_inner_dike_w",
+                "height_sleeper_dike_w",
+                "height_dike_crown_w",
+            ],
+            &targets,
+        );
+        assert!(over.is_empty(), "{over:?}");
+    }
+
     /// Prompt 113: from every start towed guns reach at least two gun
     /// positions on the heights that look down into a valley towards the
     /// enemy.
