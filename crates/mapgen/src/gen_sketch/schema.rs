@@ -241,6 +241,9 @@ pub(super) struct Sketch {
     /// Prompt 151: polders: low land in strips between ditches.
     #[serde(default)]
     pub(super) polder: Vec<super::polder::PolderDef>,
+    /// Prompt 151: closed rows of narrow gabled houses along streets.
+    #[serde(default)]
+    pub(super) gable_row: Vec<super::polder::GableRowDef>,
 }
 
 /// Prompt 147: bocage inside `polygon_m`: a lattice of irregular four-sided

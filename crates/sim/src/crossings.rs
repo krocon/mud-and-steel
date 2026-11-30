@@ -72,6 +72,10 @@ pub struct ShellKind {
     pub id: String,
     /// Hit points of one intact piece.
     pub hp: u32,
+    /// Prompt 151: smaller rounds do nothing to this kind (tenths of a mm;
+    /// default the table's `min_caliber_mm_x10`).
+    #[serde(default)]
+    pub min_caliber_mm_x10: Option<u32>,
 }
 
 /// Bridges shot to pieces (prompt 115): heavy rounds and explosions on the
@@ -90,6 +94,15 @@ impl ShellingRules {
     /// Hit points of a piece of kind `id`, `None` if it cannot be shot down.
     pub fn hp_of(&self, id: &str) -> Option<u32> {
         self.kinds.iter().find(|k| k.id == id).map(|k| k.hp)
+    }
+
+    /// The smallest round that harms a piece of kind `id` (tenths of a mm).
+    pub fn min_caliber_of(&self, id: &str) -> u32 {
+        self.kinds
+            .iter()
+            .find(|k| k.id == id)
+            .and_then(|k| k.min_caliber_mm_x10)
+            .unwrap_or(self.min_caliber_mm_x10)
     }
 }
 
@@ -192,6 +205,11 @@ impl CrossingRules {
             h.write_bytes(k.id.as_bytes());
             h.write_u8(0);
             h.write_u32(k.hp);
+            // Prompt 151: kinds without their own limit hash as before.
+            if let Some(c) = k.min_caliber_mm_x10 {
+                h.write_u8(1);
+                h.write_u32(c);
+            }
         }
     }
 }

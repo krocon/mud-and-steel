@@ -37,6 +37,14 @@ name = "bridge_b"
 position_m = [201, 0]
 
 [[marker]]
+name = "lock"
+position_m = [1, 0]
+
+[[marker]]
+name = "weir"
+position_m = [-300, 199]
+
+[[marker]]
 name = "column"
 position_m = [-199, -205]
 

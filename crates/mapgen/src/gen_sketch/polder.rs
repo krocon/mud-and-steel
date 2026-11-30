@@ -108,7 +108,9 @@ pub(super) struct DikeDef {
 /// a quarter meadow, the rest crops), water ditches `ditch_m` wide (default 2-4 m) between
 /// the rows, `willows` per 100 m of ditch (default 0.5), a share `fences`
 /// of the meadows with a cattle fence along one long side (default 0.3).
-/// No ditch within `exclude_m` polygons.
+/// No strips, ditches, willows or fences within `exclude_m` polygons (open
+/// fields, farmyards: draw them with `[[field]]`); no ditch within 14 m of
+/// the map's edge.
 #[derive(Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub(super) struct PolderDef {
@@ -299,7 +301,13 @@ pub(super) struct Land {
     /// Ways that cross dikes on ramps (the sketch's roads and the
     /// crossings' approaches).
     ramps: Vec<Way>,
+    /// Half the map's width and depth: ditches keep off its edges.
+    half: (f64, f64),
 }
+
+/// Ditches keep this far off the map's edges (m): the presentation takes
+/// land at the edge beside water for a flooded border.
+const EDGE_DRY_M: f64 = 14.0;
 
 /// Prompt 151: the ways along the canals and dikes (towpaths, ways on the
 /// crowns), appended after the sketch's own ways.
@@ -490,7 +498,12 @@ impl Strips {
 impl Land {
     /// The plan of a sketch's canals, dikes and polders, `None` without
     /// any (older maps stay as they were).
-    pub(super) fn new(sketch: &Sketch, ramps: &[Way], seed: u64) -> Result<Option<Self>, String> {
+    pub(super) fn new(
+        sketch: &Sketch,
+        ramps: &[Way],
+        seed: u64,
+        half: (f64, f64),
+    ) -> Result<Option<Self>, String> {
         if sketch.canal.is_empty() && sketch.dike.is_empty() && sketch.polder.is_empty() {
             return Ok(None);
         }
@@ -544,6 +557,7 @@ impl Land {
                 .iter()
                 .map(|w| Way::new(&w.points, w.half, w.id))
                 .collect(),
+            half,
         }))
     }
 
@@ -577,7 +591,7 @@ impl Land {
             let Some(s) = &pl.strips else {
                 continue;
             };
-            if !inside(p, &pl.polygon) {
+            if !inside(p, &pl.polygon) || pl.exclude.iter().any(|x| inside(p, x)) {
                 continue;
             }
             let e = edge_distance(p, &pl.polygon);
@@ -587,7 +601,8 @@ impl Land {
             };
             let free = || {
                 e > 3.0
-                    && !pl.exclude.iter().any(|x| inside(p, x))
+                    && p.0.abs() < self.half.0 - EDGE_DRY_M
+                    && p.1.abs() < self.half.1 - EDGE_DRY_M
                     && flats.iter().all(|&(c, r, _, _)| dist(p, c) > r + 4.0)
                     && ways.iter().all(|w| w.distance(p.0, p.1) > w.half + 1.5)
             };
@@ -676,14 +691,17 @@ impl Land {
             if cap {
                 continue;
             }
-            let u = d - half;
+            // The dikes keep their line where a crossing narrows the
+            // water: the land won from the canal lies at the berm's level
+            // (an abutment), measured from the canal's own wall.
+            let u = d - c.half;
             let (dike, reeds) = if side < 0.0 {
                 (c.dike.0, c.reeds.0)
             } else {
                 (c.dike.1, c.reeds.1)
             };
             let berm = c.level + BERM_ABOVE_M;
-            if reeds && u < 1.8 {
+            if reeds && d - half < 1.8 {
                 reed = true;
             }
             let profile = if u < c.berm {
@@ -841,4 +859,196 @@ pub(super) fn place(objects: &mut Objects, land: &Land, sketch: &Sketch, biome: 
 }
 
 /// The tree variant of the pollard willows along the ditches.
-const WILLOW: &str = "OakYoung";
+const WILLOW: &str = "Willow";
+
+/// `[[gable_row]]`: a closed row of narrow gabled houses
+/// (`env_house_gable`) along `points_m` (a street's middle line) on its
+/// `side` (`left` or `right` of the line's direction), their fronts
+/// `setback_m` (default 3.5) off the line, turned to it, side by side
+/// (`gap_m`, default 0.3) in the designs `designs` (default `Intact`, `B`,
+/// `C`, drawn per house), a corner house (`env_house_gable_corner`) at
+/// both ends with `corners` (default true); a share `damaged` damaged or
+/// ruined. Houses that would stand on a way, water or another object are
+/// left out (a gap). Its own random stream.
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub(super) struct GableRowDef {
+    pub(super) points_m: Vec<P>,
+    pub(super) side: String,
+    #[serde(default)]
+    pub(super) setback_m: Option<f64>,
+    #[serde(default)]
+    pub(super) gap_m: Option<f64>,
+    #[serde(default)]
+    pub(super) designs: Vec<String>,
+    #[serde(default)]
+    pub(super) corners: Option<bool>,
+    #[serde(default)]
+    pub(super) damaged: f64,
+}
+
+/// Point and unit direction at arc length `s` along a polyline.
+fn along(line: &[(f64, f64)], s: f64) -> ((f64, f64), (f64, f64)) {
+    let mut left = s;
+    for w in line.windows(2) {
+        let len = dist(w[0], w[1]);
+        if len <= 0.0 {
+            continue;
+        }
+        let d = ((w[1].0 - w[0].0) / len, (w[1].1 - w[0].1) / len);
+        if left <= len {
+            return ((w[0].0 + d.0 * left, w[0].1 + d.1 * left), d);
+        }
+        left -= len;
+    }
+    let n = line.len();
+    let len = dist(line[n - 2], line[n - 1]).max(1e-9);
+    let d = (
+        (line[n - 1].0 - line[n - 2].0) / len,
+        (line[n - 1].1 - line[n - 2].1) / len,
+    );
+    (line[n - 1], d)
+}
+
+/// The rows of gabled houses (prompt 151); returns how many stand.
+pub(super) fn gable_rows(
+    objects: &mut Objects,
+    rules: &sim::ObjectRules,
+    rows: &[GableRowDef],
+    seed: u64,
+) -> Result<usize, String> {
+    let mut random = Random(Rng::new(seed ^ 0x6761_626c));
+    let mut placed = 0;
+    let size = |id: &str, variant: &str| -> (f64, f64) {
+        rules
+            .find(id, variant)
+            .map_or((6.5, 12.0), |k| match k.shape {
+                sim::objects::Shape::Box {
+                    half_length,
+                    half_width,
+                } => (
+                    half_width.to_num::<f64>() * 2.0,
+                    half_length.to_num::<f64>() * 2.0,
+                ),
+                _ => (6.5, 12.0),
+            })
+    };
+    for row in rows {
+        let line = line_of(&row.points_m);
+        if line.len() < 2 {
+            return Err("a gable row needs two points".into());
+        }
+        let sign = match row.side.as_str() {
+            "right" => 1.0,
+            "left" => -1.0,
+            other => return Err(format!("gable row side {other:?} (\"left\" or \"right\")")),
+        };
+        let total: f64 = line.windows(2).map(|w| dist(w[0], w[1])).sum();
+        let setback = row.setback_m.unwrap_or(3.5);
+        let gap = row.gap_m.unwrap_or(0.3);
+        let designs: Vec<String> = if row.designs.is_empty() {
+            vec!["Intact".into(), "B".into(), "C".into()]
+        } else {
+            row.designs.clone()
+        };
+        let corners = row.corners.unwrap_or(true);
+        let mut s = 0.0;
+        let mut first = true;
+        loop {
+            let design = designs
+                [((random.unit() * designs.len() as f64) as usize).min(designs.len() - 1)]
+            .clone();
+            let roll = random.unit();
+            let stage = if roll < row.damaged * 0.35 {
+                "Ruin"
+            } else if roll < row.damaged {
+                "Damaged"
+            } else {
+                ""
+            };
+            // A corner house at the ends of the row (the last one when the
+            // next ordinary house would not fit).
+            let (w_plain, _) = size("env_house_gable", &design);
+            let (w_corner, _) = size("env_house_gable_corner", "Intact");
+            let last = s + w_plain + gap + w_corner > total;
+            let corner = corners && (first || last);
+            let (kind, variant) = if corner {
+                (
+                    "env_house_gable_corner",
+                    if stage.is_empty() {
+                        "Intact".to_string()
+                    } else {
+                        stage.to_string()
+                    },
+                )
+            } else if design == "Intact" {
+                (
+                    "env_house_gable",
+                    if stage.is_empty() {
+                        "Intact".to_string()
+                    } else {
+                        stage.to_string()
+                    },
+                )
+            } else {
+                ("env_house_gable", format!("{design}{stage}"))
+            };
+            let (w, depth) = size(kind, &variant);
+            if s + w > total + 0.5 {
+                break;
+            }
+            let (p, d) = along(&line, s + w / 2.0);
+            // Right of the direction (x east, y south): (-dy, dx).
+            let n = (-d.1 * sign, d.0 * sign);
+            let c = (
+                p.0 + n.0 * (setback + depth / 2.0),
+                p.1 + n.1 * (setback + depth / 2.0),
+            );
+            // The house's +Y (its street front) turned to the line.
+            let heading = heading_of(-n.0, -n.1);
+            // The placer tests the bounds of a turned box (too much on a
+            // curve): test the house's own corners for ways and water, and
+            // block its bounds for later objects (houses of a row touch).
+            let corners = [
+                (-0.5, -0.5),
+                (0.5, -0.5),
+                (0.5, 0.5),
+                (-0.5, 0.5),
+                (0.0, 0.0),
+            ]
+            .map(|(a, b): (f64, f64)| {
+                // a along the street (d), b across it (n).
+                (
+                    c.0 + d.0 * a * (w - 0.6) + n.0 * b * (depth - 0.6),
+                    c.1 + d.1 * a * (w - 0.6) + n.1 * b * (depth - 0.6),
+                )
+            });
+            let free = corners.iter().all(|&(x, y)| {
+                !matches!(
+                    objects.terrain_at(x, y),
+                    DEEP_WATER | SHALLOW_WATER | ROAD | DIRT_TRACK
+                )
+            });
+            if free && objects.place_unchecked(kind, &variant, c, heading) {
+                let (x0, x1) = corners
+                    .iter()
+                    .fold((f64::INFINITY, f64::NEG_INFINITY), |a, p| {
+                        (a.0.min(p.0), a.1.max(p.0))
+                    });
+                let (y0, y1) = corners
+                    .iter()
+                    .fold((f64::INFINITY, f64::NEG_INFINITY), |a, p| {
+                        (a.0.min(p.1), a.1.max(p.1))
+                    });
+                objects.block(crate::gen_land::Rect { x0, y0, x1, y1 });
+                placed += 1;
+            }
+            s += w + gap;
+            first = false;
+            if last {
+                break;
+            }
+        }
+    }
+    Ok(placed)
+}

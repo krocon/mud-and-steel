@@ -397,6 +397,7 @@ impl Sim {
     /// down what stands on it. Only that piece falls.
     pub(super) fn shell_bridge(&mut self, at: Vec3, caliber_mm_x10: u32, damage: u32, by: UnitId) {
         let rules = &self.crossings.rules.shelling;
+        // (Prompt 151: kinds may set a higher limit of their own, below.)
         if rules.kinds.is_empty() || caliber_mm_x10 < rules.min_caliber_mm_x10 || damage == 0 {
             return;
         }
@@ -418,6 +419,9 @@ impl Sim {
         let Some(hp) = rules.hp_of(&kind.id) else {
             return;
         };
+        if caliber_mm_x10 < rules.min_caliber_of(&kind.id) {
+            return;
+        }
         self.crossings.active = true;
         let key = u32::try_from(index).unwrap_or(u32::MAX);
         if self.crossings.falling.iter().any(|&(b, _)| b == key) {

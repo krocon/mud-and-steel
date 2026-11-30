@@ -166,6 +166,12 @@ pub(super) enum CrossingKind {
     /// rims lie inside its ends; the deck runs at the height of the ground
     /// at both ends (the plain), nothing is narrowed or heaped.
     SteelArch,
+    /// Prompt 151: a lock (`env_lock` `Gate20`, 20 m): the water narrowed
+    /// to its 12 m chamber, a single-lane deck across it.
+    Lock,
+    /// Prompt 151: a weir (`env_weir` `Span28`, 28 m): the water narrowed
+    /// to 20 m, a single-lane service bridge across it.
+    Weir,
 }
 
 /// Length of the steel arch over a gorge (`Arch244`, m).
@@ -180,6 +186,8 @@ impl CrossingKind {
         match self {
             Self::Stone => 10.5,
             Self::Wood => 3.6,
+            Self::Lock => 6.0,
+            Self::Weir => 10.0,
             Self::Ford | Self::StoneLong | Self::SteelArch => f64::INFINITY,
         }
     }
@@ -187,7 +195,7 @@ impl CrossingKind {
     pub(super) const fn is_bridge(self) -> bool {
         matches!(
             self,
-            Self::Stone | Self::Wood | Self::StoneLong | Self::SteelArch
+            Self::Stone | Self::Wood | Self::StoneLong | Self::SteelArch | Self::Lock | Self::Weir
         )
     }
 
@@ -195,6 +203,7 @@ impl CrossingKind {
     pub(super) const fn rise(self) -> f64 {
         match self {
             Self::Wood => 1.5,
+            Self::Lock | Self::Weir => 0.8,
             Self::StoneLong => 6.0,
             Self::SteelArch => 0.0,
             Self::Stone | Self::Ford => 3.0,
@@ -807,6 +816,12 @@ pub(super) fn place_bridges(
         }
         let stone = c.kind != CrossingKind::Wood;
         let long = c.kind == CrossingKind::StoneLong;
+        // Prompt 151: locks and weirs (one variant each, single lane).
+        let water_gate = match c.kind {
+            CrossingKind::Lock => Some(("env_lock", "Gate20", 20.0, 1.75)),
+            CrossingKind::Weir => Some(("env_weir", "Span28", 28.0, 1.5)),
+            _ => None,
+        };
         let reach = if long { c.reach } else { 60.0 };
         // u: along the way, v: across (the axis).
         let to_uv = |x: f64, y: f64| {
@@ -839,6 +854,11 @@ pub(super) fn place_bridges(
         let pieces = (need / LONG_PIECE_M).ceil().max(2.0);
         let chain = [("ArchHigh", pieces * LONG_PIECE_M)];
         let list: &[(&str, f64)] = if long { &chain } else { list };
+        let gate = water_gate.map(|g| [(g.1, g.2)]);
+        let list: &[(&str, f64)] = match &gate {
+            Some(g) => g,
+            None => list,
+        };
         let Some(&(variant, length)) = list.iter().find(|v| v.1 >= need) else {
             return Err(format!(
                 "the water at ({}, {}) is {:.1} m wide, too wide for the bridge",
@@ -847,7 +867,14 @@ pub(super) fn place_bridges(
                 u1 - u0
             ));
         };
-        let (rise, half_width) = (c.rise, if stone { 2.55 } else { 2.05 });
+        let (rise, half_width) = (
+            c.rise,
+            match water_gate {
+                Some(g) => g.3,
+                None if stone => 2.55,
+                None => 2.05,
+            },
+        );
         let mid = ((u0 + u1) / 2.0 * 1000.0).round() / 1000.0;
         let (d0, d1) = (mid - length / 2.0, mid + length / 2.0);
         let at = |u: f64| -> usize {
@@ -856,7 +883,20 @@ pub(super) fn place_bridges(
             let j = ((y + half.1) / CELL_M).round().clamp(0.0, (sy - 1) as f64) as usize;
             j * sx + i
         };
-        let bank = heights[at(d0)].max(heights[at(d1)]);
+        let mut bank = heights[at(d0)].max(heights[at(d1)]);
+        // Prompt 151: a lock or weir is longer than its water; its deck
+        // rises over the highest bank under it (a canal's berm), not only
+        // over the ground at its ends.
+        if water_gate.is_some() {
+            let mut u = d0;
+            while u <= d1 {
+                let k = at(u);
+                if !matches!(terrain[k], SHALLOW_WATER | DEEP_WATER) {
+                    bank = bank.max(heights[k]);
+                }
+                u += CELL_M;
+            }
+        }
         let deck = bank + rise;
         let top_half = half_width + 1.0;
         let reach_u = rise / RAMP_GRADE + 10.0;
@@ -885,7 +925,11 @@ pub(super) fn place_bridges(
                 if level > heights[k] {
                     heights[k] = level;
                     terrain[k] = if v.abs() <= 2.5 {
-                        if stone { ROAD } else { DIRT_TRACK }
+                        if stone && water_gate.is_none() {
+                            ROAD
+                        } else {
+                            DIRT_TRACK
+                        }
                     } else {
                         GRASS
                     };
@@ -912,10 +956,10 @@ pub(super) fn place_bridges(
             };
             placed.push(BridgeRow {
                 crossing: index,
-                kind: if stone {
-                    "env_bridge_stone"
-                } else {
-                    "env_bridge_wood"
+                kind: match water_gate {
+                    Some(g) => g.0,
+                    None if stone => "env_bridge_stone",
+                    None => "env_bridge_wood",
                 },
                 variant,
                 x,

@@ -2,8 +2,8 @@
 # blocks. A main canal from west to east (36 m, deep from wall to wall, its
 # water 1 m above the polder) between two dikes with a track on each crown,
 # a towpath and reeds on the south bank, a tree row behind the north dike;
-# two stone bridges 400 m apart (A west, B east); a side canal of 16 m to
-# the south-west and a wetering of 8 m to the north-east (narrow enough for
+# two stone bridges 400 m apart (A west, B east) and a lock between them;
+# a side canal of 16 m to the south-west with a weir and a wetering of 8 m to the north-east (narrow enough for
 # a bridge-laying tank); polders in strips with ditches on both sides, a
 # cross dike in the south-west polder, a farm and a reed corner. Used by
 # the tests of prompt 151 (columns before a blown bridge, the lock and the
@@ -41,6 +41,14 @@ position_m = [-199, 0]
 [[marker]]
 name = "bridge_b"
 position_m = [201, 0]
+
+[[marker]]
+name = "lock"
+position_m = [1, 0]
+
+[[marker]]
+name = "weir"
+position_m = [-300, 199]
 
 [[marker]]
 name = "column"
@@ -107,16 +115,27 @@ position_m = [201, 0]
 axis = "ns"
 rise_m = 2.4
 
+# The lock in the middle of the main canal and a weir on the side canal.
+[[crossing]]
+kind = "lock"
+position_m = [1, 0]
+axis = "ns"
+
+[[crossing]]
+kind = "weir"
+position_m = [-300, 199]
+axis = "we"
+
 # --- Polders ---------------------------------------------------------------------
 
 [[polder]]
-polygon_m = [[-410, -260], [410, -260], [410, -4], [-410, -4]]
+polygon_m = [[-430, -280], [430, -280], [430, 20], [-430, 20]]
 level_m = 0.0
 axis = [0, 1]
 exclude_m = [[[-160, -230], [-40, -230], [-40, -100], [-160, -100]]]
 
 [[polder]]
-polygon_m = [[-410, 4], [410, 4], [410, 260], [-410, 260]]
+polygon_m = [[-430, -20], [430, -20], [430, 280], [-430, 280]]
 level_m = 0.0
 axis = [1, 0]
 
@@ -146,6 +165,17 @@ points_m = [[-199, 190], [-40, 190], [120, 150], [201, 150]]
 class = "track"
 width_m = 4
 points_m = [[-199, -150], [-100, -150]]
+
+# Over the lock and the weir.
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[1, -190], [1, 190]]
+
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-380, 199], [-199, 199]]
 
 # --- Farm and reed corner --------------------------------------------------------
 

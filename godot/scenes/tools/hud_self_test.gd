@@ -619,6 +619,14 @@ func _alerts_test(test: Node, main: Node3D, alerts: Control, tanks: Array[int]) 
 	test._check(alerts.raised == raised + 3, "a stuck unit out of view raised %d alarms, expected 3 in all" % (alerts.raised - raised))
 	var last: Dictionary = alerts.feed.history.back() if alerts.feed.history.size() > feed_before else {}
 	test._check(last.get("kind", "") == "stuck", "no feed message for a stuck unit (%s)" % [last])
+	# Prompt 151: a fallen bridge that cut off own units out of view alarms
+	# once with "Route cut".
+	var raised_cut: int = alerts.raised
+	alerts.route_cut(south, 4)
+	await test._frames(2)
+	test._check(alerts.raised == raised_cut + 1, "a cut-off route out of view raised %d alarms, expected 1" % (alerts.raised - raised_cut))
+	last = alerts.feed.history.back() if alerts.feed.history.size() > feed_before else {}
+	test._check(str(last.get("text", "")).contains("4"), "no feed message for the cut-off route (%s)" % [last])
 	test._check(alerts.announced == announced and alerts.sectors.size() == 1,
 		"an attack that began in view was announced %d times in %d front sectors" % [
 			alerts.announced - announced, alerts.sectors.size()])

@@ -15,7 +15,9 @@ extends Control
 ##
 ## "Stuck": the simulation stopped the unit because it got no closer to
 ## its target (`SimHost.take_move_events`); it waits for a new order and
-## carries a state mark meanwhile (`state_marks.gd`).
+## carries a state mark meanwhile (`state_marks.gd`). "Route cut" (prompt
+## 151, `route_cut`): a bridge fell and own units can no longer reach their
+## target; one message per bridge, alarmed like a stuck unit.
 ##
 ## Events within `SPOT_RADIUS` of each other form one spot with one arrow;
 ## a spot alarms again only after `SPOT_COOLDOWN` (losses: `LOST_COOLDOWN`),
@@ -189,10 +191,39 @@ func _take_move_events() -> void:
 	if not active():
 		return
 	var me := sim_host.local_player()
+	var cut := {}
 	for event: Dictionary in events:
 		var id: int = event["unit"]
 		if event["type"] == "stuck" and feed.owner_of(id) == me:
 			report("stuck", id, event["at"])
+		elif event["type"] == "route_cut":
+			cut[event["at"]] = int(cut.get(event["at"], 0)) + 1
+	for at: Vector3 in cut:
+		route_cut(at, int(cut[at]))
+
+
+## Prompt 151: a bridge fell (blown, shot down) and `count` own units can no
+## longer reach their target (the simulation sends them to the nearest point
+## they reach): one feed message "Route cut" per bridge; out of view also a
+## minimap ping and an edge arrow like a stuck unit (no sound).
+func route_cut(at: Vector3, count: int) -> void:
+	var text := tr("HUD_FEED_ROUTE_CUT") % count
+	if in_view(at):
+		quiet += 1
+		feed.post("stuck", text, at, STUCK_LIFETIME)
+		return
+	var spot := _spot_at(at)
+	if spot.is_empty():
+		spot = {"at": at, "kind": "stuck", "time": _now, "alarmed": -1e9}
+		spots.append(spot)
+	spot.time = _now
+	spot.alarmed = _now
+	raised += 1
+	alarms.append(at)
+	if alarms.size() > MAX_ALARMS:
+		alarms.pop_front()
+	feed.add_ping(at)
+	feed.post("stuck", text, at, STUCK_LIFETIME)
 
 
 ## One event of `kind` at `at` concerning own unit `id` (also the self-test).

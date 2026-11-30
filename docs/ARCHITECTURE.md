@@ -1673,8 +1673,11 @@ existing kinds of rule, extended by one field:
   walk is drawn only (the house blocks to its street front); airfields give
   no air support bonus; parked aircraft and freight wagons as scenery
   (no models yet).
-- Bridges cannot be shot down yet (`Sim::set_bridge_intact` exists; what
-  happens to units on the deck is open); blast damage to houses, walls,
+- Bridges fall to engineers and (prompts 115, 151) to heavy fire
+  (`[shelling]` of `data/crossings.toml`: steel pieces from 10 cm, stone
+  arches and timber bridges from 15 cm with many hits; locks and weirs are
+  massive and never fall), not through the hit points of this module;
+  blast damage to houses, walls,
   hedges, fences and bridges (only trees take it, prompt 085); rubble
   as an obstacle of its own, fires in buildings.
 - Trees (prompt 085): splintered stumps as an obstacle of their own; tree
@@ -3310,7 +3313,28 @@ Steel bridges of several pieces (`env_bridge_steel_arch`,
   the projectile loop) like a demolished one. `Sim::bridge_hp(bridge)`
   reports what a piece has left. Damage enters the state hash only once a
   bridge took some. Godot shows the `<Variant>Down` model of a fallen
-  steel piece (`map_objects.gd` `set_bridge_down`).
+  steel piece (`map_objects.gd` `set_bridge_down`). Prompt 151: stone
+  arches and timber bridges are kinds of the table too, each with its own
+  caliber limit (`min_caliber_mm_x10` per kind: from 15 cm; 45 000 and
+  9 000 hit points: about 20 and 4 hits of 15 cm); kinds without their own
+  limit hash as before.
+- **Massive crossings** (prompt 151): a deck with `massive` (`Deck`,
+  `Bridge::massive`; the lock `env_lock` and the weir `env_weir`) is
+  skipped by `order_bridge` (engineers do not blow it up), `shell_bridge`,
+  `strike_bridge` and the mission action `demolish`; the bridge crate's
+  click for engineers ignores it and `SimHost.bridges` reports it. Locks
+  and weirs carry 10 t on a single lane (3.5 / 3 m).
+- **Route cut** (prompt 151, presentation): when a bridge collapsed in a
+  tick, the bridge crate (`move_funcs::collect_route_cuts`) checks every
+  living unit of the local player that has a target: if the point it
+  still reaches (`Sim::reachable_point`, the path search's rule for
+  unreachable targets) lies more than 6 m from the target, the unit is
+  reported with the bridge's place (`take_move_events`, type
+  `route_cut`). `hud/alerts.gd` posts one message per bridge, "Route cut –
+  N units cannot reach their target", in the feed and, out of view, a ping
+  and an edge arrow like a stuck unit. The simulation itself has already
+  sent those units to the nearest point they reach (they stop there, in
+  no water, and wait for a new order).
 - **Missions** (prompt 116): the script action `demolish` queues every
   intact piece within its radius in `Crossings::falling`
   (`Sim::demolish_bridges`, collapsing at the end of the tick like a
@@ -3320,7 +3344,10 @@ Steel bridges of several pieces (`env_bridge_steel_arch`,
   full load to the ammunition stock of a player's units within its
   radius (`Sim::drop_supplies` in `sim/logistics.rs`, free, at once).
 - Tests: `crates/sim/tests/long_bridges.rs` (also the mission
-  demolition), `crates/ai/tests/long_bridge.rs`.
+  demolition), `crates/ai/tests/long_bridge.rs`; prompt 151:
+  `crates/mapgen/src/gen_sketch/polder_tests.rs` on `canal_test` (a
+  column before a blown bridge, vehicles on a falling bridge, repair, load
+  limits, lock and weir, bridge-laying tanks, heavy fire).
 
 ### Open
 

@@ -36,11 +36,54 @@ pub(crate) fn collect_events(
     }
 }
 
+/// Prompt 151: a target counts as cut off when the point the unit still
+/// reaches lies farther from it than this (m; the order preview's rule).
+const CUT_OFF_M: i32 = 6;
+
+/// Prompt 151: when a bridge collapsed in the latest tick (blown, shot
+/// down), the units of `player` whose target the path grid no longer
+/// reaches (the point they still reach lies more than [`CUT_OFF_M`] from
+/// it) are reported with the bridge's place: the HUD says "Route cut".
+/// Presentation only (the simulation already re-planned them to the
+/// nearest point they reach).
+pub(crate) fn collect_route_cuts(
+    pending: &mut Vec<(u64, UnitId, sim::Vec2)>,
+    sim: &Sim,
+    player: sim::PlayerId,
+) {
+    let fallen: Vec<sim::Vec2> = sim
+        .crossing_events()
+        .iter()
+        .filter_map(|e| match e {
+            sim::CrossingEvent::Collapsed { at, .. } => Some(at.ground()),
+            _ => None,
+        })
+        .collect();
+    let Some(&at) = fallen.first() else {
+        return;
+    };
+    let tick = sim.tick().saturating_sub(1);
+    let limit = sim::Fixed::from_num(CUT_OFF_M);
+    let cut: Vec<(u64, UnitId, sim::Vec2)> = sim
+        .snapshot()
+        .units
+        .iter()
+        .filter(|u| u.owner == player && u.hp > 0)
+        .filter_map(|u| {
+            let target = u.target?;
+            let reach = sim.reachable_point(u.id, target)?;
+            ((reach - target).length() > limit).then_some((tick, u.id, at))
+        })
+        .collect();
+    push_capped(pending, cut, MAX_PENDING_EVENTS);
+}
+
 #[godot_api(secondary)]
 impl SimHost {
     /// Movement events since the last call, one dictionary each: `tick`,
-    /// `type` ("stuck"), `unit` and `at` (Vector3 on the ground). Every
-    /// player's units: callers filter by owner.
+    /// `type` ("stuck"; prompt 151: "route_cut", an own unit whose target a
+    /// fallen bridge cut off, `at` the bridge), `unit` and `at` (Vector3 on
+    /// the ground). Stuck units of every player: callers filter by owner.
     #[func]
     fn take_move_events(&mut self) -> Array<VarDictionary> {
         let events = std::mem::take(&mut self.move_events);
@@ -54,6 +97,16 @@ impl SimHost {
             let mut d = VarDictionary::new();
             d.set("tick", i64::try_from(tick).unwrap_or(i64::MAX));
             d.set("type", "stuck");
+            d.set("unit", i64::from(unit.0));
+            d.set("at", ground_to_godot(at, map.height_at(at)));
+            out.push(&d);
+        }
+        // Prompt 151: own units cut off from their target by a bridge
+        // that fell (`at`: the bridge).
+        for (tick, unit, at) in std::mem::take(&mut self.route_cuts) {
+            let mut d = VarDictionary::new();
+            d.set("tick", i64::try_from(tick).unwrap_or(i64::MAX));
+            d.set("type", "route_cut");
             d.set("unit", i64::from(unit.0));
             d.set("at", ground_to_godot(at, map.height_at(at)));
             out.push(&d);

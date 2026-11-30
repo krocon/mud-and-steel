@@ -206,6 +206,7 @@ HUD_TIP_FEED,Click: camera there. %s: the newest message.,Klick: Kamera dorthin.
 HUD_FEED_LOST,Lost: %s,Verloren: %s
 HUD_FEED_UNDER_FIRE,Under fire: %s,Unter Beschuss: %s
 HUD_FEED_STUCK,Cannot get through: %s,Kommt nicht weiter: %s
+HUD_FEED_ROUTE_CUT,Route cut – %d units cannot reach their target,Weg unterbrochen – %d Einheiten erreichen ihr Ziel nicht
 HUD_FEED_BUILDING_UNDER_FIRE,Building under fire: %s,Gebäude unter Beschuss: %s
 HUD_FEED_READY,Ready: %s,Bereit: %s
 HUD_FEED_SIGHTED,Enemy sighted: %s,Feind gesichtet: %s

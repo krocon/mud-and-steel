@@ -164,6 +164,8 @@ mod landmarks;
 mod mesa;
 mod plan;
 mod polder;
+#[cfg(test)]
+mod polder_tests;
 mod schema;
 mod settlements;
 mod south;
@@ -225,6 +227,9 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
                 "wood" => CrossingKind::Wood,
                 "stone_long" => CrossingKind::StoneLong,
                 "steel_arch" => CrossingKind::SteelArch,
+                // Prompt 151: crossings over a lock and a weir.
+                "lock" => CrossingKind::Lock,
+                "weir" => CrossingKind::Weir,
                 _ => CrossingKind::Ford,
             };
             let (x, y) = (c.position_m[0], c.position_m[1]);
@@ -329,7 +334,7 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
     // the ways before them cross dikes on ramps.
     let ramp_ways = ways.len();
     ways.extend(polder::ways(&sketch)?);
-    let land = polder::Land::new(&sketch, &ways[..ramp_ways], seed)?;
+    let land = polder::Land::new(&sketch, &ways[..ramp_ways], seed, half)?;
 
     // Ground: noise, a few random bumps, the sketch's hills; flat places.
     let bumps = (0..(width as usize * depth as usize / 160_000).max(4))
@@ -954,6 +959,8 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
     for f in &sketch.farm {
         objects.farmstead((f.center_m[0], f.center_m[1]), &garden, &f.house, false);
     }
+    // Prompt 151: rows of gabled houses (none on older maps).
+    let gable_houses = polder::gable_rows(&mut objects, &object_rules, &sketch.gable_row, seed)?;
     for r in &sketch.row {
         let (a, b) = ((r.from_m[0], r.from_m[1]), (r.to_m[0], r.to_m[1]));
         let len = dist(a, b);
@@ -1189,6 +1196,9 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
         summary.push_str(&format!(
             ", {stepping} boulders and stones at stepping stones"
         ));
+    }
+    if gable_houses > 0 {
+        summary.push_str(&format!(", {gable_houses} gabled houses in rows"));
     }
     if alpine_pieces > 0 {
         summary.push_str(&format!(

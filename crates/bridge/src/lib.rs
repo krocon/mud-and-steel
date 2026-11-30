@@ -316,6 +316,9 @@ pub struct SimHost {
     /// Movement events since the last `take_move_events`, and the units
     /// stuck since (prompt 173).
     move_events: Vec<(u64, sim::MoveEvent)>,
+    /// Prompt 151: own units whose target a fallen bridge cut off (tick,
+    /// unit, the bridge), handed out with the movement events.
+    route_cuts: Vec<(u64, sim::UnitId, sim::Vec2)>,
     stuck_units: std::collections::BTreeSet<u32>,
     /// The local player's dropped orders since the last
     /// `take_order_events` (prompt 175).
@@ -381,6 +384,7 @@ impl INode for SimHost {
             crossing_events: Vec::new(),
             strike_events: Vec::new(),
             move_events: Vec::new(),
+            route_cuts: Vec::new(),
             stuck_units: std::collections::BTreeSet::new(),
             order_events: Vec::new(),
             reveal_all: false,
@@ -463,6 +467,11 @@ impl SimHost {
             crossing_funcs::collect_events(&mut self.crossing_events, &game.sim);
             strike_funcs::collect_events(&mut self.strike_events, &game.sim);
             move_funcs::collect_events(&mut self.move_events, &mut self.stuck_units, &game.sim);
+            move_funcs::collect_route_cuts(
+                &mut self.route_cuts,
+                &game.sim,
+                game.session.local_player(),
+            );
             feedback_funcs::collect_events(
                 &mut self.order_events,
                 &game.sim,
@@ -675,6 +684,7 @@ impl SimHost {
         self.crossing_events.clear();
         self.strike_events.clear();
         self.move_events.clear();
+        self.route_cuts.clear();
         self.stuck_units.clear();
         self.order_events.clear();
         self.accumulator = 0.0;
