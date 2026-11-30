@@ -359,6 +359,66 @@ class House:
                     else:
                         mb.box((c, sc, zb + cap_h / 2), (cap_t, step_w + 0.06, cap_h), "Stone")
 
+    def neck_gable(self, axis, coord, side, u0, u1, z0, z1, t, z_ground=None):
+        """Prompt 151: a Dutch neck gable rising proud of the roof planes:
+        the full width up to a shoulder at 38 % of the rise, the shoulders
+        stepping in over two courses to a neck of 44 % of the width with a
+        stone scroll block in each angle, the neck up to a small pediment
+        under a stone cap. Ruin (`damage >= 2`): only the +Y gable, broken
+        off below the neck, anchored down to `z_ground`."""
+        mb = self.walls
+        c = coord - side * t / 2
+        um = (u0 + u1) / 2
+        half = (u1 - u0) / 2
+        rise = z1 - z0
+        if rise <= 0.3:
+            return
+
+        def piece(lo, hi, za, zb, mat=None, kind=None, depth=None):
+            mb.style(kind=self.wall_kind if kind is None else kind)
+            d = t if depth is None else depth
+            if axis == "y":
+                mb.box(((lo + hi) / 2, c, (za + zb) / 2), (hi - lo, d, zb - za), mat or self.wall_mat)
+            else:
+                mb.box((c, (lo + hi) / 2, (za + zb) / 2), (d, hi - lo, zb - za), mat or self.wall_mat)
+
+        zs = z0 + rise * 0.38
+        neck = half * 0.44
+        z_neck = zs + rise * 0.16
+        z_ped = z1 - min(0.9, rise * 0.14)
+        if self.damage >= 2:
+            if side < 0:
+                return
+            base_z = z_ground if z_ground is not None else max(0.0, z0 - 2.5)
+            piece(um - half * 0.85, um + half * 0.9, base_z, z0)
+            piece(um - half * 0.7, um + half * 0.55, z0, zs - rise * 0.08)
+            piece(um - neck * 0.6, um + neck * 0.3, zs - rise * 0.08, z_neck)
+            return
+        piece(um - half, um + half, z0, zs)
+        # the shoulders: two courses stepping in to the neck
+        mid = neck + (half - neck) * 0.5
+        piece(um - mid, um + mid, zs, zs + (z_neck - zs) * 0.5)
+        piece(um - neck, um + neck, zs + (z_neck - zs) * 0.5, z_ped)
+        # stone copings on the shoulders and the scroll blocks in the angles
+        piece(um - half - 0.04, um - mid + 0.04, zs, zs + 0.09, "Stone", 1, t + 0.08)
+        piece(um + mid - 0.04, um + half + 0.04, zs, zs + 0.09, "Stone", 1, t + 0.08)
+        zm = zs + (z_neck - zs) * 0.5
+        piece(um - mid - 0.04, um - neck + 0.04, zm, zm + 0.09, "Stone", 1, t + 0.08)
+        piece(um + neck - 0.04, um + mid + 0.04, zm, zm + 0.09, "Stone", 1, t + 0.08)
+        for sgn in (-1, 1):
+            u = um + sgn * (neck + (mid - neck) * 0.5)
+            piece(u - 0.28, u + 0.28, zm + 0.09, zm + 0.75, "Stone", 1, t * 0.7)
+        if self.damage == 1 and side > 0:
+            # the top of the neck shot off
+            piece(um - neck, um + neck * 0.2, z_ped, z_ped + 0.35)
+            return
+        # the pediment: two stepped courses under a cap
+        ph = z1 - z_ped
+        piece(um - neck - 0.08, um + neck + 0.08, z_ped, z_ped + 0.12, "Stone", 1, t + 0.1)
+        piece(um - neck * 0.75, um + neck * 0.75, z_ped + 0.12, z_ped + 0.12 + ph * 0.45)
+        piece(um - neck * 0.4, um + neck * 0.4, z_ped + 0.12 + ph * 0.45, z1 - 0.08)
+        piece(um - neck * 0.48, um + neck * 0.48, z1 - 0.08, z1, "Stone", 1, t + 0.08)
+
     def rect_walls(self, x0, x1, y0, y1, z0, z1, openings, t, frame=False, ruin=None):
         """Four walls of a rectangle. `openings` = dict side -> [Opening],
         sides "+x", "-x" (long walls, u = y) and "+y", "-y" (u = x)."""
@@ -947,6 +1007,8 @@ def house(model, name, p, box):
     walls, e.g. the masonry under a timber-framed house; default the
     `wall`); `jetty` (m: the storeys above the ground floor stand this far
     out over it on the long sides, joist ends under the overhang; default 0).
+    Prompt 151: `neck_gable` (true: both gables are Dutch neck gables
+    standing proud of the roof, like `stepped_gable`; default false).
     """
     wall_mat = p.get("wall", "Plaster")
     h = House(model, name, p, box, wall_mat, p.get("wall_kind", 0))
@@ -968,14 +1030,17 @@ def house(model, name, p, box):
     roof = p.get("roof", "gable")
     pitched = roof in ("gable", "hip")
     stepped = int(p.get("stepped_gable", 0))
+    # Prompt 151: a neck gable stands proud of the roof like a stepped one.
+    neck = bool(p.get("neck_gable", False))
+    proud = bool(stepped) or neck
     gable_chimneys = bool(p.get("gable_chimneys", False))
     ground_wall = p.get("ground_wall")
     jetty = float(p.get("jetty", 0.0))
     eave = (p.get("eave", 0.35) if roof == "hip"
-            else p.get("eave", 0.30 if stepped else 0.45) if roof == "gable"
+            else p.get("eave", 0.30 if proud else 0.45) if roof == "gable"
             else 0.0)
     verge = (eave if roof == "hip"
-             else 0.0 if stepped
+             else 0.0 if proud
              else (p.get("verge", 0.3) if roof == "gable" else 0.0))
     x0, x1 = -box.hw + eave, box.hw - eave
     y0, y1 = -box.hl + verge, box.hl - verge
@@ -1127,15 +1192,18 @@ def house(model, name, p, box):
         # Reserve top headroom when stepped gables carry twin gable-end chimneys
         # so the finished geometry stays strictly <= box height H (fit=false safe).
         chimney_head = 0.95 if gable_chimneys else 0.0
-        gable_over = 0.36 if stepped else 0.0
+        gable_over = 0.36 if proud else 0.0
         z_ridge = H - 0.14 - chimney_head - gable_over
         rise = z_ridge - z_wall_top
         half = box.hw - 0.0
         # roof planes run out to the eaves: the slope continues past the wall top
         z_eave = z_wall_top - (rise / (box.hw - eave)) * eave
-        z_gable_top = z_ridge + gable_over if stepped else z_ridge - 0.1
+        z_gable_top = z_ridge + gable_over if proud else z_ridge - 0.1
         for side, y in (("+y", y1), ("-y", y0)):
-            if stepped:
+            if neck:
+                h.neck_gable("y", y, 1 if side == "+y" else -1, x0, x1, z_wall_top, z_gable_top, t,
+                             z_ground=plinth)
+            elif stepped:
                 h.stepped_gable("y", y, 1 if side == "+y" else -1, x0, x1, z_wall_top, z_gable_top, t,
                                 steps=stepped, z_ground=plinth)
             else:
@@ -1157,11 +1225,11 @@ def house(model, name, p, box):
                         else:
                             h.walls.box((u, c, zz + wh * 0.4), (ww * 0.8, 0.02, wh * 0.8), "Glass")
         h.roof_kind = p.get("roof_kind", 0)
-        ry0 = y0 + t * 0.45 if stepped else -box.hl
-        ry1 = y1 - t * 0.45 if stepped else box.hl
+        ry0 = y0 + t * 0.45 if proud else -box.hl
+        ry1 = y1 - t * 0.45 if proud else box.hl
         h.gable_roof(-box.hw, box.hw, ry0, ry1, z_eave, z_ridge, h.roof_kind,
                      strips=max(4, int(box.length / 1.8)))
-        if h.gable_trim and not stepped:
+        if h.gable_trim and not proud:
             h.add_gable_trim(-box.hw, box.hw, -box.hl, box.hl, z_eave, z_ridge, h.gable_trim)
         if h.eave_trim and not ruin and h.roof is not None:
             # Crisp light stone/concrete eave fascia along both long sides (prompt 224).

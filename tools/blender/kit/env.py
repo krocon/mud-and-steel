@@ -111,7 +111,7 @@ BUDGETS = {
     "fort_bunker": 2000, "fort_trench": 2000, "fort_sandbag": 2000, "fort_obstacle": 2000,
     "fort_wire": 2000, "fort_minefield_at": 800, "fort_minefield_ap": 800,
 }
-BUDGET_OVERRIDES = {"env_church": 5000, "env_church_large": 5000, "env_church_brick": 5000, "env_dump_ammo": 1500, "env_dump_fuel": 1500,
+BUDGET_OVERRIDES = {"env_house_gable_corner": 4500, "env_church": 5000, "env_church_large": 5000, "env_church_brick": 5000, "env_dump_ammo": 1500, "env_dump_fuel": 1500,
                     "env_mosque": 5000, "env_police_post": 5000,
                     "env_rock_outcrop": 1500, "env_rock_massif": 3000, "env_rock_cliff": 4000,
                     # Prompt 078: apartment blocks (100-170 windows, interiors when damaged).

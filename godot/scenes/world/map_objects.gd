@@ -116,6 +116,12 @@ const OBJECT_CLASSES: Array[Dictionary] = [
 	{"prefix": "env_pole", "range": 700.0, "shadow": true},
 	{"prefix": "env_log", "range": 450.0, "shadow": true},
 	{"prefix": "env_bridge", "range": 0.0, "shadow": true},
+	# Prompt 151: the polder land (the gabled houses match env_house).
+	{"prefix": "env_lock", "range": 0.0, "shadow": true},
+	{"prefix": "env_weir", "range": 0.0, "shadow": true},
+	{"prefix": "env_windmill", "range": 0.0, "shadow": true},
+	{"prefix": "env_farm_polder", "range": 0.0, "shadow": true},
+	{"prefix": "env_pump_house", "range": 0.0, "shadow": true},
 	{"prefix": "fort_", "range": 700.0, "shadow": true},
 	{"prefix": "", "range": 300.0, "shadow": false},
 ]
@@ -123,12 +129,17 @@ const OBJECT_CLASSES: Array[Dictionary] = [
 const MeadowTufts := preload("res://scenes/world/meadow_tufts.gd")
 const TallTower := preload("res://scenes/world/tall_tower.gd")
 const BigWheel := preload("res://scenes/world/big_wheel.gd")
+const Windmill := preload("res://scenes/world/windmill.gd")
 ## Catalog ids drawn as nodes of their own (prompts 135, 137), not in
 ## MultiMeshes, when the host lists them (the map editor draws them as
-## usual): towers that fall (`world/tall_tower.gd`) and the big wheel that
-## turns (`world/big_wheel.gd`).
+## usual): towers that fall (`world/tall_tower.gd`), the big wheel that
+## turns (`world/big_wheel.gd`) and the windmill whose sails turn
+## (`world/windmill.gd`, prompt 151).
 const TOWER_IDS: Array[String] = ["env_tower_iron", "env_clock_tower", "env_chimney_tall", "env_big_wheel",
-	"env_ruin_keep", "env_lookout_tower", "env_cathedral_tower"]
+	"env_ruin_keep", "env_lookout_tower", "env_cathedral_tower", "env_windmill"]
+## Crossings with a deck that are not `env_bridge*` (prompt 151): the model
+## is lowered by its `deck_height_m` like a bridge's.
+const DECK_IDS: Array[String] = ["env_lock", "env_weir"]
 const TallGrass := preload("res://scenes/world/tall_grass.gd")
 const GraphicsQuality := preload("res://scenes/world/graphics_quality.gd")
 const GroundScatter := preload("res://scenes/world/ground_scatter.gd")
@@ -555,7 +566,13 @@ func _build_towers(host: Object) -> void:
 		return
 	for id in TOWER_IDS:
 		for entry: Dictionary in host.objects_of(id):
-			var tower: Node3D = BigWheel.new() if id == "env_big_wheel" else TallTower.new()
+			var tower: Node3D
+			if id == "env_big_wheel":
+				tower = BigWheel.new()
+			elif id == "env_windmill":
+				tower = Windmill.new()
+			else:
+				tower = TallTower.new()
 			_objects_root.add_child(tower)
 			tower.setup(self, entry, str(entry.variant), id)
 			towers[int(entry.object)] = tower
@@ -1206,7 +1223,7 @@ func _parts(id: String, variant: String) -> Array:
 	# Bridges: the instance stands at the deck height, the model's deck lies
 	# `deck_height_m` above its base.
 	var lower := Transform3D.IDENTITY
-	if id.begins_with("env_bridge"):
+	if id.begins_with("env_bridge") or id in DECK_IDS:
 		lower = Transform3D(Basis.IDENTITY, Vector3(0.0, -_deck_height(node), 0.0))
 	var meshes: Array[MeshInstance3D] = []
 	if node is MeshInstance3D:

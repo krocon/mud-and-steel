@@ -1,0 +1,246 @@
+# Narrow brick town house of a Dutch canal town (prompt 151): three or four
+# storeys under a steep tiled roof with its gable to the street (+Y: the
+# door and the street gable; the party walls ±X have no windows), so the
+# houses stand side by side in rows. Designs: Intact (three storeys,
+# stepped gable), B (four storeys, stepped gable, a shop), C (three storeys,
+# neck gable); each with its damage stages.
+unit = "env_house_gable"
+assembly = "env"
+
+[surface]
+brick = "red"
+bond = "english"
+moss = 0.8
+
+[[variant]]
+name = "Intact"
+role = "intact"
+seed = 1517
+part = "house"
+wall = "Stone"
+wall_kind = 3
+wall_t = 0.35
+plinth = 0.45
+plinth_kind = 1
+storeys = 3
+storey_h = 3.0
+knee = 0.2
+roof_kind = 0
+windows = {"+x" = 0, "-x" = 0, "+y" = 2, "-y" = 2}
+window = [1.0, 1.6]
+sill = 0.8
+door = ["+y", 1.1]
+cross_windows = true
+lintels = true
+attic_windows = 1
+stepped_gable = 5
+
+[[variant]]
+name = "Damaged"
+role = "damaged"
+seed = 1517
+damage_of = "Intact"
+damage = 1
+part = "house"
+fit = false
+wall = "Stone"
+wall_kind = 3
+wall_t = 0.35
+plinth = 0.45
+plinth_kind = 1
+storeys = 3
+storey_h = 3.0
+knee = 0.2
+roof_kind = 0
+windows = {"+x" = 0, "-x" = 0, "+y" = 2, "-y" = 2}
+window = [1.0, 1.6]
+sill = 0.8
+door = ["+y", 1.1]
+cross_windows = true
+lintels = true
+attic_windows = 1
+stepped_gable = 5
+
+[[variant]]
+name = "Ruin"
+role = "ruin"
+seed = 1517
+damage_of = "Intact"
+damage = 2
+part = "house"
+fit = false
+wall = "Stone"
+wall_kind = 3
+wall_t = 0.35
+plinth = 0.45
+plinth_kind = 1
+storeys = 3
+storey_h = 3.0
+knee = 0.2
+roof_kind = 0
+windows = {"+x" = 0, "-x" = 0, "+y" = 2, "-y" = 2}
+window = [1.0, 1.6]
+sill = 0.8
+door = ["+y", 1.1]
+cross_windows = true
+lintels = true
+attic_windows = 1
+stepped_gable = 5
+
+[[variant]]
+name = "B"
+role = "intact"
+seed = 1518
+dims_m = [12.0, 7.0, 17.2]
+part = "house"
+wall = "Stone"
+wall_kind = 3
+wall_t = 0.35
+plinth = 0.45
+plinth_kind = 1
+storeys = 4
+storey_h = 3.0
+knee = 0.2
+roof_kind = 0
+windows = {"+x" = 0, "-x" = 0, "+y" = 2, "-y" = 2}
+window = [1.0, 1.6]
+sill = 0.8
+door = ["+y", 1.1]
+cross_windows = true
+lintels = true
+attic_windows = 1
+stepped_gable = 6
+shop = [2.2, 2.4]
+
+[[variant]]
+name = "BDamaged"
+role = "damaged"
+seed = 1518
+damage_of = "B"
+damage = 1
+dims_m = [12.0, 7.0, 17.2]
+part = "house"
+fit = false
+wall = "Stone"
+wall_kind = 3
+wall_t = 0.35
+plinth = 0.45
+plinth_kind = 1
+storeys = 4
+storey_h = 3.0
+knee = 0.2
+roof_kind = 0
+windows = {"+x" = 0, "-x" = 0, "+y" = 2, "-y" = 2}
+window = [1.0, 1.6]
+sill = 0.8
+door = ["+y", 1.1]
+cross_windows = true
+lintels = true
+attic_windows = 1
+stepped_gable = 6
+shop = [2.2, 2.4]
+
+[[variant]]
+name = "BRuin"
+role = "ruin"
+seed = 1518
+damage_of = "B"
+damage = 2
+dims_m = [12.0, 7.0, 17.2]
+part = "house"
+fit = false
+wall = "Stone"
+wall_kind = 3
+wall_t = 0.35
+plinth = 0.45
+plinth_kind = 1
+storeys = 4
+storey_h = 3.0
+knee = 0.2
+roof_kind = 0
+windows = {"+x" = 0, "-x" = 0, "+y" = 2, "-y" = 2}
+window = [1.0, 1.6]
+sill = 0.8
+door = ["+y", 1.1]
+cross_windows = true
+lintels = true
+attic_windows = 1
+stepped_gable = 6
+
+[[variant]]
+name = "C"
+role = "intact"
+seed = 1519
+dims_m = [12.0, 6.5, 15.0]
+part = "house"
+wall = "Stone"
+wall_kind = 3
+wall_t = 0.35
+plinth = 0.45
+plinth_kind = 1
+storeys = 3
+storey_h = 3.0
+knee = 0.2
+roof_kind = 0
+windows = {"+x" = 0, "-x" = 0, "+y" = 2, "-y" = 2}
+window = [1.0, 1.6]
+sill = 0.8
+door = ["+y", 1.1]
+cross_windows = true
+lintels = true
+attic_windows = 1
+neck_gable = true
+
+[[variant]]
+name = "CDamaged"
+role = "damaged"
+seed = 1519
+damage_of = "C"
+damage = 1
+dims_m = [12.0, 6.5, 15.0]
+part = "house"
+fit = false
+wall = "Stone"
+wall_kind = 3
+wall_t = 0.35
+plinth = 0.45
+plinth_kind = 1
+storeys = 3
+storey_h = 3.0
+knee = 0.2
+roof_kind = 0
+windows = {"+x" = 0, "-x" = 0, "+y" = 2, "-y" = 2}
+window = [1.0, 1.6]
+sill = 0.8
+door = ["+y", 1.1]
+cross_windows = true
+lintels = true
+attic_windows = 1
+neck_gable = true
+
+[[variant]]
+name = "CRuin"
+role = "ruin"
+seed = 1519
+damage_of = "C"
+damage = 2
+dims_m = [12.0, 6.5, 15.0]
+part = "house"
+fit = false
+wall = "Stone"
+wall_kind = 3
+wall_t = 0.35
+plinth = 0.45
+plinth_kind = 1
+storeys = 3
+storey_h = 3.0
+knee = 0.2
+roof_kind = 0
+windows = {"+x" = 0, "-x" = 0, "+y" = 2, "-y" = 2}
+window = [1.0, 1.6]
+sill = 0.8
+door = ["+y", 1.1]
+cross_windows = true
+lintels = true
+attic_windows = 1
+neck_gable = true

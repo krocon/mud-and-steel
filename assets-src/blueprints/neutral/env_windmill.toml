@@ -1,0 +1,67 @@
+# Dutch windmill (prompt 151): a gallery mill (brick base, stage, thatched
+# octagonal body, boat cap, four lattice sails of 24 m) and, as variant
+# Polder, a small thatched drainage mill standing on the ground. The sails
+# are a part of their own (`<Variant>_Sails`, pivot on the hub) that the
+# game turns (world/windmill.gd); they stop at the first damage.
+unit = "env_windmill"
+assembly = "env"
+
+[surface]
+brick = "red"
+moss = 1.2
+
+[[variant]]
+name = "Intact"
+part = "windmill"
+role = "intact"
+fit = false
+seed = 1511
+
+[[variant]]
+name = "Damaged"
+part = "windmill"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1511
+
+[[variant]]
+name = "Ruin"
+part = "windmill"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1511
+
+[[variant]]
+name = "Polder"
+part = "windmill"
+role = "intact"
+fit = false
+kind = "polder"
+dims_m = [12.66, 16.77, 21.99]
+seed = 1512
+
+[[variant]]
+name = "PolderDamaged"
+part = "windmill"
+role = "damaged"
+damage_of = "Polder"
+fit = false
+kind = "polder"
+dims_m = [12.66, 16.77, 21.99]
+damage = 1
+seed = 1512
+
+[[variant]]
+name = "PolderRuin"
+part = "windmill"
+role = "ruin"
+damage_of = "Polder"
+fit = false
+kind = "polder"
+dims_m = [12.66, 16.77, 21.99]
+damage = 2
+seed = 1512

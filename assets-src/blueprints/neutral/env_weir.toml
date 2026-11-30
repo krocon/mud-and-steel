@@ -1,0 +1,16 @@
+# Weir across a canal (prompt 151): brick piers with sluice gates and a
+# service bridge (deck along Y, 28 m). A bridge of its own kind in the rules
+# (data/objects.toml: deck 3 m, 10 t, cannot be blown up or shot down); no
+# damage stages.
+unit = "env_weir"
+assembly = "env"
+
+[surface]
+brick = "red"
+moss = 1.5
+
+[[variant]]
+name = "Span28"
+part = "weir"
+fit = false
+seed = 1514

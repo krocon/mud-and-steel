@@ -1,0 +1,16 @@
+# Canal lock (prompt 151): a brick chamber 12 m wide with mitre gates and a
+# fixed single-lane bridge across its middle (deck along Y, 20 m). A bridge
+# of its own kind in the rules (data/objects.toml: deck 3.5 m, 10 t, cannot
+# be blown up or shot down); no damage stages.
+unit = "env_lock"
+assembly = "env"
+
+[surface]
+brick = "red"
+moss = 1.5
+
+[[variant]]
+name = "Gate20"
+part = "lock"
+fit = false
+seed = 1513

@@ -2135,6 +2135,13 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 | env_kiosk | Kiosk / Kiosk | 1 | 3.60? × 3.60? × 4.20? | Octagonal street kiosk about 2.7 m across on a low base, wooden panels under gla… |
 | env_fountain | Brunnen (Rondell) / Fountain (round square) | 1 | 10.00? × 10.00? × 3.60? | Fountain for a round square: a round basin of dressed stone 10 m across with a r… |
 | env_pitch_lines | Spielfeldlinien / Sports ground markings | 1 | 109.20? × 68.25? × 2.44? | White line markings of sports grounds on the ground (no rules): Football (the pi… |
+| env_windmill | Windmühle / Windmill | 1 | 14.30? × 20.20? × 30.10? | Prompt 151 |
+| env_farm_polder | Polderhof / Polder farmhouse | 1 | 28.00? × 12.00? × 11.00? | Prompt 151 |
+| env_house_gable | Giebelhaus / Gabled canal house | 1 | 12.00? × 6.50? × 14.00? | Prompt 151 |
+| env_house_gable_corner | Giebel-Eckhaus / Gabled corner house | 1 | 11.00? × 9.00? × 17.80? | Prompt 151 |
+| env_lock | Schleuse / Canal lock | 1 | 20.00? × 50.00? × 4.30? | Prompt 151 |
+| env_weir | Wehr / Weir | 1 | 28.00? × 5.40? × 5.50? | Prompt 151 |
+| env_pump_house | Schöpfwerk / Pumping station | 1 | 18.00? × 10.00? × 20.00? | Prompt 151 |
 
 ### Uncertain values
 
@@ -2361,12 +2368,20 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 - `env_kiosk`: length_mm, width_mm, height_mm
 - `env_fountain`: length_mm, width_mm, height_mm
 - `env_pitch_lines`: length_mm, width_mm, height_mm
+- `env_windmill`: length_mm, width_mm, height_mm
+- `env_farm_polder`: length_mm, width_mm, height_mm
+- `env_house_gable`: length_mm, width_mm, height_mm
+- `env_house_gable_corner`: length_mm, width_mm, height_mm
+- `env_lock`: length_mm, width_mm, height_mm
+- `env_weir`: length_mm, width_mm, height_mm
+- `env_pump_house`: length_mm, width_mm, height_mm
 
 ### Sources
 
 - `env_tree_deciduous`
   - https://en.wikipedia.org/wiki/Quercus_robur (oak typically about 20 m, up to 40 m)
   - https://en.wikipedia.org/wiki/Fagus_sylvatica (beech typically 25-35 m)
+  - https://en.wikipedia.org/wiki/Pollarding (pollarded trees (willows along ditches in the Low Countries): the trunk cut back at 2-3 m, a head from which a crown of shoots grows)
 - `env_tree_conifer`
   - https://en.wikipedia.org/wiki/Picea_abies (Norway spruce 35-55 m)
   - https://en.wikipedia.org/wiki/Pinus_sylvestris (Scots pine mature trees about 35 m)
@@ -2982,4 +2997,27 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
   - https://en.wikipedia.org/wiki/Football_pitch (football pitch of 105 x 68 m, penalty area 16.5 m, goal area 5.5 m, centre circle 9.15 m, goals 7.32 x 2.44 m)
   - https://en.wikipedia.org/wiki/Tennis_court (tennis court 23.77 x 10.97 m (doubles), service line 6.40 m from the net, net 1.07 m at the posts)
   - https://en.wikipedia.org/wiki/Athletics_track (400 m running track: two straights of 84.39 m, bends of 36.5 m inner radius, lanes 1.22 m)
+- `env_windmill`
+  - https://en.wikipedia.org/wiki/Smock_mill (smock mill: a tapering octagonal (sometimes six- or twelve-sided) tower, often thatched or weatherboarded, on a brick base; only the cap turns into the wind; gallery (stage) mills where the sails reach down past a stage built round the mill; sails turned to the wind by a tailpole and winding wheel)
+  - https://nl.wikipedia.org/wiki/Stellingmolen (Dutch gallery mill (stellingmolen): the stage round the body at the height where the sails pass, the body on a brick base of one or more storeys)
+  - https://en.wikipedia.org/wiki/Windpump (drainage mills of the Dutch polders (poldermolen) lifted water from the polder into the canals; ground-sailers (grondzeiler) whose sails reach almost to the ground)
+- `env_farm_polder`
+  - https://en.wikipedia.org/wiki/Frisian_farmhouse (farmhouses of the northern Netherlands with the living quarters and the cow stable and hay store under one large roof (head-neck-body types, 'stelp'); thatched or tiled, brick walls)
+  - https://nl.wikipedia.org/wiki/Langhuisboerderij (long-house farm: house and stable in one long building under one roof)
+- `env_house_gable`
+  - https://en.wikipedia.org/wiki/Crow-stepped_gable (crow-stepped gables of brick houses in the Low Countries)
+  - https://en.wikipedia.org/wiki/Dutch_gable (Dutch gables: stepped, neck and bell gables facing the street on narrow town houses)
+  - https://en.wikipedia.org/wiki/Canal_houses_of_Amsterdam (narrow, deep brick houses side by side with their gables to the street and canal, several storeys)
+- `env_house_gable_corner`
+  - https://en.wikipedia.org/wiki/Crow-stepped_gable (crow-stepped gables of brick houses in the Low Countries)
+  - https://en.wikipedia.org/wiki/Canal_houses_of_Amsterdam (brick town houses of several storeys with shops on the ground floor)
+- `env_lock`
+  - https://en.wikipedia.org/wiki/Lock_(water_navigation) (a chamber between two pairs of gates; mitre gates whose two leaves meet at an angle pointing upstream, opened with balance beams; bridges over or beside locks)
+  - https://nl.wikipedia.org/wiki/Schutsluis (Dutch chamber lock (schutsluis) with mitre gates (puntdeuren) in a brick chamber)
+- `env_weir`
+  - https://en.wikipedia.org/wiki/Weir (barriers across a river or canal that hold back the water; sluice gates raised and lowered in frames between piers to let water through)
+  - https://en.wikipedia.org/wiki/Sluice (vertical sluice gates (Schütze) of timber in steel guides, raised by racks and winding wheels)
+- `env_pump_house`
+  - https://en.wikipedia.org/wiki/Pumping_station (steam pumping stations that drained polders in the Netherlands from the 19th century, replacing the drainage mills)
+  - https://nl.wikipedia.org/wiki/Gemaal (gemaal: a pumping station that lifts the polder water into the outer canal; steam engine houses of brick with a chimney)
 

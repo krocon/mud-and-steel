@@ -14,9 +14,10 @@ height_mm = 25000
 source = [
     { ref = "https://en.wikipedia.org/wiki/Quercus_robur", covers = "oak typically about 20 m, up to 40 m" },
     { ref = "https://en.wikipedia.org/wiki/Fagus_sylvatica", covers = "beech typically 25-35 m" },
+    { ref = "https://en.wikipedia.org/wiki/Pollarding", covers = "pollarded trees (willows along ditches in the Low Countries): the trunk cut back at 2-3 m, a head from which a crown of shoots grows" },
 ]
 uncertain = ["length_mm", "width_mm"]
-note = "Mature free-standing oak/beech; height 25 m is between oak (about 20 m) and beech (25-35 m). Crown diameter 16 m (length=width) is not given by the sources and is a judgement value."
+note = "Mature free-standing oak/beech; height 25 m is between oak (about 20 m) and beech (25-35 m). Crown diameter 16 m (length=width) is not given by the sources and is a judgement value. Prompt 151: variant Willow, a pollard willow of the polder ditches (a thick trunk of 3 m, a round head of shoots, 7 m across and 8 m high; judgement values)."
 
 [[unit]]
 id = "env_tree_conifer"
@@ -4073,3 +4074,133 @@ source = [
 ]
 uncertain = ["length_mm", "width_mm", "height_mm"]
 note = "White line markings of sports grounds on the ground (no rules): Football (the pitch with goals and nets, along Y), Tennis (a doubles court with net), Track (a 400 m track of six lanes with its inner kerb). Lines drawn 0.25 m wide (real 0.12 m) so they read from the camera. Sizes from the rules of the games."
+
+# --- Prompt 151: the polder land -------------------------------------------------
+
+[[unit]]
+id = "env_windmill"
+faction = "neutral"
+category = "env_building"
+name_de = "Windmühle"
+name_en = "Windmill"
+tier = 1
+model = "assets/models/neutral/env_windmill.glb"
+length_mm = 14300
+width_mm = 20200
+height_mm = 30100
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Smock_mill", covers = "smock mill: a tapering octagonal (sometimes six- or twelve-sided) tower, often thatched or weatherboarded, on a brick base; only the cap turns into the wind; gallery (stage) mills where the sails reach down past a stage built round the mill; sails turned to the wind by a tailpole and winding wheel" },
+    { ref = "https://nl.wikipedia.org/wiki/Stellingmolen", covers = "Dutch gallery mill (stellingmolen): the stage round the body at the height where the sails pass, the body on a brick base of one or more storeys" },
+    { ref = "https://en.wikipedia.org/wiki/Windpump", covers = "drainage mills of the Dutch polders (poldermolen) lifted water from the polder into the canals; ground-sailers (grondzeiler) whose sails reach almost to the ground" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 151. Gallery mill: brick base of two storeys (10.4 m across the octagon, 7.2 m), stage of 2.6 m round it, thatched octagonal body to 18.6 m, boat cap to 21.6 m, four lattice sails of 12 m (24 m across) on a hub at 20 m; variant Polder: a thatched ground-sailer, cap at 14.6 m, sails of 10 m whose tips pass 3.6 m above the ground. Sizes are judgement values for the type (the sources give no typical measures), no real mill copied. Height and width are the model's box with the sails standing as an X (tips at 30 m)."
+
+[[unit]]
+id = "env_farm_polder"
+faction = "neutral"
+category = "env_building"
+name_de = "Polderhof"
+name_en = "Polder farmhouse"
+tier = 1
+model = "assets/models/neutral/env_farm_polder.glb"
+length_mm = 28000
+width_mm = 12000
+height_mm = 11000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Frisian_farmhouse", covers = "farmhouses of the northern Netherlands with the living quarters and the cow stable and hay store under one large roof (head-neck-body types, 'stelp'); thatched or tiled, brick walls" },
+    { ref = "https://nl.wikipedia.org/wiki/Langhuisboerderij", covers = "long-house farm: house and stable in one long building under one roof" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 151. Long brick farmhouse, the house at the front gable (-Y) and the stable behind it under one hipped roof with a deep eave (walls 3.35 m high): thatch (Intact) or red tiles (Tile). All sizes are judgement values for the type."
+
+[[unit]]
+id = "env_house_gable"
+faction = "neutral"
+category = "env_building"
+name_de = "Giebelhaus"
+name_en = "Gabled canal house"
+tier = 1
+model = "assets/models/neutral/env_house_gable.glb"
+length_mm = 12000
+width_mm = 6500
+height_mm = 14000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Crow-stepped_gable", covers = "crow-stepped gables of brick houses in the Low Countries" },
+    { ref = "https://en.wikipedia.org/wiki/Dutch_gable", covers = "Dutch gables: stepped, neck and bell gables facing the street on narrow town houses" },
+    { ref = "https://en.wikipedia.org/wiki/Canal_houses_of_Amsterdam", covers = "narrow, deep brick houses side by side with their gables to the street and canal, several storeys" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 151. Narrow brick town house, gable and door to the street (+Y), party walls without windows on both sides, so houses stand in rows: design Intact three storeys under a stepped gable (6.5 x 12 m, 14 m), B four storeys with a shop (7 x 12 m, 17.2 m), C three storeys under a neck gable (15 m). Judgement sizes after the house types, no real house copied."
+
+[[unit]]
+id = "env_house_gable_corner"
+faction = "neutral"
+category = "env_building"
+name_de = "Giebel-Eckhaus"
+name_en = "Gabled corner house"
+tier = 1
+model = "assets/models/neutral/env_house_gable_corner.glb"
+length_mm = 11000
+width_mm = 9000
+height_mm = 17800
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Crow-stepped_gable", covers = "crow-stepped gables of brick houses in the Low Countries" },
+    { ref = "https://en.wikipedia.org/wiki/Canal_houses_of_Amsterdam", covers = "brick town houses of several storeys with shops on the ground floor" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 151. Corner house closing a row of gabled houses: four storeys of dark brick, the stepped gable to the main street (+Y), door and shop to the side street (+X), the party wall at -X. Judgement sizes."
+
+[[unit]]
+id = "env_lock"
+faction = "neutral"
+category = "env_bridge"
+name_de = "Schleuse"
+name_en = "Canal lock"
+tier = 1
+model = "assets/models/neutral/env_lock.glb"
+length_mm = 20000
+width_mm = 50000
+height_mm = 4300
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Lock_(water_navigation)", covers = "a chamber between two pairs of gates; mitre gates whose two leaves meet at an angle pointing upstream, opened with balance beams; bridges over or beside locks" },
+    { ref = "https://nl.wikipedia.org/wiki/Schutsluis", covers = "Dutch chamber lock (schutsluis) with mitre gates (puntdeuren) in a brick chamber" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 151. A small canal lock: brick chamber 12 m wide and 40 m long between walls 2 m thick with wing walls, two pairs of mitre gates with white balance beams, bollards, and a fixed single-lane bridge 3.6 m wide across the middle of the chamber (20 m along the way). Judgement sizes for a lock of a polder canal. In the rules a bridge of its own kind (deck, load limit 10 t, not demolished)."
+
+[[unit]]
+id = "env_weir"
+faction = "neutral"
+category = "env_bridge"
+name_de = "Wehr"
+name_en = "Weir"
+tier = 1
+model = "assets/models/neutral/env_weir.glb"
+length_mm = 28000
+width_mm = 5400
+height_mm = 5500
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Weir", covers = "barriers across a river or canal that hold back the water; sluice gates raised and lowered in frames between piers to let water through" },
+    { ref = "https://en.wikipedia.org/wiki/Sluice", covers = "vertical sluice gates (Schütze) of timber in steel guides, raised by racks and winding wheels" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 151. A gated weir across a canal: six brick piers with cutwaters, five wooden sluice gates in steel frames with their hoists, a service bridge 3 m wide on the piers (28 m along the way). Judgement sizes. In the rules a bridge of its own kind (deck, load limit 10 t, not demolished)."
+
+[[unit]]
+id = "env_pump_house"
+faction = "neutral"
+category = "env_building"
+name_de = "Schöpfwerk"
+name_en = "Pumping station"
+tier = 1
+model = "assets/models/neutral/env_pump_house.glb"
+length_mm = 18000
+width_mm = 10000
+height_mm = 20000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Pumping_station", covers = "steam pumping stations that drained polders in the Netherlands from the 19th century, replacing the drainage mills" },
+    { ref = "https://nl.wikipedia.org/wiki/Gemaal", covers = "gemaal: a pumping station that lifts the polder water into the outer canal; steam engine houses of brick with a chimney" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 151. Steam pumping station of about 1900: brick engine house of two tall storeys (13.5 x 10 m, 11 m) with arched windows and a slate hip roof, a square brick chimney of 20 m at the back, the stone head of the outlet culvert at the front. Judgement sizes after the type."

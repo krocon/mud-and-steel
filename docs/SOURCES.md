@@ -627,6 +627,53 @@ sources (catalog `data/catalog/neutral.toml`, `env_hedge_bank`):
   (`fort_hedgehog`, `fort_dragon_teeth`, `fort_bunker_mg`, prepared works
   of prompt 124); gun casemates and landing stages are not built (open).
 
+## The polder land (prompt 151)
+
+Building **types** and landscape of a Dutch polder land around 1944, after
+the template picture `docs/.vorlagen/polder/polder.webp` (an AI-generated
+map sheet, not in the repository; looked at for the layout and the kinds of
+buildings only, its scale bars ignored). No real mill, lock, weir, pumping
+station, farm or town is reproduced; the map has no place names. No data
+from other games. The catalog entries (`data/catalog/neutral.toml`) name
+the source per value; the pages were not fetched in this session (general
+knowledge of the types), so every size is a judgement value marked
+uncertain:
+
+- **Windmill:** en.wikipedia "Smock mill" (tapering octagonal thatched
+  tower on a brick base, only the cap turns, gallery mills with a stage
+  where the sails pass, tailpole and winding wheel), nl.wikipedia
+  "Stellingmolen" (the gallery mill), en.wikipedia "Windpump" (drainage
+  mills of the polders, ground-sailers). Base 7.2 m, stage at 7.2 m, cap to
+  21.6 m, sails of 24 m on a hub at 20 m; the polder mill with its cap at
+  14.6 m and sails of 20 m: judgement within the prompt's figures (20-25 m
+  to the cap, about 24 m of sails).
+- **Polder farm:** en.wikipedia "Frisian farmhouse", nl.wikipedia
+  "Langhuisboerderij" (house and stable under one roof, thatch or tiles).
+  28 × 12 m, walls 3.35 m, roof to 11 m: judgement.
+- **Gabled town houses:** en.wikipedia "Crow-stepped gable", "Dutch gable"
+  (stepped, neck and bell gables), "Canal houses of Amsterdam" (narrow deep
+  brick houses side by side, gables to the street). 6.5-7 × 12 m, three or
+  four storeys of 3 m: judgement. The church of the town is the brick church
+  of prompt 224 (`env_church_brick`).
+- **Lock, weir:** en.wikipedia "Lock (water navigation)" (chamber, mitre
+  gates with balance beams), nl.wikipedia "Schutsluis", en.wikipedia "Weir",
+  "Sluice" (sluice gates in frames between piers, raised by racks). Chamber
+  12 × 40 m, weir of five gates over 28 m: judgement.
+- **Pumping station:** en.wikipedia "Pumping station", nl.wikipedia "Gemaal"
+  (steam pumping stations replaced the drainage mills from the 19th
+  century). Engine house 13.5 × 10 m, chimney 20 m: judgement.
+- **Pollard willow:** en.wikipedia "Pollarding" (the trunk cut back at 2-3 m,
+  a head of shoots); 7 × 8 m judgement.
+- **Canals, dikes, polders** (map building blocks, `docs/MAPS.md`): the
+  widths (main canal 30-45 m, side canal 15-20 m), dike heights (3-5 m over
+  the polder, crown 5-8 m, flanks about 1 : 3), the polder 0.5-1.5 m below
+  the canal's water and the strips of 30-60 × 200-400 m with ditches of
+  2-4 m are the prompt's figures, not checked against a source.
+- **Rules without a source:** hit points, occupants, the 10 t load limit of
+  lock and weir, their being massive, and the hit points of bridges under
+  heavy fire are game values (`data/destruction.toml`, `data/infantry.toml`,
+  `data/objects.toml`, `data/crossings.toml`).
+
 ## Maps from real geodata: the river crossing (prompt 116)
 
 The map `river_crossing` (in the game "Flussübergang" / "River crossing")

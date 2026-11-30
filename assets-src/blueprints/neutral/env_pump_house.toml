@@ -1,0 +1,86 @@
+# Steam pumping station (gemaal) of about 1900 (prompt 151): a brick engine
+# house with tall arched windows and a slate hip roof, a square brick chimney
+# at the back and the outlet culvert's head at the front.
+unit = "env_pump_house"
+assembly = "env"
+
+[surface]
+brick = "red"
+roof = "slate"
+moss = 1.0
+
+[[variant]]
+name = "Intact"
+role = "intact"
+part = "pump_house"
+fit = false
+seed = 1515
+wall = "Stone"
+wall_kind = 3
+wall_t = 0.5
+plinth = 0.6
+plinth_kind = 1
+storeys = 2
+storey_h = 4.2
+knee = 0.0
+roof = "hip"
+roof_kind = 1
+windows_long = 4
+windows_short = 2
+window = [1.4, 2.6]
+sill = 1.1
+window_arch = true
+door = ["-x", 2.2]
+eave_trim = true
+
+[[variant]]
+name = "Damaged"
+role = "damaged"
+damage_of = "Intact"
+damage = 1
+part = "pump_house"
+fit = false
+seed = 1515
+wall = "Stone"
+wall_kind = 3
+wall_t = 0.5
+plinth = 0.6
+plinth_kind = 1
+storeys = 2
+storey_h = 4.2
+knee = 0.0
+roof = "hip"
+roof_kind = 1
+windows_long = 4
+windows_short = 2
+window = [1.4, 2.6]
+sill = 1.1
+window_arch = true
+door = ["-x", 2.2]
+eave_trim = true
+
+[[variant]]
+name = "Ruin"
+role = "ruin"
+damage_of = "Intact"
+damage = 2
+part = "pump_house"
+fit = false
+seed = 1515
+wall = "Stone"
+wall_kind = 3
+wall_t = 0.5
+plinth = 0.6
+plinth_kind = 1
+storeys = 2
+storey_h = 4.2
+knee = 0.0
+roof = "hip"
+roof_kind = 1
+windows_long = 4
+windows_short = 2
+window = [1.4, 2.6]
+sill = 1.1
+window_arch = true
+door = ["-x", 2.2]
+eave_trim = true

@@ -45754,6 +45754,54 @@
       "id": "env_pitch_lines",
       "category": "env_prop"
     },
+    "env_windmill": {
+      "id": "env_windmill",
+      "category": "env_building",
+      "object": {
+        "hp": 2500,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_farm_polder": {
+      "id": "env_farm_polder",
+      "category": "env_building",
+      "object": {
+        "hp": 3000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_house_gable": {
+      "id": "env_house_gable",
+      "category": "env_building",
+      "object": {
+        "hp": 3500,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_house_gable_corner": {
+      "id": "env_house_gable_corner",
+      "category": "env_building",
+      "object": {
+        "hp": 3500,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_lock": {
+      "id": "env_lock",
+      "category": "env_bridge"
+    },
+    "env_weir": {
+      "id": "env_weir",
+      "category": "env_bridge"
+    },
+    "env_pump_house": {
+      "id": "env_pump_house",
+      "category": "env_building",
+      "object": {
+        "hp": 3500,
+        "min_caliber_mm": 20
+      }
+    },
     "uk_inf_rifle_squad": {
       "id": "uk_inf_rifle_squad",
       "category": "inf_rifle",

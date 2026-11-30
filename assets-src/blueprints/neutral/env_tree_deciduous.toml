@@ -29,3 +29,15 @@ name = "Bare"
 part = "tree_bare"
 role = "winter"                 # leafless variant for the winter biome
 seed = 4
+
+[[variant]]
+name = "Willow"
+part = "tree_broadleaf"
+size = [0.44, 0.44, 0.32]       # pollard willow of the polder ditches (prompt 151): 7 x 7 x 8 m
+seed = 5
+crown_base = 0.36
+clusters = 85
+limbs = 8
+trunk_radius = 0.36
+lean = 0.15
+card_size = 0.42

@@ -1,0 +1,89 @@
+# Corner house of a Dutch canal town (prompt 151): four storeys of dark
+# brick, the stepped gable to the main street (+Y), a door and a shop to
+# the side street (+X), the party wall at -X; the end of a row of
+# env_house_gable.
+unit = "env_house_gable_corner"
+assembly = "env"
+
+[surface]
+brick = "dark"
+bond = "english"
+moss = 0.8
+
+[[variant]]
+name = "Intact"
+role = "intact"
+seed = 1520
+part = "house"
+wall = "Stone"
+wall_kind = 3
+wall_t = 0.38
+plinth = 0.45
+plinth_kind = 1
+storeys = 4
+storey_h = 3.0
+knee = 0.2
+roof_kind = 0
+windows = {"+x" = 3, "-x" = 0, "+y" = 3, "-y" = 2}
+window = [1.0, 1.6]
+sill = 0.8
+door = ["+x", 1.2]
+shop = [2.4, 2.5]
+cross_windows = true
+lintels = true
+attic_windows = 2
+stepped_gable = 7
+
+[[variant]]
+name = "Damaged"
+role = "damaged"
+seed = 1520
+damage_of = "Intact"
+damage = 1
+part = "house"
+fit = false
+wall = "Stone"
+wall_kind = 3
+wall_t = 0.38
+plinth = 0.45
+plinth_kind = 1
+storeys = 4
+storey_h = 3.0
+knee = 0.2
+roof_kind = 0
+windows = {"+x" = 3, "-x" = 0, "+y" = 3, "-y" = 2}
+window = [1.0, 1.6]
+sill = 0.8
+door = ["+x", 1.2]
+shop = [2.4, 2.5]
+cross_windows = true
+lintels = true
+attic_windows = 2
+stepped_gable = 7
+
+[[variant]]
+name = "Ruin"
+role = "ruin"
+seed = 1520
+damage_of = "Intact"
+damage = 2
+part = "house"
+fit = false
+wall = "Stone"
+wall_kind = 3
+wall_t = 0.38
+plinth = 0.45
+plinth_kind = 1
+storeys = 4
+storey_h = 3.0
+knee = 0.2
+roof_kind = 0
+windows = {"+x" = 3, "-x" = 0, "+y" = 3, "-y" = 2}
+window = [1.0, 1.6]
+sill = 0.8
+door = ["+x", 1.2]
+shop = [2.4, 2.5]
+cross_windows = true
+lintels = true
+attic_windows = 2
+stepped_gable = 7

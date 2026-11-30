@@ -1075,6 +1075,40 @@ family = "south"` set them ([MAPS.md](MAPS.md#maps-from-picture-sketches-prompt-
   fountain 800 (160, 450), line markings 1 500 (the track's lines and kerb,
   1 300).
 
+### Polder buildings (prompt 151)
+
+Building types of a Dutch polder land around 1944 after
+`docs/.vorlagen/polder/` (no real building copied, neutral names; sources
+in the catalog and `docs/SOURCES.md`). Module `kit/polder.py` plus `house`
+blueprints; `[[canal]]`, `[[dike]]`, `[[polder]]`, `[[crossing]] kind =
+"lock"` / `"weir"` and `[[gable_row]]` place them
+([MAPS.md](MAPS.md#maps-from-picture-sketches-prompt-088)).
+
+| Id | Generator | Box (L × W × H) | Notes |
+|---|---|---|---|
+| `env_windmill` | `windmill` | 14.3 × 20.2 × 30.1 m (`Polder` 12.66 × 16.77 × 21.99 m) | gallery mill: octagonal brick base of two storeys (10.4 m), a timber stage round it at 7.2 m, the thatched octagonal body (Roof kind 2) with dark corner posts to 18.6 m, a boat cap to 21.6 m, the windshaft, four lattice sails of 12 m (white stocks, cross bars every 0.8 m) on a hub at 20 m in front of the cap (-Y), the tail with the winding wheel down to the stage (+Y); `Polder`: a thatched ground-sailer on a low plinth, cap at 14.6 m, sails of 10 m. The sails are the part `<Variant>_Sails` with its pivot on the hub (extras `mill_hub_m`, `mill_radius_m`); `Damaged`: a sail gone, one broken, holes, the stage broken, pieces on the ground; `Ruin`: the base as a broken stump, the burnt cap and sails on the ground. Built in meters (`fit = false`) |
+| `env_farm_polder` | `house` | 28 × 12 × 11 m | long brick farmhouse, house and stable under one hipped roof with a deep eave: thatch (`Intact`) or red tiles (`Tile`), each with its stages |
+| `env_house_gable` | `house` | 12 × 6.5 × 14 m (`B` 12 × 7 × 17.2 m, `C` 12 × 6.5 × 15 m) | narrow brick house, gable, door and street front at +Y, party walls ±X without windows (rows): `Intact` three storeys and a stepped gable, `B` four storeys, a shop and a stepped gable, `C` three storeys and a neck gable (new `house` switch `neck_gable`: the full width to a shoulder at 38 % of the rise, two courses in to a neck of 44 % of the width with stone scroll blocks, a small pediment) |
+| `env_house_gable_corner` | `house` | 11 × 9 × 17.8 m | the corner house closing a row: four storeys of dark brick, stepped gable to the main street (+Y), door and shop to the side street (+X) |
+| `env_lock` | `lock` | 20 × 50 × 4.3 m | a brick chamber 12 m wide and 40 m long along X between walls 2 m thick with wing walls, stone coping and bollards, two pairs of mitre gates with white balance beams, a fixed bridge across the middle along Y (deck 3.6 m, white railings); `Gate20` only (`deck_height_m` 3.2, no stages) |
+| `env_weir` | `weir` | 28 × 5.4 × 5.5 m | six brick piers with cutwaters, five wooden sluice gates in steel frames raised over the water, their hoists, a service bridge along Y (deck 3 m, railings); `Span28` only (`deck_height_m` 3.4) |
+| `env_pump_house` | `pump_house` | 18 × 10 × 20 m | steam pumping station: an engine house by `house` (two tall storeys, arched windows, slate hip roof) in the front 13.5 m, a square brick chimney of 20 m at the back, the outlet head at the front; the chimney broken at two thirds (`Damaged`) or a stump (`Ruin`) |
+| `env_tree_deciduous` `Willow` | `tree_broadleaf` | 7 × 7 × 8 m | the pollard willow of the ditches: a thick trunk of 3 m, a round head of shoots |
+
+- **Turning sails** (presentation, `godot/scenes/world/windmill.gd`): the
+  windmill is drawn as a node of its own like the big wheel; the intact
+  mill turns its sails (one turn in 9 s) about the windshaft and stops for
+  good at the first damage; the stages swap to `Damaged` / `Ruin` or
+  `PolderDamaged` / `PolderRuin`.
+- **Lock and weir** are crossings: the renderer lowers them by their
+  `deck_height_m` like the bridges (`DECK_IDS` in `map_objects.gd`).
+- The validator allows the part `_Sails`. The drawbridge of the template
+  (white beams with a counterweight) is not built: side canals use the
+  timber and stone bridges (prompt 151, decision).
+- Budgets: houses 3 000 (built 1 900-2 380), the corner house 4 500 (3 442,
+  shop and windows on three sides), mill 3 000 (1 842), lock and weir 3 000
+  (872, 1 560), pumping station 3 000 (2 012).
+
 ### Hedgerow bank (prompt 147)
 
 The bocage hedgerow of Normandy in 1944 (sources in the catalog and

@@ -35,7 +35,7 @@ from kit.sourcehash import source_hash  # noqa: E402
 
 FACTION = "neutral"  # objects every neutral catalog entry needs; faction forts: id prefix
 TOL = 0.02
-PARTS = ("Walls", "Roof", "Floor", "Debris", "Tower", "Deck", "Pier", "Rail")
+PARTS = ("Walls", "Roof", "Floor", "Debris", "Tower", "Deck", "Pier", "Rail", "Sails")
 SOCKET = re.compile(r"Socket_(Wire|Fire)_\d\d$")
 
 
