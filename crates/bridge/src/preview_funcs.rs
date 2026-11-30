@@ -255,6 +255,9 @@ struct Header {
     weather: sim::weather::Weather,
     #[serde(default)]
     daytime: sim::weather::Daytime,
+    /// Purpose of the map (prompt 247); none: `sim::MapTag::DEFAULT`.
+    #[serde(default)]
+    tags: Option<Vec<sim::MapTag>>,
     #[serde(default)]
     start: Vec<HeaderStart>,
     #[serde(default)]
@@ -349,6 +352,14 @@ impl Header {
             "daytime" => self.daytime.name(),
         };
         d.set("layouts", &layouts);
+        let tags: PackedStringArray = self
+            .tags
+            .as_deref()
+            .unwrap_or(&sim::MapTag::DEFAULT)
+            .iter()
+            .map(|t| GString::from(t.name()))
+            .collect();
+        d.set("tags", &tags);
         d
     }
 }

@@ -349,6 +349,34 @@ impl MapEditor {
         })
     }
 
+    /// Purpose of the map (prompt 247): tag names as in `map.toml`
+    /// (`multiplayer`, `mission`, `demo`, `learning`, `test`); false for
+    /// an unknown name or none.
+    #[func]
+    fn set_map_tags(&mut self, tags: PackedStringArray) -> bool {
+        let Some(map) = self.map.as_mut() else {
+            return false;
+        };
+        let parsed: Option<Vec<sim::MapTag>> = tags
+            .as_slice()
+            .iter()
+            .map(|t| sim::MapTag::from_name(&t.to_string()))
+            .collect();
+        parsed.is_some_and(|tags| map.set_tags(&tags).is_ok())
+    }
+
+    /// Tag names of the map.
+    #[func]
+    fn map_tags(&self) -> PackedStringArray {
+        self.map.as_ref().map_or_else(PackedStringArray::new, |m| {
+            m.meta()
+                .tags
+                .iter()
+                .map(|t| GString::from(t.name()))
+                .collect()
+        })
+    }
+
     /// Checks the map like a match will load it: `{ok: bool, errors,
     /// warnings: PackedStringArray, map_hash: String}`.
     #[func]

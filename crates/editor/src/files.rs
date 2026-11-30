@@ -132,6 +132,8 @@ fn map_toml(map: &EditMap, base: i32, step: u32) -> String {
     if let Some(generator) = &meta.generator {
         let _ = writeln!(t, "generator = {}", quoted(generator));
     }
+    // Prompt 247: the purpose of the map, always written.
+    let _ = writeln!(t, "{}", sim::MapTag::toml_line(&meta.tags));
     let _ = writeln!(t, "cell_size_mm = {}", map.cell_mm());
     let _ = writeln!(t, "samples = [{sx}, {sy}]");
     let _ = writeln!(t, "height_base_mm = {base}");

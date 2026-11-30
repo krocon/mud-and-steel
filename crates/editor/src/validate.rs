@@ -53,12 +53,27 @@ fn scenario(map: &Map, faction: Option<&str>) -> Result<SimConfig, String> {
 /// Loads the files like the simulation and checks them.
 pub fn validate_files(files: &MapFiles) -> Report {
     match files.load() {
-        Ok(map) => validate_map(map),
+        Ok(map) => {
+            let tagged = map.has_tags();
+            let mut report = validate_map(map);
+            if !tagged {
+                report.errors.insert(0, missing_tags_message());
+            }
+            report
+        }
         Err(e) => Report {
             errors: vec![format!("the map does not load: {e}")],
             ..Report::default()
         },
     }
+}
+
+/// Prompt 247: every map file names its purpose.
+fn missing_tags_message() -> String {
+    format!(
+        "map.toml names no tags (the purpose of the map; one or more of: {})",
+        sim::MapTag::ALL.map(sim::MapTag::name).join(", ")
+    )
 }
 
 /// Checks a loaded map: its standard start layout and every start variant

@@ -67,6 +67,9 @@ pub struct Meta {
     pub water_flow_deg: u16,
     /// Default weather and time of day of matches (prompt 040).
     pub weather: sim::WeatherSetup,
+    /// Purpose of the map (prompt 247), always written on save; a new map
+    /// and a loaded map without tags get `sim::MapTag::DEFAULT`.
+    pub tags: Vec<sim::MapTag>,
     /// `(player, [x, y] meters)`, sorted by player.
     pub starts: Vec<(u8, [i32; 2])>,
     /// `(player, team)` for starts with a suggested team (prompt 037),
@@ -212,6 +215,7 @@ impl EditMap {
             prepared: sim::prepared::Prepared::default(),
             water_flow_deg: sim::map::DEFAULT_WATER_FLOW_DEG,
             weather: sim::WeatherSetup::default(),
+            tags: sim::MapTag::DEFAULT.to_vec(),
             starts: vec![(0, [0, d]), (1, [0, -d])],
             start_teams: Vec::new(),
             markers: Vec::new(),
@@ -257,6 +261,7 @@ impl EditMap {
             prepared: map.prepared().clone(),
             water_flow_deg: map.water_flow_deg(),
             weather: map.weather(),
+            tags: map.tags().to_vec(),
             starts,
             start_teams,
             markers: map
@@ -547,6 +552,20 @@ impl EditMap {
     /// Sets the default weather and time of day of matches (prompt 040).
     pub fn set_weather(&mut self, weather: sim::WeatherSetup) {
         self.edit_meta(|m| m.weather = weather);
+    }
+
+    /// Sets the purpose of the map (prompt 247): at least one tag, each
+    /// once; kept in the order of `sim::MapTag::ALL`.
+    pub fn set_tags(&mut self, tags: &[sim::MapTag]) -> Result<(), String> {
+        let sorted: Vec<sim::MapTag> = sim::MapTag::ALL
+            .into_iter()
+            .filter(|t| tags.contains(t))
+            .collect();
+        if sorted.is_empty() {
+            return Err("a map needs at least one tag".into());
+        }
+        self.edit_meta(|m| m.tags = sorted);
+        Ok(())
     }
 
     /// Sets (or moves) the start position of `player`, rounded to whole

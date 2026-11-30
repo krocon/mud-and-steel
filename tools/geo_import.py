@@ -4249,6 +4249,11 @@ def write_map(g, site, out, h, terrain, rows_csv, stats):
         "# regenerate with `just gen-geo %s` (docs/MAPS.md, \"Maps from real geodata\")." % site["name"],
         'name = "%s"' % site["name"],
         'generator = "tools/geo_import.py generate assets-src/geo/%s/site.json"' % site["name"],
+    ]
+    # Prompt 247: the purpose of the map (site.json "map": "tags").
+    if "tags" in m:
+        toml.append("tags = [%s]" % ", ".join('"%s"' % t for t in m["tags"]))
+    toml += [
         "cell_size_mm = 2000",
         "samples = [%d, %d]" % (g.W, g.H),
         "height_base_mm = %d" % base,

@@ -1666,8 +1666,22 @@ fn map_check(dir: &Path) -> Result<i32, String> {
     let hash = report
         .map_hash
         .map_or_else(|| "-".to_string(), |h| format!("{h:#018x}"));
+    // Prompt 247: the purpose of the map (the checks it needs: docs/MAPS.md).
+    let tags = std::fs::read_to_string(dir.join("map.toml"))
+        .ok()
+        .and_then(|t| sim::MapHeader::parse(&t).ok())
+        .map_or_else(
+            || "-".to_string(),
+            |h| {
+                h.tags
+                    .iter()
+                    .map(|t| t.name())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            },
+        );
     println!(
-        "{}: {} ({} errors, {} warnings), map hash {hash}, checked in {} ms",
+        "{}: {} ({} errors, {} warnings), tags {tags}, map hash {hash}, checked in {} ms",
         dir.display(),
         if report.ok() { "ok" } else { "NOT PLAYABLE" },
         report.errors.len(),

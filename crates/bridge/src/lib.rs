@@ -534,6 +534,7 @@ impl SimHost {
                 name: map.name().to_owned(),
                 starts: map.starts().to_vec(),
                 variants: map.variants().to_vec(),
+                tags: map.tags().to_vec(),
             })
         } else {
             load_map_toml_only(Path::new(&dir))

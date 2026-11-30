@@ -24,6 +24,9 @@ pub(super) struct Sketch {
     pub(super) biome: Option<String>,
     #[serde(default)]
     pub(super) weather: Option<String>,
+    /// Purpose of the map (prompt 247), written to `map.toml` as it is.
+    #[serde(default)]
+    pub(super) tags: Option<Vec<sim::MapTag>>,
     #[serde(default)]
     pub(super) seed: Option<u64>,
     #[serde(default)]
@@ -1025,6 +1028,9 @@ pub(super) fn load(dir: &Path, name: &str) -> Result<Sketch, String> {
         }
         if sketch.weather.is_some() {
             full.weather = sketch.weather;
+        }
+        if sketch.tags.is_some() {
+            full.tags = sketch.tags;
         }
         if sketch.seed.is_some() {
             full.seed = sketch.seed;

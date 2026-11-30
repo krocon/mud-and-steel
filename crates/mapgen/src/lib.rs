@@ -43,3 +43,34 @@ pub fn prepared_ground(
     let sim = sim::Sim::new(&config, std::sync::Arc::new(map), 1).map_err(|x| e(&x))?;
     Ok(((**sim.map()).clone(), Some(sim.path_grid().clone())))
 }
+
+/// The `tags = [...]` line (with its newline) a generator without a source
+/// file of its own writes into `out/map.toml` (prompt 247): the tags of the
+/// `map.toml` already there, so generating a map again keeps its purpose,
+/// else [`sim::MapTag::DEFAULT`]. Sketches and geodata sites name their
+/// tags in their source instead.
+pub fn kept_tags_line(out: &std::path::Path) -> String {
+    let tags = std::fs::read_to_string(out.join("map.toml"))
+        .ok()
+        .and_then(|t| sim::MapHeader::parse(&t).ok())
+        .map_or_else(|| sim::MapTag::DEFAULT.to_vec(), |h| h.tags);
+    format!("{}\n", sim::MapTag::toml_line(&tags))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn generators_keep_the_tags_of_the_map_there() {
+        let dir = std::env::temp_dir().join(format!("mapgen_kept_tags_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(super::kept_tags_line(&dir), "tags = [\"multiplayer\"]\n");
+        std::fs::write(
+            dir.join("map.toml"),
+            "name = \"x\"\ntags = [\"demo\", \"test\"]\ncell_size_mm = 2000\nsamples = [3, 3]\n\
+             height_base_mm = 0\nheight_step_mm = 1\n",
+        )
+        .unwrap();
+        assert_eq!(super::kept_tags_line(&dir), "tags = [\"demo\", \"test\"]\n");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}

@@ -1438,6 +1438,10 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
     std::fs::write(options.out.join("objects.csv"), csv).map_err(|e| e.to_string())?;
 
     let name = options.name;
+    // Prompt 247: the purpose of the map, passed through from the sketch.
+    let tags = sketch.tags.as_deref().map_or(String::new(), |t| {
+        format!("{}\n", sim::MapTag::toml_line(t))
+    });
     let mut toml = String::new();
     let _ = write!(
         toml,
@@ -1445,6 +1449,7 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
          # change the sketch and generate again (docs/MAPS.md).\n\
          name = \"{name}\"\n\
          generator = \"cli gen-sketch {name}\"\n\
+         {tags}\
          cell_size_mm = 2000\n\
          samples = [{}, {}]\n\
          height_base_mm = {base_mm}\n\

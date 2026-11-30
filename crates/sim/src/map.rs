@@ -197,6 +197,84 @@ impl Look {
     }
 }
 
+/// Purpose of a map (prompt 247, `tags = ["multiplayer", "demo"]` in
+/// `map.toml`). Metadata only: the lobby filters by it and the checks a map
+/// needs follow from it (`docs/MAPS.md`, "Map tags"); no rule reads it, and
+/// it is not part of the map hash or the state hash.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MapTag {
+    /// Balanced for players against each other: symmetry or a drive-time
+    /// balance and an AI tournament are required.
+    Multiplayer,
+    /// May be one-sided; belongs to a mission script (`missions/` of the
+    /// map or `data/battles/<map>/`).
+    Mission,
+    /// For pictures, trailers and frame rates; no balance needed.
+    Demo,
+    /// Small and clear with plain ways, for learning; no balance needed.
+    Learning,
+    /// For developers only (viewing and test maps); hidden in the lobby
+    /// unless the developer switch is on.
+    Test,
+}
+
+impl MapTag {
+    pub const ALL: [Self; 5] = [
+        Self::Multiplayer,
+        Self::Mission,
+        Self::Demo,
+        Self::Learning,
+        Self::Test,
+    ];
+
+    /// Tags of a map whose `map.toml` names none (older and hand-made
+    /// maps): offered in the lobby like before.
+    pub const DEFAULT: [Self; 1] = [Self::Multiplayer];
+
+    /// The name used in `map.toml`.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Multiplayer => "multiplayer",
+            Self::Mission => "mission",
+            Self::Demo => "demo",
+            Self::Learning => "learning",
+            Self::Test => "test",
+        }
+    }
+
+    /// The tag called `name` in `map.toml`, if there is one.
+    pub fn from_name(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|t| t.name() == name)
+    }
+
+    /// `tags = [...]` as written in `map.toml` (generators, editor).
+    pub fn toml_line(tags: &[Self]) -> String {
+        let names: Vec<String> = tags.iter().map(|t| format!("\"{}\"", t.name())).collect();
+        format!("tags = [{}]", names.join(", "))
+    }
+}
+
+/// Checks the `tags` of `map.toml`: none given falls back to
+/// [`MapTag::DEFAULT`]; an empty list or a tag named twice is an error.
+fn parse_tags(tags: Option<Vec<MapTag>>) -> Result<Option<Vec<MapTag>>, MapError> {
+    let Some(tags) = tags else {
+        return Ok(None);
+    };
+    if tags.is_empty() {
+        return Err(MapError(format!(
+            "tags must name at least one of: {}",
+            MapTag::ALL.map(MapTag::name).join(", ")
+        )));
+    }
+    for (i, t) in tags.iter().enumerate() {
+        if tags[..i].contains(t) {
+            return Err(MapError(format!("tag '{}' is named twice", t.name())));
+        }
+    }
+    Ok(Some(tags))
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub struct MapError(pub String);
 
@@ -275,6 +353,9 @@ struct MapFile {
     weather: crate::weather::Weather,
     #[serde(default)]
     daytime: crate::weather::Daytime,
+    /// Purpose of the map (prompt 247); none: [`MapTag::DEFAULT`].
+    #[serde(default)]
+    tags: Option<Vec<MapTag>>,
     #[serde(default)]
     start: Vec<StartEntry>,
     #[serde(default)]
@@ -333,6 +414,9 @@ pub struct Map {
     water_flow_deg: u16,
     /// Default weather of matches (prompt 040); not part of `hash`.
     weather: crate::weather::WeatherSetup,
+    /// Purpose of the map as written in `map.toml` (prompt 247; `None`:
+    /// not written). Not part of `hash`.
+    tags: Option<Vec<MapTag>>,
     /// Placed objects (`objects.csv`), empty until [`Map::add_objects`].
     objects: ObjectList,
     /// Derived from the objects whose kind has a deck.
@@ -374,6 +458,9 @@ pub struct MapHeader {
     pub name: String,
     pub starts: Vec<StartPosition>,
     pub variants: Vec<MapVariant>,
+    /// Purpose of the map (prompt 247), [`MapTag::DEFAULT`] when
+    /// `map.toml` names none.
+    pub tags: Vec<MapTag>,
 }
 
 impl MapHeader {
@@ -382,10 +469,12 @@ impl MapHeader {
         let file: MapFile = toml::from_str(map_toml).map_err(|e| MapError(e.to_string()))?;
         let starts = parse_starts(file.start);
         let variants = parse_variants(file.variant);
+        let tags = parse_tags(file.tags)?.unwrap_or_else(|| MapTag::DEFAULT.to_vec());
         Ok(Self {
             name: file.name,
             starts,
             variants,
+            tags,
         })
     }
 }
@@ -488,6 +577,7 @@ impl Map {
             map.set_tunnels(file.tunnel)?;
         }
         map.biome = file.biome;
+        map.tags = parse_tags(file.tags)?;
         map.look = file.look.unwrap_or_default();
         map.weather = crate::weather::WeatherSetup {
             weather: file.weather,
@@ -591,6 +681,7 @@ impl Map {
             look: Look::default(),
             water_flow_deg: DEFAULT_WATER_FLOW_DEG,
             weather: crate::weather::WeatherSetup::default(),
+            tags: None,
             prepared: Prepared::default(),
             hash: 0,
         };
@@ -782,6 +873,23 @@ impl Map {
     /// carries its choice in [`crate::SimConfig::weather`].
     pub const fn weather(&self) -> crate::weather::WeatherSetup {
         self.weather
+    }
+
+    /// Purpose of the map (prompt 247): the tags of `map.toml`, or
+    /// [`MapTag::DEFAULT`] when it names none. Not part of the hash.
+    pub fn tags(&self) -> &[MapTag] {
+        self.tags.as_deref().unwrap_or(&MapTag::DEFAULT)
+    }
+
+    /// Whether `map.toml` names its tags (`just map-check` wants them).
+    pub const fn has_tags(&self) -> bool {
+        self.tags.is_some()
+    }
+
+    /// Sets the tags (map editor, tests); `None` = not written.
+    pub fn set_tags(&mut self, tags: Option<Vec<MapTag>>) -> Result<(), MapError> {
+        self.tags = parse_tags(tags)?;
+        Ok(())
     }
 
     /// Compass direction (degrees, 0 = north, 90 = east) rivers flow

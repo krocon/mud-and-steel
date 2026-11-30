@@ -841,6 +841,55 @@ mod tests {
         assert!(load(&bad).is_err());
     }
 
+    /// Prompt 247: the tags (purpose of a map) are checked and kept, but
+    /// like the biome not hashed; a map without tags gets the default.
+    #[test]
+    fn tags_are_read_but_not_hashed() {
+        use crate::map::{MapHeader, MapTag};
+        let load = |toml: &str| Map::load(toml, BUILTIN_MAP_HEIGHT, BUILTIN_MAP_TERRAIN);
+        let without: String = BUILTIN_MAP_TOML
+            .lines()
+            .filter(|l| !l.starts_with("tags"))
+            .map(|l| format!("{l}\n"))
+            .collect();
+        let base = load(&without).unwrap();
+        assert!(!base.has_tags());
+        assert_eq!(base.tags(), MapTag::DEFAULT);
+        assert_eq!(
+            builtin_map().tags(),
+            [MapTag::Mission, MapTag::Learning],
+            "data/maps/test_small/map.toml"
+        );
+        assert!(builtin_map().has_tags());
+        let with = |tags: &str| {
+            without.replacen("cell_size_mm", &format!("tags = {tags}\ncell_size_mm"), 1)
+        };
+        let map = load(&with("[\"demo\", \"test\"]")).unwrap();
+        assert_eq!(map.tags(), [MapTag::Demo, MapTag::Test]);
+        assert_eq!(map.hash(), base.hash());
+        assert_eq!(
+            MapHeader::parse(&with("[\"multiplayer\", \"demo\"]"))
+                .unwrap()
+                .tags,
+            [MapTag::Multiplayer, MapTag::Demo]
+        );
+        assert_eq!(MapHeader::parse(&without).unwrap().tags, MapTag::DEFAULT);
+        for bad in ["[\"campaign\"]", "[]", "[\"demo\", \"demo\"]", "\"demo\""] {
+            assert!(load(&with(bad)).is_err(), "{bad}");
+            assert!(MapHeader::parse(&with(bad)).is_err(), "{bad}");
+        }
+        for tag in MapTag::ALL {
+            assert_eq!(MapTag::from_name(tag.name()), Some(tag));
+            let line = MapTag::toml_line(&[tag]);
+            assert_eq!(
+                load(&with(line.trim_start_matches("tags = ")))
+                    .unwrap()
+                    .tags(),
+                [tag]
+            );
+        }
+    }
+
     /// Prompt 124: prepared field works and craters are read and part of
     /// the map hash; puddles and the water of craters are not; the tables
     /// written back read the same.
