@@ -50,7 +50,7 @@ role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [-956, -276]
+center_m = [-948, -260]
 
 [[group]]
 owner = 0
@@ -58,7 +58,7 @@ unit = "de_pz4_h"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [-788, -204]
+center_m = [-932, -340]
 
 [[group]]
 owner = 0
@@ -67,7 +67,7 @@ role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [-932, -204]
+center_m = [-788, -204]
 
 [[group]]
 owner = 0
@@ -84,7 +84,7 @@ role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [-932, -348]
+center_m = [-860, -116]
 
 [[group]]
 owner = 0
@@ -92,7 +92,7 @@ unit = "de_pz4_h"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [-860, -116]
+center_m = [-932, -188]
 
 [[group]]
 owner = 0
@@ -144,7 +144,7 @@ role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [956, -276]
+center_m = [948, -252]
 
 [[group]]
 owner = 1
@@ -152,7 +152,7 @@ unit = "su_t34_76_1943"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [932, -204]
+center_m = [932, -340]
 
 [[group]]
 owner = 1
@@ -169,20 +169,12 @@ unit = "su_t34_76_1943"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [932, -348]
+center_m = [788, -348]
 
 [[group]]
 owner = 1
 unit = "su_inf_rifle_squad"
 role = "infantry"
-count = 25
-columns = 5
-spacing_m = 12
-center_m = [788, -348]
-
-[[group]]
-owner = 1
-unit = "su_t34_76_1943"
 count = 25
 columns = 5
 spacing_m = 12
@@ -190,12 +182,20 @@ center_m = [860, -116]
 
 [[group]]
 owner = 1
+unit = "su_t34_76_1943"
+count = 25
+columns = 5
+spacing_m = 12
+center_m = [700, -276]
+
+[[group]]
+owner = 1
 unit = "su_inf_rifle_squad"
 role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [700, -276]
+center_m = [932, -180]
 
 # Player 2 (west).
 [[group]]
@@ -238,7 +238,7 @@ role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [-956, 300]
+center_m = [-948, 324]
 
 [[group]]
 owner = 2
@@ -255,7 +255,7 @@ role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [-924, 364]
+center_m = [-796, 236]
 
 [[group]]
 owner = 2
@@ -263,7 +263,7 @@ unit = "de_pz4_h"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [-796, 236]
+center_m = [-924, 236]
 
 [[group]]
 owner = 2
@@ -272,7 +272,7 @@ role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [-924, 236]
+center_m = [-860, 468]
 
 [[group]]
 owner = 2
@@ -280,7 +280,7 @@ unit = "de_pz4_h"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [-860, 468]
+center_m = [-932, 396]
 
 [[group]]
 owner = 2
@@ -332,7 +332,7 @@ role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [956, 300]
+center_m = [948, 332]
 
 [[group]]
 owner = 3
@@ -349,20 +349,11 @@ role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [932, 372]
+center_m = [940, 252]
 
 [[group]]
 owner = 3
 unit = "su_t34_76_1943"
-count = 25
-columns = 5
-spacing_m = 12
-center_m = [932, 228]
-
-[[group]]
-owner = 3
-unit = "su_inf_rifle_squad"
-role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
@@ -370,11 +361,20 @@ center_m = [788, 380]
 
 [[group]]
 owner = 3
-unit = "su_t34_76_1943"
+unit = "su_inf_rifle_squad"
+role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
 center_m = [700, 300]
+
+[[group]]
+owner = 3
+unit = "su_t34_76_1943"
+count = 25
+columns = 5
+spacing_m = 12
+center_m = [860, 468]
 
 [[group]]
 owner = 3
@@ -383,7 +383,7 @@ role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [860, 468]
+center_m = [860, 132]
 
 # Player 4 (west).
 [[group]]
@@ -477,7 +477,7 @@ role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [-852, -964]
+center_m = [-684, -796]
 
 # Player 5 (east).
 [[group]]
@@ -571,7 +571,7 @@ role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [852, -964]
+center_m = [684, -796]
 
 # Player 6 (west).
 [[group]]
@@ -656,7 +656,7 @@ unit = "de_pz4_h"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [-852, 964]
+center_m = [-852, 636]
 
 [[group]]
 owner = 6
@@ -665,7 +665,7 @@ role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [-852, 636]
+center_m = [-684, 804]
 
 # Player 7 (east).
 [[group]]
@@ -750,7 +750,7 @@ unit = "su_t34_76_1943"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [852, 964]
+center_m = [852, 636]
 
 [[group]]
 owner = 7
@@ -759,4 +759,4 @@ role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [852, 636]
+center_m = [684, 804]

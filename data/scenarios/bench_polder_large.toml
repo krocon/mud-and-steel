@@ -195,7 +195,7 @@ role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [1964, -348]
+center_m = [1804, -516]
 
 # Player 2 (west).
 [[group]]
@@ -759,7 +759,7 @@ role = "infantry"
 count = 25
 columns = 5
 spacing_m = 12
-center_m = [1964, 404]
+center_m = [1804, 236]
 
 # Player 8 (west).
 [[group]]

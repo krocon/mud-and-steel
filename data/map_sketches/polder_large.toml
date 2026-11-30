@@ -513,12 +513,12 @@ top_m = 2.5
 way = "track"
 
 [[dike]]
-points_m = [[-700, -780], [-560, -760]]
+points_m = [[-650, -780], [-520, -760]]
 top_m = 2.5
 way = "track"
 
 [[dike]]
-points_m = [[-700, 780], [-560, 760]]
+points_m = [[-650, 780], [-520, 760]]
 top_m = 2.5
 way = "track"
 
@@ -2237,58 +2237,58 @@ meadow = 0.1
 [[avenue]]
 width_m = 6
 points_m = [[-2010, -1150], [-1500, -1150], [-1100, -1152], [-700, -1151], [-125, -1151]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 [[avenue]]
 width_m = 6
 points_m = [[-1100, -651], [-700, -651], [-125, -651]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 [[avenue]]
 width_m = 6
 points_m = [[-2010, 1], [-1500, 1], [-1100, 1], [-450, 1]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 [[avenue]]
 width_m = 6
 points_m = [[-1100, 649], [-700, 649], [-125, 649]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 [[avenue]]
 width_m = 6
 points_m = [[-2010, 1149], [-1500, 1149], [-1100, 1148], [-700, 1149], [-125, 1149]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 # The country road from north to south over the cross canals' stone bridges.
 
 [[avenue]]
 width_m = 6
 points_m = [[-720, -2010], [-712, -1500], [-700, -1160], [-699, -977]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 [[avenue]]
 width_m = 6
 points_m = [[-699, -867], [-705, -660], [-700, -10]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 [[avenue]]
 width_m = 6
 points_m = [[-700, 10], [-705, 660], [-699, 867]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 [[avenue]]
 width_m = 6
 points_m = [[-699, 977], [-700, 1160], [-712, 1500], [-720, 2010]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 # Camps to their villages and roads; tracks over the timber bridges; to the
 # farms, mills, the works and the lock works.
@@ -2296,26 +2296,26 @@ spacing_m = 13
 [[avenue]]
 width_m = 5
 points_m = [[-1700, -1550], [-1500, -1450], [-1380, -1340]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 [[avenue]]
 width_m = 5
 points_m = [[-1700, 1550], [-1500, 1450], [-1380, 1340]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 [[avenue]]
 width_m = 5
 points_m = [[-1800, -350], [-1600, -400], [-1400, -440], [-1285, -450]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 [[avenue]]
 width_m = 5
 points_m = [[-1800, 400], [-1600, 250], [-1450, 60], [-1300, 1]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 [[road]]
 class = "road"

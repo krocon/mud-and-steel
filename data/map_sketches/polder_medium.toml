@@ -1152,38 +1152,38 @@ meadow = 0.1
 [[avenue]]
 width_m = 6
 points_m = [[-860, -280], [-760, -250], [-620, -200], [-470, -150], [-352, -131]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 [[avenue]]
 width_m = 6
 points_m = [[-860, 300], [-760, 262], [-620, 212], [-470, 160], [-352, 133]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 [[avenue]]
 width_m = 6
 points_m = [[-850, -800], [-720, -700], [-640, -600], [-585, -515]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 [[avenue]]
 width_m = 6
 points_m = [[-850, 800], [-720, 700], [-640, 600], [-585, 535]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 [[avenue]]
 width_m = 6
 points_m = [[-545, -495], [-400, -505], [-250, -515], [-124, -519]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 [[avenue]]
 width_m = 6
 points_m = [[-545, 515], [-400, 519], [-250, 521], [-124, 521]]
-rows_m = [-6, 6]
-spacing_m = 13
+rows_m = [-9, 9]
+spacing_m = 14
 
 # The country road from the north village over the cross canal's stone bridge
 # to the south village (over the inner dikes on ramps).
@@ -1204,25 +1204,25 @@ points_m = [[-519, 101], [-535, 300], [-545, 440]]
 [[avenue]]
 width_m = 4
 points_m = [[-790, -850], [-600, -910], [-300, -918], [-130, -900], [-54, -851]]
-rows_m = [5]
+rows_m = [8]
 spacing_m = 14
 
 [[avenue]]
 width_m = 4
 points_m = [[-790, 850], [-600, 910], [-300, 918], [-130, 900], [-54, 849]]
-rows_m = [-5]
+rows_m = [-8]
 spacing_m = 14
 
 [[avenue]]
 width_m = 4
 points_m = [[-860, -742], [-890, -600], [-892, -420], [-868, -342]]
-rows_m = [-5]
+rows_m = [-8]
 spacing_m = 14
 
 [[avenue]]
 width_m = 4
 points_m = [[-868, 362], [-892, 440], [-890, 620], [-860, 742]]
-rows_m = [-5]
+rows_m = [-8]
 spacing_m = 14
 
 [[road]]
