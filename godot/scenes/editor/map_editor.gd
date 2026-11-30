@@ -120,6 +120,9 @@ func _ready() -> void:
 	var size := editor.map_size()
 	camera_rig.bounds = Rect2(-size * 0.5, size)
 	camera_rig.max_distance = maxf(camera_rig.max_distance, minf(size.x, 1500.0))
+	# Editing needs the ground in view: no tilt up to the sky (prompt 246).
+	camera_rig.ground_only = true
+	camera_rig.set_sky_tilt(false)
 	camera_rig.snap_to(Vector3.ZERO, minf(size.x * 0.45, 400.0))
 	Settings.apply_camera(camera_rig, false)
 	terrain.build(editor)

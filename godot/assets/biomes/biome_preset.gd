@@ -124,7 +124,8 @@ const LAYER_COUNT := 10
 ## of the ground under clouds, size factor of the patches (1: about
 ## 100-400 m) and softness of their edge (noise units: 0.07 gives edges of
 ## some tens of meters). `WeatherLook.adjust` changes them per weather and
-## time of day.
+## time of day. Cover, size and softness also shape the clouds in the sky
+## (prompt 246, `sky.gdshader`), whatever the strength.
 @export_range(0.0, 1.0) var cloud_shadow_strength := 0.6
 @export_range(0.0, 1.0) var cloud_shadow_cover := 0.3
 @export_range(0.25, 4.0) var cloud_shadow_scale := 1.0

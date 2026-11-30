@@ -13,6 +13,11 @@ extends Node3D
 ## after the release. Neither is stored: every match starts facing north
 ## with tilt 0.
 ##
+## Tilted flatter than the zoom, the camera may look over the land to the
+## horizon and a strip of sky above it (prompt 246, `tilt_min` and
+## `sky_share`): shadows, far plane and haze then follow fixed upper limits
+## instead of the ground at the upper screen edge, which is endless there.
+##
 ## The optics come from the setting "camera_perspective" (prompt 217,
 ## `PERSPECTIVES`, `set_perspective`): "classic" is the narrow, nearly
 ## isometric view from steeply above, "wide" a wide field of view from a
@@ -37,8 +42,13 @@ signal panned_by_hand
 ## - fov: vertical field of view in degrees;
 ## - pitch_near, pitch_far: elevation at the closest and the farthest zoom;
 ## - pitch_hold: zoom level (0..1) up to which the near elevation holds;
-## - tilt_min: flattest elevation; the upper screen edge stays 6 degrees
-##   below the horizon, so no sky shows over flat ground;
+## - tilt_min: flattest elevation (prompt 246): over flat ground the
+##   horizon lies in the upper part of the screen, with about a fifth
+##   (wide) or a tenth (classic) of the picture sky above it;
+## - tilt_min_ground: flattest elevation without sky, the limit before
+##   prompt 246 (the upper screen edge 6 degrees below the horizon in the
+##   wide view, 10 in the classic one); it holds where no land surrounds
+##   the map (quality low) and in the map editor (`set_sky_tilt`);
 ## - zoom: factor on the zoom distances, so that units are about as large
 ##   on the screen at the same zoom percent (tan 15 / tan 26 = 0.55);
 ## - haze: factor on the biome's haze range. The wide view shows ground 4
@@ -52,11 +62,11 @@ signal panned_by_hand
 ##   up and 2 at the far zoom, no fixed shares fit both.
 const PERSPECTIVES: Dictionary[String, Dictionary] = {
 	"classic": {
-		"fov": 30.0, "pitch_near": 45.0, "pitch_far": 65.0, "pitch_hold": 0.0, "tilt_min": 25.0,
+		"fov": 30.0, "pitch_near": 45.0, "pitch_far": 65.0, "pitch_hold": 0.0, "tilt_min": 10.0, "tilt_min_ground": 25.0,
 		"zoom": 1.0, "haze": 1.0, "splits_4": Vector3(0.45, 0.58, 0.75), "split_2": 0.55,
 	},
 	"wide": {
-		"fov": 52.0, "pitch_near": 33.0, "pitch_far": 58.0, "pitch_hold": 0.5, "tilt_min": 32.0,
+		"fov": 52.0, "pitch_near": 33.0, "pitch_far": 58.0, "pitch_hold": 0.5, "tilt_min": 16.0, "tilt_min_ground": 32.0,
 		"zoom": 0.6, "haze": 1.6,
 	},
 }
@@ -93,10 +103,11 @@ const ZOOM_STEP_PAUSE := 0.15
 @export var pitch_curve: Curve
 ## Zoom level up to which the near elevation holds (smoothstep from here).
 @export_range(0.0, 0.9) var pitch_hold := 0.0
-## Flattest and steepest elevation the player's tilt may reach, in degrees.
-## Below about 25 degrees the upper screen edge nears the horizon: the
-## visible ground grows without bound and the sky shows.
-@export var tilt_min_deg := 25.0
+## Flattest and steepest elevation the player's tilt may reach, in degrees
+## (the perspective's `tilt_min` or `tilt_min_ground`, see `set_sky_tilt`).
+## Below about 21 degrees (classic) the upper screen edge nears the
+## horizon and the sky shows (prompt 246).
+@export var tilt_min_deg := 10.0
 @export var tilt_max_deg := 85.0
 ## Tilt per key press or wheel notch on the camera control, in degrees.
 @export var tilt_step_deg := 10.0
@@ -162,6 +173,30 @@ const NEAR_PER_SHADOW_STEP := 0.02 / (SHADOW_STEP_RATIO * (1.0 + SHADOW_STEP_HYS
 ## fifth of their distance, and ground falling away lies deeper.
 const SHADOW_PER_REACH := 1.3
 const FAR_PER_REACH := 1.6
+## The ground at the upper screen edge counts as at most this many degrees
+## below the horizon (prompt 246): flatter, the edge reaches over the land
+## to the horizon and the sky. Reach, shadows, haze and depth of field keep
+## the values they have there or at the flattest tilt without sky
+## (`ground_reach`, `reach_pitch`); while the upper edge rises the last
+## `EDGE_BELOW_HORIZON_DEG` to the horizon the far plane reaches the end of
+## the land around the map and the haze closes at the horizon (`sky_share`,
+## `atmosphere.gd`).
+const EDGE_BELOW_HORIZON_DEG := 6.0
+## Upper limit of the shadow distance in meters (prompt 246): beyond it
+## the shadows fade out in the haze. Only the farthest zoom tilted flat
+## reaches it (classic 600 m at 25 degrees wanted 1 836 m).
+const SHADOW_MAX_M := 1600.0
+## With the sky in view the land ends in the haze at most this far from the
+## camera (prompt 246, `land_end`), and the far plane with it: a flat view
+## over a large town drew every house to the horizon (a third more draw
+## calls at 2 km than at 1 km; the frame time hardly differs, the units in
+## view cost more).
+const HORIZON_MAX_M := 2000.0
+## Leaves within this many meters of the camera dissolve when it is tilted
+## flatter than the zoom (`foliage_fade`), fully from this tilt on.
+const FOLIAGE_FADE_M := 14.0
+const FOLIAGE_FADE_TILT_DEG := 8.0
+const MapSurround := preload("res://scenes/terrain/map_surround.gd")
 
 ## The optics in use, a key of `PERSPECTIVES`, and its factor on the zoom
 ## distances (`min_distance`, `max_distance`, `start_distance` carry it).
@@ -184,8 +219,15 @@ var target_tilt := 0.0
 ## false (`-- --no-shadow-steps`, for comparisons): the shadow distance
 ## glides with the zoom as before prompt 090.
 var shadow_steps := true
-## Shadow distance step in use (m), 0 before the first frame.
+## Shadow distance step in use (m), 0 before the first frame, and the
+## shadow distance set on the sun: the step, at most `SHADOW_MAX_M`.
 var shadow_step := 0.0
+var shadow_distance := 0.0
+## false: the flattest tilt is the perspective's `tilt_min_ground`, no sky
+## (`set_sky_tilt`: quality low has no land around the map). `ground_only`
+## keeps it false (the map editor).
+var sky_tilt := true
+var ground_only := false
 ## Shadow distance the cascade splits on the sun were last set for.
 var _split_step := -1.0
 
@@ -230,7 +272,7 @@ func set_perspective(id: String) -> void:
 	pitch_near_deg = to.pitch_near
 	pitch_far_deg = to.pitch_far
 	pitch_hold = to.pitch_hold
-	tilt_min_deg = to.tilt_min
+	tilt_min_deg = to.tilt_min if sky_tilt else to.tilt_min_ground
 	min_distance *= scale
 	max_distance *= scale
 	start_distance *= scale
@@ -246,6 +288,18 @@ func set_perspective(id: String) -> void:
 ## The values of the perspective in use (`PERSPECTIVES`).
 func optics() -> Dictionary:
 	return PERSPECTIVES[perspective]
+
+
+## Whether the camera may tilt flat enough to show the sky (prompt 246):
+## `world/atmosphere.gd` turns it off on quality low, where no land
+## surrounds the map and its edge would stand against the sky; never with
+## `ground_only` (the map editor). Sets `tilt_min_deg`.
+func set_sky_tilt(on: bool) -> void:
+	sky_tilt = on and not ground_only
+	var limits: Dictionary = optics()
+	tilt_min_deg = float(limits.tilt_min if sky_tilt else limits.tilt_min_ground)
+	if is_node_ready():
+		_apply()
 
 
 ## Places the camera immediately, without smoothing (for tests and screenshots).
@@ -404,9 +458,79 @@ func snap_tilt(new_tilt: float) -> void:
 ## How deep into the picture the ground at the upper screen edge lies, as a
 ## multiple of the camera distance (flat ground): 1.4 at 45 degrees, 2.4 at
 ## 25 (classic); 4.0 at 33 degrees with the wide field of view. Shadows and
-## the far plane must reach at least this far.
+## the far plane must reach at least this far. Flatter than `reach_pitch`
+## (prompt 246) it stays what it is there: 2.35 classic, 4.6 wide.
 func ground_reach() -> float:
-	return edge_depths(pitch()).y
+	return edge_depths(maxf(pitch(), reach_pitch())).y
+
+
+## The elevation below which the reach stays the same (radians): where the
+## upper screen edge looks `EDGE_BELOW_HORIZON_DEG` below the horizon (21
+## degrees classic, 32 wide), at least the flattest tilt without sky
+## (`tilt_min_ground`: 25 classic), so shadows and haze cost no more than
+## they did at the flattest view before prompt 246.
+func reach_pitch() -> float:
+	var edge := deg_to_rad(fov_deg) * 0.5 + deg_to_rad(EDGE_BELOW_HORIZON_DEG)
+	return maxf(edge, deg_to_rad(float(optics().get("tilt_min_ground", 0.0))))
+
+
+## How far the upper screen edge has risen to the horizon (prompt 246): 0
+## while it looks `EDGE_BELOW_HORIZON_DEG` or more below it (every view
+## before the prompt), 1 from the moment it reaches the horizon and the
+## sky comes into view. The far plane and the haze follow it.
+func sky_share() -> float:
+	var below := pitch() - deg_to_rad(fov_deg) * 0.5
+	return clampf(1.0 - below / deg_to_rad(EDGE_BELOW_HORIZON_DEG), 0.0, 1.0)
+
+
+## Farthest the camera could see land (m): to the far corner of the map
+## with the land around it (`MapSurround.RING_DIST`, prompt 222); the far
+## plane with the sky in view never reaches beyond it.
+func view_far() -> float:
+	var reach: float = MapSurround.RING_DIST[MapSurround.RING_DIST.size() - 1]
+	var land := bounds.grow(reach)
+	var eye := Vector2(camera.global_position.x, camera.global_position.z)
+	var far := 0.0
+	for corner: Vector2 in [land.position, land.end, Vector2(land.position.x, land.end.y), Vector2(land.end.x, land.position.y)]:
+		far = maxf(far, eye.distance_to(corner))
+	return far
+
+
+## Distance from the camera to the end of the land in the view (m, prompt
+## 246): the end of the land around the map, the nearest of the screen's
+## middle and its left and right edge looking along the ground, at most
+## `HORIZON_MAX_M`. The haze is opaque before it (`atmosphere.gd`) and the
+## far plane there, so land and sky meet in the haze's color wherever the
+## camera stands (in the middle of a large map or at its edge).
+func land_end() -> float:
+	var reach: float = MapSurround.RING_DIST[MapSurround.RING_DIST.size() - 1]
+	var land := bounds.grow(reach)
+	var eye := Vector2(camera.global_position.x, camera.global_position.z)
+	var size := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(16.0, 9.0)
+	var half_wide := atan(tan(deg_to_rad(fov_deg) * 0.5) * size.x / maxf(size.y, 1.0))
+	var nearest := INF
+	for turn: float in [-half_wide, 0.0, half_wide]:
+		# Looking north (-z) at yaw 0; yaw turns to the west (+x left).
+		var dir := Vector2(0.0, -1.0).rotated(-yaw + turn)
+		var t := INF
+		if dir.x > 0.0001:
+			t = minf(t, (land.end.x - eye.x) / dir.x)
+		elif dir.x < -0.0001:
+			t = minf(t, (land.position.x - eye.x) / dir.x)
+		if dir.y > 0.0001:
+			t = minf(t, (land.end.y - eye.y) / dir.y)
+		elif dir.y < -0.0001:
+			t = minf(t, (land.position.y - eye.y) / dir.y)
+		nearest = minf(nearest, maxf(t, 0.0))
+	return minf(nearest, HORIZON_MAX_M)
+
+
+## How far from the camera a ground point may lie to move the map by a
+## drag or to hold it under the pointer while zooming (m): the ground at the
+## upper screen edge and a bit, never the land at the horizon (prompt 246),
+## which would throw the map hundreds of meters per pixel.
+func pick_reach() -> float:
+	return distance * ground_reach() * FAR_PER_REACH
 
 
 ## View depth of the ground at the lower (x) and the upper (y) screen edge
@@ -426,7 +550,7 @@ func edge_depths(elevation: float, fov := -1.0) -> Vector2:
 ## (`world/atmosphere.gd`) stretch by it, so the screen edges look as hazy
 ## and as soft at every tilt.
 func view_stretch() -> Vector2:
-	var now := edge_depths(pitch())
+	var now := edge_depths(maxf(pitch(), reach_pitch()))
 	var normal := edge_depths(base_pitch())
 	return Vector2((1.0 - now.x) / maxf(1.0 - normal.x, 0.001), (now.y - 1.0) / maxf(normal.y - 1.0, 0.001))
 
@@ -513,7 +637,7 @@ func _process(delta: float) -> void:
 
 	var did_apply := false
 	if distance != target_distance:
-		var anchor_before: Variant = GroundPick.from_screen_any(camera, _zoom_anchor)
+		var anchor_before: Variant = _grab_point(_zoom_anchor)
 		# Interpolate in log space so every wheel notch feels the same.
 		distance = exp(lerpf(log(distance), log(target_distance), _smooth(zoom_smoothing, delta)))
 		if absf(distance - target_distance) < 0.001:
@@ -521,7 +645,7 @@ func _process(delta: float) -> void:
 		_apply()
 		did_apply = true
 		# Keep the ground point under the cursor where it was.
-		var anchor_after: Variant = GroundPick.from_screen_any(camera, _zoom_anchor)
+		var anchor_after: Variant = _grab_point(_zoom_anchor)
 		# (Not while following a unit: it stays in the screen center.)
 		if not tracking and anchor_before != null and anchor_after != null:
 			focus += (anchor_before as Vector3) - (anchor_after as Vector3)
@@ -546,11 +670,49 @@ func _zoom_by(factor: float, event: InputEvent) -> void:
 func _drag_by(position: Vector2, relative: Vector2) -> void:
 	_glide_target = null
 	panned_by_hand.emit()
-	var before: Variant = GroundPick.from_screen_any(camera, position - relative)
-	var after: Variant = GroundPick.from_screen_any(camera, position)
+	var before: Variant = _grab_point(position - relative)
+	var after: Variant = _grab_point(position)
 	if before != null and after != null:
 		focus += (before as Vector3) - (after as Vector3)
 		_apply()
+
+
+## Radius around the camera in which leaves and needles dissolve (m,
+## prompt 246, `env_foliage.gdshader`, set by `atmosphere.gd`): 0 at the
+## zoom's tilt and steeper, growing to `FOLIAGE_FADE_M` over the first
+## `FOLIAGE_FADE_TILT_DEG` flatter. Low and flat over a wood the camera
+## stood in the crowns; lifting it over them made a flat view steep.
+func foliage_fade() -> float:
+	return FOLIAGE_FADE_M * flat_view()
+
+
+## How far the camera is tilted flatter than the zoom, 0..1 (full at
+## `FOLIAGE_FADE_TILT_DEG`; prompt 246): far tree crowns are lit as seen
+## from the side by it (`env_foliage.gdshader`).
+func flat_view() -> float:
+	return clampf(-tilt / deg_to_rad(FOLIAGE_FADE_TILT_DEG), 0.0, 1.0)
+
+
+## Whether `point` lies beyond `pick_reach` from the camera (prompt 246):
+## health bars and state marks are left out there, so they do not crowd
+## along the horizon of a flat view. (Only units above the upper screen
+## edge lie that far in a view without sky.)
+func beyond_marks(point: Vector3) -> bool:
+	var eye := camera.global_position
+	return Vector2(point.x - eye.x, point.z - eye.z).length() > pick_reach()
+
+
+## The ground under a screen point for a drag or a zoom anchor, also outside
+## the map; null in the sky or beyond `pick_reach` (prompt 246): the drag
+## then does nothing, the zoom goes to the screen center.
+func _grab_point(screen: Vector2) -> Variant:
+	var hit: Variant = GroundPick.from_screen_any(camera, screen)
+	if hit == null:
+		return null
+	var eye := camera.global_position
+	if Vector2((hit as Vector3).x - eye.x, (hit as Vector3).z - eye.z).length() > pick_reach():
+		return null
+	return hit
 
 
 func _edge_direction() -> Vector2:
@@ -621,11 +783,15 @@ func _apply() -> void:
 	else:
 		shadow_step = distance * shadow_reach()
 		camera.near = maxf(0.05, distance * 0.02)
+	shadow_distance = minf(shadow_step, SHADOW_MAX_M)
 	# A flat view looks farther (prompt 096): with the tilt at 0 both
-	# factors are the exported ones, as before.
+	# factors are the exported ones, as before. With the sky in view
+	# (prompt 246) it reaches the end of the land around the map.
 	camera.far = distance * maxf(far_factor, ground_reach() * FAR_PER_REACH)
+	if sky_share() > 0.0:
+		camera.far = maxf(camera.far, land_end())
 	if sun:
-		sun.directional_shadow_max_distance = shadow_step
+		sun.directional_shadow_max_distance = shadow_distance
 		# The splits change only with the shadow distance: between two steps
 		# the shadow maps stay the same (prompt 090).
 		if shadow_step != _split_step:
@@ -649,7 +815,11 @@ func shadow_splits() -> Vector3:
 	if fixed.has("splits_4"):
 		var four: Vector3 = fixed.splits_4
 		return Vector3(four.x, float(fixed.split_2), four.z) if _two_cascades() else four
-	var share := clampf(edge_depths(pitch()).x / (shadow_reach() * SHADOW_STEP_SLACK), 0.02, 0.6)
+	var share := edge_depths(pitch()).x / (shadow_reach() * SHADOW_STEP_SLACK)
+	# Shadows cut at `SHADOW_MAX_M`: the same depths are a larger share.
+	if shadow_distance > 0.0 and shadow_distance < shadow_step:
+		share *= shadow_step / shadow_distance
+	share = clampf(share, 0.02, 0.6)
 	return Vector3(pow(share, 0.75), pow(share, 0.5), pow(share, 0.25))
 
 

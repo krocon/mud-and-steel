@@ -22,6 +22,11 @@ uniform float detail_distance = 70.0;
 // Per-node foliage tint & straw override (prompt 208): rgb multiplies global
 // env_foliage; a < 0 marks loose straw (dry = 1.0, snow scaled by -a).
 instance uniform vec4 env_foliage_mod = vec4(1.0);
+// Radius around the camera in which leaves dissolve, and how far it is
+// tilted flatter than the zoom, 0..1 (prompt 246, `rts_camera.gd`
+// `foliage_fade`, `flat_view`; set by atmosphere.gd).
+global uniform float camera_foliage_fade;
+global uniform float camera_flat_view;
 
 varying vec3 v_local;
 varying vec3 v_world_normal;
@@ -133,7 +138,7 @@ void fragment() {
 				s_alpha = step(sv, 0.94) * step(abs(uv.x - 0.5), 0.46) * leaves_shadow(vec2(uv.x, sv), 9.0, 0.22);
 			} else if (pattern == 1 || pattern == 9) {
 				float side = pattern == 9 ? abs(uv.x - 0.5) : abs(uv.y - 0.5);
-				float along = pattern == 9 ? uv.y : uv.x;
+				float along = pattern == 9 ? 1.0 - uv.y : uv.x;
 				float w = pattern == 9 ? 0.5 * (1.0 - along) : 0.46 * (1.0 - along * 0.5);
 				float ragged = 0.80 + 0.30 * hash2_fast(floor(uv * vec2(7.0, 11.0)) + v_tint);
 				float tuft_cells = pattern == 9 ? 30.0 : 16.0;
@@ -164,6 +169,15 @@ void fragment() {
 			: (pattern == 16 ? mix(vec3(0.14, 0.27, 0.06), vec3(0.96, 0.76, 0.05), step(0.55, 1.0 - uv.y)) : env_foliage.rgb);
 	} else {
 	CLOUD_FRAGMENT(0.5)
+	// Leaves close to a camera tilted flat dissolve (prompt 246,
+	// `camera_foliage_fade`, meters; 0 in every other view): low over a
+	// wood the camera stands in the crowns. Shadows stay.
+	if (camera_foliage_fade > 0.0) {
+		float keep = smoothstep(camera_foliage_fade * 0.55, camera_foliage_fade, length(VERTEX));
+		if (hash2_fast(FRAGCOORD.xy) >= keep) {
+			discard;
+		}
+	}
 	float r = length(c);
 	vec3 p = v_local;
 	float ao = COLOR.r;
@@ -259,8 +273,11 @@ void fragment() {
 	} else if (pattern == 1 || pattern == 9) {
 		// needle spray (1, along U) or far conifer silhouette (9, cone along V):
 		// thin needle tufts in random directions inside a ragged outline
+		// (The glTF export turns V over: on a standing card UV.y is 0 at the
+		// top. The far cone narrows upwards, prompt 246; before, it stood on
+		// its tip, which only a flat view showed.)
 		float side = pattern == 9 ? abs(uv.x - 0.5) : abs(uv.y - 0.5);
-		float along = pattern == 9 ? uv.y : uv.x;
+		float along = pattern == 9 ? 1.0 - uv.y : uv.x;
 		float w = pattern == 9 ? 0.5 * pow(1.0 - along, 0.9) : 0.46 * (1.0 - along * 0.5);
 		float ragged = 0.7 + 0.45 * vnoise(vec3(uv * vec2(7.0, 11.0), v_tint * 5.0));
 		float outline = step(side, w * ragged);
@@ -411,6 +428,17 @@ void fragment() {
 		vec3 dome_world = normalize(mix(normalize(v_world_normal), vec3(0.0, 1.0, 0.0), 0.30));
 		vec3 dome_view = normalize((VIEW_MATRIX * vec4(dome_world, 0.0)).xyz);
 		NORMAL = normalize(mix(NORMAL, dome_view, autumn_fluff * 0.88));
+	}
+	// Far crowns seen from the side (prompt 246): tilted flat, the camera
+	// sees the crossed cards of far trees edge-on, lit by their horizontal
+	// normals and baked shade they stood dark against the horizon. They are
+	// lit like round crowns instead (a normal up and towards the camera).
+	// At the zoom's tilt (from above) nothing changes.
+	float dome = (pattern == 8 || pattern == 9 || pattern == 15) ? camera_flat_view : 0.0;
+	if (dome > 0.0) {
+		vec3 dome_view = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz + vec3(0.0, 0.0, 0.7));
+		NORMAL = normalize(mix(NORMAL, dome_view, dome * 0.85));
+		ao = mix(ao, 1.0, dome * 0.6);
 	}
 	float rough = 0.85;
 	// snow sits on needles and on the tops of dense cards only

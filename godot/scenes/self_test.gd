@@ -672,6 +672,13 @@ func _wide_perspective_test(own: Array[int]) -> void:
 			_check(false, "wide view: the ground under own unit %d is fogged (%d)" % [id, fog.state_at(ground)])
 			break
 
+	# Prompt 246: tilted flat up to the sky.
+	rig.snap_to(at, rig.start_distance, 0.0)
+	rig.snap_tilt(-PI)
+	await _frames(3)
+	await _sky_view_test(own, "wide")
+	rig.snap_tilt(0.0)
+
 	# Back: everything as it was.
 	rig.snap_to(Vector3.ZERO, OVERVIEW_DISTANCE * float(optics.zoom), 0.0)
 	Settings.set_value("camera_perspective", saved)
@@ -819,6 +826,7 @@ func _tilt_test(own: Array[int]) -> void:
 	rig.snap_to(Vector3.ZERO, OVERVIEW_DISTANCE, 0.0)
 	rig.snap_tilt(0.0)
 	await _frames(1)
+	_check(rig.foliage_fade() == 0.0 and main.atmosphere._foliage_fade == 0.0, "at the zoom's tilt leaves dissolve within %.1f m" % main.atmosphere._foliage_fade)
 
 	# Orbit drag on the map: Shift + middle button (or Shift + Alt + move)
 	# turns and tilts around the focus, it does not pan.
@@ -857,9 +865,12 @@ func _tilt_test(own: Array[int]) -> void:
 	Settings.apply_camera(rig)
 	_check(not rig.tilt_inverted, "the tilt is inverted without the setting")
 
-	# Ground picking and the minimap's view, turned and tilted to both limits.
+	# Ground picking and the minimap's view, turned and tilted to the
+	# flattest view without sky (the limit before prompt 246) and the
+	# steepest; the view up to the sky is checked below.
 	var top_edges: Array[float] = []
-	for tilt: float in [0.0, -PI, PI]:
+	var ground_flat: float = deg_to_rad(float(rig.optics().tilt_min_ground)) - rig.base_pitch(150.0)
+	for tilt: float in [0.0, ground_flat, PI]:
 		rig.snap_to(Vector3.ZERO, 150.0, 1.1)
 		rig.snap_tilt(tilt)
 		await _frames(3)
@@ -871,25 +882,48 @@ func _tilt_test(own: Array[int]) -> void:
 			if hit != null:
 				worst = maxf(worst, (hit as Vector3).distance_to(point))
 		_check(worst < 1.0, "turned and tilted (%.0f degrees), the ground pick is %.2f m off" % [rad_to_deg(rig.pitch()), worst])
-		var polygon: PackedVector2Array = hud.minimap._view_polygon
-		_check(polygon.size() == 5, "the minimap's view has %d points" % polygon.size())
+		# (The four corners on the ground; the drawn view is cut at the map's
+		# edge, prompt 246.)
+		var polygon: PackedVector2Array = hud.minimap.view_corners
+		_check(polygon.size() == 4, "the minimap's view has %d corners" % polygon.size())
 		var corner: Variant = GroundPick.from_screen(camera, Vector2.ZERO)
-		if corner != null and polygon.size() == 5:
-			_check(polygon[0].distance_to(hud.minimap.to_minimap(corner)) < 0.5, "the minimap's view corner is not under the screen corner (tilt %.1f)" % tilt)
-		if polygon.size() == 5:
+		if corner != null and polygon.size() == 4:
+			_check(polygon[0].distance_to(Vector2((corner as Vector3).x, (corner as Vector3).z)) < 0.5, "the minimap's view corner is not under the screen corner (tilt %.1f)" % tilt)
+		if polygon.size() == 4:
 			top_edges.append(polygon[0].distance_to(polygon[1]))
 	_check(top_edges.size() == 3 and top_edges[1] > top_edges[0] * 1.3 and top_edges[2] < top_edges[0],
 		"the minimap's view does not widen with a flat tilt: far edges %s (default, flat, steep)" % [top_edges])
 	# Shadows and far plane reach the ground at the upper screen edge.
 	rig.snap_to(Vector3.ZERO, 40.0, 0.0)
-	rig.snap_tilt(-PI)
+	rig.snap_tilt(deg_to_rad(float(rig.optics().tilt_min_ground)) - rig.base_pitch(40.0))
 	var far_ground: Variant = GroundPick.from_screen(camera, Vector2(center.x, 0.0))
-	_check(far_ground != null, "the flattest view shows no ground at the upper screen edge")
+	_check(far_ground != null, "the flattest view without sky shows no ground at the upper screen edge")
 	if far_ground != null:
 		var depth := (far_ground as Vector3 - camera.global_position).dot(-camera.global_transform.basis.z)
 		_check(main.sun.directional_shadow_max_distance > depth and camera.far > depth * 1.2,
 			"flattest view: ground %.0f m deep, shadows to %.0f m, far plane %.0f m" % [depth, main.sun.directional_shadow_max_distance, camera.far])
 	_check(squash_flat < squash_default * 0.75, "the dial is not squashed by a flat tilt (%.1f px, steeper %.1f px)" % [squash_flat, squash_default])
+	# Up to the sky (prompt 246): limits, reach, picking, minimap, dial.
+	rig.snap_to(Vector3.ZERO, 150.0, 1.1)
+	rig.snap_tilt(-PI)
+	await _frames(3)
+	await _sky_view_test(own, "classic")
+	# (Facing north: N and S lie one above the other on the dial.)
+	rig.snap_to(rig.focus, rig.distance, 0.0)
+	gizmo.queue_redraw()
+	await _frames(2)
+	var squash_sky := absf(gizmo.mark_position(0).y - gizmo.mark_position(2).y)
+	var squash_least: float = gizmo.MIN_SQUASH * gizmo.dial_radius() * gizmo.ROSE * 2.0
+	_check(absf(gizmo.elevation - rig.pitch()) < 0.001 and squash_sky >= squash_least - 0.5,
+		"the dial is squashed to %.1f px at the flattest tilt (at least %.1f)" % [squash_sky, squash_least])
+	# Quality low has no land around the map: no tilt up to the sky there.
+	var quality_before: String = main.atmosphere.quality
+	main.atmosphere.set_quality("low")
+	_check(is_equal_approx(rig.tilt_min_deg, float(rig.optics().tilt_min_ground)) and rig.sky_share() == 0.0,
+		"quality low: the flattest tilt is %.1f degrees (sky share %.2f)" % [rig.tilt_min_deg, rig.sky_share()])
+	main.atmosphere.set_quality(quality_before)
+	_check(is_equal_approx(rig.tilt_min_deg, float(rig.optics().tilt_min)), "quality %s: the flattest tilt is %.1f degrees" % [quality_before, rig.tilt_min_deg])
+	rig.snap_tilt(0.0)
 
 	# Flattest tilt at the closest zoom: above ground and roofs, all around,
 	# on the hill and with the camera right over a building.
@@ -945,6 +979,83 @@ func _tilt_test(own: Array[int]) -> void:
 	for id in own:
 		_check(sim_host.unit_queue_length(id) == 0, "unit %d has orders after the camera control test" % id)
 	print("self-test: turn and tilt ok (limits %.0f to %.0f degrees, %d clearance views)" % [rig.tilt_min_deg, rig.tilt_max_deg, checked])
+
+
+## Prompt 246: the camera at its flattest tilt (`label`: the perspective)
+## sees the horizon in the upper part of the screen and sky above it. The
+## limit is reached; far plane, shadows, haze and `view_stretch` stay finite
+## and under their limits; a ray into the sky picks no ground and grabs
+## nothing; the minimap's view stays on the map; a click and a right click
+## in the sky give no order; a selection box reaching into the sky selects
+## what lies on the ground in it. Expects all own units selected and
+## leaves it so.
+func _sky_view_test(own: Array[int], label: String) -> void:
+	var rig: Node3D = main.camera_rig
+	var camera: Camera3D = main.camera
+	var selection: Control = main.selection
+	var hud: Control = main.hud
+	var size := get_viewport().get_visible_rect().size
+	_check(absf(rad_to_deg(rig.pitch()) - float(rig.optics().tilt_min)) < 0.01 and rig.sky_share() > 0.99,
+		"%s: the flattest tilt is %.2f degrees (limit %.1f), sky share %.2f" % [label, rad_to_deg(rig.pitch()), float(rig.optics().tilt_min), rig.sky_share()])
+	# The horizon (a far point straight ahead) lies in the upper part.
+	var ahead := -camera.global_transform.basis.z
+	ahead.y = 0.0
+	var horizon_row := camera.unproject_position(camera.global_position + ahead.normalized() * 1.0e5).y / size.y
+	_check(horizon_row > 0.04 and horizon_row < 0.25, "%s: the horizon lies at %.2f of the screen height" % [label, horizon_row])
+	var sky_spot := Vector2(size.x * 0.5, size.y * horizon_row * 0.5)
+	_check(GroundPick.from_screen(camera, sky_spot) == null and rig._grab_point(sky_spot) == null,
+		"%s: a ray into the sky found ground" % label)
+	# Finite reach under the limits.
+	var old_far: float = rig.distance * maxf(rig.far_factor, rig.ground_reach() * rig.FAR_PER_REACH)
+	_check(is_finite(camera.far) and camera.far >= old_far and camera.far <= rig.view_far() + 1.0,
+		"%s: far plane %.0f m (ground reach %.0f m, land %.0f m)" % [label, camera.far, old_far, rig.view_far()])
+	var shadow: float = main.sun.directional_shadow_max_distance
+	_check(is_finite(shadow) and shadow > 0.0 and shadow <= rig.SHADOW_MAX_M and shadow >= rig.distance * rig.ground_reach(),
+		"%s: shadows reach %.0f m (camera %.0f m)" % [label, shadow, rig.distance])
+	var stretch: Vector2 = rig.view_stretch()
+	_check(is_finite(stretch.x) and is_finite(stretch.y) and stretch.y < 20.0, "%s: view stretch %s" % [label, stretch])
+	# Leaves around the camera dissolve tilted flat, never at the zoom's tilt.
+	_check(is_equal_approx(rig.foliage_fade(), rig.FOLIAGE_FADE_M) and is_equal_approx(main.atmosphere._foliage_fade, rig.FOLIAGE_FADE_M),
+		"%s: leaves dissolve within %.1f m of the camera (atmosphere %.1f)" % [label, rig.foliage_fade(), main.atmosphere._foliage_fade])
+	var env: Environment = main.atmosphere._env
+	_check(is_finite(env.fog_depth_end) and env.fog_depth_end <= rig.view_far() and env.fog_density <= 1.0
+		and env.fog_density > 0.9, "%s: haze to %.0f m, density %.2f" % [label, env.fog_depth_end, env.fog_density])
+	# The minimap's view lies on the map.
+	await _frames(1)
+	var polygon: PackedVector2Array = hud.minimap._view_polygon
+	var area := Rect2(hud.minimap.to_minimap(Vector3(hud.minimap.map_origin.x, 0.0, hud.minimap.map_origin.y)),
+		hud.minimap.map_size * hud.minimap.scale_px).grow(0.5)
+	var outside := 0
+	for point in polygon:
+		if not area.has_point(point):
+			outside += 1
+	_check(polygon.size() >= 5 and outside == 0, "%s: the minimap's view has %d points, %d off the map" % [label, polygon.size(), outside])
+	# A drag in the sky does not move the map.
+	var focus_before: Vector3 = rig.focus
+	rig._drag_by(sky_spot, Vector2(0.0, 6.0))
+	_check(rig.focus.is_equal_approx(focus_before), "%s: a drag in the sky moved the map to %s" % [label, rig.focus])
+	# Clicks in the sky: no order, no new selection.
+	if not hud.covers(sky_spot):
+		_mouse(MOUSE_BUTTON_RIGHT, sky_spot, true)
+		_mouse(MOUSE_BUTTON_RIGHT, sky_spot, false)
+		await _ticks(3)
+		_check(not _moving(own) and selection.selected == own, "%s: a right click in the sky gave an order" % label)
+		_left_click(sky_spot)
+		await _frames(1)
+		_check(selection.selected.is_empty() or selection.selected == own, "%s: a click in the sky selected %s" % [label, selection.selected])
+		# A box from the sky down over the screen selects what is on the ground in it.
+		var box := Rect2(Vector2(size.x * 0.05, sky_spot.y), Vector2(size.x * 0.9, size.y * 0.9 - sky_spot.y))
+		var inside: Array[int] = []
+		for id in own:
+			if box.has_point(_screen_of_point(_positions_of([id])[0])):
+				inside.append(id)
+		_drag(box.position, box.end)
+		await _frames(1)
+		_check(_tanks(selection.selected) == _tanks(inside), "%s: the box into the sky selected %s, on the ground in it are %s"
+			% [label, _tanks(selection.selected), _tanks(inside)])
+		selection.set_selection(own)
+	for id in own:
+		_check(main.sim_host.unit_queue_length(id) == 0, "%s: unit %d has orders after the sky view test" % [label, id])
 
 
 ## A left drag that starts on the camera control at `from` (screen pixels).
@@ -1403,8 +1514,16 @@ func _surround_test() -> void:
 				moved = true
 				break
 		_check(not moved, "right click in the surround moved own units")
-	# Minimap trapezoid stays valid at the map edge.
-	_check(hud.minimap._view_polygon.size() == 5, "minimap view polygon at edge has %d points" % hud.minimap._view_polygon.size())
+	# Minimap trapezoid stays valid at the map edge: four corners on the
+	# ground, drawn cut at the map's edge (prompt 246).
+	var edge_view: PackedVector2Array = hud.minimap._view_polygon
+	var edge_area := Rect2(Vector2.ZERO, hud.minimap.map_size * hud.minimap.scale_px).grow(0.5)
+	var edge_off := 0
+	for point in edge_view:
+		if not edge_area.has_point(point):
+			edge_off += 1
+	_check(hud.minimap.view_corners.size() == 4 and edge_view.size() >= 5 and edge_off == 0,
+		"minimap view at the edge: %d corners, %d points drawn, %d off the map" % [hud.minimap.view_corners.size(), edge_view.size(), edge_off])
 	rig.snap_tilt(0.0)
 	selection.set_selection(saved_sel)
 	print("self-test: map surround ok (%d land tris, %d trees)" % [

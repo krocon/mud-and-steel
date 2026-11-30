@@ -240,7 +240,8 @@ func _draw() -> void:
 		if not own and effects != null and not effects.visible_at.call(node.global_position):
 			continue
 		var world := node.global_position + Vector3.UP * LIFT
-		if camera.is_position_behind(world):
+		# Nor marks over far units at the horizon of a flat view (prompt 246).
+		if camera.is_position_behind(world) or view.main.camera_rig.beyond_marks(world):
 			continue
 		var screen := camera.unproject_position(world)
 		# Prompt 233: compact cover shield beside the left end of the health bar

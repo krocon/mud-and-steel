@@ -58,6 +58,8 @@ static func adjust(base: BiomePreset, weather_name: String, daytime_name: String
 		"rain":
 			_cloud_cover(p, 0.85)
 			p.cloud_shadow_strength = 0.0
+			# The sky's clouds (prompt 246): a closed grey deck.
+			p.cloud_shadow_cover = 1.0
 			p.haze_amount = maxf(p.haze_amount, 0.55)
 			p.haze_begin *= 0.7
 			p.haze_end *= 0.8
@@ -66,6 +68,7 @@ static func adjust(base: BiomePreset, weather_name: String, daytime_name: String
 		"snow":
 			_cloud_cover(p, 0.7)
 			p.cloud_shadow_strength = 0.0
+			p.cloud_shadow_cover = 0.97
 			p.snowfall = maxf(p.snowfall, 0.9)
 			p.snow_cover = maxf(p.snow_cover, 0.85)
 			p.haze_amount = maxf(p.haze_amount, 0.5)
@@ -74,6 +77,7 @@ static func adjust(base: BiomePreset, weather_name: String, daytime_name: String
 		"fog":
 			_cloud_cover(p, 0.6)
 			p.cloud_shadow_strength = 0.0
+			p.cloud_shadow_cover = 0.95
 			p.haze_amount = 0.97
 			p.haze_begin = 0.12
 			p.haze_end = 1.5

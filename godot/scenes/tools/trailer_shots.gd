@@ -63,6 +63,9 @@ const BUS_DB: Dictionary[String, float] = {
 ##     times the classic one shows units as large); a free camera its
 ##     shadow cascades and haze factor; prompt 217),
 ##   weather, daytime (default: the map's), stills (seconds into the shot),
+##   quality (graphics quality, default "high"), elevation (game_camera
+##     only: degrees above the horizon, or "min" for the flattest the
+##     camera allows; default: the zoom's own; prompt 246),
 ##   select ([owner, catalog id prefix]: units the player has selected),
 ##   smoke_barrage ([owner, catalog id prefix, Vector2 at, radius m, salvos,
 ##     game s]: those units fire smoke shells there from that time on, a
@@ -419,6 +422,176 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"map": "farms", "scene": "column", "seed": 7, "daytime": "day", "dof": "miniature",
 		"perspective": "wide", "start_s": 14.0, "seconds": 2.0, "stills": [1.0],
 		"camera": [{"t": 0.0, "unit": [0, "de_pz4_h", -1], "dist": 65.0, "yaw": 0.0, "pitch": 33.0, "fov": 52.0}],
+	},
+	# Tilted flat to the sky (prompt 246, `just sky-shots`): the standard
+	# view, the flattest before the prompt (25 / 32 degrees) and the
+	# flattest now ("min"), on a large polder map, a winter, a city, a
+	# coast and a mountain map, a corner and the edge looking out, quality
+	# low, weather and dusk.
+	"survey_sky_polder_classic_near_std": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "classic",
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 80.0, "yaw": 0.0}],
+	},
+	"survey_sky_polder_classic_near_old": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "classic", "elevation": 25.0,
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 80.0, "yaw": 0.0}],
+	},
+	"survey_sky_polder_classic_near_min": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "classic", "elevation": "min",
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 80.0, "yaw": 0.0}],
+	},
+	"survey_sky_polder_classic_far_std": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "classic",
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 300.0, "yaw": 0.0}],
+	},
+	"survey_sky_polder_classic_far_old": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "classic", "elevation": 25.0,
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 300.0, "yaw": 0.0}],
+	},
+	"survey_sky_polder_classic_far_min": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "classic", "elevation": "min",
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 300.0, "yaw": 0.0}],
+	},
+	"survey_sky_polder_wide_near_std": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide",
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 48.0, "yaw": 0.0}],
+	},
+	"survey_sky_polder_wide_near_old": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": 32.0,
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 48.0, "yaw": 0.0}],
+	},
+	"survey_sky_polder_wide_near_min": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": "min",
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 48.0, "yaw": 0.0}],
+	},
+	"survey_sky_polder_wide_far_std": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide",
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 180.0, "yaw": 0.0}],
+	},
+	"survey_sky_polder_wide_far_old": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": 32.0,
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 180.0, "yaw": 0.0}],
+	},
+	"survey_sky_polder_wide_far_min": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": "min",
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 180.0, "yaw": 0.0}],
+	},
+	"survey_sky_snow_wide_old": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": 32.0,
+		"camera": [{"t": 0.0, "at": Vector2(-290, 150), "dist": 48.0, "yaw": 0.0}],
+	},
+	"survey_sky_city_wide_old": {
+		"map": "river_city", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": 32.0,
+		"camera": [{"t": 0.0, "at": Vector2(270, 150), "dist": 48.0, "yaw": 0.0}],
+	},
+	"survey_sky_corner_wide_old": {
+		"map": "farms", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": 32.0,
+		"camera": [{"t": 0.0, "at": Vector2(-465, -465), "dist": 66.0, "yaw": 45.0}],
+	},
+	"survey_sky_coast_wide_old": {
+		"map": "dune_coast", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": 32.0,
+		"camera": [{"t": 0.0, "at": Vector2(-2240, -1120), "dist": 95.0, "yaw": 70.0}],
+	},
+	"survey_sky_mountain_wide_old": {
+		"map": "mountain_pass", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": 32.0,
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 48.0, "yaw": 0.0}],
+	},
+	"survey_sky_low_wide_old": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": 32.0, "quality": "low",
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 48.0, "yaw": 0.0}],
+	},
+	"survey_sky_snow_wide_min": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": "min",
+		"camera": [{"t": 0.0, "at": Vector2(-290, 150), "dist": 48.0, "yaw": 0.0}],
+	},
+	"survey_sky_city_wide_min": {
+		"map": "river_city", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": "min",
+		"camera": [{"t": 0.0, "at": Vector2(270, 150), "dist": 48.0, "yaw": 0.0}],
+	},
+	"survey_sky_corner_wide_min": {
+		"map": "farms", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": "min",
+		"camera": [{"t": 0.0, "at": Vector2(-465, -465), "dist": 66.0, "yaw": 45.0}],
+	},
+	"survey_sky_coast_wide_min": {
+		"map": "dune_coast", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": "min",
+		"camera": [{"t": 0.0, "at": Vector2(-2240, -1120), "dist": 95.0, "yaw": 70.0}],
+	},
+	"survey_sky_mountain_wide_min": {
+		"map": "mountain_pass", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": "min",
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 48.0, "yaw": 0.0}],
+	},
+	"survey_sky_low_wide_min": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": "min", "quality": "low",
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 48.0, "yaw": 0.0}],
+	},
+	"survey_sky_snow_classic_min": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "classic", "elevation": "min",
+		"camera": [{"t": 0.0, "at": Vector2(-290, 150), "dist": 80.0, "yaw": 0.0}],
+	},
+	"survey_sky_city_wide_std": {
+		"map": "river_city", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide",
+		"camera": [{"t": 0.0, "at": Vector2(270, 150), "dist": 48.0, "yaw": 0.0}],
+	},
+	"survey_sky_city_wide_hud": {
+		"map": "river_city", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": "min", "hud": true,
+		"camera": [{"t": 0.0, "at": Vector2(270, 150), "dist": 48.0, "yaw": 0.0}],
+	},
+	"survey_sky_corner_classic_min": {
+		"map": "farms", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "classic", "elevation": "min",
+		"camera": [{"t": 0.0, "at": Vector2(-465, -465), "dist": 110.0, "yaw": 45.0}],
+	},
+	"survey_sky_edge_wide_min": {
+		"map": "farms", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": "min",
+		"camera": [{"t": 0.0, "at": Vector2(0, -490), "dist": 66.0, "yaw": 0.0}],
+	},
+	"survey_sky_weather_overcast": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": "min", "weather": "overcast",
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 48.0, "yaw": 0.0}],
+	},
+	"survey_sky_weather_rain": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": "min", "weather": "rain",
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 48.0, "yaw": 0.0}],
+	},
+	"survey_sky_weather_snowfall": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": "min", "weather": "snow",
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 48.0, "yaw": 0.0}],
+	},
+	"survey_sky_weather_dusk": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "evening", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": "min", "weather": "clear",
+		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 48.0, "yaw": 0.0}],
 	},
 	# --- Maps from above, for planning shots ----------------------------------
 	# Impact markers of the own shells (prompt 084): the launchers' salvo
@@ -3468,7 +3641,7 @@ func _ready() -> void:
 	get_viewport().gui_disable_input = true
 	main.selection.set_process_input(false)
 	main.selection.set_process_unhandled_input(false)
-	main.atmosphere.set_quality("high")
+	main.atmosphere.set_quality(str(_shot.get("quality", "high")))
 	# Prompt 120: a shot may show its map in another biome; prompt 122:
 	# with another look ("plain": the biome as it is).
 	if _shot.has("look"):
@@ -3732,8 +3905,9 @@ func _place_camera(t: float) -> void:
 		main.atmosphere.dof_focus = -1.0
 		main.atmosphere.dof_elevation = -1.0
 		rig.snap_to(Vector3(target.x, 0.0, target.z), distance, yaw)
-		# Never the player's tilt (prompt 096): the shots stay the same.
-		rig.snap_tilt(0.0)
+		# Never the player's tilt (prompt 096): the shots stay the same;
+		# a shot may name its elevation (prompt 246).
+		rig.snap_tilt(_shot_tilt(rig))
 		return
 	# The depth of field is the camera's, not the haze distance's.
 	main.atmosphere.dof_focus = distance
@@ -3772,6 +3946,18 @@ func _place_camera(t: float) -> void:
 			camera.near = game_rig.near_for(_shadow_step)
 	else:
 		main.sun.directional_shadow_max_distance = clampf(maxf(haze * 2.5, edge_shadow), 60.0, 500.0)
+
+
+## The tilt of a `game_camera` shot: 0 (the zoom's elevation), or what
+## reaches its `elevation` (degrees above the horizon; "min": the flattest
+## the camera allows, prompt 246). `snap_tilt` keeps it within the limits.
+func _shot_tilt(rig: Node3D) -> float:
+	var elevation: Variant = _shot.get("elevation", null)
+	if elevation == null:
+		return 0.0
+	if str(elevation) == "min":
+		return -PI
+	return deg_to_rad(float(elevation)) - rig.base_pitch()
 
 
 ## Whether the shot is taken with the game's camera alone: `game_camera`

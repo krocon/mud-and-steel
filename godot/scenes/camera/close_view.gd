@@ -1,6 +1,7 @@
 extends Node
 ## Close view: `camera_close_flat` (Shift + F, or the button beside the
-## minimap) glides the camera in to `DISTANCE` at the flattest tilt, onto
+## minimap) glides the camera in to `DISTANCE` at the flattest tilt (since
+## prompt 246 with the horizon and the sky in the upper part), onto
 ## the active unit if one is selected, else onto the screen center: a look
 ## at the fight from up close. Pressed again, the zoom and tilt from before
 ## come back (the camera stays where it is). The counterpart of the

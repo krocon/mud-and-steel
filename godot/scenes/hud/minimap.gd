@@ -106,6 +106,9 @@ var _dots: MultiMeshInstance2D
 var _pings: Array[Dictionary] = []
 var _dragging := false
 var _view_polygon := PackedVector2Array()
+## The four screen corners on the ground (world x/z, before the cut at the
+## map's edge; self-test).
+var view_corners := PackedVector2Array()
 ## Prompt 208 caches: player colors, MultiMesh capacity, camera view & overlay dirty guards.
 var _cached_colors := PackedColorArray()
 var _colors_key := []
@@ -378,7 +381,10 @@ func to_world(pixel: Vector2) -> Vector3:
 
 
 ## The camera's view: the screen corners projected onto the ground (the
-## plane at the focus height where a ray misses it). Returns true if updated.
+## plane at the focus height where a ray misses it), cut at the map's edge.
+## A corner in the sky, or whose ray meets that plane farther than the
+## camera can grab the ground (`rts_camera.gd` `pick_reach`), lies at that
+## reach along its direction (prompt 246). Returns true if updated.
 func _update_view() -> bool:
 	var camera: Camera3D = main.camera
 	var screen := get_viewport().get_visible_rect().size
@@ -387,22 +393,58 @@ func _update_view() -> bool:
 	if not _view_polygon.is_empty() and key == _view_key:
 		return false
 	_view_key = key
-	var focus_y: float = main.camera_rig.focus.y
-	_view_polygon.clear()
+	var rig: Node3D = main.camera_rig
+	var focus_y: float = rig.focus.y
+	var reach: float = rig.pick_reach() if rig.has_method(&"pick_reach") else 4000.0
+	var eye := Vector2(camera.global_position.x, camera.global_position.z)
+	var ground := PackedVector2Array()
 	for corner in [Vector2.ZERO, Vector2(screen.x, 0), screen, Vector2(0, screen.y)]:
 		var hit: Variant = GroundPick.from_screen(camera, corner)
-		var point: Vector3
 		if hit != null:
-			point = hit
-		else:
-			var origin := camera.project_ray_origin(corner)
-			var direction := camera.project_ray_normal(corner)
-			var t := 4000.0 if direction.y >= -0.001 else (focus_y - origin.y) / direction.y
-			point = origin + direction * minf(t, 4000.0)
-		_view_polygon.append(to_minimap(point))
+			ground.append(Vector2((hit as Vector3).x, (hit as Vector3).z))
+			continue
+		var origin := camera.project_ray_origin(corner)
+		var direction := camera.project_ray_normal(corner)
+		var flat := Vector2(direction.x, direction.z).normalized()
+		var point := eye + flat * reach
+		if direction.y < -0.001:
+			var on_plane := origin + direction * ((focus_y - origin.y) / direction.y)
+			var at := Vector2(on_plane.x, on_plane.z)
+			if at.distance_to(eye) < reach:
+				point = at
+		ground.append(point)
+	view_corners = ground
+	_view_polygon.clear()
+	for point in clip_to_rect(ground, Rect2(map_origin, map_size)):
+		_view_polygon.append(to_minimap(Vector3(point.x, 0.0, point.y)))
 	if not _view_polygon.is_empty():
 		_view_polygon.append(_view_polygon[0])
 	return true
+
+
+## The polygon `points` cut to `rect` (Sutherland-Hodgman); unchanged when
+## it lies inside.
+static func clip_to_rect(points: PackedVector2Array, rect: Rect2) -> PackedVector2Array:
+	var out := points
+	# Each edge of the rectangle: axis (0 x, 1 y), limit, keep the side below (-1) or above (1).
+	for edge: Array in [[0, rect.position.x, 1.0], [0, rect.end.x, -1.0], [1, rect.position.y, 1.0], [1, rect.end.y, -1.0]]:
+		var axis: int = edge[0]
+		var limit: float = edge[1]
+		var sign_keep: float = edge[2]
+		var cut := PackedVector2Array()
+		for i in out.size():
+			var a := out[i]
+			var b := out[(i + 1) % out.size()]
+			var a_in := (a[axis] - limit) * sign_keep >= 0.0
+			var b_in := (b[axis] - limit) * sign_keep >= 0.0
+			if a_in:
+				cut.append(a)
+			if a_in != b_in:
+				cut.append(a.lerp(b, (limit - a[axis]) / (b[axis] - a[axis])))
+		out = cut
+		if out.is_empty():
+			break
+	return out
 
 
 func _draw_overlay(overlay: Control) -> void:

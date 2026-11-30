@@ -32,6 +32,10 @@ const DRAG_THRESHOLD := 4.0
 ## A pixel on the dial turns and tilts this many times as far as a pixel of
 ## an orbit drag on the map (the dial is small).
 const DRAG_GAIN := 4.0
+## The ellipse is at least this share of the circle high (prompt 246: from
+## 20 degrees down, so N and S stay apart and the dial easy to grab when
+## the camera looks flat to the horizon).
+const MIN_SQUASH := 0.35
 ## Bearings of the marks (radians clockwise from north) and the translation
 ## keys of their letters.
 const DIRECTIONS: Array[String] = ["HUD_COMPASS_N", "HUD_COMPASS_E", "HUD_COMPASS_S", "HUD_COMPASS_W"]
@@ -111,7 +115,13 @@ func dial_radius() -> float:
 func mark_position(index: int) -> Vector2:
 	var angle := turn + index * PI * 0.5
 	var radius := dial_radius() * ROSE
-	return dial_center() + Vector2(sin(angle) * radius, -cos(angle) * radius * sin(elevation))
+	return dial_center() + Vector2(sin(angle) * radius, -cos(angle) * radius * squash())
+
+
+## How much the tilt squashes the rose: the sine of the elevation, at
+## least `MIN_SQUASH`.
+func squash() -> float:
+	return maxf(sin(elevation), MIN_SQUASH)
 
 
 ## The direction whose mark is at `point`, or -1.
@@ -177,11 +187,11 @@ func _draw() -> void:
 	draw_arc(center, radius - 0.5, 0.0, TAU, 48, HudTheme.GOLD if _dragged else HudTheme.PANEL_BORDER, 1.0, true)
 	# The rose: its rim, the two axes, the north half in gold with a tip.
 	var rose := radius * ROSE
-	var squash := sin(elevation)
+	var flat := squash()
 	var rim := PackedVector2Array()
 	for k in 49:
 		var angle := TAU * k / 48.0
-		rim.append(center + Vector2(sin(angle) * rose, -cos(angle) * rose * squash))
+		rim.append(center + Vector2(sin(angle) * rose, -cos(angle) * rose * flat))
 	draw_polyline(rim, Color(HudTheme.TEXT_DIM, 0.55), line, true)
 	var marks: Array[Vector2] = []
 	for index in DIRECTIONS.size():

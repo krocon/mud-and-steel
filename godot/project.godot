@@ -178,6 +178,22 @@ cloud_shadow_shape={
 "type": "vec4",
 "value": Vector4(0.003, 0, 0.6, 0.08)
 }
+camera_foliage_fade={
+"type": "float",
+"value": 0.0
+}
+camera_flat_view={
+"type": "float",
+"value": 0.0
+}
+sky_cloud_offset={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+sky_eye={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
 ground_sun={
 "type": "vec4",
 "value": Vector4(0, 1, 0, 0)

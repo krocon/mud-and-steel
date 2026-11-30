@@ -542,6 +542,20 @@ surround-shots prefix="after": build
     bash tools/trailer-shots.sh --stills --only=survey_perspective_edge,survey_edge_classic,survey_edge_corner,survey_edge_coast,survey_edge_mountain,survey_edge_seam
     mkdir -p build/surround/{{ prefix }} && mv build/trailer/stills/survey_perspective_edge_*.png build/trailer/stills/survey_edge_*.png build/surround/{{ prefix }}/
 
+# Camera tilted flat to the sky in pictures (prompt 246; needs a window): standard view, the flattest before the prompt and the flattest now, on several maps, corner, edge, coast, mountain, quality low, weather and dusk, as stills into build/sky-tilt/<prefix>/; `shots` narrows it (names after survey_sky_, comma separated)
+[group('godot')]
+sky-shots prefix="after" shots="": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -n "{{ shots }}" ]; then
+        list=$(printf 'survey_sky_%s,' $(tr ',' ' ' <<<"{{ shots }}"))
+    else
+        list=$(sed -n 's/^\t"\(survey_sky_[a-z0-9_]*\)": {.*/\1/p' godot/scenes/tools/trailer_shots.gd | tr '\n' ',')
+    fi
+    rm -f build/trailer/stills/survey_sky_*.png
+    bash tools/trailer-shots.sh --stills --only="${list%,}"
+    mkdir -p build/sky-tilt/{{ prefix }} && mv build/trailer/stills/survey_sky_*.png build/sky-tilt/{{ prefix }}/
+
 # Fields in pictures (prompt 088; needs a window): river_fields near, middle, far, in rain and in winter, and both sketch maps from above, as stills into build/trailer/stills/
 [group('godot')]
 field-shots: build

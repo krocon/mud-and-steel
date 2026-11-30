@@ -42,6 +42,18 @@ extends Node
 ## come from the preset (`WeatherLook.adjust`), the setting "cloud_shadows"
 ## turns them off. Without `cloud_clock` (map editor, tools) there are none.
 ##
+## Sky (prompt 246): `sky.gdshader` instead of Godot's procedural sky. It
+## draws the same gradient (so the ambient light from the sky stays what it
+## was) and, in the picture only, the sun disk, clouds of the same noise,
+## clock and wind as the cloud shadows (they stand where their shadows fall
+## and in the pause; still without `cloud_clock`; the setting
+## "cloud_shadows" does not touch them) and a band of the far haze at the
+## horizon. Cover and colors per weather and time of day (`_sky_material`).
+## Tilted flat enough to see the sky (`rts_camera.gd` `sky_share`), the
+## haze closes towards the horizon: it reaches to the end of the land around
+## the map and becomes opaque there (`HORIZON_HAZE`), so land and sky meet
+## in the same color.
+##
 ## Presentation only: nothing here reaches the simulation.
 
 const BiomePreset := preload("res://assets/biomes/biome_preset.gd")
@@ -124,6 +136,19 @@ const WIND_MATERIALS: Array[String] = [
 	"res://assets/materials/env/ground_scatter.tres",
 ]
 const VIGNETTE_SHADER: Shader = preload("res://assets/shaders/vignette.gdshader")
+const SKY_SHADER: Shader = preload("res://assets/shaders/sky.gdshader")
+## Clouds in the sky (prompt 246): height of their plane in meters, share
+## of the sky they hide at their core, clear and overcast.
+const SKY_CLOUD_HEIGHT := 1500.0
+## ... and how much larger their patches are than those of the shadows
+## (cumulus of some hundred meters to two kilometers).
+const SKY_CLOUD_SCALE := 4.0
+const SKY_CLOUD_OPACITY := Vector2(0.85, 0.97)
+## The haze with the sky in view (prompt 246, `sky_share` 1): opaque at
+## this share of the distance to the end of the land around the map in
+## the view (`rts_camera.gd` `land_end`).
+const HORIZON_HAZE := 1.0
+const HORIZON_HAZE_END := 0.8
 
 var preset: BiomePreset
 ## Shadow blur of the sun (prompt 057: 2 for softer edges, was 1).
@@ -164,6 +189,10 @@ var dof_elevation := -1.0
 var cloud_clock := Callable()
 ## Values of the last frame (self-test): offsets and shape as set.
 var cloud_offset := Vector4.ZERO
+## ... and of the clouds in the sky (prompt 246).
+var sky_cloud_offset := Vector4.ZERO
+## Radius of the dissolved leaves around the camera last set (prompt 246).
+var _foliage_fade := 0.0
 var cloud_shape := Vector4.ZERO
 ## Noise levels (sorted samples of the texture) to turn a cover share into
 ## a threshold.
@@ -256,6 +285,10 @@ func _apply() -> void:
 	if preset == null or _world_env == null:
 		return
 	var q := GraphicsQuality.settings(quality)
+	# Without land around the map (quality low) its edge would stand
+	# against the sky: the camera keeps the old flattest tilt (prompt 246).
+	if _rig.has_method(&"set_sky_tilt"):
+		_rig.set_sky_tilt(bool(q.get("surround", true)))
 	_apply_sun(q)
 	_env = _build_environment(q)
 	_world_env.environment = _env
@@ -330,17 +363,9 @@ func _optics() -> Dictionary:
 
 func _build_environment(q: Dictionary) -> Environment:
 	var e := Environment.new()
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = preset.sky_top
-	sky_mat.sky_horizon_color = preset.sky_horizon
 	var has_surround := bool(q.get("surround", true))
-	# Quality low (prompt 222, variant c fallback): blend the lower sky
-	# hemisphere towards the biome haze so the map edge fades more calmly.
-	sky_mat.ground_horizon_color = preset.ground_horizon if has_surround else preset.ground_horizon.lerp(preset.haze_color, 0.55)
-	sky_mat.ground_bottom_color = preset.ground_bottom if has_surround else preset.ground_bottom.lerp(preset.ground_horizon, 0.35)
-	sky_mat.sun_angle_max = 8.0
 	var sky := Sky.new()
-	sky.sky_material = sky_mat
+	sky.sky_material = _sky_material(has_surround)
 	e.background_mode = Environment.BG_SKY
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
@@ -404,17 +429,55 @@ func _process(_delta: float) -> void:
 	_update_clouds()
 
 
-## Sets the cloud shadow uniforms for this frame (prompt 087).
+## The sky (prompt 246): the gradient of the procedural sky it replaces,
+## with the same colors; the clouds by the weather's cover
+## (`cloud_shadow_cover`: few light ones on a clear day, a closed grey
+## deck in rain); the band at the horizon in the color of the far haze.
+## `surround` false (quality low, prompt 222 variant c): the lower half
+## blends towards the haze, so the map edge fades more calmly.
+func _sky_material(surround: bool) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = SKY_SHADER
+	mat.set_shader_parameter("sky_top_color", preset.sky_top)
+	mat.set_shader_parameter("sky_horizon_color", preset.sky_horizon)
+	mat.set_shader_parameter("ground_horizon_color", preset.ground_horizon if surround else preset.ground_horizon.lerp(preset.haze_color, 0.55))
+	mat.set_shader_parameter("ground_bottom_color", preset.ground_bottom if surround else preset.ground_bottom.lerp(preset.ground_horizon, 0.35))
+	mat.set_shader_parameter("sun_angle_max", deg_to_rad(8.0))
+	# Far haze: the haze color with the sky's share of aerial perspective.
+	var far := preset.haze_color.lerp(preset.sky_horizon.lerp(preset.ground_horizon, 0.5), preset.aerial_perspective)
+	mat.set_shader_parameter("horizon_haze", far)
+	_make_cloud_texture()
+	var cover := clampf(preset.cloud_shadow_cover, 0.0, 1.0)
+	mat.set_shader_parameter("cloud_repeat", 1.0 / (CLOUD_REPEAT_M * preset.cloud_shadow_scale * SKY_CLOUD_SCALE))
+	mat.set_shader_parameter("cloud_height", SKY_CLOUD_HEIGHT)
+	mat.set_shader_parameter("cloud_threshold", cloud_threshold(cover))
+	mat.set_shader_parameter("cloud_softness", maxf(preset.cloud_shadow_softness, 0.05))
+	mat.set_shader_parameter("cloud_opacity", lerpf(SKY_CLOUD_OPACITY.x, SKY_CLOUD_OPACITY.y, smoothstep(0.3, 0.9, cover)))
+	# Lit by the sun on a clear day, grey and darker the more they cover;
+	# as dark as the sky at night.
+	var light := clampf(preset.sun_energy / 2.0, 0.12, 1.0)
+	var heavy := smoothstep(0.5, 1.0, cover)
+	var lit := Color.WHITE.lerp(preset.sun_color, 0.25).lerp(preset.sky_horizon, 0.25 + 0.45 * heavy)
+	var shade := preset.sky_horizon.lerp(preset.sky_top, 0.35).darkened(0.18 + 0.22 * heavy)
+	mat.set_shader_parameter("cloud_lit", Color(lit.r * light, lit.g * light, lit.b * light))
+	mat.set_shader_parameter("cloud_shade", Color(shade.r * light, shade.g * light, shade.b * light))
+	return mat
+
+
+## Sets the cloud uniforms for this frame (prompts 087, 246): where the
+## pattern lies (sky and shadows), and the shadows' strength.
 func _update_clouds() -> void:
-	var strength := 0.0
-	if preset != null and cloud_clock.is_valid() and Settings.get_value("cloud_shadows") \
-			and not _no_clouds_arg:
-		strength = preset.cloud_shadow_strength
-	if strength <= 0.0:
+	if _rig != null and _rig.get("camera") != null:
+		var eye: Vector3 = (_rig.camera as Camera3D).global_position
+		RenderingServer.global_shader_parameter_set(&"sky_eye", eye)
+	if preset == null or not cloud_clock.is_valid():
 		if cloud_shape.y != 0.0:
 			cloud_shape = Vector4.ZERO
 			RenderingServer.global_shader_parameter_set(&"cloud_shadow_shape", Vector4(0.0, 0.0, 0.6, 0.08))
 		return
+	var strength := 0.0
+	if Settings.get_value("cloud_shadows") and not _no_clouds_arg:
+		strength = preset.cloud_shadow_strength
 	_make_cloud_texture()
 	var clock: Vector3 = cloud_clock.call()
 	var wind := Vector2(clock.y, clock.z)
@@ -426,8 +489,18 @@ func _update_clouds() -> void:
 	var first := -dir * speed * t / repeat
 	var second := -dir.rotated(deg_to_rad(CLOUD_SECOND_TURN_DEG)) * speed * CLOUD_SECOND_SPEED * t * 1.7 / repeat
 	cloud_offset = Vector4(fposmod(first.x, 1.0), fposmod(first.y, 1.0), fposmod(second.x, 1.0), fposmod(second.y, 1.0))
-	cloud_shape = Vector4(1.0 / repeat, strength, cloud_threshold(preset.cloud_shadow_cover), preset.cloud_shadow_softness)
 	RenderingServer.global_shader_parameter_set(&"cloud_shadow_offset", cloud_offset)
+	# The sky's patches are larger: the same meters per second are fewer
+	# texture repeats.
+	var sky := Vector4(first.x, first.y, second.x, second.y) / SKY_CLOUD_SCALE
+	sky_cloud_offset = Vector4(fposmod(sky.x, 1.0), fposmod(sky.y, 1.0), fposmod(sky.z, 1.0), fposmod(sky.w, 1.0))
+	RenderingServer.global_shader_parameter_set(&"sky_cloud_offset", sky_cloud_offset)
+	if strength <= 0.0:
+		if cloud_shape.y != 0.0:
+			cloud_shape = Vector4.ZERO
+			RenderingServer.global_shader_parameter_set(&"cloud_shadow_shape", Vector4(0.0, 0.0, 0.6, 0.08))
+		return
+	cloud_shape = Vector4(1.0 / repeat, strength, cloud_threshold(preset.cloud_shadow_cover), preset.cloud_shadow_softness)
 	RenderingServer.global_shader_parameter_set(&"cloud_shadow_shape", cloud_shape)
 
 
@@ -487,7 +560,20 @@ func _follow_camera() -> void:
 	haze_reach *= float(_optics().get("haze", 1.0))
 	_env.fog_depth_begin = d * preset.haze_begin * haze_reach
 	_env.fog_depth_end = d * preset.haze_end * haze_reach
+	_env.fog_density = preset.haze_amount
+	# With the sky in view (prompt 246) the haze closes at the horizon.
+	var sky_share: float = _rig.sky_share() if _rig.has_method(&"sky_share") else 0.0
+	if sky_share > 0.0:
+		var horizon: float = _rig.land_end() * HORIZON_HAZE_END
+		_env.fog_depth_end = lerpf(_env.fog_depth_end, maxf(_env.fog_depth_end, horizon), sky_share)
+		_env.fog_density = lerpf(preset.haze_amount, maxf(preset.haze_amount, HORIZON_HAZE), sky_share)
 	_env.ssao_radius = clampf(d * SSAO_RADIUS_FACTOR, SSAO_RADIUS_RANGE.x, SSAO_RADIUS_RANGE.y)
+	# Leaves around a camera tilted flat dissolve (prompt 246).
+	var fade: float = _rig.foliage_fade() if _rig.has_method(&"foliage_fade") else 0.0
+	if fade != _foliage_fade:
+		_foliage_fade = fade
+		RenderingServer.global_shader_parameter_set(&"camera_foliage_fade", fade)
+		RenderingServer.global_shader_parameter_set(&"camera_flat_view", _rig.flat_view())
 	if _snow_root:
 		_snow_root.global_position = _rig.focus
 		_snow_root.scale = Vector3.ONE * clampf(d / 60.0, 0.4, 10.0)

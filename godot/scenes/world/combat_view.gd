@@ -484,6 +484,8 @@ class HealthBars:
 		var damaged_too := mode != "selected"
 		var sim_host: SimHost = view.sim_host
 		var camera: Camera3D = view.main.camera
+		# Far units at the horizon of a flat view carry no bar (prompt 246).
+		var rig: Node3D = view.main.camera_rig
 		var selection: Control = view.main.selection
 		var highlight: Node = view.main.unit_highlight
 		var hovered: int = highlight.nearest if highlight != null else -1
@@ -536,7 +538,7 @@ class HealthBars:
 			if node == null or not node.visible:
 				continue
 			var world := node.global_position + Vector3.UP * LIFT
-			if camera.is_position_behind(world):
+			if camera.is_position_behind(world) or rig.beyond_marks(world):
 				continue
 			var values := PackedFloat32Array([health[i]])
 			if own and stances[i] >= 0 and _squad_values.has(id):
