@@ -2739,3 +2739,420 @@ fn south_city_test_has_its_buildings() {
         "block court"
     );
 }
+
+/// Prompt 145: `ochre_city` carries its compositions (the stadium, the small
+/// stadium, four palazzi, the hall, the church with its campanile, the
+/// blocks of the southern family and the quarters of palazzine, the sports
+/// grounds, the fountains of the squares); twelve camps in two teams,
+/// point-symmetric; every camp reaches every supply point and both its
+/// roads by tank and on foot; the stadium's field is reached through its
+/// gate.
+#[test]
+fn ochre_city_has_its_buildings_and_ways() {
+    let map = load_map("ochre_city");
+    let count = |id: &str, variant: Option<&str>| {
+        map.objects()
+            .iter()
+            .filter(|o| {
+                let k = &map.object_kinds()[usize::from(o.kind)];
+                k.id == id && variant.is_none_or(|v| k.variant.starts_with(v))
+            })
+            .count()
+    };
+    // the stadium (two gates, 20 curved pieces) and the small one (banks)
+    assert_eq!(count("env_stadium_gate", None), 2);
+    assert_eq!(count("env_stadium_curve", None), 20);
+    assert!(count("env_stadium_stand", Some("Bank")) >= 8);
+    // four palazzi, the hall, the church with its campanile
+    assert_eq!(count("env_palazzo_corner", None), 16);
+    assert!(count("env_hall_concrete", None) >= 1);
+    assert_eq!(count("env_church_med", None), 1);
+    assert!(count("env_fountain", None) >= 10);
+    assert!(count("env_pitch_lines", Some("Football")) >= 4);
+    assert!(count("env_pitch_lines", Some("Tennis")) >= 1);
+    let south: usize = [
+        "env_block_south",
+        "env_block_south_b",
+        "env_block_south_c",
+        "env_block_south_corner",
+        "env_block_south_wedge",
+        "env_block_south_gate",
+    ]
+    .iter()
+    .map(|id| count(id, None))
+    .sum();
+    assert!(south >= 2500, "{south} houses of the southern family");
+    let palazzine = count("env_palazzina", None);
+    assert!((1000..=2500).contains(&palazzine), "{palazzine} palazzine");
+    // twelve camps: even players north-west, odd players south-east, each
+    // camp's point image is a camp of the other team
+    assert_eq!(map.starts().len(), 12);
+    for s in map.starts() {
+        assert_eq!(s.team, Some(s.player % 2), "team of start {}", s.player);
+        let image = sim::Vec2::new(-s.position.x, -s.position.y);
+        assert!(
+            map.starts().iter().any(
+                |o| o.team != s.team && (o.position - image).length() < sim::Fixed::from_num(1)
+            ),
+            "start {} has no point image",
+            s.player
+        );
+    }
+    let supply: Vec<_> = map
+        .markers()
+        .iter()
+        .filter(|m| m.name.starts_with("supply_"))
+        .collect();
+    assert_eq!(supply.len(), 13);
+    let grid = tank_and_squad(&map);
+    for s in map.starts() {
+        for profile in [0, 1] {
+            for m in &supply {
+                assert!(
+                    grid.reachable(profile, s.position, m.position),
+                    "start {} -> {} (profile {profile})",
+                    s.player,
+                    m.name
+                );
+            }
+        }
+    }
+    // both roads of every camp lead into the land
+    let roads: Vec<_> = map
+        .markers()
+        .iter()
+        .filter(|m| m.name.starts_with("road_"))
+        .collect();
+    assert_eq!(roads.len(), 24);
+    for r in &roads {
+        let s = map
+            .starts()
+            .iter()
+            .min_by_key(|s| (s.position - r.position).length())
+            .unwrap();
+        assert!(
+            reaches(&grid, s.position, r.position, 0),
+            "start {} -> {}",
+            s.player,
+            r.name
+        );
+    }
+    // the stadium's field through its gates
+    for profile in [0, 1] {
+        assert!(
+            reaches(
+                &grid,
+                marker_of(&map, "stadium_forecourt"),
+                marker_of(&map, "stadium_field"),
+                profile
+            ),
+            "stadium field (profile {profile})"
+        );
+    }
+}
+
+/// Prompt 145: the drive times of `ochre_city`. A Panzer IV drives from
+/// every camp to its nearest supply point, to the rondel and to its
+/// nearest bridge (nearest by the length of its path; the table of
+/// docs/MAPS.md); the sums of both teams lie within 15 % of each other.
+#[test]
+fn ochre_city_drive_times() {
+    use sim::{Command, FireMode, PlayerCommand, PlayerId, Sim, SimConfig, Spawn, UnitId, Vec2};
+    use std::sync::Arc;
+    let map = Arc::new(load_map("ochre_city"));
+    let catalog = sim::Catalog::builtin().unwrap();
+    let scale = sim::Scale::builtin().unwrap();
+    let starts: Vec<_> = map.starts().to_vec();
+    let markers: Vec<_> = map.markers().to_vec();
+    // nearest by the length of a tank's path
+    let grid = tank_and_squad(&map);
+    let nearest = |p: Vec2, prefix: &str| {
+        markers
+            .iter()
+            .filter(|m| m.name.starts_with(prefix))
+            .filter_map(|m| {
+                grid.find_path(p, m.position, 0)
+                    .filter(|path| (path.goal - m.position).length() < sim::Fixed::from_num(20))
+                    .map(|path| (path.length(), m))
+            })
+            .min_by_key(|(l, _)| *l)
+            .unwrap()
+            .1
+            .clone()
+    };
+    let rondel = marker_of(&map, "supply_rondel");
+    // targets per start: the nearest supply point, a point on the rondel's
+    // ring towards the camp, the nearest bridge's deck
+    let targets: Vec<[(String, Vec2); 3]> = starts
+        .iter()
+        .map(|s| {
+            let sp = nearest(s.position, "supply_");
+            let br = nearest(s.position, "bridge_");
+            let d = s.position - rondel;
+            let ring = rondel + d.scale(sim::Fixed::from_num(30) / d.length());
+            [
+                (sp.name.clone(), sp.position),
+                ("rondel".to_string(), ring),
+                (br.name.clone(), br.position),
+            ]
+        })
+        .collect();
+    let config = SimConfig {
+        tick_hz: 20,
+        unit_types: sim::unit_types_from_catalog(&catalog, &scale, &["de_pz4_h"]).unwrap(),
+        spawns: starts
+            .iter()
+            .map(|s| Spawn {
+                owner: PlayerId(s.player),
+                unit_type: "de_pz4_h".into(),
+                position: s.position,
+                fire_mode: FireMode::HoldFire,
+            })
+            .collect(),
+        map: map.reference(),
+        terrain: sim::TerrainRules::builtin().unwrap(),
+        combat: sim::CombatRules::builtin().unwrap(),
+        vision: sim::VisionRules::builtin().unwrap(),
+        infantry: sim::InfantryRules::builtin().unwrap(),
+        teams: sim::Teams::default(),
+        weather: sim::WeatherSetup::default(),
+        mission: None,
+        variant: None,
+    };
+    let mut times = vec![[0u64; 3]; starts.len()];
+    for leg in 0..3 {
+        let mut sim = Sim::new(&config, Arc::clone(&map), 7).unwrap();
+        let ids: Vec<UnitId> = sim.snapshot().units.iter().map(|u| u.id).collect();
+        assert_eq!(ids.len(), starts.len());
+        let commands: Vec<PlayerCommand> = starts
+            .iter()
+            .enumerate()
+            .map(|(k, s)| {
+                PlayerCommand::new(
+                    PlayerId(s.player),
+                    Command::MoveTo {
+                        units: vec![ids[k]],
+                        target: targets[k][leg].1,
+                    },
+                )
+            })
+            .collect();
+        sim.step(&commands);
+        let start = sim.tick();
+        let mut arrived = vec![None; starts.len()];
+        while arrived.iter().any(Option::is_none) {
+            let snap = sim.snapshot();
+            for (k, id) in ids.iter().enumerate() {
+                if arrived[k].is_some() {
+                    continue;
+                }
+                let u = snap.units.iter().find(|u| u.id == *id).unwrap();
+                if (u.position - targets[k][leg].1).length() <= sim::Fixed::from_num(20) {
+                    arrived[k] = Some((sim.tick() - start) / 20);
+                }
+            }
+            assert!(
+                sim.tick() - start < 20 * 1200,
+                "leg {leg}: not arrived: {:?}",
+                (0..starts.len())
+                    .filter(|&k| arrived[k].is_none())
+                    .map(|k| (starts[k].player, targets[k][leg].0.clone()))
+                    .collect::<Vec<_>>()
+            );
+            sim.step(&[]);
+        }
+        for k in 0..starts.len() {
+            times[k][leg] = arrived[k].unwrap();
+        }
+    }
+    let mut sums = [0u64; 2];
+    for (k, s) in starts.iter().enumerate() {
+        eprintln!(
+            "ochre_city Panzer IV from start {:2} (team {}): {} {} s, rondel {} s, {} {} s",
+            s.player,
+            s.player % 2,
+            targets[k][0].0,
+            times[k][0],
+            times[k][1],
+            targets[k][2].0,
+            times[k][2]
+        );
+        sums[usize::from(s.player % 2)] += times[k].iter().sum::<u64>();
+    }
+    eprintln!(
+        "ochre_city Panzer IV, all camps and targets: team 0 {} s, team 1 {} s",
+        sums[0], sums[1]
+    );
+    let (lo, hi) = (sums[0].min(sums[1]), sums[0].max(sums[1]));
+    assert!(
+        hi * 100 <= lo * 115,
+        "team 0 {} s, team 1 {} s",
+        sums[0],
+        sums[1]
+    );
+}
+
+/// Prompt 145: with every bridge of `ochre_city` blown (the eight and the
+/// avenue's) every camp still reaches at least two supply points, by tank
+/// and on foot.
+#[test]
+fn ochre_city_without_bridges() {
+    let map = load_map("ochre_city");
+    let mut down = map.clone();
+    for i in 0..map.bridges().len() {
+        down.set_bridge_intact(i, false);
+    }
+    let grid = tank_and_squad(&down);
+    for s in map.starts() {
+        for profile in [0, 1] {
+            let reached: Vec<&str> = map
+                .markers()
+                .iter()
+                .filter(|m| m.name.starts_with("supply_"))
+                .filter(|m| grid.reachable(profile, s.position, m.position))
+                .map(|m| m.name.as_str())
+                .collect();
+            eprintln!(
+                "ochre_city without bridges: start {} (profile {profile}) reaches {reached:?}",
+                s.player
+            );
+            assert!(reached.len() >= 2, "start {}: {reached:?}", s.player);
+        }
+    }
+}
+
+/// Prompt 145: shelling `ochre_city`. Rockets bring down a stand of the
+/// stadium: infantry climbs through the breach onto the field, tanks still
+/// drive in through the gate; a house of a block of the inner city and a
+/// palazzina fall, and their streets stay open to tanks.
+#[test]
+fn ochre_city_shelling() {
+    use sim::path::SizeClass;
+    use sim::{FireMode, ObjectStage, PlayerId, Sim, SimConfig, Spawn, UnitId, Vec2};
+    use std::sync::Arc;
+    let map = Arc::new(load_map("ochre_city"));
+    let catalog = sim::Catalog::builtin().unwrap();
+    let scale = sim::Scale::builtin().unwrap();
+    let nearest = |id: &str, p: Vec2| {
+        map.objects()
+            .iter()
+            .enumerate()
+            .filter(|(_, o)| map.object_kinds()[usize::from(o.kind)].id == id)
+            .min_by_key(|(_, o)| (o.position - p).length())
+            .map(|(i, o)| (i as u32, o.position))
+            .unwrap()
+    };
+    let new_sim = || {
+        let spawn = |owner: u8, unit_type: &str, position: Vec2| Spawn {
+            owner: PlayerId(owner),
+            unit_type: unit_type.into(),
+            position,
+            fire_mode: FireMode::HoldFire,
+        };
+        let config = SimConfig {
+            tick_hz: 20,
+            unit_types: sim::unit_types_from_catalog(
+                &catalog,
+                &scale,
+                &["de_inf_rifle_squad", "de_pz4_h"],
+            )
+            .unwrap(),
+            spawns: vec![
+                spawn(0, "de_pz4_h", map.starts()[0].position),
+                spawn(1, "de_inf_rifle_squad", map.starts()[1].position),
+            ],
+            map: map.reference(),
+            terrain: sim::TerrainRules::builtin().unwrap(),
+            combat: sim::CombatRules::builtin().unwrap(),
+            vision: sim::VisionRules::builtin().unwrap(),
+            infantry: sim::InfantryRules::builtin().unwrap(),
+            teams: sim::Teams::default(),
+            weather: sim::WeatherSetup::default(),
+            mission: None,
+            variant: None,
+        };
+        Sim::new(&config, Arc::clone(&map), 11).unwrap()
+    };
+    let shell = |sim: &mut Sim, object: u32, at: Vec2| {
+        for _ in 0..80 {
+            if sim.object_stage(object) == Some(ObjectStage::Destroyed) {
+                return;
+            }
+            assert!(sim.debug_rocket(UnitId(1), at, 1500));
+            for _ in 0..200 {
+                sim.step(&[]);
+            }
+        }
+        panic!("object {object} still stands");
+    };
+    // The north stand of the stadium: a breach for infantry.
+    let field = marker_of(&map, "stadium_field");
+    let breach = marker_of(&map, "breach");
+    let (stand, at) = nearest("env_stadium_stand", breach);
+    let mut sim = new_sim();
+    shell(&mut sim, stand, at);
+    for _ in 0..40 {
+        sim.step(&[]);
+    }
+    let grid = sim.path_grid();
+    let outside = at + (at - field).scale(sim::Fixed::from_num(40) / (at - field).length());
+    // the sim's unit types: profile 0 the squad, 1 the tank
+    let squad = grid
+        .find_path(outside, field, 0)
+        .expect("squad onto the field");
+    let tank = grid
+        .find_path(outside, field, 1)
+        .expect("tank onto the field");
+    eprintln!(
+        "ochre_city stadium breach: squad {:.0} m to {:?}, tank {:.0} m to {:?} (round to the gate); rubble open to tanks {}, to infantry {}",
+        squad.length().to_num::<f64>(),
+        squad.goal,
+        tank.length().to_num::<f64>(),
+        tank.goal,
+        grid.passable_at(SizeClass::Large, at),
+        grid.passable_at(SizeClass::Small, at),
+    );
+    assert!(
+        !grid.passable_at(SizeClass::Large, at),
+        "rubble open to tanks"
+    );
+    assert!(
+        grid.passable_at(SizeClass::Small, at),
+        "rubble closed to infantry"
+    );
+    assert!((squad.goal - field).length() < sim::Fixed::from_num(20));
+    assert!((tank.goal - field).length() < sim::Fixed::from_num(20));
+    assert!(
+        tank.length() > squad.length() + sim::Fixed::from_num(100),
+        "tank {:?} m, squad {:?} m",
+        tank.length(),
+        squad.length()
+    );
+    // A house of the inner city and a palazzina; their streets stay open.
+    for (id, mark, street) in [
+        ("env_block_south", "blocks", "supply_rondel"),
+        ("env_palazzina", "palazzine", "supply_south_square"),
+    ] {
+        let (house, at) = nearest(id, marker_of(&map, mark));
+        let mut sim = new_sim();
+        shell(&mut sim, house, at);
+        for _ in 0..40 {
+            sim.step(&[]);
+        }
+        let grid = sim.path_grid();
+        assert!(
+            !grid.passable_at(SizeClass::Large, at),
+            "{id}: its ruin is open to tanks"
+        );
+        let to = marker_of(&map, street);
+        let path = grid.find_path(map.starts()[0].position, to, 1);
+        eprintln!(
+            "ochre_city: {id} fell; a tank from start 0 to {street}: {:?} m",
+            path.as_ref().map(|p| p.length().to_num::<f64>().round())
+        );
+        assert!(
+            grid.reachable(1, map.starts()[0].position, to),
+            "{street} closed after the {id} fell"
+        );
+    }
+}

@@ -147,6 +147,7 @@ MAP_IRON_TOWER,Iron tower,Eisenturm
 MAP_CLOCK_TOWER,Clock tower,Uhrturm
 MAP_TAUNUS_FEVER,Taunus fever,Taunusfieber
 MAP_ALPINE_CITY,Alpine city,Alpenstadt
+MAP_OCHRE_CITY,Ochre city,Ockerstadt
 MATCH_SLOT_OPEN,Open,Offen
 MATCH_SLOT_CLOSED,Closed,Geschlossen
 MATCH_SLOT_COMPUTER,Computer: %s,Computer: %s

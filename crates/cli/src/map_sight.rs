@@ -1527,6 +1527,41 @@ mod tests {
         }
     }
 
+    /// Prompt 145: `ochre_city`. No camp lies in range of a divisional gun
+    /// (up to the Hummel; the corps' 152 mm ML-20 reaches farther) from a
+    /// camp of the other team; from the park hill a light field howitzer
+    /// (the 105 mm M2A1, the shortest-ranged of them) reaches the rondel,
+    /// the axis bridge and the east bridgehead.
+    #[test]
+    fn ochre_city_ranges() {
+        let map = load("ochre_city");
+        let (weapons, _) = divisional_indirect_weapons();
+        let light = weapons.iter().find(|w| w.0 == "us_m2a1_105").unwrap().1;
+        let farthest = weapons.last().unwrap().1;
+        let marker = |n: &str| map.markers().iter().find(|m| m.name == n).unwrap().position;
+        let d = |a: sim::Vec2, b: sim::Vec2| (a - b).length().to_num::<f64>();
+        let hill = marker("supply_park_hill");
+        for target in [
+            "supply_rondel",
+            "supply_axis_bridge",
+            "supply_east_bridgehead",
+        ] {
+            let r = d(hill, marker(target));
+            assert!(r <= light, "park hill -> {target}: {r:.0} m");
+        }
+        for a in map.starts() {
+            for b in map.starts().iter().filter(|b| b.team != a.team) {
+                let r = d(a.position, b.position);
+                assert!(
+                    r > farthest,
+                    "start {} -> start {}: {r:.0} m",
+                    a.player,
+                    b.player
+                );
+            }
+        }
+    }
+
     /// Prompt 113: from every start towed guns reach at least two gun
     /// positions on the heights that look down into a valley towards the
     /// enemy.
