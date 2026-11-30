@@ -81,7 +81,7 @@ pub(crate) const FIELD_PLOUGHED: u8 = 11;
 /// Folder of the sketches.
 pub const SKETCH_DIR: &str = "data/map_sketches";
 /// The maps made from sketches (`just gen-sketch` without a name).
-pub const ALL: [&str; 41] = [
+pub const ALL: [&str; 42] = [
     "river_fields",
     "river_fields_winter",
     "river_fork",
@@ -123,6 +123,7 @@ pub const ALL: [&str; 41] = [
     "snow_pass",
     "canal_test",
     "polder_small",
+    "polder_medium",
 ];
 
 const START_CLEAR_M: f64 = 60.0;
@@ -165,6 +166,8 @@ mod landmarks;
 mod mesa;
 mod plan;
 mod polder;
+#[cfg(test)]
+mod polder_maps_tests;
 #[cfg(test)]
 mod polder_tests;
 mod schema;

@@ -5713,3 +5713,11 @@ fn polder_small_image(n: &str) -> String {
 fn polder_small_is_mirror_symmetric() {
     check_symmetry("polder_small", Sym::West, &polder_small_image);
 }
+
+/// Prompt 152: `polder_medium` is mirror-symmetric west against east:
+/// heights, terrain, objects, starts, markers, open path cells and the
+/// path costs of both sides.
+#[test]
+fn polder_medium_is_mirror_symmetric() {
+    check_symmetry("polder_medium", Sym::West, &polder_small_image);
+}

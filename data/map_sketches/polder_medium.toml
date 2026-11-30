@@ -1,0 +1,1698 @@
+# Map sketch of `polder_medium` ("Polder (mittel)", prompt 152): a Dutch
+# polder land for eight players (4 against 4, west against east) after the
+# template picture docs/.vorlagen/polder/polder.webp (the medium map, top
+# right; its scale bar ignored, the user's sizes count): a town on a round
+# island in the middle (a rounded octagon, so that its bridges cross the
+# ring canal at right angles), the ring canal round it, the main canal on
+# the axis from the north edge to the ring and from the ring to the south
+# edge, a cross canal on each side from the ring to the edge that parts the
+# side into a north and a south polder. Crossings: per side the north-west
+# and south-west stone bridges onto the island and a timber bridge onto its
+# north side, a stone and a timber bridge over the cross canal; on the axis
+# the north and south bridges (long stone bridges over the main canal), the
+# lock and the weir. Villages, farms, windmills, inner dikes, open fields.
+# Mirror-symmetric about x = 1 m (`mirror = "west"`): the west half is
+# drawn, starts, supply points and markers are listed for both halves.
+# Written by a design script of prompt 152 (build/polder_medium/design/,
+# not in the repository); generated with `just gen-sketch polder_medium`
+# (docs/MAPS.md). Heights: the polders at 0 m, the canals' water at 1 m, the
+# canal dikes' crowns at 4 m, the inner dikes at 3 m, the island at 1.8 m.
+# [provisional]
+name = "polder_medium"
+size_m = [2000, 2000]
+biome = "forest"
+weather = "clear"
+seed = 15252
+water_flow_deg = 180
+mirror = "west"
+
+# --- Starts (team 0 west: even players; team 1 east: odd players, the images) ---
+# 1v1 players 0 and 1 (north polders, inner camps), 2v2 also 2 and 3 (south
+# polders, inner camps), 3v3 also 4 and 5 (north-west / north-east corners).
+
+[[start]]
+player = 0
+team = 0
+position_m = [-860, -280]
+
+[[start]]
+player = 1
+team = 1
+position_m = [862, -280]
+
+[[start]]
+player = 2
+team = 0
+position_m = [-860, 300]
+
+[[start]]
+player = 3
+team = 1
+position_m = [862, 300]
+
+[[start]]
+player = 4
+team = 0
+position_m = [-780, -780]
+
+[[start]]
+player = 5
+team = 1
+position_m = [782, -780]
+
+[[start]]
+player = 6
+team = 0
+position_m = [-780, 780]
+
+[[start]]
+player = 7
+team = 1
+position_m = [782, 780]
+
+# --- Supply points (nine): market, north and south bridges, lock, weir; the
+# villages of both sides ---
+
+[[supply]]
+name = "supply_market"
+position_m = [1, 28]
+
+[[supply]]
+name = "supply_bridge_n"
+position_m = [1, -519]
+
+[[supply]]
+name = "supply_bridge_s"
+position_m = [1, 521]
+
+[[supply]]
+name = "supply_lock"
+position_m = [1, -851]
+
+[[supply]]
+name = "supply_weir"
+position_m = [1, 849]
+
+[[supply]]
+name = "supply_village_n_w"
+position_m = [-560, -480]
+
+[[supply]]
+name = "supply_village_n_e"
+position_m = [562, -480]
+
+[[supply]]
+name = "supply_village_s_w"
+position_m = [-560, 500]
+
+[[supply]]
+name = "supply_village_s_e"
+position_m = [562, 500]
+
+# --- Markers (tools, tests, sight and range tables; _w west, _e its image) ---
+
+[[marker]]
+name = "bridge_n"
+position_m = [1, -519]
+
+[[marker]]
+name = "bridge_s"
+position_m = [1, 521]
+
+[[marker]]
+name = "lock"
+position_m = [1, -851]
+
+[[marker]]
+name = "weir"
+position_m = [1, 849]
+
+[[marker]]
+name = "church"
+position_m = [1, -18]
+
+[[marker]]
+name = "bridge_nw_w"
+position_m = [-297, -131]
+
+[[marker]]
+name = "bridge_nw_e"
+position_m = [299, -131]
+
+[[marker]]
+name = "bridge_sw_w"
+position_m = [-297, 133]
+
+[[marker]]
+name = "bridge_sw_e"
+position_m = [299, 133]
+
+[[marker]]
+name = "bridge_cross_stone_w"
+position_m = [-519, 46]
+
+[[marker]]
+name = "bridge_cross_stone_e"
+position_m = [521, 46]
+
+[[marker]]
+name = "bridge_cross_wood_w"
+position_m = [-819, 12]
+
+[[marker]]
+name = "bridge_cross_wood_e"
+position_m = [821, 12]
+
+[[marker]]
+name = "bridge_island_wood_w"
+position_m = [-75, -332]
+
+[[marker]]
+name = "bridge_island_wood_e"
+position_m = [77, -332]
+
+[[marker]]
+name = "village_n_w"
+position_m = [-560, -480]
+
+[[marker]]
+name = "village_n_e"
+position_m = [562, -480]
+
+[[marker]]
+name = "village_s_w"
+position_m = [-560, 500]
+
+[[marker]]
+name = "village_s_e"
+position_m = [562, 500]
+
+[[marker]]
+name = "farm_1_w"
+position_m = [-380, -235]
+
+[[marker]]
+name = "farm_1_e"
+position_m = [382, -235]
+
+[[marker]]
+name = "farm_2_w"
+position_m = [-945, -520]
+
+[[marker]]
+name = "farm_2_e"
+position_m = [947, -520]
+
+[[marker]]
+name = "farm_3_w"
+position_m = [-945, 540]
+
+[[marker]]
+name = "farm_3_e"
+position_m = [947, 540]
+
+[[marker]]
+name = "mill_1_w"
+position_m = [-690, -38]
+
+[[marker]]
+name = "mill_1_e"
+position_m = [692, -38]
+
+[[marker]]
+name = "mill_2_w"
+position_m = [-126, 700]
+
+[[marker]]
+name = "mill_2_e"
+position_m = [128, 700]
+
+[[marker]]
+name = "reeds_n_w"
+position_m = [-912, -912]
+
+[[marker]]
+name = "reeds_n_e"
+position_m = [914, -912]
+
+[[marker]]
+name = "reeds_s_w"
+position_m = [-912, 912]
+
+[[marker]]
+name = "reeds_s_e"
+position_m = [914, 912]
+
+[[marker]]
+name = "field_n_w"
+position_m = [-285, -731]
+
+[[marker]]
+name = "field_n_e"
+position_m = [287, -731]
+
+[[marker]]
+name = "field_s_w"
+position_m = [-358, 728]
+
+[[marker]]
+name = "field_s_e"
+position_m = [360, 728]
+
+[[marker]]
+name = "inner_dike_n_w"
+position_m = [-560, -312]
+
+[[marker]]
+name = "inner_dike_n_e"
+position_m = [562, -312]
+
+[[marker]]
+name = "inner_dike_s_w"
+position_m = [-560, 314]
+
+[[marker]]
+name = "inner_dike_s_e"
+position_m = [562, 314]
+
+[[marker]]
+name = "height_dike_crown_w"
+position_m = [-32, -700]
+
+[[marker]]
+name = "height_dike_crown_e"
+position_m = [34, -700]
+
+[[marker]]
+name = "height_behind_dike_w"
+position_m = [-66, -700]
+
+[[marker]]
+name = "height_behind_dike_e"
+position_m = [68, -700]
+
+[[marker]]
+name = "height_field_w"
+position_m = [-285, -731]
+
+[[marker]]
+name = "height_field_e"
+position_m = [287, -731]
+
+[[marker]]
+name = "height_mill_w"
+position_m = [-690, -38]
+
+[[marker]]
+name = "height_mill_e"
+position_m = [692, -38]
+
+[[marker]]
+name = "height_inner_dike_w"
+position_m = [-560, -312]
+
+[[marker]]
+name = "height_inner_dike_e"
+position_m = [562, -312]
+
+[[marker]]
+name = "height_behind_inner_dike_w"
+position_m = [-560, -340]
+
+[[marker]]
+name = "height_behind_inner_dike_e"
+position_m = [562, -340]
+
+[[marker]]
+name = "height_ring_dike_w"
+position_m = [-329, -60]
+
+[[marker]]
+name = "height_ring_dike_e"
+position_m = [331, -60]
+
+[[marker]]
+name = "height_cross_dike_w"
+position_m = [-640, -11]
+
+[[marker]]
+name = "height_cross_dike_e"
+position_m = [642, -11]
+
+[[marker]]
+name = "height_bridge_n"
+position_m = [1, -519]
+
+[[marker]]
+name = "height_market"
+position_m = [1, 28]
+
+# --- Canals and dikes ----------------------------------------------------------
+
+# The main canal on the axis, north and south of the ring (40 m, dikes with
+# tracks on both banks, tree rows at their outer feet).
+
+[[canal]]
+points_m = [[1, -1040], [1, -298]]
+width_m = 40
+level_m = 1
+dikes = "both"
+dike_top_m = 4
+crest_way = "track"
+trees = "both"
+
+[[canal]]
+points_m = [[1, 298], [1, 1040]]
+width_m = 40
+level_m = 1
+dikes = "both"
+dike_top_m = 4
+crest_way = "track"
+trees = "both"
+
+# The ring canal round the island (35 m; a rounded octagon drawn clockwise, so
+# the dike stands on its left, the outside; the island side is a quay).
+
+[[canal]]
+points_m = [[273.8, -192.9], [282.9, -185.2], [289.9, -176.5], [295, -166.7], [298, -155.9], [299, -144], [299, 144], [298, 155.9], [295, 166.7], [289.9, 176.5], [282.9, 185.2], [273.8, 192.9], [141.6, 286.9], [135.2, 290.9], [128.6, 294], [121.6, 296.2], [114.4, 297.6], [106.8, 298], [-104.8, 298], [-112.4, 297.6], [-119.6, 296.2], [-126.6, 294], [-133.2, 290.9], [-139.6, 286.9], [-271.8, 192.9], [-280.9, 185.2], [-287.9, 176.5], [-293, 166.7], [-296, 155.9], [-297, 144], [-297, -144], [-296, -155.9], [-293, -166.7], [-287.9, -176.5], [-280.9, -185.2], [-271.8, -192.9], [-139.6, -286.9], [-133.2, -290.9], [-126.6, -294], [-119.6, -296.2], [-112.4, -297.6], [-104.8, -298], [106.8, -298], [114.4, -297.6], [121.6, -296.2], [128.6, -294], [135.2, -290.9], [141.6, -286.9], [273.8, -192.9]]
+width_m = 35
+level_m = 1
+dikes = "left"
+dike_top_m = 4
+crest_way = "track"
+reeds = "left"
+trees = "left"
+
+# The west cross canal (20 m) from the ring to the west edge: it parts the
+# west side into the north and the south polder.
+
+[[canal]]
+points_m = [[-297, 1], [-309, 1.4], [-321, 2.5], [-333, 4.2], [-345, 6.4], [-357, 9.1], [-369, 12.1], [-381, 15.5], [-393, 19], [-405, 22.6], [-417, 26.2], [-429, 29.8], [-441, 33.2], [-453, 36.4], [-465, 39.3], [-477, 41.8], [-489, 43.8], [-501, 45.2], [-513, 45.9], [-525, 45.8], [-537, 44.6], [-549, 42.4], [-561, 39.3], [-573, 35.5], [-585, 31.3], [-597, 26.9], [-609, 22.5], [-621, 18.2], [-633, 14.2], [-645, 10.8], [-657, 8.2], [-669, 6.5], [-681, 6], [-693, 6.9], [-705, 9.1], [-717, 12.3], [-729, 16.3], [-741, 20.7], [-753, 25.4], [-765, 29.9], [-777, 34.1], [-789, 37.7], [-801, 40.3], [-813, 41.8], [-825, 42], [-837, 42.4], [-849, 43.1], [-861, 44.1], [-873, 45.3], [-885, 46.8], [-897, 48.4], [-909, 50.1], [-921, 51.9], [-933, 53.8], [-945, 55.6], [-957, 57.5], [-969, 59.2], [-981, 60.9], [-993, 62.3], [-1005, 63.6], [-1017, 64.7], [-1029, 65.4], [-1041, 65.9], [-1050, 66]]
+width_m = 20
+level_m = 1
+dikes = "both"
+dike_top_m = 4
+crest_way = "track"
+trees = "right"
+reeds = "left"
+
+# Inner dikes (3 m): prepared lines across the north and the south polder.
+
+[[dike]]
+points_m = [[-770, -306], [-560, -312], [-350, -320]]
+top_m = 3
+way = "track"
+
+[[dike]]
+points_m = [[-770, 308], [-560, 314], [-350, 322]]
+top_m = 3
+way = "track"
+
+# --- Crossings (the west side and the axis; the east side is the image) -------
+
+# Onto the island: north-west and south-west stone bridges (the ring narrowed
+# to 21 m), a timber bridge onto its north side.
+
+[[crossing]]
+kind = "stone"
+position_m = [-297, -131]
+axis = "we"
+rise_m = 2.2
+
+[[crossing]]
+kind = "stone"
+position_m = [-297, 133]
+axis = "we"
+rise_m = 2.2
+
+[[crossing]]
+kind = "wood"
+position_m = [-75, -298]
+axis = "ns"
+rise_m = 2
+
+# Over the main canal: the north and south bridges (long stone bridges of
+# three arches from crown to crown), the lock and the weir (10 t).
+
+[[crossing]]
+kind = "stone_long"
+position_m = [1, -519]
+axis = "we"
+rise_m = 0.3
+reach_m = 50
+
+[[crossing]]
+kind = "stone_long"
+position_m = [1, 521]
+axis = "we"
+rise_m = 0.3
+reach_m = 50
+
+[[crossing]]
+kind = "lock"
+position_m = [1, -851]
+axis = "we"
+
+[[crossing]]
+kind = "weir"
+position_m = [1, 849]
+axis = "we"
+
+# Over the cross canal: a stone and a timber bridge.
+
+[[crossing]]
+kind = "stone"
+position_m = [-519, 46]
+axis = "ns"
+rise_m = 2.4
+
+[[crossing]]
+kind = "wood"
+position_m = [-819, 42]
+axis = "ns"
+rise_m = 2.2
+
+# --- Polders -------------------------------------------------------------------
+
+# The level of the whole west half (no fields), the island on its mound, then
+# the field blocks: strips between ditches, each block turned its own way.
+
+[[polder]]
+polygon_m = [[-1060, -1060], [60, -1060], [60, 1060], [-1060, 1060]]
+level_m = 0
+fields = false
+
+[[polder]]
+polygon_m = [[281.9, -198], [291, -190.3], [298, -181.5], [303, -171.8], [306, -161], [307, -149.2], [307, 149.2], [306, 161], [303, 171.8], [298, 181.5], [291, 190.3], [281.9, 198], [146.7, 294.8], [140.3, 298.8], [133.6, 302], [126.6, 304.2], [119.3, 305.6], [111.7, 306], [-109.7, 306], [-117.3, 305.6], [-124.6, 304.2], [-131.6, 302], [-138.3, 298.8], [-144.7, 294.8], [-279.9, 198], [-289, 190.3], [-296, 181.5], [-301, 171.8], [-304, 161], [-305, 149.2], [-305, -149.2], [-304, -161], [-301, -171.8], [-296, -181.5], [-289, -190.3], [-279.9, -198], [-144.7, -294.8], [-138.3, -298.8], [-131.6, -302], [-124.6, -304.2], [-117.3, -305.6], [-109.7, -306], [111.7, -306], [119.3, -305.6], [126.6, -304.2], [133.6, -302], [140.3, -298.8], [146.7, -294.8]]
+level_m = 1.8
+fields = false
+
+[[polder]]
+polygon_m = [[-1010, -1010], [-751.4, -1010], [-751.4, -780.9], [-1010, -780.9]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "ploughed", "fallow", "meadow", "grain", "beet", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-714, -780], [-722.8, -747], [-747, -722.8], [-780, -714], [-813, -722.8], [-837.2, -747], [-846, -780], [-837.2, -813], [-813, -837.2], [-780, -846], [-747, -837.2], [-722.8, -813]], [[-846, -912], [-854.8, -879], [-879, -854.8], [-912, -846], [-945, -854.8], [-969.2, -879], [-978, -912], [-969.2, -945], [-945, -969.2], [-912, -978], [-879, -969.2], [-854.8, -945]]]
+
+[[polder]]
+polygon_m = [[-751.4, -1010], [-559.4, -1010], [-559.4, -780.9], [-751.4, -780.9]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "ploughed", "fallow", "meadow", "grain", "beet", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-714, -780], [-722.8, -747], [-747, -722.8], [-780, -714], [-813, -722.8], [-837.2, -747], [-846, -780], [-837.2, -813], [-813, -837.2], [-780, -846], [-747, -837.2], [-722.8, -813]]]
+
+[[polder]]
+polygon_m = [[-559.4, -1010], [-341.4, -1010], [-341.4, -780.9], [-559.4, -780.9]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "grain", "ploughed", "grain", "fallow", "grain", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-480, -890], [-90, -890], [-90, -572], [-480, -572]]]
+
+[[polder]]
+polygon_m = [[-341.4, -1010], [-102.5, -1010], [-102.5, -780.9], [-341.4, -780.9]]
+level_m = 0
+axis = [0, 1]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "grain", "ploughed", "grain", "fallow", "grain", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-480, -890], [-90, -890], [-90, -572], [-480, -572]]]
+
+[[polder]]
+polygon_m = [[-102.5, -1010], [-48, -1010], [-48, -780.9], [-102.5, -780.9]]
+level_m = 0
+axis = [0, 1]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "ploughed", "fallow", "meadow", "grain", "beet", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-44, -760], [-47.8, -748.2], [-57.8, -741], [-70.2, -741], [-80.2, -748.2], [-84, -760], [-80.2, -771.8], [-70.2, -779], [-57.8, -779], [-47.8, -771.8]], [[-480, -890], [-90, -890], [-90, -572], [-480, -572]]]
+
+[[polder]]
+polygon_m = [[-1010, -780.9], [-754.8, -780.9], [-754.8, -557.3], [-1010, -557.3]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["meadow", "fallow", "beet", "meadow", "grain", "fallow"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-714, -780], [-722.8, -747], [-747, -722.8], [-780, -714], [-813, -722.8], [-837.2, -747], [-846, -780], [-837.2, -813], [-813, -837.2], [-780, -846], [-747, -837.2], [-722.8, -813]], [[-889, -520], [-896.5, -492], [-917, -471.5], [-945, -464], [-973, -471.5], [-993.5, -492], [-1001, -520], [-993.5, -548], [-973, -568.5], [-945, -576], [-917, -568.5], [-896.5, -548]]]
+
+[[polder]]
+polygon_m = [[-754.8, -780.9], [-563, -780.9], [-563, -557.3], [-754.8, -557.3]]
+level_m = 0
+axis = [0, 1]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["meadow", "fallow", "beet", "meadow", "grain", "fallow"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-714, -780], [-722.8, -747], [-747, -722.8], [-780, -714], [-813, -722.8], [-837.2, -747], [-846, -780], [-837.2, -813], [-813, -837.2], [-780, -846], [-747, -837.2], [-722.8, -813]], [[-690, -575], [-450, -585], [-430, -420], [-470, -395], [-690, -405]]]
+
+[[polder]]
+polygon_m = [[-563, -780.9], [-308.1, -780.9], [-308.1, -557.3], [-563, -557.3]]
+level_m = 0
+axis = [0, 1]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "ploughed", "fallow", "meadow", "grain", "beet", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-690, -575], [-450, -585], [-430, -420], [-470, -395], [-690, -405]], [[-480, -890], [-90, -890], [-90, -572], [-480, -572]]]
+
+[[polder]]
+polygon_m = [[-308.1, -780.9], [-100, -780.9], [-100, -557.3], [-308.1, -557.3]]
+level_m = 0
+axis = [0, 1]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "ploughed", "fallow", "meadow", "grain", "beet", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-480, -890], [-90, -890], [-90, -572], [-480, -572]]]
+
+[[polder]]
+polygon_m = [[-100, -780.9], [-48, -780.9], [-48, -557.3], [-100, -557.3]]
+level_m = 0
+axis = [0, 1]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "ploughed", "fallow", "meadow", "grain", "beet", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-44, -760], [-47.8, -748.2], [-57.8, -741], [-70.2, -741], [-80.2, -748.2], [-84, -760], [-80.2, -771.8], [-70.2, -779], [-57.8, -779], [-47.8, -771.8]], [[-480, -890], [-90, -890], [-90, -572], [-480, -572]]]
+
+[[polder]]
+polygon_m = [[-1010, -557.3], [-807.3, -557.3], [-807.3, -327.6], [-1010, -327.6]]
+level_m = 0
+axis = [0, 1]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "grain", "ploughed", "grain", "fallow", "grain", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-794, -280], [-802.8, -247], [-827, -222.8], [-860, -214], [-893, -222.8], [-917.2, -247], [-926, -280], [-917.2, -313], [-893, -337.2], [-860, -346], [-827, -337.2], [-802.8, -313]], [[-889, -520], [-896.5, -492], [-917, -471.5], [-945, -464], [-973, -471.5], [-993.5, -492], [-1001, -520], [-993.5, -548], [-973, -568.5], [-945, -576], [-917, -568.5], [-896.5, -548]]]
+
+[[polder]]
+polygon_m = [[-807.3, -557.3], [-598.9, -557.3], [-598.9, -327.6], [-807.3, -327.6]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "ploughed", "fallow", "meadow", "grain", "beet", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-794, -280], [-802.8, -247], [-827, -222.8], [-860, -214], [-893, -222.8], [-917.2, -247], [-926, -280], [-917.2, -313], [-893, -337.2], [-860, -346], [-827, -337.2], [-802.8, -313]], [[-690, -575], [-450, -585], [-430, -420], [-470, -395], [-690, -405]]]
+
+[[polder]]
+polygon_m = [[-598.9, -557.3], [-394, -557.3], [-394, -327.6], [-598.9, -327.6]]
+level_m = 0
+axis = [0, 1]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["meadow", "fallow", "beet", "meadow", "grain", "fallow"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-690, -575], [-450, -585], [-430, -420], [-470, -395], [-690, -405]]]
+
+[[polder]]
+polygon_m = [[-394, -557.3], [-182.8, -557.3], [-182.8, -327.6], [-394, -327.6]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "grain", "ploughed", "grain", "fallow", "grain", "ploughed"]
+willows = 3
+fences = 0.2
+
+[[polder]]
+polygon_m = [[-1010, -327.6], [-813.8, -327.6], [-813.8, -72.7], [-1010, -72.7]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "grain", "ploughed", "grain", "fallow", "grain", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-794, -280], [-802.8, -247], [-827, -222.8], [-860, -214], [-893, -222.8], [-917.2, -247], [-926, -280], [-917.2, -313], [-893, -337.2], [-860, -346], [-827, -337.2], [-802.8, -313]]]
+
+[[polder]]
+polygon_m = [[-813.8, -327.6], [-578.8, -327.6], [-578.8, -72.7], [-813.8, -72.7]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["meadow", "fallow", "beet", "meadow", "grain", "fallow"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-794, -280], [-802.8, -247], [-827, -222.8], [-860, -214], [-893, -222.8], [-917.2, -247], [-926, -280], [-917.2, -313], [-893, -337.2], [-860, -346], [-827, -337.2], [-802.8, -313]], [[-656, -52], [-662.5, -32], [-679.5, -19.7], [-700.5, -19.7], [-717.5, -32], [-724, -52], [-717.5, -72], [-700.5, -84.3], [-679.5, -84.3], [-662.5, -72]]]
+
+[[polder]]
+polygon_m = [[-578.8, -327.6], [-401.1, -327.6], [-401.1, -72.7], [-578.8, -72.7]]
+level_m = 0
+axis = [0, 1]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "ploughed", "fallow", "meadow", "grain", "beet", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-324, -235], [-331.5, -207], [-352, -186.5], [-380, -179], [-408, -186.5], [-428.5, -207], [-436, -235], [-428.5, -263], [-408, -283.5], [-380, -291], [-352, -283.5], [-331.5, -263]]]
+
+[[polder]]
+polygon_m = [[-1010, -72.7], [-839.5, -72.7], [-839.5, 104.4], [-1010, 104.4]]
+level_m = 0
+axis = [0, 1]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["meadow", "fallow", "beet", "meadow", "grain", "fallow"]
+willows = 3
+fences = 0.2
+
+[[polder]]
+polygon_m = [[-839.5, -72.7], [-646.9, -72.7], [-646.9, 104.4], [-839.5, 104.4]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "grain", "ploughed", "grain", "fallow", "grain", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-656, -52], [-662.5, -32], [-679.5, -19.7], [-700.5, -19.7], [-717.5, -32], [-724, -52], [-717.5, -72], [-700.5, -84.3], [-679.5, -84.3], [-662.5, -72]]]
+
+[[polder]]
+polygon_m = [[-646.9, -72.7], [-437.2, -72.7], [-437.2, 104.4], [-646.9, 104.4]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["meadow", "fallow", "beet", "meadow", "grain", "fallow"]
+willows = 3
+fences = 0.2
+
+[[polder]]
+polygon_m = [[-1010, 104.4], [-829.7, 104.4], [-829.7, 337.7], [-1010, 337.7]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "ploughed", "fallow", "meadow", "grain", "beet", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-794, 300], [-802.8, 333], [-827, 357.2], [-860, 366], [-893, 357.2], [-917.2, 333], [-926, 300], [-917.2, 267], [-893, 242.8], [-860, 234], [-827, 242.8], [-802.8, 267]]]
+
+[[polder]]
+polygon_m = [[-829.7, 104.4], [-581.9, 104.4], [-581.9, 337.7], [-829.7, 337.7]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "ploughed", "fallow", "meadow", "grain", "beet", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-794, 300], [-802.8, 333], [-827, 357.2], [-860, 366], [-893, 357.2], [-917.2, 333], [-926, 300], [-917.2, 267], [-893, 242.8], [-860, 234], [-827, 242.8], [-802.8, 267]]]
+
+[[polder]]
+polygon_m = [[-581.9, 104.4], [-355.1, 104.4], [-355.1, 337.7], [-581.9, 337.7]]
+level_m = 0
+axis = [0, 1]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "ploughed", "fallow", "meadow", "grain", "beet", "ploughed"]
+willows = 3
+fences = 0.2
+
+[[polder]]
+polygon_m = [[-1010, 337.7], [-803.4, 337.7], [-803.4, 566.2], [-1010, 566.2]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["meadow", "fallow", "beet", "meadow", "grain", "fallow"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-794, 300], [-802.8, 333], [-827, 357.2], [-860, 366], [-893, 357.2], [-917.2, 333], [-926, 300], [-917.2, 267], [-893, 242.8], [-860, 234], [-827, 242.8], [-802.8, 267]], [[-889, 540], [-896.5, 568], [-917, 588.5], [-945, 596], [-973, 588.5], [-993.5, 568], [-1001, 540], [-993.5, 512], [-973, 491.5], [-945, 484], [-917, 491.5], [-896.5, 512]]]
+
+[[polder]]
+polygon_m = [[-803.4, 337.7], [-603.7, 337.7], [-603.7, 566.2], [-803.4, 566.2]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["meadow", "fallow", "beet", "meadow", "grain", "fallow"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-794, 300], [-802.8, 333], [-827, 357.2], [-860, 366], [-893, 357.2], [-917.2, 333], [-926, 300], [-917.2, 267], [-893, 242.8], [-860, 234], [-827, 242.8], [-802.8, 267]], [[-690, 585], [-450, 595], [-430, 430], [-470, 410], [-690, 420]]]
+
+[[polder]]
+polygon_m = [[-603.7, 337.7], [-354, 337.7], [-354, 566.2], [-603.7, 566.2]]
+level_m = 0
+axis = [0, 1]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "ploughed", "fallow", "meadow", "grain", "beet", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-690, 585], [-450, 595], [-430, 430], [-470, 410], [-690, 420]], [[-540, 568], [-176, 568], [-176, 888], [-540, 888]]]
+
+[[polder]]
+polygon_m = [[-354, 337.7], [-152.6, 337.7], [-152.6, 566.2], [-354, 566.2]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "grain", "ploughed", "grain", "fallow", "grain", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-540, 568], [-176, 568], [-176, 888], [-540, 888]]]
+
+[[polder]]
+polygon_m = [[-1010, 566.2], [-753.2, 566.2], [-753.2, 795.9], [-1010, 795.9]]
+level_m = 0
+axis = [0, 1]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "ploughed", "fallow", "meadow", "grain", "beet", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-714, 780], [-722.8, 813], [-747, 837.2], [-780, 846], [-813, 837.2], [-837.2, 813], [-846, 780], [-837.2, 747], [-813, 722.8], [-780, 714], [-747, 722.8], [-722.8, 747]], [[-889, 540], [-896.5, 568], [-917, 588.5], [-945, 596], [-973, 588.5], [-993.5, 568], [-1001, 540], [-993.5, 512], [-973, 491.5], [-945, 484], [-917, 491.5], [-896.5, 512]]]
+
+[[polder]]
+polygon_m = [[-753.2, 566.2], [-542.6, 566.2], [-542.6, 795.9], [-753.2, 795.9]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "grain", "ploughed", "grain", "fallow", "grain", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-714, 780], [-722.8, 813], [-747, 837.2], [-780, 846], [-813, 837.2], [-837.2, 813], [-846, 780], [-837.2, 747], [-813, 722.8], [-780, 714], [-747, 722.8], [-722.8, 747]], [[-690, 585], [-450, 595], [-430, 430], [-470, 410], [-690, 420]]]
+
+[[polder]]
+polygon_m = [[-542.6, 566.2], [-329.6, 566.2], [-329.6, 795.9], [-542.6, 795.9]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "ploughed", "fallow", "meadow", "grain", "beet", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-690, 585], [-450, 595], [-430, 430], [-470, 410], [-690, 420]], [[-540, 568], [-176, 568], [-176, 888], [-540, 888]]]
+
+[[polder]]
+polygon_m = [[-329.6, 566.2], [-79.4, 566.2], [-79.4, 795.9], [-329.6, 795.9]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["meadow", "fallow", "beet", "meadow", "grain", "fallow"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-78, 700], [-84.5, 720], [-101.5, 732.3], [-122.5, 732.3], [-139.5, 720], [-146, 700], [-139.5, 680], [-122.5, 667.7], [-101.5, 667.7], [-84.5, 680]], [[-540, 568], [-176, 568], [-176, 888], [-540, 888]]]
+
+[[polder]]
+polygon_m = [[-1010, 795.9], [-811.2, 795.9], [-811.2, 1010], [-1010, 1010]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "grain", "ploughed", "grain", "fallow", "grain", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-714, 780], [-722.8, 813], [-747, 837.2], [-780, 846], [-813, 837.2], [-837.2, 813], [-846, 780], [-837.2, 747], [-813, 722.8], [-780, 714], [-747, 722.8], [-722.8, 747]], [[-846, 912], [-854.8, 945], [-879, 969.2], [-912, 978], [-945, 969.2], [-969.2, 945], [-978, 912], [-969.2, 879], [-945, 854.8], [-912, 846], [-879, 854.8], [-854.8, 879]]]
+
+[[polder]]
+polygon_m = [[-811.2, 795.9], [-611.6, 795.9], [-611.6, 1010], [-811.2, 1010]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "ploughed", "fallow", "meadow", "grain", "beet", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-714, 780], [-722.8, 813], [-747, 837.2], [-780, 846], [-813, 837.2], [-837.2, 813], [-846, 780], [-837.2, 747], [-813, 722.8], [-780, 714], [-747, 722.8], [-722.8, 747]]]
+
+[[polder]]
+polygon_m = [[-611.6, 795.9], [-429.1, 795.9], [-429.1, 1010], [-611.6, 1010]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "grain", "ploughed", "grain", "fallow", "grain", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-540, 568], [-176, 568], [-176, 888], [-540, 888]]]
+
+[[polder]]
+polygon_m = [[-429.1, 795.9], [-228.5, 795.9], [-228.5, 1010], [-429.1, 1010]]
+level_m = 0
+axis = [1, 0]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "ploughed", "fallow", "meadow", "grain", "beet", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-540, 568], [-176, 568], [-176, 888], [-540, 888]]]
+
+[[polder]]
+polygon_m = [[-228.5, 795.9], [-48, 795.9], [-48, 1010], [-228.5, 1010]]
+level_m = 0
+axis = [0, 1]
+strip_m = [24, 42]
+length_m = [90, 210]
+kinds = ["grain", "beet", "grain", "ploughed", "grain", "fallow", "grain", "ploughed"]
+willows = 3
+fences = 0.2
+exclude_m = [[[-540, 568], [-176, 568], [-176, 888], [-540, 888]]]
+
+# Small groves at the corners of field blocks (none on open fields, camps,
+# villages).
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 10
+polygon_m = [[-716.6, -1010], [-723.3, -989.5], [-740.7, -976.9], [-762.2, -976.9], [-779.6, -989.5], [-786.2, -1010], [-779.6, -1030.5], [-762.2, -1043.1], [-740.7, -1043.1], [-723.3, -1030.5]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 10
+polygon_m = [[-307.2, -1010], [-313.8, -989.9], [-330.9, -977.4], [-352, -977.4], [-369.1, -989.9], [-375.7, -1010], [-369.1, -1030.1], [-352, -1042.6], [-330.9, -1042.6], [-313.8, -1030.1]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 10
+polygon_m = [[-783.8, -557.3], [-788.3, -543.5], [-800, -534.9], [-814.6, -534.9], [-826.3, -543.5], [-830.8, -557.3], [-826.3, -571.1], [-814.6, -579.7], [-800, -579.7], [-788.3, -571.1]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 10
+polygon_m = [[-816.3, -72.7], [-820.7, -59], [-832.3, -50.6], [-846.7, -50.6], [-858.3, -59], [-862.7, -72.7], [-858.3, -86.3], [-846.7, -94.8], [-832.3, -94.8], [-820.7, -86.3]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 10
+polygon_m = [[-615.4, -72.7], [-621.4, -54.2], [-637.2, -42.7], [-656.6, -42.7], [-672.4, -54.2], [-678.4, -72.7], [-672.4, -91.2], [-656.6, -102.7], [-637.2, -102.7], [-621.4, -91.2]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 10
+polygon_m = [[-405.8, 104.4], [-411.8, 122.9], [-427.5, 134.3], [-446.9, 134.3], [-462.6, 122.9], [-468.6, 104.4], [-462.6, 86], [-446.9, 74.6], [-427.5, 74.6], [-411.8, 86]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 10
+polygon_m = [[-325.4, 104.4], [-331, 121.9], [-345.9, 132.7], [-364.3, 132.7], [-379.2, 121.9], [-384.9, 104.4], [-379.2, 87], [-364.3, 76.1], [-345.9, 76.1], [-331, 87]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 10
+polygon_m = [[-774.2, 566.2], [-779.7, 583.4], [-794.4, 594], [-812.4, 594], [-827.1, 583.4], [-832.7, 566.2], [-827.1, 549], [-812.4, 538.3], [-794.4, 538.3], [-779.7, 549]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 10
+polygon_m = [[-766.2, 337.7], [-773.3, 359.6], [-791.9, 373.1], [-814.9, 373.1], [-833.5, 359.6], [-840.6, 337.7], [-833.5, 315.8], [-814.9, 302.3], [-791.9, 302.3], [-773.3, 315.8]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 10
+polygon_m = [[-333.5, 566.2], [-337.4, 578.2], [-347.7, 585.7], [-360.4, 585.7], [-370.7, 578.2], [-374.6, 566.2], [-370.7, 554.1], [-360.4, 546.6], [-347.7, 546.6], [-337.4, 554.1]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 10
+polygon_m = [[-124.1, 566.2], [-129.5, 582.9], [-143.8, 593.3], [-161.4, 593.3], [-175.6, 582.9], [-181.1, 566.2], [-175.6, 549.4], [-161.4, 539.1], [-143.8, 539.1], [-129.5, 549.4]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 10
+polygon_m = [[-520.1, 795.9], [-524.4, 809.1], [-535.6, 817.3], [-549.5, 817.3], [-560.7, 809.1], [-565, 795.9], [-560.7, 782.7], [-549.5, 774.5], [-535.6, 774.5], [-524.4, 782.7]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 10
+polygon_m = [[-199, 1010], [-204.6, 1027.4], [-219.4, 1038.1], [-237.6, 1038.1], [-252.4, 1027.4], [-258, 1010], [-252.4, 992.6], [-237.6, 981.9], [-219.4, 981.9], [-204.6, 992.6]]
+
+# Tree lines along some edges of the field blocks.
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-1013, -1013], [-748.4, -1013], [-748.4, -1007], [-1013, -1007]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-1013, -1013], [-1007, -1013], [-1007, -777.9], [-1013, -777.9]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-754.4, -1013], [-748.4, -1013], [-748.4, -777.9], [-754.4, -777.9]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-562.4, -1013], [-556.4, -1013], [-556.4, -777.9], [-562.4, -777.9]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-1013, -783.9], [-751.8, -783.9], [-751.8, -777.9], [-1013, -777.9]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-566, -783.9], [-305.1, -783.9], [-305.1, -777.9], [-566, -777.9]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-103, -783.9], [-97, -783.9], [-97, -554.3], [-103, -554.3]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-1013, -560.3], [-804.3, -560.3], [-804.3, -554.3], [-1013, -554.3]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-1013, -560.3], [-1007, -560.3], [-1007, -324.6], [-1013, -324.6]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-810.3, -560.3], [-804.3, -560.3], [-804.3, -324.6], [-810.3, -324.6]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-601.9, -560.3], [-595.9, -560.3], [-595.9, -324.6], [-601.9, -324.6]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-397, -560.3], [-179.8, -560.3], [-179.8, -554.3], [-397, -554.3]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-1013, -330.6], [-810.8, -330.6], [-810.8, -324.6], [-1013, -324.6]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-581.8, -330.6], [-398.1, -330.6], [-398.1, -324.6], [-581.8, -324.6]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-842.5, -75.7], [-643.9, -75.7], [-643.9, -69.7], [-842.5, -69.7]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-842.5, -75.7], [-836.5, -75.7], [-836.5, 107.4], [-842.5, 107.4]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-649.9, -75.7], [-643.9, -75.7], [-643.9, 107.4], [-649.9, 107.4]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-1013, 101.4], [-826.7, 101.4], [-826.7, 107.4], [-1013, 107.4]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-1013, 101.4], [-1007, 101.4], [-1007, 340.7], [-1013, 340.7]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-584.9, 101.4], [-352.1, 101.4], [-352.1, 107.4], [-584.9, 107.4]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-806.4, 334.7], [-600.7, 334.7], [-600.7, 340.7], [-806.4, 340.7]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-806.4, 334.7], [-800.4, 334.7], [-800.4, 569.2], [-806.4, 569.2]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-606.7, 334.7], [-351, 334.7], [-351, 340.7], [-606.7, 340.7]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-606.7, 334.7], [-600.7, 334.7], [-600.7, 569.2], [-606.7, 569.2]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-357, 334.7], [-149.6, 334.7], [-149.6, 340.7], [-357, 340.7]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-1013, 563.2], [-750.2, 563.2], [-750.2, 569.2], [-1013, 569.2]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-1013, 563.2], [-1007, 563.2], [-1007, 798.9], [-1013, 798.9]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-756.2, 563.2], [-539.6, 563.2], [-539.6, 569.2], [-756.2, 569.2]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-545.6, 563.2], [-539.6, 563.2], [-539.6, 798.9], [-545.6, 798.9]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-332.6, 563.2], [-326.6, 563.2], [-326.6, 798.9], [-332.6, 798.9]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-1013, 792.9], [-808.2, 792.9], [-808.2, 798.9], [-1013, 798.9]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-1013, 792.9], [-1007, 792.9], [-1007, 1013], [-1013, 1013]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-814.2, 792.9], [-808.2, 792.9], [-808.2, 1013], [-814.2, 1013]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 11
+polygon_m = [[-432.1, 792.9], [-426.1, 792.9], [-426.1, 1013], [-432.1, 1013]]
+
+# --- Open fields for tanks (no ditches), one in each polder --------------------
+
+[[patchwork]]
+polygon_m = [[-480, -890], [-90, -890], [-90, -572], [-480, -572]]
+axis = [1, 0]
+size_m = [120, 75]
+kinds = ["grain", "green", "grain", "ploughed"]
+meadow = 0.1
+
+[[patchwork]]
+polygon_m = [[-540, 568], [-176, 568], [-176, 888], [-540, 888]]
+axis = [1, 0]
+size_m = [120, 75]
+kinds = ["green", "grain", "ploughed", "green"]
+meadow = 0.1
+
+# --- Ways ------------------------------------------------------------------------
+
+# From the inner camps to the island's bridges, from the corner camps to the
+# villages and from the villages to the main canal's bridges: country roads
+# with tree rows.
+
+[[avenue]]
+width_m = 6
+points_m = [[-860, -280], [-760, -250], [-620, -200], [-470, -150], [-352, -131]]
+rows_m = [-6, 6]
+spacing_m = 13
+
+[[avenue]]
+width_m = 6
+points_m = [[-860, 300], [-760, 262], [-620, 212], [-470, 160], [-352, 133]]
+rows_m = [-6, 6]
+spacing_m = 13
+
+[[avenue]]
+width_m = 6
+points_m = [[-780, -780], [-720, -700], [-640, -600], [-585, -515]]
+rows_m = [-6, 6]
+spacing_m = 13
+
+[[avenue]]
+width_m = 6
+points_m = [[-780, 780], [-720, 700], [-640, 600], [-585, 535]]
+rows_m = [-6, 6]
+spacing_m = 13
+
+[[avenue]]
+width_m = 6
+points_m = [[-545, -495], [-400, -505], [-250, -515], [-124, -519]]
+rows_m = [-6, 6]
+spacing_m = 13
+
+[[avenue]]
+width_m = 6
+points_m = [[-545, 515], [-400, 519], [-250, 521], [-124, 521]]
+rows_m = [-6, 6]
+spacing_m = 13
+
+# The country road from the north village over the cross canal's stone bridge
+# to the south village (over the inner dikes on ramps).
+
+[[road]]
+class = "road"
+width_m = 6
+points_m = [[-545, -420], [-535, -250], [-519, -9]]
+
+[[road]]
+class = "road"
+width_m = 6
+points_m = [[-519, 101], [-535, 300], [-545, 440]]
+
+# Tracks: from the corner camps to the lock and the weir, between the camps of
+# a polder past the farms, over the timber bridges, to the mills.
+
+[[avenue]]
+width_m = 4
+points_m = [[-740, -822], [-600, -910], [-300, -918], [-130, -900], [-54, -851]]
+rows_m = [5]
+spacing_m = 14
+
+[[avenue]]
+width_m = 4
+points_m = [[-740, 822], [-600, 910], [-300, 918], [-130, 900], [-54, 849]]
+rows_m = [-5]
+spacing_m = 14
+
+[[avenue]]
+width_m = 4
+points_m = [[-822, -726], [-890, -600], [-892, -420], [-868, -342]]
+rows_m = [-5]
+spacing_m = 14
+
+[[avenue]]
+width_m = 4
+points_m = [[-868, 362], [-892, 440], [-890, 620], [-822, 746]]
+rows_m = [-5]
+spacing_m = 14
+
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-852, -222], [-830, -120], [-819, -13]]
+
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-819, 97], [-830, 200], [-852, 242]]
+
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-75, -353], [-90, -420], [-160, -480], [-250, -512]]
+
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-430, -165], [-395, -200]]
+
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-892, -520], [-905, -520]]
+
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-892, 540], [-905, 540]]
+
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-690, -205], [-700, -110]]
+
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-160, 522], [-140, 640], [-125, 668]]
+
+[[road]]
+class = "track"
+width_m = 3.5
+points_m = [[-130, -898], [-80, -790]]
+
+[[road]]
+class = "track"
+width_m = 3.5
+points_m = [[-150, 330], [-120, 400], [-90, 418]]
+
+# --- The island town --------------------------------------------------------
+
+# Streets: from the two stone bridges to the market, the west, north and south
+# lanes, three ring lanes, short radial lanes between them, the lane from the
+# timber bridge, the quay track with its tree row.
+
+[[road]]
+class = "road"
+width_m = 6
+points_m = [[-242, -131], [-190, -122], [-130, -92], [-80, -60], [-38, -26]]
+
+[[road]]
+class = "road"
+width_m = 6
+points_m = [[-242, 133], [-190, 124], [-130, 94], [-80, 62], [-38, 28]]
+
+[[road]]
+class = "road"
+width_m = 5
+points_m = [[-262, 1], [-46, 1]]
+
+[[road]]
+class = "road"
+width_m = 5
+points_m = [[1, -262], [1, -46]]
+
+[[road]]
+class = "road"
+width_m = 5
+points_m = [[1, 46], [1, 262]]
+
+[[road]]
+class = "road"
+width_m = 5
+points_m = [[106, 0], [104.7, 16.4], [100.9, 32.4], [94.6, 47.7], [85.9, 61.7], [75.2, 74.2], [62.7, 84.9], [48.7, 93.6], [33.4, 99.9], [17.4, 103.7], [1, 105], [-15.4, 103.7], [-31.4, 99.9], [-46.7, 93.6], [-60.7, 84.9], [-73.2, 74.2], [-83.9, 61.7], [-92.6, 47.7], [-98.9, 32.4], [-102.7, 16.4], [-104, 0], [-102.7, -16.4], [-98.9, -32.4], [-92.6, -47.7], [-83.9, -61.7], [-73.2, -74.2], [-60.7, -84.9], [-46.7, -93.6], [-31.4, -99.9], [-15.4, -103.7], [1, -105], [17.4, -103.7], [33.4, -99.9], [48.7, -93.6], [62.7, -84.9], [75.2, -74.2], [85.9, -61.7], [94.6, -47.7], [100.9, -32.4], [104.7, -16.4], [106, 0]]
+
+[[road]]
+class = "road"
+width_m = 4
+points_m = [[153, 0], [145.6, 47], [124, 89.3], [90.3, 123], [48, 144.6], [1, 152], [-46, 144.6], [-88.3, 123], [-122, 89.3], [-143.6, 47], [-151, 0], [-143.6, -47], [-122, -89.3], [-88.3, -123], [-46, -144.6], [1, -152], [48, -144.6], [90.3, -123], [124, -89.3], [145.6, -47], [153, 0]]
+
+[[road]]
+class = "road"
+width_m = 5
+points_m = [[201, 0], [194.2, 51.8], [174.2, 100], [142.4, 141.4], [101, 173.2], [52.8, 193.2], [1, 200], [-50.8, 193.2], [-99, 173.2], [-140.4, 141.4], [-172.2, 100], [-192.2, 51.8], [-199, 0], [-192.2, -51.8], [-172.2, -100], [-140.4, -141.4], [-99, -173.2], [-50.8, -193.2], [1, -200], [52.8, -193.2], [101, -173.2], [142.4, -141.4], [174.2, -100], [194.2, -51.8], [201, 0]]
+
+[[road]]
+class = "road"
+width_m = 4
+points_m = [[-60.5, 91.2], [-139.9, 208.9]]
+
+[[road]]
+class = "road"
+width_m = 4
+points_m = [[-60.5, -91.2], [-139.9, -208.9]]
+
+[[road]]
+class = "road"
+width_m = 5
+points_m = [[-75, -243], [-75, -190]]
+
+[[avenue]]
+width_m = 4
+points_m = [[259, 0], [254, 50.3], [239.4, 98.7], [215.5, 143.3], [183.4, 182.4], [144.3, 214.5], [99.7, 238.4], [51.3, 253], [1, 258], [-49.3, 253], [-97.7, 238.4], [-142.3, 214.5], [-181.4, 182.4], [-213.5, 143.3], [-237.4, 98.7], [-252, 50.3], [-257, 0], [-252, -50.3], [-237.4, -98.7], [-213.5, -143.3], [-181.4, -182.4], [-142.3, -214.5], [-97.7, -238.4], [-49.3, -253], [1, -258], [51.3, -253], [99.7, -238.4], [144.3, -214.5], [183.4, -182.4], [215.5, -143.3], [239.4, -98.7], [254, -50.3], [259, 0]]
+rows_m = [-5]
+spacing_m = 15
+
+[[square]]
+polygon_m = [[9, -3], [-7, -3], [-7, -45.5], [-13.6, -43.6], [-19.9, -41], [-25.7, -37.4], [-31, -33.1], [-35.5, -28], [-39.2, -22.3], [-42.1, -16.1], [-44, -9.6], [-44.9, -2.8], [-44.8, 4], [-43.7, 10.7], [-41.7, 17.2], [-38.6, 23.3], [-34.7, 28.9], [-30.1, 33.9], [-24.7, 38.1], [-18.8, 41.5], [-12.4, 44], [-5.8, 45.5], [1, 46], [7.8, 45.5], [14.4, 44], [20.8, 41.5], [26.7, 38.1], [32.1, 33.9], [36.7, 28.9], [40.6, 23.3], [43.7, 17.2], [45.7, 10.7], [46.8, 4], [46.9, -2.8], [46, -9.6], [44.1, -16.1], [41.2, -22.3], [37.5, -28], [33, -33.1], [27.7, -37.4], [21.9, -41], [15.6, -43.6], [9, -45.1]]
+
+# Yards and kitchen gardens behind the houses (blotches of trodden ground and
+# garden beds).
+
+[[paint]]
+terrain = "field_ploughed"
+polygon_m = [[-8.4, 267.8], [-35.7, 265.5], [-62.6, 260.3], [-88.9, 252.5], [-114.2, 242], [-138.4, 228.9], [-161, 213.5], [-182, 195.8], [-201.1, 176.1], [-218, 154.5], [-232.6, 131.3], [-244.8, 106.7], [-254.5, 81], [-261.4, 54.5], [-265.6, 27.4], [-267, 0], [-265.6, -27.4], [-261.4, -54.5], [-254.5, -81], [-244.8, -106.7], [-232.6, -131.3], [-218, -154.5], [-201.1, -176.1], [-182, -195.8], [-161, -213.5], [-138.4, -228.9], [-114.2, -242], [-88.9, -252.5], [-62.6, -260.3], [-35.7, -265.5], [-8.4, -267.8], [-2.9, -111.9], [-14.3, -110.9], [-25.6, -108.8], [-36.6, -105.5], [-47.2, -101.1], [-57.2, -95.7], [-66.7, -89.2], [-75.5, -81.8], [-83.4, -73.6], [-90.5, -64.6], [-96.6, -54.9], [-101.7, -44.6], [-105.8, -33.9], [-108.7, -22.8], [-110.4, -11.4], [-111, 0], [-110.4, 11.4], [-108.7, 22.8], [-105.8, 33.9], [-101.7, 44.6], [-96.6, 54.9], [-90.5, 64.6], [-83.4, 73.6], [-75.5, 81.8], [-66.7, 89.2], [-57.2, 95.7], [-47.2, 101.1], [-36.6, 105.5], [-25.6, 108.8], [-14.3, 110.9], [-2.9, 111.9]]
+noise_m = 9
+cover = 0.3
+
+[[paint]]
+terrain = "field_green"
+polygon_m = [[-8.4, 267.8], [-35.7, 265.5], [-62.6, 260.3], [-88.9, 252.5], [-114.2, 242], [-138.4, 228.9], [-161, 213.5], [-182, 195.8], [-201.1, 176.1], [-218, 154.5], [-232.6, 131.3], [-244.8, 106.7], [-254.5, 81], [-261.4, 54.5], [-265.6, 27.4], [-267, 0], [-265.6, -27.4], [-261.4, -54.5], [-254.5, -81], [-244.8, -106.7], [-232.6, -131.3], [-218, -154.5], [-201.1, -176.1], [-182, -195.8], [-161, -213.5], [-138.4, -228.9], [-114.2, -242], [-88.9, -252.5], [-62.6, -260.3], [-35.7, -265.5], [-8.4, -267.8], [-2.9, -111.9], [-14.3, -110.9], [-25.6, -108.8], [-36.6, -105.5], [-47.2, -101.1], [-57.2, -95.7], [-66.7, -89.2], [-75.5, -81.8], [-83.4, -73.6], [-90.5, -64.6], [-96.6, -54.9], [-101.7, -44.6], [-105.8, -33.9], [-108.7, -22.8], [-110.4, -11.4], [-111, 0], [-110.4, 11.4], [-108.7, 22.8], [-105.8, 33.9], [-101.7, 44.6], [-96.6, 54.9], [-90.5, 64.6], [-83.4, 73.6], [-75.5, 81.8], [-66.7, 89.2], [-57.2, 95.7], [-47.2, 101.1], [-36.6, 105.5], [-25.6, 108.8], [-14.3, 110.9], [-2.9, 111.9]]
+noise_m = 13
+cover = 0.2
+
+# Camps: dirt clearings.
+
+[[paint]]
+terrain = "dirt_track"
+polygon_m = [[-808, -280], [-813.1, -257.4], [-827.6, -239.3], [-848.4, -229.3], [-871.6, -229.3], [-892.4, -239.3], [-906.9, -257.4], [-912, -280], [-906.9, -302.6], [-892.4, -320.7], [-871.6, -330.7], [-848.4, -330.7], [-827.6, -320.7], [-813.1, -302.6]]
+
+[[paint]]
+terrain = "dirt_track"
+polygon_m = [[-808, 300], [-813.1, 322.6], [-827.6, 340.7], [-848.4, 350.7], [-871.6, 350.7], [-892.4, 340.7], [-906.9, 322.6], [-912, 300], [-906.9, 277.4], [-892.4, 259.3], [-871.6, 249.3], [-848.4, 249.3], [-827.6, 259.3], [-813.1, 277.4]]
+
+[[paint]]
+terrain = "dirt_track"
+polygon_m = [[-728, -780], [-733.1, -757.4], [-747.6, -739.3], [-768.4, -729.3], [-791.6, -729.3], [-812.4, -739.3], [-826.9, -757.4], [-832, -780], [-826.9, -802.6], [-812.4, -820.7], [-791.6, -830.7], [-768.4, -830.7], [-747.6, -820.7], [-733.1, -802.6]]
+
+[[paint]]
+terrain = "dirt_track"
+polygon_m = [[-728, 780], [-733.1, 802.6], [-747.6, 820.7], [-768.4, 830.7], [-791.6, 830.7], [-812.4, 820.7], [-826.9, 802.6], [-832, 780], [-826.9, 757.4], [-812.4, 739.3], [-791.6, 729.3], [-768.4, 729.3], [-747.6, 739.3], [-733.1, 757.4]]
+
+# --- Buildings -------------------------------------------------------------------
+
+[[building]]
+kind = "env_church_brick"
+position_m = [1, -18]
+heading_deg = 0
+
+# Rows of gabled houses: the inner ring lane (outer side) between the streets,
+# the north and south lanes by the market, the west lane.
+
+[[gable_row]]
+points_m = [[-13.6, 104], [-19, 103.1], [-24.4, 101.9], [-29.7, 100.4], [-34.9, 98.7], [-40, 96.7], [-45, 94.4], [-49.9, 91.8], [-54.6, 89], [-59.2, 86], [-63.6, 82.7], [-67.9, 79.2], [-71.9, 75.5], [-75.8, 71.6]]
+side = "left"
+setback_m = 3.5
+corners = false
+damaged = 0.1
+
+[[gable_row]]
+points_m = [[-90.8, 50.9], [-93.6, 45.6], [-96.1, 40.1], [-98.2, 34.4], [-100, 28.7], [-101.5, 22.9], [-102.6, 16.9], [-103.4, 11]]
+side = "left"
+setback_m = 3.5
+corners = false
+damaged = 0.1
+
+[[gable_row]]
+points_m = [[-103.4, -11], [-102.6, -16.9], [-101.5, -22.9], [-100, -28.7], [-98.2, -34.4], [-96.1, -40.1], [-93.6, -45.6], [-90.8, -50.9]]
+side = "left"
+setback_m = 3.5
+corners = false
+damaged = 0.1
+
+[[gable_row]]
+points_m = [[-75.8, -71.6], [-71.8, -75.6], [-67.7, -79.4], [-63.3, -83], [-58.8, -86.3], [-54, -89.4], [-49.2, -92.2], [-44.1, -94.8], [-39, -97.1], [-33.7, -99.1], [-28.3, -100.8], [-22.9, -102.2], [-17.4, -103.4], [-11.8, -104.2]]
+side = "left"
+setback_m = 3.5
+corners = false
+damaged = 0.1
+
+[[gable_row]]
+points_m = [[1, -152], [1, -116]]
+side = "right"
+setback_m = 3.5
+
+[[gable_row]]
+points_m = [[1, 116], [1, 152]]
+side = "left"
+setback_m = 3.5
+
+[[gable_row]]
+points_m = [[-188, 1], [-160, 1]]
+side = "left"
+setback_m = 3.5
+
+[[gable_row]]
+points_m = [[-160, 1], [-188, 1]]
+side = "left"
+setback_m = 3.5
+
+# Street building: stepped-gable houses along every street of the town between
+# the inner ring lane and the quay track (closely set).
+
+[[town]]
+polygon_m = [[-8.5, 271.8], [-36.2, 269.4], [-63.6, 264.2], [-90.2, 256.2], [-116, 245.6], [-140.4, 232.3], [-163.5, 216.7], [-184.7, 198.7], [-204.1, 178.7], [-221.3, 156.8], [-236.1, 133.3], [-248.5, 108.3], [-258.3, 82.2], [-265.3, 55.3], [-269.6, 27.8], [-271, 0], [-269.6, -27.8], [-265.3, -55.3], [-258.3, -82.2], [-248.5, -108.3], [-236.1, -133.3], [-221.3, -156.8], [-204.1, -178.7], [-184.7, -198.7], [-163.5, -216.7], [-140.4, -232.3], [-116, -245.6], [-90.2, -256.2], [-63.6, -264.2], [-36.2, -269.4], [-8.5, -271.8], [-2.9, -111.9], [-14.3, -110.9], [-25.6, -108.8], [-36.6, -105.5], [-47.2, -101.1], [-57.2, -95.7], [-66.7, -89.2], [-75.5, -81.8], [-83.4, -73.6], [-90.5, -64.6], [-96.6, -54.9], [-101.7, -44.6], [-105.8, -33.9], [-108.7, -22.8], [-110.4, -11.4], [-111, 0], [-110.4, 11.4], [-108.7, 22.8], [-105.8, 33.9], [-101.7, 44.6], [-96.6, 54.9], [-90.5, 64.6], [-83.4, 73.6], [-75.5, 81.8], [-66.7, 89.2], [-57.2, 95.7], [-47.2, 101.1], [-36.6, 105.5], [-25.6, 108.8], [-14.3, 110.9], [-2.9, 111.9]]
+kinds = ["env_house_stepped_brick", "env_house_stepped_plaster", "env_house_stepped_brick", "env_house_stepped_cottage"]
+setback_m = 6
+gap_m = 1.5
+damaged = 0.1
+
+[[town]]
+polygon_m = [[-2.4, 97.9], [-17.4, 96.3], [-31.9, 92.3], [-45.6, 86.2], [-58.3, 78.1], [-69.5, 68.1], [-79.1, 56.5], [-86.8, 43.6], [-92.4, 29.6], [-95.8, 15], [-97, 0], [-95.8, -15], [-92.4, -29.6], [-86.8, -43.6], [-79.1, -56.5], [-69.5, -68.1], [-58.3, -78.1], [-45.6, -86.2], [-31.9, -92.3], [-17.4, -96.3], [-2.4, -97.9], [-0.8, -52], [-8.7, -51.1], [-16.4, -49], [-23.7, -45.7], [-30.4, -41.4], [-36.4, -36.1], [-41.5, -30], [-45.6, -23.1], [-48.6, -15.7], [-50.4, -8], [-51, 0], [-50.4, 8], [-48.6, 15.7], [-45.6, 23.1], [-41.5, 30], [-36.4, 36.1], [-30.4, 41.4], [-23.7, 45.7], [-16.4, 49], [-8.7, 51.1], [-0.8, 52]]
+kinds = ["env_house_stepped_brick", "env_house_stepped_plaster"]
+setback_m = 6
+gap_m = 1.5
+damaged = 0.1
+
+# Warehouses on the west quay; back lots with loose houses; garden trees.
+
+[[building]]
+kind = "env_warehouse_quay"
+position_m = [-238, -52]
+heading_deg = 90
+
+[[building]]
+kind = "env_warehouse_quay"
+position_m = [-238, 54]
+heading_deg = 90
+
+[[village]]
+polygon_m = [[-49.9, 239.6], [-76.1, 232.6], [-101.2, 222.6], [-125.2, 210], [-147.6, 194.8], [-168.2, 177.2], [-186.7, 157.5], [-92.5, 78.4], [-83.2, 88.3], [-73, 97], [-61.8, 104.6], [-49.9, 110.9], [-37.4, 115.8], [-24.4, 119.3]]
+kinds = ["env_house_stepped_brick", "env_house_stepped_plaster", "env_house_stepped_cottage", "env_warehouse"]
+count = 6
+damaged = 0.1
+
+[[village]]
+polygon_m = [[-215.3, 115], [-222.2, 101], [-228.2, 86.5], [-233.3, 71.6], [-237.4, 56.5], [-240.5, 41.1], [-242.7, 25.6], [-120.3, 12.8], [-119.3, 20.5], [-117.7, 28.1], [-115.7, 35.7], [-113.1, 43.1], [-110.2, 50.3], [-106.7, 57.3]]
+kinds = ["env_house_stepped_brick", "env_house_stepped_plaster", "env_house_stepped_cottage", "env_warehouse"]
+count = 3
+damaged = 0.1
+
+[[village]]
+polygon_m = [[-242.7, -25.6], [-240.5, -41.1], [-237.4, -56.5], [-233.3, -71.6], [-228.2, -86.5], [-222.2, -101], [-215.3, -115], [-106.7, -57.3], [-110.2, -50.3], [-113.1, -43.1], [-115.7, -35.7], [-117.7, -28.1], [-119.3, -20.5], [-120.3, -12.8]]
+kinds = ["env_house_stepped_brick", "env_house_stepped_plaster", "env_house_stepped_cottage", "env_warehouse"]
+count = 3
+damaged = 0.1
+
+[[village]]
+polygon_m = [[-186.7, -157.5], [-168.2, -177.2], [-147.6, -194.8], [-125.2, -210], [-101.2, -222.6], [-76.1, -232.6], [-49.9, -239.6], [-24.4, -119.3], [-37.4, -115.8], [-49.9, -110.9], [-61.8, -104.6], [-73, -97], [-83.2, -88.3], [-92.5, -78.4]]
+kinds = ["env_house_stepped_brick", "env_house_stepped_plaster", "env_house_stepped_cottage", "env_warehouse"]
+count = 6
+damaged = 0.1
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 12
+polygon_m = [[-7.7, 249.8], [-45.8, 245.6], [-82.9, 235.5], [-117.9, 219.9], [-150.1, 199.1], [-178.8, 173.7], [-203.3, 144.1], [-222.9, 111.2], [-237.3, 75.6], [-246.1, 38.2], [-249, 0], [-246.1, -38.2], [-237.3, -75.6], [-222.9, -111.2], [-203.3, -144.1], [-178.8, -173.7], [-150.1, -199.1], [-117.9, -219.9], [-82.9, -235.5], [-45.8, -245.6], [-7.7, -249.8], [-2.9, -111.9], [-20, -110], [-36.6, -105.5], [-52.3, -98.5], [-66.7, -89.2], [-79.6, -77.8], [-90.5, -64.6], [-99.3, -49.8], [-105.8, -33.9], [-109.7, -17.1], [-111, 0], [-109.7, 17.1], [-105.8, 33.9], [-99.3, 49.8], [-90.5, 64.6], [-79.6, 77.8], [-66.7, 89.2], [-52.3, 98.5], [-36.6, 105.5], [-20, 110], [-2.9, 111.9]]
+
+# The villages: houses along their streets, a church in the north, a chapel in
+# the south; gardens and orchards round them.
+
+[[road]]
+class = "road"
+width_m = 5
+points_m = [[-668, -490], [-446, -495]]
+
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-610, -552], [-610, -490]]
+
+[[town]]
+polygon_m = [[-690, -575], [-450, -585], [-430, -420], [-470, -395], [-690, -405]]
+kinds = ["env_house_stepped_brick", "env_house_stepped_cottage", "env_house_stepped_plaster", "env_house_farm_brick", "env_house_stepped_cottage"]
+setback_m = 4
+gap_m = 3
+damaged = 0.1
+
+[[village]]
+polygon_m = [[-690, -575], [-450, -585], [-430, -420], [-470, -395], [-690, -405]]
+kinds = ["env_house_stepped_brick", "env_house_stepped_cottage", "env_house_stepped_plaster", "env_house_farm_brick", "env_house_stepped_cottage", "env_barn", "env_shed_wood"]
+count = 6
+damaged = 0.1
+
+[[road]]
+class = "road"
+width_m = 5
+points_m = [[-668, 508], [-446, 513]]
+
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-610, 570], [-610, 508]]
+
+[[town]]
+polygon_m = [[-690, 585], [-450, 595], [-430, 430], [-470, 410], [-690, 420]]
+kinds = ["env_house_stepped_brick", "env_house_stepped_cottage", "env_house_stepped_plaster", "env_house_farm_brick", "env_house_stepped_cottage"]
+setback_m = 4
+gap_m = 3
+damaged = 0.1
+
+[[village]]
+polygon_m = [[-690, 585], [-450, 595], [-430, 430], [-470, 410], [-690, 420]]
+kinds = ["env_house_stepped_brick", "env_house_stepped_cottage", "env_house_stepped_plaster", "env_house_farm_brick", "env_house_stepped_cottage", "env_barn", "env_shed_wood"]
+count = 6
+damaged = 0.1
+
+[[building]]
+kind = "env_church"
+position_m = [-610, -455]
+heading_deg = 90
+
+[[building]]
+kind = "env_church"
+position_m = [-610, 470]
+heading_deg = 90
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 24
+polygon_m = [[-690, -575], [-450, -585], [-430, -420], [-470, -395], [-690, -405]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 24
+polygon_m = [[-690, 585], [-450, 595], [-430, 430], [-470, 410], [-690, 420]]
+
+# Farms, windmills, polder mill and pumping station.
+
+[[farm]]
+center_m = [-380, -235]
+house = "env_farm_polder"
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 12
+polygon_m = [[-450, -235], [-447.6, -253.1], [-440.6, -270], [-429.5, -284.5], [-415, -295.6], [-398.1, -302.6], [-380, -305], [-361.9, -302.6], [-345, -295.6], [-380, -235]]
+
+[[farm]]
+center_m = [-945, -520]
+house = "env_farm_polder"
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 12
+polygon_m = [[-1015, -520], [-1012.6, -538.1], [-1005.6, -555], [-994.5, -569.5], [-980, -580.6], [-963.1, -587.6], [-945, -590], [-926.9, -587.6], [-910, -580.6], [-945, -520]]
+
+[[farm]]
+center_m = [-945, 540]
+house = "env_farm_polder"
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 12
+polygon_m = [[-1015, 540], [-1012.6, 521.9], [-1005.6, 505], [-994.5, 490.5], [-980, 479.4], [-963.1, 472.4], [-945, 470], [-926.9, 472.4], [-910, 479.4], [-945, 540]]
+
+[[building]]
+kind = "env_windmill"
+position_m = [-690, -52]
+heading_deg = 90
+
+[[building]]
+kind = "env_windmill"
+position_m = [-112, 700]
+heading_deg = 0
+
+[[building]]
+kind = "env_windmill"
+variant = "Polder"
+position_m = [-64, -760]
+heading_deg = 90
+
+[[building]]
+kind = "env_pump_house"
+position_m = [-66, 420]
+heading_deg = 90
+
+# Camps.
+
+[[camp]]
+polygon_m = [[-945, -365], [-775, -365], [-775, -195], [-945, -195]]
+items = [{ kind = "env_tent", variant = "Pyramidal", count = 4 }, { kind = "env_tent", variant = "Wall", count = 2 }, { kind = "env_truck_parked", variant = "Tilt", count = 2 }, { kind = "env_crate", variant = "Stack", count = 3 }, { kind = "env_dump_ammo", variant = "Intact", count = 1 }]
+
+[[scatter]]
+kind = "mixed"
+spacing_m = 16
+polygon_m = [[-745, -280], [-756.4, -230.1], [-788.3, -190.1], [-834.4, -167.9], [-885.6, -167.9], [-931.7, -190.1], [-963.6, -230.1], [-975, -280], [-963.6, -329.9], [-931.7, -369.9], [-885.6, -392.1], [-834.4, -392.1], [-788.3, -369.9], [-756.4, -329.9]]
+
+[[camp]]
+polygon_m = [[-945, 215], [-775, 215], [-775, 385], [-945, 385]]
+items = [{ kind = "env_tent", variant = "Pyramidal", count = 4 }, { kind = "env_tent", variant = "Wall", count = 2 }, { kind = "env_truck_parked", variant = "Tilt", count = 2 }, { kind = "env_crate", variant = "Stack", count = 3 }, { kind = "env_dump_ammo", variant = "Intact", count = 1 }]
+
+[[scatter]]
+kind = "mixed"
+spacing_m = 16
+polygon_m = [[-745, 300], [-756.4, 349.9], [-788.3, 389.9], [-834.4, 412.1], [-885.6, 412.1], [-931.7, 389.9], [-963.6, 349.9], [-975, 300], [-963.6, 250.1], [-931.7, 210.1], [-885.6, 187.9], [-834.4, 187.9], [-788.3, 210.1], [-756.4, 250.1]]
+
+[[camp]]
+polygon_m = [[-865, -865], [-695, -865], [-695, -695], [-865, -695]]
+items = [{ kind = "env_tent", variant = "Pyramidal", count = 4 }, { kind = "env_tent", variant = "Wall", count = 2 }, { kind = "env_truck_parked", variant = "Tilt", count = 2 }, { kind = "env_crate", variant = "Stack", count = 3 }, { kind = "env_dump_ammo", variant = "Intact", count = 1 }]
+
+[[scatter]]
+kind = "mixed"
+spacing_m = 16
+polygon_m = [[-665, -780], [-676.4, -730.1], [-708.3, -690.1], [-754.4, -667.9], [-805.6, -667.9], [-851.7, -690.1], [-883.6, -730.1], [-895, -780], [-883.6, -829.9], [-851.7, -869.9], [-805.6, -892.1], [-754.4, -892.1], [-708.3, -869.9], [-676.4, -829.9]]
+
+[[camp]]
+polygon_m = [[-865, 695], [-695, 695], [-695, 865], [-865, 865]]
+items = [{ kind = "env_tent", variant = "Pyramidal", count = 4 }, { kind = "env_tent", variant = "Wall", count = 2 }, { kind = "env_truck_parked", variant = "Tilt", count = 2 }, { kind = "env_crate", variant = "Stack", count = 3 }, { kind = "env_dump_ammo", variant = "Intact", count = 1 }]
+
+[[scatter]]
+kind = "mixed"
+spacing_m = 16
+polygon_m = [[-665, 780], [-676.4, 829.9], [-708.3, 869.9], [-754.4, 892.1], [-805.6, 892.1], [-851.7, 869.9], [-883.6, 829.9], [-895, 780], [-883.6, 730.1], [-851.7, 690.1], [-805.6, 667.9], [-754.4, 667.9], [-708.3, 690.1], [-676.4, 730.1]]
+
+# --- Reed corners --------------------------------------------------------------
+
+[[paint]]
+terrain = "tall_grass"
+polygon_m = [[-854, -912], [-859.7, -886.8], [-875.8, -866.7], [-899.1, -855.5], [-924.9, -855.5], [-948.2, -866.7], [-964.3, -886.8], [-970, -912], [-964.3, -937.2], [-948.2, -957.3], [-924.9, -968.5], [-899.1, -968.5], [-875.8, -957.3], [-859.7, -937.2]]
+
+[[paint]]
+terrain = "mud"
+polygon_m = [[-858, -912], [-863.3, -888.6], [-878.3, -869.8], [-900, -859.4], [-924, -859.4], [-945.7, -869.8], [-960.7, -888.6], [-966, -912], [-960.7, -935.4], [-945.7, -954.2], [-924, -964.6], [-900, -964.6], [-878.3, -954.2], [-863.3, -935.4]]
+noise_m = 14
+cover = 0.6
+
+[[paint]]
+terrain = "shallow_water"
+polygon_m = [[-858, -912], [-863.3, -888.6], [-878.3, -869.8], [-900, -859.4], [-924, -859.4], [-945.7, -869.8], [-960.7, -888.6], [-966, -912], [-960.7, -935.4], [-945.7, -954.2], [-924, -964.6], [-900, -964.6], [-878.3, -954.2], [-863.3, -935.4]]
+noise_m = 10
+cover = 0.7
+
+[[marsh]]
+polygon_m = [[-860, -912], [-869.9, -881.4], [-895.9, -862.5], [-928.1, -862.5], [-954.1, -881.4], [-964, -912], [-954.1, -942.6], [-928.1, -961.5], [-895.9, -961.5], [-869.9, -942.6]]
+count = 12
+radius_m = [2.5, 5.5]
+
+[[scatter]]
+kind = "birch"
+spacing_m = 8
+polygon_m = [[-856, -912], [-866.7, -879.1], [-894.7, -858.7], [-929.3, -858.7], [-957.3, -879.1], [-968, -912], [-957.3, -944.9], [-929.3, -965.3], [-894.7, -965.3], [-866.7, -944.9]]
+
+[[paint]]
+terrain = "tall_grass"
+polygon_m = [[-854, 912], [-859.7, 937.2], [-875.8, 957.3], [-899.1, 968.5], [-924.9, 968.5], [-948.2, 957.3], [-964.3, 937.2], [-970, 912], [-964.3, 886.8], [-948.2, 866.7], [-924.9, 855.5], [-899.1, 855.5], [-875.8, 866.7], [-859.7, 886.8]]
+
+[[paint]]
+terrain = "mud"
+polygon_m = [[-858, 912], [-863.3, 935.4], [-878.3, 954.2], [-900, 964.6], [-924, 964.6], [-945.7, 954.2], [-960.7, 935.4], [-966, 912], [-960.7, 888.6], [-945.7, 869.8], [-924, 859.4], [-900, 859.4], [-878.3, 869.8], [-863.3, 888.6]]
+noise_m = 14
+cover = 0.6
+
+[[paint]]
+terrain = "shallow_water"
+polygon_m = [[-858, 912], [-863.3, 935.4], [-878.3, 954.2], [-900, 964.6], [-924, 964.6], [-945.7, 954.2], [-960.7, 935.4], [-966, 912], [-960.7, 888.6], [-945.7, 869.8], [-924, 859.4], [-900, 859.4], [-878.3, 869.8], [-863.3, 888.6]]
+noise_m = 10
+cover = 0.7
+
+[[marsh]]
+polygon_m = [[-860, 912], [-869.9, 942.6], [-895.9, 961.5], [-928.1, 961.5], [-954.1, 942.6], [-964, 912], [-954.1, 881.4], [-928.1, 862.5], [-895.9, 862.5], [-869.9, 881.4]]
+count = 12
+radius_m = [2.5, 5.5]
+
+[[scatter]]
+kind = "birch"
+spacing_m = 8
+polygon_m = [[-856, 912], [-866.7, 944.9], [-894.7, 965.3], [-929.3, 965.3], [-957.3, 944.9], [-968, 912], [-957.3, 879.1], [-929.3, 858.7], [-894.7, 858.7], [-866.7, 879.1]]
