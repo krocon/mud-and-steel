@@ -5695,3 +5695,21 @@ fn snow_pass_drive_times_of_both_teams() {
         sums[1]
     );
 }
+
+fn polder_small_image(n: &str) -> String {
+    if let Some(w) = n.strip_suffix("_w") {
+        return format!("{w}_e");
+    }
+    if let Some(e) = n.strip_suffix("_e") {
+        return format!("{e}_w");
+    }
+    n.to_string()
+}
+
+/// Prompt 151: `polder_small` is mirror-symmetric west against east:
+/// heights, terrain, objects, starts, markers, open path cells and the
+/// path costs of both sides.
+#[test]
+fn polder_small_is_mirror_symmetric() {
+    check_symmetry("polder_small", Sym::West, &polder_small_image);
+}

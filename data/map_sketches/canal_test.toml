@@ -196,9 +196,9 @@ cover = 0.45
 # Open water between the reeds (shallow, at the ground's level).
 [[paint]]
 terrain = "shallow_water"
-polygon_m = [[230, 150], [460, 150], [460, 300], [230, 300]]
+polygon_m = [[262, 180], [386, 180], [386, 236], [262, 236]]
 noise_m = 11
-cover = 0.5
+cover = 0.55
 
 [[marsh]]
 polygon_m = [[270, 185], [400, 185], [400, 250], [270, 250]]

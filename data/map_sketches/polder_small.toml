@@ -1,0 +1,503 @@
+# Map sketch of `polder_small` ("Polder (klein)", prompt 151): a small Dutch
+# polder land for four players (2 against 2, west against east) after the
+# template picture docs/.vorlagen/polder/polder.webp (the small map, bottom
+# right; its scale bar ignored, the user's sizes count): a round island
+# with a small town round its church in the middle, a ring canal round it
+# and the main canal on the axis from the north edge to the ring and from
+# the ring to the south edge, dikes on both banks of the main canal and
+# outside the ring canal, a cross dike before the west bridge; four
+# crossings only: the west and east stone bridges onto the island, the north
+# lock and the south weir over the main canal; polders in strips with
+# ditches, a large open field north and south on each side, a polder farm,
+# a windmill, a polder mill, a pumping station and a reed corner per side.
+# Mirror-symmetric about x = 1 m (`mirror = "west"`): the west half is
+# drawn, starts, supply points and markers are listed for both halves.
+# Written by a design script of prompt 151 (build/polder_small/design/, not
+# in the repository); generated with `just gen-sketch polder_small`
+# (docs/MAPS.md). Heights: the polders at 0 m, the canals' water at 1 m, the
+# dikes' crowns at 4 m, the island at 1.8 m. [provisional]
+name = "polder_small"
+size_m = [1000, 1000]
+biome = "forest"
+weather = "clear"
+seed = 15151
+water_flow_deg = 180
+mirror = "west"
+
+# --- Starts (team 0 west: 0 north-west, 2 south-west; team 1 east: the images) ---
+
+[[start]]
+player = 0
+team = 0
+position_m = [-380, -380]
+
+[[start]]
+player = 1
+team = 1
+position_m = [382, -380]
+
+[[start]]
+player = 2
+team = 0
+position_m = [-380, 360]
+
+[[start]]
+player = 3
+team = 1
+position_m = [382, 360]
+
+# --- Supply points (five): church square, lock, weir, the two windmills ---
+
+[[supply]]
+name = "supply_church"
+position_m = [1, 26]
+
+[[supply]]
+name = "supply_lock"
+position_m = [1, -331]
+
+[[supply]]
+name = "supply_weir"
+position_m = [1, 329]
+
+[[supply]]
+name = "supply_mill_w"
+position_m = [-300, 232]
+
+[[supply]]
+name = "supply_mill_e"
+position_m = [302, 232]
+
+# --- Markers (tools, tests, sight and range tables; _w west, _e its image) ---
+
+[[marker]]
+name = "bridge_w"
+position_m = [-175, 1]
+
+[[marker]]
+name = "bridge_e"
+position_m = [177, 1]
+
+[[marker]]
+name = "lock"
+position_m = [1, -331]
+
+[[marker]]
+name = "weir"
+position_m = [1, 329]
+
+[[marker]]
+name = "church"
+position_m = [1, -18]
+
+[[marker]]
+name = "farm_w"
+position_m = [-300, -250]
+
+[[marker]]
+name = "farm_e"
+position_m = [302, -250]
+
+[[marker]]
+name = "mill_w"
+position_m = [-300, 220]
+
+[[marker]]
+name = "mill_e"
+position_m = [302, 220]
+
+[[marker]]
+name = "reeds_w"
+position_m = [-440, 440]
+
+[[marker]]
+name = "reeds_e"
+position_m = [442, 440]
+
+[[marker]]
+name = "cross_dike_w"
+position_m = [-345, -60]
+
+[[marker]]
+name = "cross_dike_e"
+position_m = [347, -60]
+
+[[marker]]
+name = "height_dike_crown_w"
+position_m = [-30, -230]
+
+[[marker]]
+name = "height_dike_crown_e"
+position_m = [32, -230]
+
+[[marker]]
+name = "height_behind_dike_w"
+position_m = [-62, -230]
+
+[[marker]]
+name = "height_behind_dike_e"
+position_m = [64, -230]
+
+[[marker]]
+name = "height_polder_w"
+position_m = [-150, -200]
+
+[[marker]]
+name = "height_polder_e"
+position_m = [152, -200]
+
+[[marker]]
+name = "height_bridge_w"
+position_m = [-175, 1]
+
+[[marker]]
+name = "height_bridge_e"
+position_m = [177, 1]
+
+[[marker]]
+name = "height_cross_dike_w"
+position_m = [-300, -60]
+
+[[marker]]
+name = "height_cross_dike_e"
+position_m = [302, -60]
+
+[[marker]]
+name = "field_n_w"
+position_m = [-150, -200]
+
+[[marker]]
+name = "field_n_e"
+position_m = [152, -200]
+
+[[marker]]
+name = "field_s_w"
+position_m = [-150, 200]
+
+[[marker]]
+name = "field_s_e"
+position_m = [152, 200]
+
+[[marker]]
+name = "ring_dike_w"
+position_m = [-207, -40]
+
+[[marker]]
+name = "ring_dike_e"
+position_m = [209, -40]
+
+# --- Canals and dikes ------------------------------------------------------------
+
+# The main canal on the axis, north and south of the ring (36 m, dikes with
+# tracks on both banks, tree rows at their outer feet).
+[[canal]]
+points_m = [[1, -530], [1, -175]]
+width_m = 36
+level_m = 1.0
+dikes = "both"
+dike_top_m = 4.0
+crest_way = "track"
+trees = "both"
+
+[[canal]]
+points_m = [[1, 175], [1, 530]]
+width_m = 36
+level_m = 1.0
+dikes = "both"
+dike_top_m = 4.0
+crest_way = "track"
+trees = "both"
+
+# The ring canal round the island (30 m; drawn clockwise, so the dike stands
+# on its left, the outside; the island side is a quay).
+[[canal]]
+points_m = [[176, 0], [173.3, 30.4], [165.4, 59.9], [152.6, 87.5], [135.1, 112.5], [113.5, 134.1], [88.5, 151.6], [60.9, 164.4], [31.4, 172.3], [1, 175], [-29.4, 172.3], [-58.9, 164.4], [-86.5, 151.6], [-111.5, 134.1], [-133.1, 112.5], [-150.6, 87.5], [-163.4, 59.9], [-171.3, 30.4], [-174, 0], [-171.3, -30.4], [-163.4, -59.9], [-150.6, -87.5], [-133.1, -112.5], [-111.5, -134.1], [-86.5, -151.6], [-58.9, -164.4], [-29.4, -172.3], [1, -175], [31.4, -172.3], [60.9, -164.4], [88.5, -151.6], [113.5, -134.1], [135.1, -112.5], [152.6, -87.5], [165.4, -59.9], [173.3, -30.4], [176, 0]]
+width_m = 30
+level_m = 1.0
+dikes = "left"
+dike_top_m = 4.0
+crest_way = "track"
+reeds = "left"
+trees = "left"
+
+# The cross dike before the west bridge (a prepared line).
+[[dike]]
+points_m = [[-490, -60], [-212, -60]]
+top_m = 4.0
+way = "track"
+
+# --- Crossings: the west bridge (the east one is its image), lock and weir ------
+
+[[crossing]]
+kind = "stone"
+position_m = [-175, 1]
+axis = "we"
+rise_m = 2.0
+
+[[crossing]]
+kind = "lock"
+position_m = [1, -331]
+axis = "we"
+
+[[crossing]]
+kind = "weir"
+position_m = [1, 329]
+axis = "we"
+
+# --- Polders: strips between ditches; open fields, yards, camps and the island left out.
+# The polygons reach beyond the axis, the map's edges and each other, so the
+# polder level holds everywhere (the level blends out over 15 m of an outline).
+
+[[polder]]
+polygon_m = [[-540, -540], [60, -540], [60, -40], [-540, -40]]
+level_m = 0.0
+axis = [0, 1]
+strip_m = [28, 48]
+length_m = [180, 330]
+willows = 1.6
+fences = 0.35
+exclude_m = [[[183, 0], [180.2, 31.6], [172, 62.2], [158.6, 91], [140.4, 117], [118, 139.4], [92, 157.6], [63.2, 171], [32.6, 179.2], [1, 182], [-30.6, 179.2], [-61.2, 171], [-90, 157.6], [-116, 139.4], [-138.4, 117], [-156.6, 91], [-170, 62.2], [-178.2, 31.6], [-181, 0], [-178.2, -31.6], [-170, -62.2], [-156.6, -91], [-138.4, -117], [-116, -139.4], [-90, -157.6], [-61.2, -171], [-30.6, -179.2], [1, -182], [32.6, -179.2], [63.2, -171], [92, -157.6], [118, -139.4], [140.4, -117], [158.6, -91], [172, -62.2], [180.2, -31.6]], [[-222, -302], [-72, -302], [-72, -104], [-222, -104]], [[-222, 104], [-72, 104], [-72, 302], [-222, 302]], [[-284, -250], [-290.2, -227], [-307, -210.2], [-330, -204], [-353, -210.2], [-369.8, -227], [-376, -250], [-369.8, -273], [-353, -289.8], [-330, -296], [-307, -289.8], [-290.2, -273]], [[-266, 210], [-270.6, 227], [-283, 239.4], [-300, 244], [-317, 239.4], [-329.4, 227], [-334, 210], [-329.4, 193], [-317, 180.6], [-300, 176], [-283, 180.6], [-270.6, 193]], [[-378, 440], [-386.3, 471], [-409, 493.7], [-440, 502], [-471, 493.7], [-493.7, 471], [-502, 440], [-493.7, 409], [-471, 386.3], [-440, 378], [-409, 386.3], [-386.3, 409]], [[-46, 432], [-50.2, 444.9], [-61.2, 452.9], [-74.8, 452.9], [-85.8, 444.9], [-90, 432], [-85.8, 419.1], [-74.8, 411.1], [-61.2, 411.1], [-50.2, 419.1]], [[-46, -425], [-49.4, -414.4], [-58.4, -407.9], [-69.6, -407.9], [-78.6, -414.4], [-82, -425], [-78.6, -435.6], [-69.6, -442.1], [-58.4, -442.1], [-49.4, -435.6]], [[-316, -380], [-324.6, -348], [-348, -324.6], [-380, -316], [-412, -324.6], [-435.4, -348], [-444, -380], [-435.4, -412], [-412, -435.4], [-380, -444], [-348, -435.4], [-324.6, -412]], [[-316, 360], [-324.6, 392], [-348, 415.4], [-380, 424], [-412, 415.4], [-435.4, 392], [-444, 360], [-435.4, 328], [-412, 304.6], [-380, 296], [-348, 304.6], [-324.6, 328]]]
+
+[[polder]]
+polygon_m = [[-540, -80], [60, -80], [60, 540], [-540, 540]]
+level_m = 0.0
+axis = [1, 0]
+strip_m = [28, 48]
+length_m = [180, 330]
+willows = 1.6
+fences = 0.35
+exclude_m = [[[183, 0], [180.2, 31.6], [172, 62.2], [158.6, 91], [140.4, 117], [118, 139.4], [92, 157.6], [63.2, 171], [32.6, 179.2], [1, 182], [-30.6, 179.2], [-61.2, 171], [-90, 157.6], [-116, 139.4], [-138.4, 117], [-156.6, 91], [-170, 62.2], [-178.2, 31.6], [-181, 0], [-178.2, -31.6], [-170, -62.2], [-156.6, -91], [-138.4, -117], [-116, -139.4], [-90, -157.6], [-61.2, -171], [-30.6, -179.2], [1, -182], [32.6, -179.2], [63.2, -171], [92, -157.6], [118, -139.4], [140.4, -117], [158.6, -91], [172, -62.2], [180.2, -31.6]], [[-222, -302], [-72, -302], [-72, -104], [-222, -104]], [[-222, 104], [-72, 104], [-72, 302], [-222, 302]], [[-284, -250], [-290.2, -227], [-307, -210.2], [-330, -204], [-353, -210.2], [-369.8, -227], [-376, -250], [-369.8, -273], [-353, -289.8], [-330, -296], [-307, -289.8], [-290.2, -273]], [[-266, 210], [-270.6, 227], [-283, 239.4], [-300, 244], [-317, 239.4], [-329.4, 227], [-334, 210], [-329.4, 193], [-317, 180.6], [-300, 176], [-283, 180.6], [-270.6, 193]], [[-378, 440], [-386.3, 471], [-409, 493.7], [-440, 502], [-471, 493.7], [-493.7, 471], [-502, 440], [-493.7, 409], [-471, 386.3], [-440, 378], [-409, 386.3], [-386.3, 409]], [[-46, 432], [-50.2, 444.9], [-61.2, 452.9], [-74.8, 452.9], [-85.8, 444.9], [-90, 432], [-85.8, 419.1], [-74.8, 411.1], [-61.2, 411.1], [-50.2, 419.1]], [[-46, -425], [-49.4, -414.4], [-58.4, -407.9], [-69.6, -407.9], [-78.6, -414.4], [-82, -425], [-78.6, -435.6], [-69.6, -442.1], [-58.4, -442.1], [-49.4, -435.6]], [[-316, -380], [-324.6, -348], [-348, -324.6], [-380, -316], [-412, -324.6], [-435.4, -348], [-444, -380], [-435.4, -412], [-412, -435.4], [-380, -444], [-348, -435.4], [-324.6, -412]], [[-316, 360], [-324.6, 392], [-348, 415.4], [-380, 424], [-412, 415.4], [-435.4, 392], [-444, 360], [-435.4, 328], [-412, 304.6], [-380, 296], [-348, 304.6], [-324.6, 328]]]
+
+# The island: a town on a low mound at 1.8 m, no fields.
+[[polder]]
+polygon_m = [[183, 0], [180.2, 31.6], [172, 62.2], [158.6, 91], [140.4, 117], [118, 139.4], [92, 157.6], [63.2, 171], [32.6, 179.2], [1, 182], [-30.6, 179.2], [-61.2, 171], [-90, 157.6], [-116, 139.4], [-138.4, 117], [-156.6, 91], [-170, 62.2], [-178.2, 31.6], [-181, 0], [-178.2, -31.6], [-170, -62.2], [-156.6, -91], [-138.4, -117], [-116, -139.4], [-90, -157.6], [-61.2, -171], [-30.6, -179.2], [1, -182], [32.6, -179.2], [63.2, -171], [92, -157.6], [118, -139.4], [140.4, -117], [158.6, -91], [172, -62.2], [180.2, -31.6]]
+level_m = 1.8
+fields = false
+
+# --- Open fields for tanks (no ditches), north and south on each side ----------
+
+[[field]]
+kind = "grain"
+polygon_m = [[-222, -302], [-72, -302], [-72, -104], [-222, -104]]
+
+[[field]]
+kind = "green"
+polygon_m = [[-222, 104], [-72, 104], [-72, 302], [-222, 302]]
+
+# --- Ways ------------------------------------------------------------------------
+
+# From each camp to the west bridge: country roads with tree rows.
+[[avenue]]
+width_m = 6
+points_m = [[-380, -380], [-330, -330], [-252, -232], [-238, -130], [-246, -50], [-230, 1]]
+rows_m = [-6, 6]
+spacing_m = 13
+
+[[avenue]]
+width_m = 6
+points_m = [[-380, 360], [-330, 330], [-252, 232], [-238, 130], [-246, 50], [-230, -1]]
+rows_m = [-6, 6]
+spacing_m = 13
+
+# Tracks from the camps to the lock and the weir (over the dike on ramps).
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-345, -402], [-205, -372], [-54, -331]]
+
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-345, 382], [-205, 354], [-54, 329]]
+
+# Field tracks to the farm, the mill, the polder mill and the pumping station.
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-251, -250], [-300, -250]]
+
+[[road]]
+class = "track"
+width_m = 4
+points_m = [[-238, 214], [-284, 214]]
+
+[[road]]
+class = "track"
+width_m = 3.5
+points_m = [[-242, -110], [-160, -82], [-90, -78]]
+
+[[road]]
+class = "track"
+width_m = 3.5
+points_m = [[-243, 130], [-160, 120], [-120, 150]]
+
+# The island: the main street from bridge to bridge, the north-south lane to the
+# quays, the ring lane; the quay track round the island.
+[[road]]
+class = "road"
+width_m = 6
+points_m = [[-121, 1], [123, 1]]
+
+[[road]]
+class = "road"
+width_m = 5
+points_m = [[1, -150], [1, -46]]
+
+[[road]]
+class = "road"
+width_m = 5
+points_m = [[1, 46], [1, 150]]
+
+[[road]]
+class = "road"
+width_m = 5
+points_m = [[107, 0], [105.7, 16.6], [101.8, 32.8], [95.4, 48.1], [86.8, 62.3], [76, 75], [63.3, 85.8], [49.1, 94.4], [33.8, 100.8], [17.6, 104.7], [1, 106], [-15.6, 104.7], [-31.8, 100.8], [-47.1, 94.4], [-61.3, 85.8], [-74, 75], [-84.8, 62.3], [-93.4, 48.1], [-99.8, 32.8], [-103.7, 16.6], [-105, 0], [-103.7, -16.6], [-99.8, -32.8], [-93.4, -48.1], [-84.8, -62.3], [-74, -75], [-61.3, -85.8], [-47.1, -94.4], [-31.8, -100.8], [-15.6, -104.7], [1, -106], [17.6, -104.7], [33.8, -100.8], [49.1, -94.4], [63.3, -85.8], [76, -75], [86.8, -62.3], [95.4, -48.1], [101.8, -32.8], [105.7, -16.6], [107, 0]]
+
+[[ring_road]]
+center_m = [1, 0]
+radius_m = 147
+width_m = 4
+
+# The church square (the church's ground left out: it stands on grass).
+[[square]]
+polygon_m = [[9, -3], [-7, -3], [-7, -45.5], [-13.6, -43.6], [-19.9, -41], [-25.7, -37.4], [-31, -33.1], [-35.5, -28], [-39.2, -22.3], [-42.1, -16.1], [-44, -9.6], [-44.9, -2.8], [-44.8, 4], [-43.7, 10.7], [-41.7, 17.2], [-38.6, 23.3], [-34.7, 28.9], [-30.1, 33.9], [-24.7, 38.1], [-18.8, 41.5], [-12.4, 44], [-5.8, 45.5], [1, 46], [7.8, 45.5], [14.4, 44], [20.8, 41.5], [26.7, 38.1], [32.1, 33.9], [36.7, 28.9], [40.6, 23.3], [43.7, 17.2], [45.7, 10.7], [46.8, 4], [46.9, -2.8], [46, -9.6], [44.1, -16.1], [41.2, -22.3], [37.5, -28], [33, -33.1], [27.7, -37.4], [21.9, -41], [15.6, -43.6], [9, -45.1]]
+
+# Camps: dirt clearings.
+
+[[paint]]
+terrain = "dirt_track"
+polygon_m = [[-328, -380], [-333.1, -357.4], [-347.6, -339.3], [-368.4, -329.3], [-391.6, -329.3], [-412.4, -339.3], [-426.9, -357.4], [-432, -380], [-426.9, -402.6], [-412.4, -420.7], [-391.6, -430.7], [-368.4, -430.7], [-347.6, -420.7], [-333.1, -402.6]]
+
+[[paint]]
+terrain = "dirt_track"
+polygon_m = [[-328, 360], [-333.1, 382.6], [-347.6, 400.7], [-368.4, 410.7], [-391.6, 410.7], [-412.4, 400.7], [-426.9, 382.6], [-432, 360], [-426.9, 337.4], [-412.4, 319.3], [-391.6, 309.3], [-368.4, 309.3], [-347.6, 319.3], [-333.1, 337.4]]
+
+# --- Buildings -------------------------------------------------------------------
+
+# The brick church on the square (on the axis, its own image).
+[[building]]
+kind = "env_church_brick"
+position_m = [1, -18]
+heading_deg = 0
+
+[[farm]]
+center_m = [-330, -250]
+house = "env_farm_polder"
+
+[[building]]
+kind = "env_windmill"
+position_m = [-300, 206]
+heading_deg = 90
+
+# A polder mill at the foot of the main canal's dike in the north and a
+# pumping station in the south.
+[[building]]
+kind = "env_windmill"
+variant = "Polder"
+position_m = [-64, -425]
+heading_deg = 90
+
+[[building]]
+kind = "env_pump_house"
+position_m = [-68, 432]
+heading_deg = 90
+
+# The town: rows of gabled houses along the main street (north side), the
+# north-west arc of the ring lane (outside) and the north lane (west side);
+# gardens with trees in the south of the island.
+
+[[gable_row]]
+points_m = [[-100, 1], [-50, 1]]
+side = "left"
+setback_m = 4.5
+
+[[gable_row]]
+points_m = [[-77.8, -70.9], [-76.7, -72.1], [-75.7, -73.2], [-74.6, -74.3], [-73.5, -75.4], [-72.4, -76.5], [-71.3, -77.5], [-70.2, -78.6], [-69, -79.6], [-67.8, -80.6], [-66.7, -81.6], [-65.5, -82.6], [-64.3, -83.5], [-63, -84.5], [-61.8, -85.4], [-60.6, -86.3], [-59.3, -87.2], [-58, -88.1], [-56.7, -88.9], [-55.4, -89.7], [-54.1, -90.5], [-52.8, -91.3], [-51.5, -92.1], [-50.1, -92.9], [-48.8, -93.6]]
+side = "left"
+setback_m = 3.5
+corners = false
+damaged = 0.2
+
+[[gable_row]]
+points_m = [[1, -142], [1, -102]]
+side = "right"
+setback_m = 3.5
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 14
+polygon_m = [[-18, -70], [-26, -45.3], [-47, -30.1], [-73, -30.1], [-94, -45.3], [-102, -70], [-94, -94.7], [-73, -109.9], [-47, -109.9], [-26, -94.7]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 14
+polygon_m = [[-10, 62], [-17, 88], [-36, 107], [-62, 114], [-88, 107], [-107, 88], [-114, 62], [-107, 36], [-88, 17], [-62, 10], [-36, 17], [-17, 36]]
+
+[[avenue]]
+width_m = 4
+points_m = [[148, 0], [146.2, 23], [140.8, 45.4], [132, 66.7], [119.9, 86.4], [104.9, 103.9], [87.4, 118.9], [67.7, 131], [46.4, 139.8], [24, 145.2], [1, 147], [-22, 145.2], [-44.4, 139.8], [-65.7, 131], [-85.4, 118.9], [-102.9, 103.9], [-117.9, 86.4], [-130, 66.7], [-138.8, 45.4], [-144.2, 23], [-146, 0], [-144.2, -23], [-138.8, -45.4], [-130, -66.7], [-117.9, -86.4], [-102.9, -103.9], [-85.4, -118.9], [-65.7, -131], [-44.4, -139.8], [-22, -145.2], [1, -147], [24, -145.2], [46.4, -139.8], [67.7, -131], [87.4, -118.9], [104.9, -103.9], [119.9, -86.4], [132, -66.7], [140.8, -45.4], [146.2, -23], [148, 0]]
+rows_m = [-5]
+spacing_m = 16
+
+[[village]]
+polygon_m = [[-20, 30], [-16.4, 98.5], [-56.4, 81.9], [-85.6, 50], [-98, 13.9], [-50, 14]]
+kinds = ["env_house_stepped_brick", "env_house_stepped_plaster", "env_house_stepped_brick", "env_warehouse"]
+count = 7
+damaged = 0.15
+
+[[village]]
+polygon_m = [[-37.3, -105.2], [-46.9, -131.6], [37.2, -135.2], [30, -108.2]]
+kinds = ["env_house_stepped_brick", "env_house_stepped_cottage"]
+count = 3
+
+[[camp]]
+polygon_m = [[-465, -465], [-295, -465], [-295, -295], [-465, -295]]
+items = [{ kind = "env_tent", variant = "Pyramidal", count = 4 }, { kind = "env_tent", variant = "Wall", count = 2 }, { kind = "env_truck_parked", variant = "Tilt", count = 2 }, { kind = "env_crate", variant = "Stack", count = 3 }, { kind = "env_dump_ammo", variant = "Intact", count = 1 }]
+
+[[camp]]
+polygon_m = [[-465, 275], [-295, 275], [-295, 445], [-465, 445]]
+items = [{ kind = "env_tent", variant = "Pyramidal", count = 4 }, { kind = "env_tent", variant = "Wall", count = 2 }, { kind = "env_truck_parked", variant = "Tilt", count = 2 }, { kind = "env_crate", variant = "Stack", count = 3 }, { kind = "env_dump_ammo", variant = "Intact", count = 1 }]
+
+# --- The reed corner and tree clusters ---------------------------------------------
+
+[[paint]]
+terrain = "tall_grass"
+polygon_m = [[-390, 440], [-395, 461.7], [-408.8, 479.1], [-428.9, 488.7], [-451.1, 488.7], [-471.2, 479.1], [-485, 461.7], [-490, 440], [-485, 418.3], [-471.2, 400.9], [-451.1, 391.3], [-428.9, 391.3], [-408.8, 400.9], [-395, 418.3]]
+
+[[paint]]
+terrain = "mud"
+polygon_m = [[-394, 440], [-398.6, 460], [-411.3, 476], [-429.8, 484.8], [-450.2, 484.8], [-468.7, 476], [-481.4, 460], [-486, 440], [-481.4, 420], [-468.7, 404], [-450.2, 395.2], [-429.8, 395.2], [-411.3, 404], [-398.6, 420]]
+noise_m = 14
+cover = 0.55
+
+[[paint]]
+terrain = "shallow_water"
+polygon_m = [[-394, 440], [-398.6, 460], [-411.3, 476], [-429.8, 484.8], [-450.2, 484.8], [-468.7, 476], [-481.4, 460], [-486, 440], [-481.4, 420], [-468.7, 404], [-450.2, 395.2], [-429.8, 395.2], [-411.3, 404], [-398.6, 420]]
+noise_m = 10
+cover = 0.68
+
+[[marsh]]
+polygon_m = [[-395, 440], [-403.6, 466.5], [-426.1, 482.8], [-453.9, 482.8], [-476.4, 466.5], [-485, 440], [-476.4, 413.5], [-453.9, 397.2], [-426.1, 397.2], [-403.6, 413.5]]
+count = 10
+radius_m = [2.5, 5.5]
+
+[[scatter]]
+kind = "birch"
+spacing_m = 8
+polygon_m = [[-392, 440], [-401.2, 468.2], [-425.2, 485.7], [-454.8, 485.7], [-478.8, 468.2], [-488, 440], [-478.8, 411.8], [-454.8, 394.3], [-425.2, 394.3], [-401.2, 411.8]]
+
+# Trees round the camps and the farm.
+[[scatter]]
+kind = "mixed"
+spacing_m = 16
+polygon_m = [[-500, -500], [-300, -500], [-300, -300], [-500, -300]]
+
+[[scatter]]
+kind = "mixed"
+spacing_m = 16
+polygon_m = [[-500, 290], [-300, 290], [-300, 440], [-500, 440]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 12
+polygon_m = [[-260, -250], [-269.4, -215], [-295, -189.4], [-330, -180], [-365, -189.4], [-390.6, -215], [-400, -250], [-390.6, -285], [-365, -310.6], [-330, -320], [-295, -310.6], [-269.4, -285]]

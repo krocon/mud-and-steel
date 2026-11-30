@@ -512,3 +512,121 @@ fn canal_test_heavy_fire_brings_down_a_stone_bridge() {
         f64::from(ticks) / 20.0
     );
 }
+
+// --- polder_small ------------------------------------------------------------------
+
+fn load(name: &str) -> Map {
+    let dir =
+        std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/maps")).join(name);
+    let read = |f: &str| std::fs::read(dir.join(f)).unwrap();
+    let toml = String::from_utf8(read("map.toml")).unwrap();
+    let mut map = Map::load(&toml, &read("height.png"), &read("terrain.png")).unwrap();
+    map.add_objects(&String::from_utf8(read("objects.csv")).unwrap())
+        .unwrap();
+    map
+}
+
+fn marker(map: &Map, name: &str) -> Vec2 {
+    map.markers()
+        .iter()
+        .find(|m| m.name == name)
+        .unwrap_or_else(|| panic!("{name}"))
+        .position
+}
+
+/// Prompt 151: the ways of `polder_small` on the path grid of a Tiger
+/// (57 t), a Panzer II C (8.9 t) and a rifle squad. With every crossing
+/// standing every start reaches every supply point (within 25 m, the lock
+/// and weir points on their 10 t decks), and the Tiger's way from the west
+/// to the east windmill runs through the town (over both stone bridges;
+/// lock and weir carry 10 t). With both stone bridges down nobody reaches
+/// the church square (the island has no other way), the Tiger reaches no
+/// target of the other side, the Panzer II and the infantry reach every
+/// other supply point over lock and weir.
+#[test]
+fn polder_small_ways() {
+    use sim::path::PathGrid;
+    let map = load("polder_small");
+    let catalog = sim::Catalog::builtin().unwrap();
+    let scale = sim::Scale::builtin().unwrap();
+    let types = sim::unit_types_from_catalog(
+        &catalog,
+        &scale,
+        &["de_tiger1_e", "de_pz2_c", "de_inf_rifle_squad"],
+    )
+    .unwrap();
+    let rules = sim::TerrainRules::builtin().unwrap();
+    let near = Fixed::from_num(25);
+    let reaches = |grid: &PathGrid, a: Vec2, b: Vec2, profile: usize| {
+        grid.find_path(a, b, profile)
+            .is_some_and(|p| (p.goal - b).length() < near)
+    };
+    let supplies: Vec<(String, Vec2)> = map
+        .markers()
+        .iter()
+        .filter(|m| m.name.starts_with("supply_"))
+        .map(|m| (m.name.clone(), m.position))
+        .collect();
+    assert_eq!(supplies.len(), 5);
+    let starts: Vec<Vec2> = map.starts().iter().map(|s| s.position).collect();
+    assert_eq!(starts.len(), 4);
+    let grid = PathGrid::new(&map, &rules, &types);
+    for (k, &s) in starts.iter().enumerate() {
+        for (name, p) in &supplies {
+            for profile in 0..3 {
+                assert!(
+                    reaches(&grid, s, *p, profile),
+                    "start {k} reaches {name} ({})",
+                    ["Tiger", "Panzer II", "squad"][profile]
+                );
+            }
+        }
+    }
+    // The Tiger from the west camp to the east windmill: through the town.
+    let mill_e = marker(&map, "supply_mill_e");
+    let path = grid.find_path(starts[0], mill_e, 0).unwrap();
+    assert!(
+        path.waypoints
+            .iter()
+            .any(|w| (*w - Vec2::from_meters(1, 1)).length() < Fixed::from_num(60)),
+        "the Tiger drives through the town square"
+    );
+    // Both stone bridges down.
+    let mut cut = map.clone();
+    let bridges: Vec<usize> = cut
+        .bridges()
+        .iter()
+        .enumerate()
+        .filter(|(_, b)| !b.massive)
+        .map(|(i, _)| i)
+        .collect();
+    assert_eq!(bridges.len(), 2, "two stone bridges onto the island");
+    for b in bridges {
+        cut.set_bridge_intact(b, false);
+    }
+    let grid = PathGrid::new(&cut, &rules, &types);
+    let church = marker(&cut, "supply_church");
+    for (k, &s) in starts.iter().enumerate() {
+        let west = s.x < Fixed::ZERO;
+        for profile in 0..3 {
+            assert!(!reaches(&grid, s, church, profile), "the island is cut off");
+        }
+        for (name, p) in supplies.iter().filter(|(n, _)| n != "supply_church") {
+            let own = name.ends_with(if west { "_w" } else { "_e" });
+            let other = name.ends_with(if west { "_e" } else { "_w" });
+            if own {
+                assert!(reaches(&grid, s, *p, 0), "start {k}: Tiger to {name}");
+            }
+            if other {
+                assert!(!reaches(&grid, s, *p, 0), "start {k}: no Tiger to {name}");
+            }
+            for profile in 1..3 {
+                assert!(
+                    reaches(&grid, s, *p, profile),
+                    "start {k} reaches {name} over lock and weir ({})",
+                    ["Tiger", "Panzer II", "squad"][profile]
+                );
+            }
+        }
+    }
+}

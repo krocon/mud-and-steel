@@ -1,0 +1,63 @@
+# Trailer scene (prompt 151): the bridge test on `polder_small`. A column of
+# German tanks drives from the west polder over the west bridge into the
+# town; the bridge is blown up (the mission action `demolish`) before the
+# head reaches it. The Panzer IV (25 t) cannot take the lock or the weir
+# (10 t) and the east bridge lies beyond the island: the column stops on the
+# west bank (the HUD says "Route cut"); the half-tracks behind it turn north
+# to the lock. Format: docs/MISSIONS.md; played by
+# godot/scenes/tools/trailer_shots.gd (`just polder-small-shots`, views
+# bridge_before and bridge_after).
+
+[mission]
+title = "Trailer: polder bridge"
+player = 0
+elimination = false
+
+[[spawn]]
+name = "island"
+position_m = [-70, 1]
+
+[[spawn]]
+name = "west_bridge"
+position_m = [-175, 1]
+
+[[spawn]]
+name = "east_polder"
+position_m = [180, -300]
+
+[[group]]
+name = "panzers"
+owner = 0
+unit = "de_pz4_h"
+count = 8
+position_m = [-330, 1]
+
+[[group]]
+name = "halftracks"
+owner = 0
+unit = "de_sdkfz251_1"
+count = 3
+position_m = [-380, 30]
+
+[[group]]
+name = "enemy"
+owner = 1
+unit = "su_inf_rifle_squad"
+count = 1
+position_m = [380, 300]
+
+[[trigger]]
+id = "go"
+when = "time"
+actions = [
+  { do = "order", group = "panzers", to = "island", order = "move" },
+  { do = "order", group = "halftracks", to = "east_polder", order = "move" },
+]
+
+[[trigger]]
+id = "blow"
+when = "time"
+delay_s = 15
+actions = [
+  { do = "demolish", at = "west_bridge", radius_m = 12 },
+]

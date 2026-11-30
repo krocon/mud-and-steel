@@ -848,9 +848,9 @@ snow-pass-shots prefix="after" views="top oblique basin gorge north_viaduct sout
         echo "comparison pictures: $dir/compare_*.png (template, game)"
     fi
 
-# The polder building blocks of prompt 151 on canal_test (needs a window): from above, oblique, along the canal between its dikes (the dike in section), a dike, the polder strips, a bridge in the game camera and the reed corner as stills into build/canal_test/<prefix>/
+# The polder building blocks of prompt 151 on canal_test (needs a window): from above, oblique, along the canal between its dikes (the dike in section), a dike, the polder strips, a bridge in the game camera, the lock, the weir and the reed corner as stills into build/canal_test/<prefix>/
 [group('godot')]
-canal-test-shots prefix="after" views="top oblique section dike polder bridge reeds": build
+canal-test-shots prefix="after" views="top oblique section dike polder bridge lock weir reeds": build
     #!/usr/bin/env bash
     set -euo pipefail
     shots=""
@@ -858,6 +858,26 @@ canal-test-shots prefix="after" views="top oblique section dike polder bridge re
     bash tools/trailer-shots.sh --stills --only="${shots#,}"
     dir=build/canal_test/{{ prefix }}
     mkdir -p "$dir" && mv build/trailer/stills/survey_canal_test_*.png "$dir"/
+
+# The small polder map (prompt 151; needs a window): top, oblique, the town, the west half, the west bridge, the lock, the weir, the polder, the farm, the windmill, along the dike, the reed corner, the game camera, the bridge test before and after the west bridge fell as stills into build/polder_small/<prefix>/, then top, oblique, town and west beside the template if docs/.vorlagen/polder/ is there (compare_*.png); `views` picks some
+[group('godot')]
+polder-small-shots prefix="after" views="top oblique town west bridge lock weir polder farm mill dike reeds game bridge_before bridge_after": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shots=""
+    for view in {{ views }}; do shots="$shots,survey_polder_small_${view}"; done
+    bash tools/trailer-shots.sh --stills --only="${shots#,}"
+    dir=build/polder_small/{{ prefix }}
+    mkdir -p "$dir" && mv build/trailer/stills/survey_polder_small_*.png "$dir"/
+    ref=docs/.vorlagen/polder/polder.webp
+    if [ -f "$ref" ] && command -v magick >/dev/null; then
+        for view in top oblique town west; do
+            pic=$(ls "$dir"/survey_polder_small_${view}_0*.png 2>/dev/null | head -1 || true)
+            [ -n "$pic" ] || continue
+            magick \( "$ref" -crop 492x392+1044+442 +repage -resize x720 \) \( "$pic" -resize x720 \) +append "$dir/compare_$view.png"
+        done
+        echo "comparison pictures: $dir/compare_*.png (template, game)"
+    fi
 
 # The ochre city map (prompt 145; needs a window): top, oblique, the inner city, the rondel, the axis bridge, the stadium, the park hill, the S-loop, the south-east quarter and its palazzine, the north, north-west and south-west quarters, the south bridge, a camp and the sports grounds as stills into build/ochre_city/<prefix>/, then top, oblique, inner city, stadium, park hill, loop and south-east beside the template if docs/.vorlagen/ockerstadt/ is there (compare_*.png); `views` picks some
 [group('godot')]

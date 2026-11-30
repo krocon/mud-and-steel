@@ -82,8 +82,12 @@ func _show(which: String) -> void:
 	add_child(_shown)
 	if which != "intact":
 		return
+	var variant := _variant(which)
 	for mesh: MeshInstance3D in _shown.find_children("*", "MeshInstance3D", true, false):
-		if str(mesh.name).ends_with("_Sails"):
+		var n := str(mesh.name)
+		# The importer may name the sails (the only part with a pivot of
+		# its own) after their variant, like the big wheel's wheel.
+		if n.ends_with("_Sails") or n == variant:
 			_sails = mesh
 			_sails_rest = mesh.transform
 	_place()
