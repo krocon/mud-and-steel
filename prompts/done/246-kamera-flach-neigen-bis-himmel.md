@@ -190,3 +190,27 @@ Vor Messungen prüfen, ob andere Sessions im selben Checkout laufen.
 - Diesen Prompt per `git mv` nach `prompts/done/` verschieben und die Zeile
   in `prompts/README.md` auf „erledigt“ setzen, mit den gewählten Grenzwerten,
   der Himmelslösung, dem Verhalten bei `low` und den Messwerten.
+
+## Entscheidungen
+
+| # | Frage | Entscheidung (vorläufig, autonom) | Begründung |
+|---|---|---|---|
+| 1 | Flachste Neigung | `classic` 10°, `wide` 16° (`tilt_min`); alte Grenze 25° / 32° bleibt als `tilt_min_ground` | Horizont bei 17 % bzw. 21 % der Bildhöhe von oben, Bilder in `build/sky-tilt/final/`; `classic` bewusst etwas weniger Himmel als der Richtwert 9° |
+| 2 | Qualität `low` | alte Neigungsgrenze ohne Himmel | einfachste Lösung (Kartenrand stünde sonst vor dem Himmel) |
+| 3 | Karteneditor | alte Grenze (`ground_only`) | Bearbeiten braucht den Boden im Bild |
+| 4 | Nahansicht (Shift + F) | geht bis zur neuen flachsten Neigung | Bild wie die Vorlage (Fahrzeuge vorn, Horizont oben) |
+| 5 | Himmel | eigener Sky-Shader mit dem Verlauf des `ProceduralSkyMaterial` (Radiance unverändert), Wolken aus der Rauschtextur der Wolkenschatten (4× größere Flecken, gebogene Ebene), Sonnenscheibe, Dunstband am Horizont | einfachste tragfähige Lösung; Umgebungslicht der Standardansicht bleibt (RMSE < 0,1 %) |
+| 6 | Obergrenzen | Reichweite, Schatten, Dunst wie bei der alten flachsten Neigung (`reach_pitch`), Schatten höchstens 1 600 m; Far-Plane und deckender Dunst bis zum Ende des Landes im Blick, höchstens 2 km | Kosten wie vorher; 1 km/0,4 km brachten keine messbare Ersparnis |
+| 7 | Kamera in Baumkronen | Blätter im Umkreis von 14 m lösen sich auf (nur flacher als die Zoomneigung), Kamera wird nicht angehoben | Anheben über Bäume machte die flache Sicht steil (ausprobiert) |
+| 8 | Ferne Nadelbäume | Kegel der Fern-Karten umgedreht (glTF-V-Spiegelung), auch im Schatten; Vorschaubilder Fichte/Kiefer und Zypresse neu | stand auf der Spitze, erst in flacher Sicht sichtbar |
+
+## Ergebnis (01.12.2026)
+
+- **Neigung:** flachste Neigung 10° (`classic`) / 16° (`wide`), Horizont bei 17 % / 21 % der Bildhöhe; alle Wege (Gizmo, Rad, Tasten, Ziehen, `snap_tilt`, Nahansicht) über `tilt_range`. Qualität `low` und Editor behalten 25° / 32° (`set_sky_tilt`). Standardansicht unverändert (Vorher/Nachher RMSE < 0,1 %, `build/sky-tilt/compare/*_std-before_std-after_old_new.jpg`).
+- **Grenzen:** `ground_reach` hält den Wert der alten flachsten Neigung (`reach_pitch`), damit Schatten, Splits, Dunst und `view_stretch` endlich; Schatten ≤ 1 600 m; `sky_share` 0→1, solange die obere Bildkante die letzten 6° bis zum Horizont steigt; dann Far-Plane = `land_end` (Ende des Umlands im Blick, ≤ 2 km) und deckender Dunst bei 0,8 davon. Umgekehrter Tiefenpuffer: kein Z-Flimmern gesehen.
+- **Himmel:** `sky.gdshader` (Verlauf wie Godots prozedurale Himmel im Radiance-Pass, im Bild Sonne, Wolken, Dunstband); Wolken ziehen mit Uhr und Wind der Wolkenschatten (globale Uniforms, kein Neuberechnen der Radiance), stehen in der Pause und ohne `cloud_clock`; Bedeckung je Wetter (klar 0,3, bedeckt 0,88, Schnee 0,97, Nebel 0,95, Regen 1,0); „Wolkenschatten aus“ lässt die Himmelswolken.
+- **Bedienung:** Strahl in den Himmel trifft nichts; Ziehen und Zoomanker nur auf Boden innerhalb `pick_reach` (Ziehen im Himmel tut nichts, Zoom zur Bildmitte); Minimap-Trapez an der Sichtgrenze und am Kartenrand geschnitten; Balken und Zustandsmarken jenseits `pick_reach` ausgeblendet; Gizmo-Ellipse mindestens 0,35 hoch; Blätter nahe der flachen Kamera lösen sich auf; ferne Kronen von der Seite wie runde Kronen beleuchtet.
+- **Tests:** `self_test.gd` `_sky_view_test` je Perspektive (Grenze, Horizont, Himmel-Strahl, Far-Plane, Schatten, Dunst, Minimap, Ziehen, Klicks, Auswahlrahmen), Qualität `low`, Gizmo, Blätter. `just check` grün (939 Tests), `just selftest` grün (8 alte Fehler „Invalid polygon data“), `just editor-selftest` grün. Golden Hashes unverändert (`crates/sim` unberührt). Der Kartenauswahl-Selbsttest erwartete für `valley_fields` noch „Mehrspieler, Demo“ (seit 08cde5b6 nur `demo`); angepasst.
+- **Bilder:** `just sky-shots [prefix]` (35 Ansichten) → `build/sky-tilt/before/`, `final/`, Vergleiche in `build/sky-tilt/compare/` (u. a. `vorlage_polder_wide_far_min.jpg`, `vorlage_close_wide_min.jpg`, `weather.jpg`, `*_before-after.jpg`).
+- **Bildrate** (Mac mini M1, relativ, alte → neue flachste Neigung, `docs/PERFORMANCE.md`): `test_large` +3…+10 %, `dune_coast` −6…+2 %, `city_large` nah +30 % (classic 40 m) und +56 % (wide 24 m), fern +4…+13 %.
+- **Offen:** flache Nahsicht in der großen Stadt über der ganzen Bench-Armee über dem Ziel von 15 % (nicht die fernen Häuser: Far-Plane 0,4–2 km ändert nichts); ferne Bäume (Fern-LOD) wirken in flacher Sicht noch dunkler als nahe; Rauch, Flugzeuge und Leuchtspur vor dem Himmel nur in `battle_kv2` geprüft – `battle_river_salvo` liefert auf diesem M1 schwarze Bilder (Metal „timeout waiting for fence“, auch auf dem Stand vor diesem Prompt).

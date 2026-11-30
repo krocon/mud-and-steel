@@ -50,8 +50,13 @@ or not.
 
 **Tilt** (prompt 096): the zoom sets how steeply the camera looks down
 (45° close, 65° far away), as before; your tilt is added to that and stays
-while you zoom. The view goes from 25° (flat, towards the horizon) to 85°
-(nearly straight down). Rotation and tilt are not saved: every match
+while you zoom. The view goes from 10° (classic) or 16° (wide perspective)
+to 85° (nearly straight down). Tilted flat, you look over the land to the
+horizon in the upper part of the screen, with sky and clouds above it
+(prompt 246); on graphics quality "low" (no land around the map) and in
+the map editor the flattest view stops at 25° (wide: 32°), where no sky
+shows. A click or a drag in the sky does nothing; the mouse wheel there
+zooms to the screen center. Rotation and tilt are not saved: every match
 starts facing north with the normal tilt. Turning and tilting do not end
 the follow mode. The camera control can be switched off in Settings →
 Camera; the keys and the drag on the map work without it.

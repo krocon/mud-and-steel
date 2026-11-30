@@ -2818,6 +2818,45 @@ in the air) keep full sun, noted as open. `just cloud-shots [prefix] [--off]`
 See the result of prompt 040 in `prompts/done/040-wetter-schlamm-tageszeit.md`.
 Cloud shadows (prompt 087): see `docs/PERFORMANCE.md`.
 
+**Sky with clouds (prompt 246, presentation only).** Tilted flat, the camera
+sees the horizon and the sky above it (see "Camera rig"). `atmosphere.gd`
+builds the sky from `assets/shaders/sky.gdshader` instead of Godot's
+`ProceduralSkyMaterial`:
+
+- *Same ambient light.* The shader computes the procedural sky's gradient with
+  its terms (top and horizon color with curve 0.15, lower hemisphere with
+  curve 0.02, the sun's glow out to 8°). The radiance map (`AT_CUBEMAP_PASS`),
+  from which ambient light and reflections come, gets only that, so the
+  standard view stays as it was (`just sky-shots`: the standard views before
+  and after differ by an RMSE under 0.1 %, wind and leaves).
+- *In the picture only:* a sun disk (0.26°, behind the clouds), clouds and a
+  band at the horizon (up to 3.4° above it, and everything below it) in the
+  color of the far haze (`horizon_haze`: haze color with the biome's aerial
+  perspective towards the horizon colors), so land and sky meet in one color.
+- *Clouds:* the noise texture of the cloud shadows (`cloud_shadow_tex`, two
+  layers mixed as there) on a plane 1 500 m up that bends down towards the
+  horizon (`cloud_bend`: far clouds stay round instead of thin streaks), in
+  patches four times as large as the shadows' (cumulus of some hundred meters
+  to two kilometers). They drift with the clock, wind and speed of the cloud
+  shadows (`sky_cloud_offset`, a global uniform set by `_update_clouds`), so
+  they stand in the pause and stand still without `cloud_clock` (editor,
+  tools). The setting "cloud_shadows" turns off only the shadows. Cover per
+  weather from `cloud_shadow_cover` (`WeatherLook`: clear 0.3, few light
+  clouds; overcast 0.88; snow 0.97, fog 0.95 and rain 1.0, a closed grey
+  deck), lit and shaded color from sun color and energy and the sky colors
+  (dark at night), thicker cores darker, a light rim towards the sun.
+- *Nothing per frame on the material:* what moves (cloud offsets, the camera
+  position `sky_eye`) are global uniforms; a material uniform changed every
+  frame would make Godot render the radiance map again every frame.
+- *Haze to the horizon:* with the sky in view (`rts_camera.gd` `sky_share`
+  above 0) the haze reaches to 0.8 times the distance to the end of the land in
+  the view (`land_end`: end of the land around the map, nearest of the screen's
+  middle and side edges, at most 2 km) and becomes opaque there (`HORIZON_HAZE`
+  1), blended by the sky share; the far plane lies at `land_end`. Standard and
+  steeper views keep the haze of before.
+- Quality `low` keeps the lower hemisphere blended towards the haze (prompt
+  222, variant c); the camera does not tilt up to the sky there.
+
 ### Decisions
 
 - One weather per match, no weather change during it; the ground changes.
@@ -5018,7 +5057,7 @@ compared every pair, which took seconds with thousands of pieces).
 |---|---|---|
 | Sun | Direction from elevation and bearing per biome (forest 37° since prompt 057 **[provisional]**, before 42°; desert 58°, winter 24°), from the south-east, so shadows fall to the north-west (upper left when looking north); no angular size, PCF filter by quality, shadow blur 2 (prompt 057) | Readable shadows like the references; side light shows relief; longer, softer shadows darken the meadow. |
 | Shadow cascades | 4 (low: 2), distance 1.8 × camera distance, splits at 45 / 58 / 75 % of it, blended | The ground is seen from about 0.8 to 1.5 camera distances; the default splits spent half the cascades on the air in front of the camera. |
-| Sky | `ProceduralSkyMaterial` per biome | No downloads; the sky is almost never on screen at 45–65° pitch, it serves as ambient light and haze color. Blue-ish shadow fill comes from it. |
+| Sky | `sky.gdshader` (prompt 246): the gradient of Godot's `ProceduralSkyMaterial` per biome and weather, and in the picture only a sun disk, clouds and a band of the far haze at the horizon | No downloads. It serves as ambient light and haze color (blue-ish shadow fill comes from it) and shows over the land when the camera is tilted flat (see "Sky with clouds" below). |
 | Tonemapping | AgX, exposure and white per biome | Pleasant highlight roll-off on sand and snow without clipping. |
 | Grading | Contrast, saturation and a `GradientTexture1D` per-channel tone curve (cool shadows, warm highlights) | Editable in the `.tres`, no LUT image files. |
 | Haze | Depth fog from 0.65–0.7 to 2.0–2.2 camera distances, curve 1.3, at most 35–45 %, aerial perspective | Foreground stays clear at every zoom, the upper screen edge lies in light haze. Exponential fog would grey the whole view at 600 m. |
@@ -6734,14 +6773,15 @@ this section are those of the classic perspective; see "Perspectives" below.
   `PERSPECTIVES` in `rts_camera.gd`; `Settings.apply_camera` calls `set_perspective`,
   also while a match runs. Nothing is bent: both are plain perspective cameras, so
   picking, selection, marks and shadows work from the same rays.
-  - *classic* (default): 30° field of view, 45–65° elevation, tilt from 25°. The view
-    spreads 15° up and down from the screen center: nearly isometric.
+  - *classic* (default): 30° field of view, 45–65° elevation, tilt from 10° (25°
+    without sky, see "Tilt up to the sky"). The view spreads 15° up and down from the
+    screen center: nearly isometric.
   - *wide*: 52° field of view, 33° elevation up to the middle of the zoom range
-    (`pitch_hold` 0.5), then rising to 58° at the farthest zoom; tilt from 32°. The
-    lower screen edge looks down at 33 + 26 = 59° on the near units, the upper edge at
-    33 − 26 = 7° far over the land: "steeper in front than behind". The ground at the
-    upper edge lies 4 camera distances deep (1.4 classic); 32° is the limit because
-    the upper edge then is 6° below the horizon (no sky over flat ground).
+    (`pitch_hold` 0.5), then rising to 58° at the farthest zoom; tilt from 16° (32°
+    without sky). The lower screen edge looks down at 33 + 26 = 59° on the near units,
+    the upper edge at 33 − 26 = 7° far over the land: "steeper in front than behind".
+    The ground at the upper edge lies 4 camera distances deep (1.4 classic); at 32°
+    the upper edge is 6° below the horizon, the flattest view without sky.
   - *Zoom.* The wide view's zoom distances are 0.6 times the classic ones (9–360 m,
     100 % = 48 m; tan 15° / tan 26° = 0.55), so units are about as large on the screen
     at the same zoom percent. `zoom_scale` carries the factor; a switch keeps the zoom
@@ -6769,7 +6809,8 @@ this section are those of the classic perspective; see "Perspectives" below.
     trees, prompt 222; see "Map surround" under "Terrain rendering") that joins
     the playable border with zero gap and fades into the depth haze while keeping
     the playable boundary subtly readable. On quality `low`, the surround is off
-    and the lower sky hemisphere blends toward the haze color. Ground picking,
+    and the lower sky hemisphere blends toward the haze color; the camera then keeps
+    the flattest tilt without sky (prompt 246). Ground picking,
     orders, target previews, fog of war, camera `bounds` and the minimap stay
     strictly on the playable map (`just surround-shots`).
   - Cost: 2–5 ms per frame ([PERFORMANCE.md](PERFORMANCE.md), "Camera perspectives").
@@ -6782,7 +6823,7 @@ this section are those of the classic perspective; see "Perspectives" below.
     [classic and wide](images/perspective/classic_wide.jpg) (the column on `farms`
     at the same zoom percent, classic left).
 - **Tilt (prompt 096):** the player's tilt is an offset to that curve, not a
-  replacement: `pitch() = clamp(base_pitch() + tilt, 25°, 85°)` (`tilt_min_deg`,
+  replacement: `pitch() = clamp(base_pitch() + tilt, 10°, 85°)` (`tilt_min_deg`,
   `tilt_max_deg`). With tilt 0 everything is as before. `tilt` follows `target_tilt`
   like `yaw` follows `target_yaw` (keys Page up / Page down, `tilt_step`: 10° steps;
   `face(bearing)` and `home()` for the camera control). A drag, on the camera control
@@ -6790,11 +6831,70 @@ this section are those of the classic perspective; see "Perspectives" below.
   which moves value and target together: any angle, no glide after the release. A
   change by hand clamps the target to what the limits allow at the current zoom
   (`tilt_range`), so there is no dead way at a limit; zooming keeps the target and
-  only the sum is clamped. Below 25° the upper screen edge nears the horizon (half
-  the field of view is 15°): the visible ground grows without bound and the sky shows.
+  only the sum is clamped. Below 21° the upper screen edge nears the horizon (half
+  the field of view is 15°) and the sky shows; see "Tilt up to the sky".
   Nothing is stored: every match starts facing north with tilt 0; `snap_to` keeps the
   tilt, `snap_tilt` sets it (tests, pictures; the trailer tool sets 0). Turning and
   tilting do not emit `panned_by_hand`, so the follow mode stays.
+- **Tilt up to the sky (prompt 246):** the flattest tilt is the perspective's
+  `tilt_min`: 10° classic, 16° wide. Over flat ground the horizon then lies at
+  17 % (classic) and 21 % (wide) of the screen height from the top, with sky and
+  clouds above it (`atmosphere.gd`, "Sky with clouds"). The limit before,
+  `tilt_min_ground` (25° / 32°, no sky), holds where nothing but the sky would lie
+  beyond the map edge: quality `low` (no land around the map, prompt 222;
+  `atmosphere.gd` calls `set_sky_tilt(false)`) and the map editor (`ground_only`,
+  editing needs the ground). Every way to tilt (camera control, its wheel, keys,
+  drag on the map, `snap_tilt`, the close view) goes through `tilt_range`, so the
+  limit holds for all; the key steps stay 10°.
+  - *Upper limits instead of the ground at the upper edge.* With the upper screen
+    edge less than `EDGE_BELOW_HORIZON_DEG` (6°) below the horizon the ground there
+    is endless. Flatter than `reach_pitch()` (that point, at least the flattest tilt
+    without sky: 25° classic, 32° wide) `ground_reach()` keeps its value there (2.35
+    camera distances classic, 4.6 wide), and with it the shadow distance
+    (`shadow_reach`), the cascade splits, the haze range and `view_stretch()` (depth
+    of field) stay what they were at the flattest view before and do not grow when
+    tilting flatter. The shadow distance is at most `SHADOW_MAX_M` (1 600 m; only
+    the farthest zoom tilted flat reaches it, the shadows fade out in the haze
+    beyond). `sky_share()` runs from 0 (upper edge 6° below the horizon: 21°
+    classic, 32° wide) to 1 (upper edge on the horizon: 15° / 26°): above 0 the far
+    plane reaches the end of the land in the view (`land_end`: the end of the map
+    with the land around it, `MapSurround.RING_DIST`'s 1 100 m, one place; nearest
+    of the screen's middle and side edges; at most `HORIZON_MAX_M`, 2 000 m) and the
+    haze closes there. Godot's depth buffer is reversed and floating point, so a
+    far plane of some kilometers with a near plane of 0.3 m shows no Z fighting on
+    far ground, water or roads (pictures `build/sky-tilt/`).
+  - *Picking and the sky.* `GroundPick` finds nothing for a ray into the sky (as
+    before for rays leaving the map). Drag and zoom anchor grab only ground within
+    `pick_reach()` (1.6 times the ground reach): in the sky or at the far horizon a
+    drag does nothing (instead of throwing the map hundreds of meters per pixel)
+    and the zoom goes to the screen center. Health bars and state marks leave out
+    units beyond `pick_reach` (`beyond_marks`), so no marks crowd along the
+    horizon. The minimap's view puts a corner in the sky at `pick_reach` along its
+    direction and is cut at the map's edge (`minimap.gd` `clip_to_rect`). The
+    camera control's ellipse keeps at least 0.35 of its height (`MIN_SQUASH`,
+    below 20°), so it stays readable and easy to grab.
+  - *Low over a wood.* Tilted flat and close, the camera stands in the tree crowns.
+    Lifting it over them (tried) made a flat view steep at every tree. Instead the
+    leaves and needles within `foliage_fade()` of the camera dissolve (dithered
+    discard in `env_foliage.gdshader`, global uniform `camera_foliage_fade`): 0 at
+    the zoom's tilt and steeper, up to 14 m over the first 8° flatter. Trunks and
+    shadows stay. Ground and roofs keep their clearance as before.
+  - *Far trees from the side.* The far conifer cards stood on their tip (the glTF
+    export turns V over; from above it did not show); `env_foliage.gdshader` turns
+    the cone (also in the shadow pass). Seen edge-on, the crossed far cards were lit
+    by their horizontal normals and baked shade and stood dark against the horizon;
+    tilted flatter than the zoom (`flat_view()`, global `camera_flat_view`) the far
+    crown patterns are lit like round crowns (a normal up and towards the camera).
+  - Tests: `self_test.gd` `_sky_view_test` (per perspective: limit reached, horizon
+    in the upper fifth, a ray into the sky picks and grabs nothing, far plane,
+    shadows, haze and `view_stretch` finite and under their limits, the minimap's
+    view on the map, a drag in the sky moves nothing, clicks in the sky give no
+    order, a box into the sky selects what lies in it on the ground), quality low
+    back at 25°, the dial's least height, leaves dissolved around the camera only
+    when tilted flat. Pictures: `just sky-shots` (standard view, flattest
+    before and now, several maps, corner, edge, coast, mountain, quality low,
+    weather, dusk, close view); frame rate:
+    [PERFORMANCE.md](PERFORMANCE.md), "Camera up to the sky".
 - **What the tilt changes** (all of it the same as before at tilt 0):
   - *Reach.* `edge_depths(elevation)` gives the view depth of flat ground at the lower
     and upper screen edge in camera distances: 0.79 / 1.37 at 45°, 0.64 / 2.35 at 25°.

@@ -472,6 +472,38 @@ limit stays at 25°: the flat view is the player's choice and one key away
 from the normal one. Not measured: the battle views tilted flat, and a
 machine without other load.
 
+**Camera up to the sky** (prompt 246, 2026-11-30): measured on the Mac mini
+M1 of this session, far below the M1 Max of the other tables (bare ground
+already under 40 FPS, the benchmark army at 9–15 FPS), so only the columns
+of one run compare: the flattest view now (sky in view: 10° classic, 16°
+wide) against the flattest view before the prompt (25° / 32°, "ground"),
+same map, distance and perspective. `--perf-tilts` measures "ground" too;
+other maps by calling the bench with another scenario:
+`$GODOT --path godot res://scenes/main.tscn -- --scenario=<bench>.toml --ai=hard
+--perf-bench --perf-quick --perf-tilts --perf-distances=40,150
+--camera-perspective=<id> --quality=high` (window 1920 × 1080, quality high,
+504 units and 2250 soldiers standing in view; the wide view at 24 and 90 m,
+the same zoom percent). Frame time in ms, flattest before → now:
+
+| Map | classic 40 m | classic 150 m | wide 24 m | wide 90 m |
+|---|---|---|---|---|
+| `test_large` (`bench_large`) | 92.9 → 99.9 (+8 %) | 91.9 → 101.2 (+10 %) | 97.8 → 107.8 (+10 %) | 100.3 → 103.7 (+3 %) |
+| `dune_coast` (`bench_dune`) | 93.0 → 95.3 (+2 %) | 90.7 → 89.0 (−2 %) | 100.2 → 98.2 (−2 %) | 104.1 → 98.1 (−6 %) |
+| `city_large` (`bench_city`) | 76.8 → 100.2 (+30 %) | 98.7 → 111.7 (+13 %) | 83.6 → 130.4 (+56 %) | 116.0 → 121.0 (+4 %) |
+
+Draw calls grow 1.3–2.7 times (city wide 24 m: 2 169 → 5 866). On open
+land and the coast the flat view stays within the aim of 15 %; close up in
+the city it does not. Tried there: the far plane and the closing haze at
+2 km, 1 km and 0.4 km (`HORIZON_MAX_M`) — the city wide view at 24 m stays
+at 118–130 ms, so the far houses are not the cost: a flat view over the
+whole standing army (it stands in front of the camera to the horizon) is.
+The shadow reach is held at the old flattest view's (`reach_pitch`, classic
+150 m: 8 329 → 6 244 draw calls), grass, scatter and small objects keep
+their fixed ranges. Kept at 2 km for the look; the close city view tilted
+flat stays an open point (a lighter army or the real battle views were not
+measured). Single runs, ±10 % (one rerun of `bench_large` classic 150 m:
+126 → 101 ms).
+
 **Depth of field by view angle** (prompt 183): `just bench-view --perf-quick
 --perf-tilts --perf-distances=30,40 --perf-dof=subtle` (`--perf-dof=` sets the
 mode for the run, not saved), on high, window 1280 × 720, before and after the
