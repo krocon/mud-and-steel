@@ -260,10 +260,36 @@ impl Sim {
     /// and who sees which unit.
     pub(super) fn update_vision(&mut self, unlimited: bool) {
         let has_tunnels = !self.map.tunnels().is_empty();
+        // The tunnel of every unit, looked up once per tick (prompt 150:
+        // looked up for every pair of units, 1 500 units on `snow_pass` with
+        // four tunnels spent 18 ms a tick here): `inside` strictly inside a
+        // bore, `mouth` anywhere on its footprint (portal aprons too), and the
+        // living units in a bore that are not aboard, in index order.
+        let (inside, mouth): (Vec<Option<usize>>, Vec<Option<usize>>) = if has_tunnels {
+            self.units
+                .iter()
+                .map(|u| {
+                    (
+                        self.map.inside_tunnel(u.position).map(|(t, _)| t),
+                        self.map.tunnel_at(u.position).map(|(t, _)| t),
+                    )
+                })
+                .unzip()
+        } else {
+            (Vec::new(), Vec::new())
+        };
+        let underground: Vec<usize> = (0..inside.len())
+            .filter(|&j| {
+                inside[j].is_some()
+                    && self.units[j].alive()
+                    && !super::transport::aboard(&self.units[j])
+            })
+            .collect();
+        let in_tunnel = |i: usize| inside.get(i).copied().flatten();
         let v = &mut self.vision;
         let grid = Arc::clone(&v.grid);
         for (i, unit) in self.units.iter_mut().enumerate() {
-            if !unit.alive() || (has_tunnels && self.map.inside_tunnel(unit.position).is_some()) {
+            if !unit.alive() || in_tunnel(i).is_some() {
                 if let Some(shed) = v.sheds[i].take() {
                     let slot = v.slot(unit.owner).expect("owners are players");
                     v.per_player[slot].remove(&grid, &shed);
@@ -290,7 +316,7 @@ impl Sim {
             let i = i as usize;
             v.queued[i] = false;
             let unit = &self.units[i];
-            if !unit.alive() || (has_tunnels && self.map.inside_tunnel(unit.position).is_some()) {
+            if !unit.alive() || in_tunnel(i).is_some() {
                 if let Some(shed) = v.sheds[i].take() {
                     let slot = v.slot(unit.owner).expect("owners are players");
                     v.per_player[slot].remove(&grid, &shed);
@@ -334,14 +360,13 @@ impl Sim {
                 })
             } else if unit.alive() {
                 let owner = v.slot(unit.owner).expect("owners are players");
-                let visible: u64 = if has_tunnels
-                    && let Some((u_ti, tunnel)) = self.map.inside_tunnel(unit.position)
-                {
+                let visible: u64 = if let Some(u_ti) = in_tunnel(i) {
                     // Units underground inside a tunnel are invisible to surface
                     // viewsheds; only units in the same bore or looking straight
                     // into an open portal see them (prompt 148).
+                    let tunnel = &self.map.tunnels()[u_ti];
                     let mut vis = 0u64;
-                    for obs in &self.units {
+                    for (j, obs) in self.units.iter().enumerate() {
                         if !obs.alive() || super::transport::aboard(obs) {
                             continue;
                         }
@@ -351,10 +376,7 @@ impl Sim {
                         if vis & (1 << obs_slot) != 0 {
                             continue;
                         }
-                        let same_bore = self
-                            .map
-                            .tunnel_at(obs.position)
-                            .is_some_and(|(oti, _)| oti == u_ti);
+                        let same_bore = mouth[j] == Some(u_ti);
                         let sees = if same_bore {
                             let ot = obs.unit_type as usize;
                             let range = Fixed::from_num(
@@ -400,23 +422,19 @@ impl Sim {
                     if has_tunnels {
                         // Units inside a tunnel near an open portal can look out
                         // into the portal axis cone (prompt 148).
-                        for obs in &self.units {
-                            if !obs.alive() || super::transport::aboard(obs) {
-                                continue;
-                            }
-                            let Some((oti, tunnel)) = self.map.inside_tunnel(obs.position) else {
+                        for &j in &underground {
+                            let obs = &self.units[j];
+                            let Some(oti) = inside[j] else {
                                 continue;
                             };
+                            let tunnel = &self.map.tunnels()[oti];
                             let Some(obs_slot) = v.slot(obs.owner) else {
                                 continue;
                             };
                             if vis & (1 << obs_slot) != 0 {
                                 continue;
                             }
-                            let in_mouth = self
-                                .map
-                                .tunnel_at(unit.position)
-                                .is_some_and(|(tti, _)| tti == oti);
+                            let in_mouth = mouth[i] == Some(oti);
                             let sees = if in_mouth {
                                 let ot = obs.unit_type as usize;
                                 let range = Fixed::from_num(
