@@ -515,7 +515,7 @@ mass (`mass_kg`, `sim::UnitType::mass_kg`) decides; infantry has none.
   (`data/crossings.toml` `[collapse]`, `[swim]`). Units whose route used
   the bridge plan again: over another bridge the load limit allows (a
   column of twelve Panzer IV before blown bridge A on `canal_test` drives
-  round over bridge B, 400 m east, and arrives after 217 s, none stuck,
+  round over bridge B, 400 m east, and arrives after 210 s, none stuck,
   none in the water), or, if no way is left, to the nearest point they
   reach, where they stop; the HUD reports "Route cut" (ARCHITECTURE.md,
   "Long bridges"). **Massive** decks (`massive = true` in the deck rule:
