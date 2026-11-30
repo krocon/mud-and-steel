@@ -269,7 +269,8 @@ struct Unit {
     target: Option<Vec2>,
     route: Route,
     /// Paths planned again from the current position (because the way to
-    /// the next waypoint was blocked) since the last waypoint was reached.
+    /// the next waypoint was blocked) since a waypoint after the first of
+    /// its route was reached (prompt 152).
     replans: u32,
     /// Cross-country speed in meters per tick.
     speed_offroad: Fixed,
@@ -2931,7 +2932,11 @@ fn advance_route(unit: &mut Unit, waypoint: Vec2, last: bool) -> Moved {
     } else {
         *stalled += 1;
     }
-    if reached {
+    // Prompt 152: the first waypoint of a route planned again does not
+    // count as progress: two units that block each other on the next leg
+    // (a ramp between tree rows) would otherwise plan again, reach it and
+    // turn back without end; after `MAX_REPLANS` they stop.
+    if reached && *next > 0 {
         unit.replans = 0;
     }
     if reached || *stalled >= STALL_TICKS {

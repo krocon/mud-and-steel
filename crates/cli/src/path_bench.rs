@@ -198,6 +198,34 @@ pub fn run(map: Arc<Map>, options: &Options) -> Result<String, String> {
         for u in &snapshot.units {
             let route = sim.route_of(u.id);
             if route != Some(RouteView::Idle) {
+                // Prompt 152: the idle units within 8 m of it (a crowd at
+                // its waypoint).
+                let near: Vec<String> = snapshot
+                    .units
+                    .iter()
+                    .filter(|o| {
+                        o.id != u.id
+                            && sim.route_of(o.id) == Some(RouteView::Idle)
+                            && (o.position - u.position).length() < Fixed::from_num(8)
+                    })
+                    .map(|o| {
+                        format!(
+                            "{} at ({:.1}, {:.1})",
+                            o.id.0,
+                            o.position.x.to_num::<f32>(),
+                            o.position.y.to_num::<f32>()
+                        )
+                    })
+                    .collect();
+                let _ = write!(
+                    out,
+                    "\n    idle units within 8 m: {near:?}; stance {:?} changing {} waits for group {}; tactics {:?}; soldier flags {:?}",
+                    u.stance,
+                    u.changing_stance,
+                    sim.waits_for_group(u.id),
+                    sim.squad_tactics(u.id),
+                    sim.soldier_tactics(u.id)
+                );
                 let _ = write!(
                     out,
                     "\n    unit {} type {} at ({}, {}) target {:?}: {:?}",
