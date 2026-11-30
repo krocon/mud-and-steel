@@ -6,7 +6,8 @@ extends Node
 ## turn), then each is looked at from every zoom step of `DISTANCES` and
 ## every quarter turn, with the hidden-unit silhouettes on. Each view is
 ## saved (`<prefix>_<spot>_<distance>_<yaw>.png`) and the unit is picked at
-## its drawn screen position as a click would (`selection._unit_at`); the
+## its drawn screen position as a click would (`selection._unit_at`; a unit
+## in a tunnel at its marker on the surface above it, prompt 150); the
 ## result per view goes to the log ("picked" / "missed") and a summary per
 ## spot. Extra arguments (`--map=`, `--daytime=`) pick the scene; `--prefix=`
 ## names the files. Needs a window. Quits when done.
@@ -72,13 +73,17 @@ func _run() -> void:
 	for k in spots.size():
 		var picked := 0
 		var p := _position(units[k])
-		print("camera check: spot %d (%.0f, %.0f): unit %d at (%.0f, %.0f), %.1f m" % [
-			k, spots[k].x, spots[k].y, units[k], p.x, p.z, p.y])
+		var tunnel: bool = Array(host.units_in_tunnel()).has(units[k])
+		print("camera check: spot %d (%.0f, %.0f): unit %d at (%.0f, %.0f), %.1f m%s" % [
+			k, spots[k].x, spots[k].y, units[k], p.x, p.z, p.y,
+			", in a tunnel, surface %.1f m" % host.surface_height_at(p.x, p.z) if tunnel else ""])
 		for d: float in DISTANCES:
 			for yaw: float in YAWS:
 				main.camera_rig.snap_to(_position(units[k]), d, yaw)
 				await _frames(12)
 				var at := _position(units[k])
+				if tunnel:
+					at.y = host.surface_height_at(at.x, at.z) + 1.2
 				var screen: Vector2 = main.camera.unproject_position(at + Vector3.UP * 1.0)
 				var hit: int = selection.call("_unit_at", screen, true) if selection != null else -1
 				var ok := hit == units[k]

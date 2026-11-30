@@ -485,6 +485,7 @@ func _ready() -> void:
 	selection.sim_host = sim_host
 	selection.camera = camera
 	selection.camera_rig = camera_rig
+	selection.tunnel_ids = tunnel_view.in_tunnel_ids
 	selection.move_ordered.connect(_show_target_marker)
 	selection.barrage_ordered.connect(func(point: Vector3, _smoke: bool) -> void: _show_target_marker(point))
 	hud = MatchHud.new()

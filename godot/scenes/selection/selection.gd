@@ -75,6 +75,8 @@ const DRAG_THRESHOLD := 6.0
 const MIN_PICK_RADIUS := 14.0
 ## A unit's pick point sits this high above the ground (hull center, meters).
 const PICK_HEIGHT := 1.2
+## Height of a tunnel unit's marker over the surface (`tunnel_view.gd`).
+const TUNNEL_MARK_HEIGHT := 2.2
 ## Two presses of the same group key within this time center the camera.
 const DOUBLE_PRESS_MS := 400
 ## Stance actions (prompt 022, actions since 031): stance code for
@@ -136,6 +138,11 @@ var is_structure := func(_id: int) -> bool: return false
 ## Hit on a unit's model (prompt 167): `unit_pick.gd`'s `unit_at(screen,
 ## kind)`, set by `unit_highlight.gd`; the hover marks what a click takes.
 var model_hit: Callable
+## Ids of the units inside a tunnel bore (`tunnel_view.gd`'s
+## `in_tunnel_ids`, set by `main.gd`): a click or a box takes them at their
+## marker on the surface above them (prompt 148), which under a high range
+## lies far above the bore (prompt 150: 150 m on `snow_pass`).
+var tunnel_ids: Dictionary = {}
 
 ## Targeted order waiting for the next left click ("" = none, prompt 031).
 var command_mode := ""
@@ -939,7 +946,7 @@ func _unit_at(screen_position: Vector2, own := true) -> int:
 	var best := -1
 	var best_distance := INF
 	for i in (_own_indices() if own else _other_indices()):
-		var world := positions[i] + Vector3.UP * PICK_HEIGHT
+		var world := _pick_point(ids[i], positions[i])
 		if camera.is_position_behind(world):
 			continue
 		var center := camera.unproject_position(world)
@@ -953,8 +960,18 @@ func _unit_at(screen_position: Vector2, own := true) -> int:
 
 
 func _on_screen(index: int, rect: Rect2) -> bool:
-	var world := sim_host.current_positions()[index] + Vector3.UP * PICK_HEIGHT
+	var id := sim_host.unit_ids()[index] if not tunnel_ids.is_empty() else -1
+	var world := _pick_point(id, sim_host.current_positions()[index])
 	return not camera.is_position_behind(world) and rect.has_point(camera.unproject_position(world))
+
+
+## Where the unit `id` at `position` is picked on screen: a little above its
+## position, or for a unit in a tunnel at its marker on the surface above
+## it (`tunnel_view.gd`).
+func _pick_point(id: int, position: Vector3) -> Vector3:
+	if not tunnel_ids.is_empty() and tunnel_ids.has(id):
+		return Vector3(position.x, sim_host.surface_height_at(position.x, position.z) + TUNNEL_MARK_HEIGHT, position.z)
+	return position + Vector3.UP * PICK_HEIGHT
 
 
 func _center_camera_on_selection() -> void:

@@ -3382,6 +3382,14 @@ path cells kept open beneath steep mountain rock.
   hides 3D unit meshes underground while showing player-colored surface markers
   above own/allied units, and renders dashed tunnel lines on the ridge and
   minimap when own units are inside or engineer bridge/portal mode is active.
+  Prompt 150 (`snow_pass`, bores up to 230 m under the range): the camera's
+  ground (`GroundPick.height_at`) is the mountain's surface
+  (`SimHost.surface_height_at`), not the bore's sole the simulation gives
+  over a tunnel, so centring on a unit in a tunnel or panning across a
+  tunnel line no longer drops the camera into the rock; a click or a box
+  takes a unit in a tunnel at its marker (`selection.gd` `tunnel_ids`,
+  `_pick_point`), not at its position deep below (`just camera-check-shots`
+  picks it there).
 - **Open:** Two-layer terrain (passable roads over tunnels), clearing vehicle
   wrecks inside tunnels, tunnel editing brushes in the map editor, AI portal
   demolition/clearing.

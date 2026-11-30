@@ -41,9 +41,14 @@ static func intersect_ray_any(origin: Vector3, direction: Vector3) -> Variant:
 	return GROUND_PLANE.intersects_ray(origin, direction)
 
 
-## Ground height at (x, z) in meters.
+## Height of the visible ground at (x, z) in meters, the camera's ground:
+## over a tunnel the mountain's surface (`SimHost.surface_height_at`), not
+## the bore's sole the simulation gives there (prompt 150: under a high
+## range the camera dropped up to 150 m into the rock).
 static func height_at(x: float, z: float) -> float:
 	if height_source != null:
+		if height_source.has_method(&"surface_height_at"):
+			return height_source.surface_height_at(x, z)
 		return height_source.height_at(x, z)
 	return 0.0
 
