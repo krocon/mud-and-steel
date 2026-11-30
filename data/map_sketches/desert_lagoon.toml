@@ -8,7 +8,7 @@
 # meters (x east, y south, origin in the map center); generated with
 # `just gen-sketch desert_lagoon` (crates/cli/src/gen_sketch.rs, docs/MAPS.md).
 name = "desert_lagoon"
-tags = ["multiplayer"]
+tags = ["demo"]
 size_m = [1600, 1600]
 biome = "desert"
 weather = "clear"

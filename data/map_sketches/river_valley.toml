@@ -8,7 +8,7 @@
 # (x east, y south, origin in the map center); generated with
 # `just gen-sketch river_valley` (crates/cli/src/gen_sketch.rs, docs/MAPS.md).
 name = "river_valley"
-tags = ["multiplayer"]
+tags = ["demo"]
 size_m = [3600, 2000]
 biome = "forest"
 weather = "clear"

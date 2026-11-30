@@ -133,7 +133,7 @@ The tags of every map (prompt 247):
 | `city_quarter` | `test` | viewing map of the city houses (prompt 134) |
 | `clock_tower` | `multiplayer` | 4 starts, tournament (prompt 138) |
 | `coastal_heights` | `multiplayer` | geodata map, 4 starts, tournament (prompt 113) |
-| `desert_lagoon` | `multiplayer` | 6 starts in teams, a lobby map since prompt 088 |
+| `desert_lagoon` | `demo` | 6 starts in teams, a lobby map since prompt 088 |
 | `desert_plateau` | `multiplayer` | 2 against 2 with a ring track, tournament (prompt 133) |
 | `desert_village` | `multiplayer`, `mission` | start variant and tournaments (prompts 059, 182); two missions |
 | `dune_coast` | `multiplayer`, `mission` | geodata map, tournament (prompt 114); mission beach_landing |
@@ -143,7 +143,7 @@ The tags of every map (prompt 247):
 | `hedgerow_coast` | `multiplayer` | 12 players, west against east, tournament (prompt 147) |
 | `height_steps` | `multiplayer` | mirror-symmetric 2 against 2, tournament (prompt 149) |
 | `iron_tower` | `multiplayer` | 4 starts, tournament (prompt 136) |
-| `island_chain` | `multiplayer` | 2 starts at the ends of the chain, a lobby map since prompt 088 |
+| `island_chain` | `demo` | 2 starts at the ends of the chain, a lobby map since prompt 088 |
 | `kessel_lake` | `multiplayer` | point-symmetric, tournament (prompt 128) |
 | `landing_gulf` | `multiplayer`, `mission` | geodata map, tournament (prompt 121); mission gulf_landing |
 | `meander_valley` | `multiplayer` | 4 starts, tournament (prompt 132) |
@@ -158,16 +158,16 @@ The tags of every map (prompt 247):
 | `polder_small` | `multiplayer` | 4 players, tournament (prompt 151) |
 | `red_canyon` | `multiplayer` | 12 players, tournament (prompt 146) |
 | `rhine_bridge` | `multiplayer`, `mission` | geodata map, tournament (prompt 118); mission bridge_hold |
-| `river_city` | `multiplayer` | 4 starts in teams, a lobby map since prompt 088 |
+| `river_city` | `demo` | 4 starts in teams, a lobby map since prompt 088 |
 | `river_crossing` | `multiplayer`, `mission` | geodata map, tournament (prompt 116); mission bridge_assault |
-| `river_fields` | `multiplayer` | 4 starts in teams, a lobby map since prompt 088 |
-| `river_fields_winter` | `multiplayer` | the land of river_fields in winter |
-| `river_fork` | `multiplayer` | 4 starts in teams, a lobby map since prompt 088 |
+| `river_fields` | `demo` | 4 starts in teams, a lobby map since prompt 088 |
+| `river_fields_winter` | `demo` | the land of river_fields in winter |
+| `river_fork` | `demo` | 4 starts in teams, a lobby map since prompt 088 |
 | `river_fork_front` | `multiplayer` | deliberately not symmetric; side balance measured in a tournament (prompt 125) |
 | `river_front` | `multiplayer` | mirror-symmetric artillery duel, tournament (prompt 123) |
 | `river_land` | `multiplayer`, `mission` | 2 against 2 lobby map, tournaments of prompt 051; mission two_bridges |
-| `river_town` | `multiplayer` | 4 starts in teams, a lobby map since prompt 088 |
-| `river_valley` | `multiplayer` | 4 starts in teams, a lobby map since prompt 088 |
+| `river_town` | `demo` | 4 starts in teams, a lobby map since prompt 088 |
+| `river_valley` | `demo` | 4 starts in teams, a lobby map since prompt 088 |
 | `rock_hills` | `demo` | shows the grown rock (prompt 074); no tournament or balance series uses it |
 | `skirmish` | `multiplayer` | the default lobby map with a start variant and tournaments |
 | `snow_pass` | `multiplayer` | 12 players, tournament (prompt 150) |
@@ -184,8 +184,8 @@ The tags of every map (prompt 247):
 | `trench_line` | `multiplayer` | point-symmetric, tournament (prompt 124) |
 | `tunnel_test` | `test` | test map of the tunnels (prompt 148) |
 | `twin_meadow` | `multiplayer`, `mission` | the 2 against 2 map with a start variant and tournaments; two missions |
-| `valley_fields` | `multiplayer`, `demo` | 4 starts in teams since prompt 088; the battle all_units is a show of fighting |
-| `winter_town` | `multiplayer` | 4 starts in teams, a lobby map since prompt 088 |
+| `valley_fields` | `demo` | 4 starts in teams since prompt 088; the battle all_units is a show of fighting |
+| `winter_town` | `demo` | 4 starts in teams, a lobby map since prompt 088 |
 | `winter_village` | `multiplayer` | start variant and tournaments (prompts 056, 182) |
 
 ### Start variants (prompt 182)

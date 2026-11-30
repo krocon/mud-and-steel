@@ -7,7 +7,7 @@
 # origin in the map center); generated with `just gen-sketch valley_fields`
 # (crates/cli/src/gen_sketch.rs, docs/MAPS.md).
 name = "valley_fields"
-tags = ["multiplayer", "demo"]
+tags = ["demo"]
 size_m = [3000, 2000]
 biome = "forest"
 weather = "clear"

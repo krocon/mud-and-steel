@@ -3,7 +3,7 @@
 # weather and seed differ (snow on the fields and in the open, conifer
 # woods, the river stays open). `just gen-sketch river_fields_winter`.
 name = "river_fields_winter"
-tags = ["multiplayer"]
+tags = ["demo"]
 base = "river_fields"
 biome = "winter"
 weather = "snow"

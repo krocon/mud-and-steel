@@ -7,7 +7,7 @@
 # with `just gen-sketch winter_town` (crates/cli/src/gen_sketch.rs,
 # docs/MAPS.md).
 name = "winter_town"
-tags = ["multiplayer"]
+tags = ["demo"]
 size_m = [1600, 1600]
 biome = "winter"
 weather = "snow"

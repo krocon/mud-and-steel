@@ -5,7 +5,7 @@
 # meters (x east, y south, origin in the map center); generated with
 # `just gen-sketch river_fields` (crates/cli/src/gen_sketch.rs, docs/MAPS.md).
 name = "river_fields"
-tags = ["multiplayer"]
+tags = ["demo"]
 size_m = [1600, 1600]
 biome = "forest"
 weather = "clear"

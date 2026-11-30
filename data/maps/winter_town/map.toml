@@ -2,7 +2,7 @@
 # change the sketch and generate again (docs/MAPS.md).
 name = "winter_town"
 generator = "cli gen-sketch winter_town"
-tags = ["multiplayer"]
+tags = ["demo"]
 cell_size_mm = 2000
 samples = [801, 801]
 height_base_mm = -6000
