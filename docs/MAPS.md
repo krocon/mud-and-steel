@@ -587,6 +587,10 @@ portal_heights_mm = [0, 0] # optional; defaults to ground height at each portal
   (a 90° bend in the 6 m bore stopped a Jagdtiger) and the portal heights
   given, the rock above it built from mesas (the frame's wall, a ridge) rather
   than `ridge_m`, whose noise is not mirrored on a symmetric map.
+- `snow_pass` (prompt 150) has four road tunnels of 790–1 205 m under the
+  range (straight, portal heights from the ground of the valley floor
+  beside each portal, so the forecourt meets the floor with its noise);
+  nothing stands over their bores.
 
 ## Decisions (prompt 010)
 
@@ -2355,7 +2359,7 @@ origin in the map center):
 | `[[field]]` | `grain`, `green` or `ploughed` polygons, with a 2.5 m strip of grass inside the outline |
 | `[[patchwork]]` | a patchwork of fields: plots of about `size_m` (each side varied by up to a third) in a grid turned along `axis`, 6 m of grass between them, kinds drawn from `kinds`, a share `meadow` left as grass; plots whose middle lies outside the polygon are left out (own random stream) |
 | `[[row]]`, `[[ring]]`, `[[farm]]`, `[[building]]` | rows of huts or barracks across a line, rings of huts on an ellipse (walls, fences and hedges as touching segments: a walled height), farmsteads (`gen_land`), single buildings (catalog kinds and variants; prompt 135: an object with feet, the iron tower, stands over roads and keeps its whole square free of later objects; prompt 136: also over a supply point between its feet) |
-| `[[hill]]` | bumps added to the ground noise; `kind = "peak"` (prompt 122): a rock mountain, height × ((1 − d)^1.75 · 0.96 + 0.07 · (1 − d)^0.75 · ridge²), d = distance / radius, ridge from a 70 m ridged noise: pointed top, steep upper flanks over 60 % with crags, gentle foot. Relief over 60 m is stored with coarser height steps (`height_step_mm` = relief / 65 535, 3 mm on `archipelago`); maps under 60 m keep 1 mm. A sketch map's relief is at most 300 m (250 m before prompt 142; `alpine_city`: 293 m, 5 mm steps) |
+| `[[hill]]` | bumps added to the ground noise; `kind = "peak"` (prompt 122): a rock mountain, height × ((1 − d)^1.75 · 0.96 + 0.07 · (1 − d)^0.75 · ridge²), d = distance / radius, ridge from a 70 m ridged noise: pointed top, steep upper flanks over 60 % with crags, gentle foot. Relief over 60 m is stored with coarser height steps (`height_step_mm` = relief / 65 535, 3 mm on `archipelago`); maps under 60 m keep 1 mm. A sketch map's relief is at most 500 m (250 m before prompt 142, 300 m before prompt 150; `alpine_city`: 293 m, 5 mm steps; `snow_pass`: 472 m, 8 mm steps) |
 | `[[rail]]` | a railway line: a 7 m ballast bed (terrain `dirt_track`, open to everybody) on an embankment (`embankment_m`, default 0.8 m) with telegraph poles beside it; only presentation, no rails or trains yet. A railway bridge is a `stone` crossing on the line |
 | `[[paint]]` | any terrain of `terrain.toml` inside a polygon; with `noise_m` and `cover` only in blotches (two octaves of noise, denser along ways, thinning out towards the outline): trampled sand between ruins |
 | `sea`, `[[land]]` | `sea = true`: everything outside the land polygons is sea, its depth growing with the distance to the coast (shallow within 10 m); land falls to one coast height within 60 m of the coast (a flat sea level) with a sand strip |
@@ -2419,6 +2423,13 @@ origin in the map center):
 | `[[crossing]] infantry_only` (prompt 149) | also on a `wood` crossing (a footbridge: hedgehogs beyond both ends of the deck) and on a `ford`: stepping stones, two rows of large boulders (`env_rock` `Large`) across the way on each bank 3 m and 7 m beyond the water's edge (`v` ±9 m: wider than the 14 m of shallow water), small and medium stones in the water along the axis |
 | `[[unmirrored]] kind = "objects"` | prompt 149: only the objects inside stay as drawn (a church on one bank, a town hall on the other), the ground is mirrored like the rest |
 | `[[cliff]]` | prompt 243: modular rock cliff walls (`env_rock_cliff`) along `points_m` with valley direction vector `facing_m` (`[fx, fy]`, x east, y south) so each module's steep `+X` face points into the valley. Optional `height_m` (default `0.0`): when `> 0`, shapes a smooth upper ridge behind the wall (`-facing` side) with a level valley foot in front. Optional `boulders` (default `true`): scatters leaning outcrops, scree rocks and bushes along the valley foot. Optional `forest_top` (default `true` outside desert): crowns the upper edge (`-facing`) with dense conifers, occasional deciduous accents and bushes. Automatically clears roads, tracks, railways, bridges, starts, supply points, mesa ramps and water; respects `mirror` (`point`, `north`, `west`) including asymmetric `+X` valley facing; sketches without `[[cliff]]` stay bit-for-bit unchanged |
+| `[range]` | prompt 150: a mountain range over the canyons' plain (needs `[[canyon]]`): rock cones on a jittered grid `spacing_m` apart (default 80 m; each moves up to 30 % of it off its cell's middle), heights drawn from `heights_m` above the plain (default 70–130 m), flanks of `grades` (min, max; or one `grade`, default 0.8), and the big `summits_m` (`[x, y, height above the plain]`, with `grade`); the ground is the highest cone, so it is steeper than the 60 % limit everywhere (the generator refuses cones too low to cover the plain at their spacing and steepest grade). With a range the canyons' walls rise on beyond the plain at their grade until they meet it, and a branch no longer counts far from its line. Its own random stream. Maps without it stay bit for bit the same |
+| `[[canyon]] wall_grade`, `lower_wall` | prompt 150: the walls rise at an even `wall_grade` above the scree instead of in the bands of 210 %; `lower_wall = [height, grade]` (with `wall_grade`, without terraces): the lowest `height` m rise at the gentler `grade` (a foot of forest and snow under the rock). Without them the banded walls of before |
+| `[[canyon_ramp]] climb` | prompt 150: a stair path for infantry along the line instead of a ramp (bed `width_m`, default 12 m; 16 m on a slant to the path grid): no track, the wall cut back above the bed (150 %), a drop at once below it (300 %), two rows of large boulders near each end and log steps up the middle (as a mesa's `climb_paths_m`), the bed kept free of other objects. Keep hairpins at a radius of 20 m or more |
+| `[[crossing]] variant` | prompt 150, `steel_arch` only: `Arch120` lays the 120 m steel arch (deck 15 m over its foot) instead of the 244 m one; the gorge's rims must lie 8 m inside its ends |
+| `[[river]] deep` | prompt 150: deep water over the whole width (a river in a gorge: no shallow margin to wade along, no ford but the drawn ones) |
+| `[[wood]] max_height_m`, `min_grade` | prompt 150: no trees above this height of the map (the tree line) and none where the ground is less steep than `min_grade` (forest on the mountain sides, none on the floors); `[[scatter]]` honours `max_grade` and `max_height_m` too. Without them as before |
+| `[[tunnel]]` bore | prompt 150: nothing stands over a tunnel's bore (within 7 m of its line): an object on the surface also closed the tunnel's cell under it |
 
 The generator shares the object placer, woods and farmsteads with
 `gen_land` (its `Objects` now also takes maps that are not square;
@@ -2463,6 +2474,7 @@ sketch map twice and compares the files.
 | `bocage_test` (prompt 147) | a viewing map of the bocage: sixteen fields enclosed by hedgerow banks with one or two gaps each (`[[bocage]]`), a country road, two sunken lanes, a farmstead, an open field without banks. Used by `just bocage-test-shots`; the test `bocage_test_fields_have_gaps_and_are_reached` | 0.8 × 0.8 km | forest, clear | player 0 south-east, player 1 north-west | the farm, the crossroads |
 | `ochre_city` ("Ockerstadt", prompt 145) | the largest map: a southern city round a great bend of a river after a template picture (below), for twelve players, deliberately not symmetric (the camps point-symmetric): a 110 m river in from the south edge, west round the inner city, back east along its north side and in a tight S-loop out at the north edge (quay walls in the city, banks and floodplain wood at the edges; no ford), eight long stone bridges and the north avenue's bridge over the loop; the inner city in the bend with the north-south axis (35 m, stone pines), a rondel with a fountain, two ring roads, radial streets, perimeter blocks of the southern family, three palazzi, a small stadium and squares with fountains at the bridgeheads; the stadium (250 × 190 m) with its forecourt, a hall and a palazzo on the west bank; blocks and palazzine on the north bank and in the loop, the north park, the round park on a 31 m hill, sports grounds in the north-east; a garden city of palazzine in the south-east with two squares and a church with campanile; the north avenue (40 m, four rows of pines, squares at its crossings) from edge to edge, the south road; quarters of palazzine at the edges; wooded ridges along every edge with twelve camps on knolls and clearings, two forest roads each | 6.0 × 4.0 km | mediterranean, clear | team 0 north-west (players 0 west 1, 2 north 2, 4 north 3, 6 west 2, 8 north 1, 10 north 4), team 1 south-east (1 east 1, 3 south 2, 5 south 3, 7 east 2, 9 south 1, 11 south 4); 1v1 player 0 against 1, 2v2 adds 2 and 3, 3v3 4 and 5 | rondel, axis bridge, axis south, stadium forecourt, west bridge south, north-west bank, north avenue, north park, sports grounds, park hill, east bridgehead, square of the south-east, square of the south |
 | `height_steps` ("Höhenstufen", prompt 149) | a small snowy pass basin on three levels after the user's description (below; the template picture was not there): the valley with a village on both banks of a brook on the axis, a mine on a knoll between its two arms, four stone bridges, a timber footbridge and two stepping stones for infantry, three small waterfalls and one from the summit's wall; two plateaus (+25 m) with ruins, each with a serpentine, two ramps and a climb for infantry; the summit (+48 m) with the intact fortress, a gun position, a serpentine up each flank and a stair path for infantry up the south wall on each side of the waterfall; a frame of rock massifs (72 m, peaks to about 110 m) with a road tunnel under each plateau's rock flank; four camps on 12 m rock pulpits. Mirror-symmetric (`mirror = "west"`), look `rock` | 1.2 × 1.0 km | winter (rock), clear | team 0 west (players 0 south-west, 2 north-west), team 1 east (1 south-east, 3 north-east); 1v1 player 0 against 1 | the village bridge, the mine, the west and east plateau, the fortress |
+| `snow_pass` ("Schneepass", prompt 150) | a high mountain map after a template picture (below), for twelve players, not symmetric: a basin with a village round its church, valleys cut into a range of rock and snow up to +400 m (`[[canyon]]` branches with rock walls over a gentle foot, `[range]`), a mountain river in a gorge east and south of the basin with four falls, two 120 m steel arch viaducts, a stone bridge and two small bridges; four road tunnels (west, north, east, south), the west, north, east and south pass in serpentines over saddles, the monastery on its spur, the mountain house and the weather house on the west and east pass, the fortress on its knoll over the gorge; stair paths to every height and four notches for infantry; works, sawmill, twelve camps on clearings, forest below +90 m | 6.0 × 4.0 km | winter, clear | team 0 west (even players), team 1 east (odd players); 1v1 player 0 against 1 (the camps at the west and east edge by the sawmill and the works), 2v2 adds 2 and 3, 3v3 4 and 5 | the village, both viaducts (north: west head, south: east head), the monastery, the fortress, the mountain house, the weather house, the works, the sawmill |
 | `city_quarter` (prompt 134) | a viewing map of the city houses after the house types of `docs/.vorlagen/eisenturm/`: about 740 m of town inside a ring boulevard, fifteen perimeter blocks from `[[city_quarter]]` between a street grid of 120 × 240 m, a diagonal avenue from the palace terrace over the paved square to the quadrangle and a slanted street (acute corners with wedge houses), a curved palace (`[[palace]]`, two pieces per wing) in the north-west, a quadrangle (`[[quad]]` 110 × 170 m) in the south-east; 12 % of the houses damaged, 6 % ruins. Tests and benchmarks do not depend on it | 0.9 × 0.9 km | forest, clear | player 0 south, player 1 north | square, palace terrace, quadrangle |
 
 #### Mirror-symmetric maps (prompt 123)
@@ -5134,6 +5146,254 @@ west half, the summit and its serpentine, the plateau and its serpentine,
 the village, the source waterfall, the mine, both portals, both west
 camps). AI and frame rate: [AI.md](AI.md#height-steps-prompt-149),
 [PERFORMANCE.md](PERFORMANCE.md#height-steps-prompt-149).
+
+#### `snow_pass` ("Schneepass", prompt 150)
+
+A high mountain map after a template picture (`docs/.vorlagen/schneepass/`,
+not in the repository: an AI-made, invented picture of a snowy pass with
+twelve camps; its title box says 4 × 4 km, the picture is wider than high,
+its scale bar does not fit and was ignored): **twelve players, 6 against 6
+west against east**, **6.0 km × 4.0 km**, biome `winter` without a look
+(the mountain look and the alpine snow line of the winter biome start by
+themselves above 120 m of relief), clear. **Not symmetric**, both sides get
+the same inventory (an own tunnel and pass, three valleys round their
+camps, two nearby targets, a contested height). Almost everything is rock:
+**23 % of the land is open to vehicles** (main part 98 % of it), 1 % more
+to infantry. The sketch is written by a design script
+(`build/snow_pass/design/`, not in the repository: the valleys as control
+points with floor width and level, serpentines and stair paths with
+rounded hairpins of a given grade, an overlap check of ramps, climbs and
+tunnel bores, the portal heights from the ground beside each portal) and is
+edited like any other. Heights count from the village floor (100 m on the
+map).
+
+| Level | Height | What |
+|---|---|---|
+| gorge | water −28 … −50 m | the mountain river east and south of the basin, banded cliffs, four falls |
+| lower valley | water −62 … −68 m | the river's open course in the south-west: stone bridge, small bridge, the camp beyond the river |
+| basin | 0 m | the village round its church, the basin's south part to the gorge's rim |
+| valleys and camps | −65 … +82 m | the west and east valleys round the camps (+28 … +80), the north, sawmill, works, south-west, south-east and south valleys |
+| passes and heights | +95 … +165 m | corridors over the saddles of the west (+135), north (+140), east (+138) and south pass (+110); the monastery (+165), the fortress (+100) |
+| range | +170 m and up, summits to +400 m | rock cones of 66–125 m every 64 m over a plain at +170 m (`[range]`), eighteen big summits; closed to everybody |
+
+**Valleys** are `[[canyon]]` branches cut into the plain (prompt 146) with
+even walls (prompt 150): a foot of 60 m at 75 % (snow, forest below the
+tree line at +90 m) and rock at 130 % above it, rising until they meet the
+range; side valleys leave their parent level (no step at the junction:
+the design script gives a branch's first point the parent's level and keeps
+it flat beyond the parent's floor). The **gorge** is a branch with the
+banded cliffs of prompt 146 and a floor narrower than the river, so its
+walls rise straight from the water; the river (`[[river]] levels_m deep`,
+44–48 m) is deep to its edges (nobody wades, nobody walks along it) and
+falls at four steps (`[[waterfall]]` ribbons and rapids): 36 m below the
+source bridge, 36 m above the north viaduct, 5.5 m under the south viaduct,
+10 m where it leaves the gorge. Its course: from a pool under the
+north-east massif (1430, −1200) past the source bridge (1120, −1035), north
+to south under the north viaduct (960, −470), past the basin's east side,
+under the south viaduct (730, 260), west along the fortress's knoll and
+out of the gorge at (−650, 760), through the lower valley past the stone
+bridge (−880, 862) and the small bridge (−1800, 1460) to the south edge.
+
+**Crossings** (five): the **north and south viaduct**, each one 120 m steel
+arch (`steel_arch` `Arch120`, prompt 115: the template's masonry arches
+over a 30–50 m gorge have no model that carries a deck; a steel arch has,
+and the masonry viaduct of prompt 141 is scenery) high over the gorge,
+which is 70–90 m wide at their axes; the **stone bridge** and the **small
+bridge** (`stone`) over the lower valley; the **source bridge** (`stone`)
+below the source. With both viaducts down the land is still one: the
+stone and small bridge in the south-west and, around the source, the
+north (the monastery's corridor between the north-west and the north-east
+camp) – the "crossings at the source and the lower course". With every
+tunnel collapsed and every bridge down each camp still reaches eight of
+the nine supply points (all but the north viaduct's west head; test).
+
+**Tunnels** (`[[tunnel]]` road, single lane, under the range or a wall,
+never under a floor; one level per place, prompt 148): the **west tunnel**
+(−1930, −238) ↔ (−1028, 126), 973 m, from the arm of the west valley to
+the basin's west arm; the **north tunnel** (−334, −790) ↔ (451, −698),
+790 m, from the north valley to the north-east bay (the north viaduct's
+west head); the **east tunnel** (1283, −376) ↔ (2075, −499), 801 m, from
+the north viaduct's east head to the east valley; the **south tunnel**
+(−477, 985) ↔ (728, 955), 1 205 m, south of the fortress's knoll from the
+south-west valley (stone bridge) to the south-east valley (south viaduct).
+The template's portals (two in the west massif, one at the north viaduct,
+one in the north-east) became the west tunnel's two, the north tunnel's
+north-east one and the east tunnel; the south tunnel is the prompt's.
+Its first plan ran under the fortress's knoll, which one level per place
+forbids; it runs south of it between the knoll and the south pass.
+
+**Passes** (corridors over saddles, the climb from the valleys in
+**serpentines**: `[[canyon_ramp]]` cut into the valley's wall as ledges,
+12 %, 26 m beds, legs 44–56 m apart, hairpins of 22–28 m; in the first
+draft 34 m apart and 18 m wide a Jagdtiger gave up at a hairpin (stalled,
+three replans)): the **west pass** over (−1500, −650) (+135 m; from the
+west valley up two legs, down four into the basin's north-west corner),
+bypass of the west tunnel, with the **mountain house** (three log houses,
+supply point) on its corridor; the **north pass** from the north-west
+valley up the corridor's floor (12 %) to the saddle (−650, −1120) (+140 m)
+and down three legs into the north valley; the **east pass** over
+(1760, −920) (+138 m; three legs up from the east bank, two down into the
+east valley), bypass of the east tunnel, with the **weather house** (a
+stone house with a lookout tower and two masts; the template's dome of a
+radar station or a modern observatory does not belong to 1944); the
+**south pass** over (−100, 1150) (+110 m; four legs from the south-west
+valley, two to the south-east valley), bypass of the south tunnel.
+
+**Heights**: the **monastery** on its spur (−20, −1470) (+165 m: the
+baroque church, a hall, two stone houses, a ring wall, a gun position)
+reached along the corridor from the north pass's saddle and up three legs
+from the north-east valley's corridor; the **fortress** on its knoll over
+the gorge (+100 m, the shelf from (−480, 850) to (560, 760); the intact
+fortress of prompt 141 with towers, wall walk, gate to the west, hall and
+chapel, a gun terrace east of it) reached by two serpentines from the
+south-east valley (one north, one east of the south tunnel's portal: the
+south-west valley's end is taken by the tunnel's portal and the south
+pass); the mountain and weather house on their passes. Each height has a
+**stair path for infantry** (`[[canyon_ramp]] climb`, 16–20 m beds,
+12–26 %): the monastery from the north valley, the mountain house from
+the west valley north of the west tunnel's approach (its first place, in
+the approach's arm, slowed the tanks bound for the tunnel), the weather house from the east bank, the
+fortress from the south-west valley (two hairpins of 25 m). **Notches**
+(a 70 × 120 m level in the range with a stair path up each side, boulders
+at both ends): west (basin ↔ west valley, +95 m), south-west
+(sawmill ↔ the descent to the stone bridge, +80 m), east (east bank ↔
+works, +70 m), south-east (works ↔ south valley, +75 m). Infantry crosses
+each; vehicles get onto none (test).
+
+**Basin and buildings**: the **village** round its church and square in
+the basin's west (supply point (−290, −60)), twenty houses (stone, farm and
+log houses, barns; five of them damaged or burnt out), hay ricks, woodpiles,
+carts, fences; the basin reaches south to the gorge's rim, so the fortress
+looks across it. The **works** in the east valley (1620, 220) (two mine
+halls, a warehouse, a concrete hall, the tall chimney, a water tank, a
+siding as scenery, crates, barrels, lorries); the **sawmill** in the west
+(−2220, 470) (sheds, a log house, a barn, logs and timber stacks); twelve
+**camps** on clearings (tents, barracks, dumps, crates, a lorry). Forest:
+strips along the edges of the wider valley floors, conifers on the
+mountain sides below the tree line at +90 m (`[[wood]] min_grade
+max_height_m`), loose conifers; rock outcrops with a few stunted conifers
+on the range; deep snow in
+blotches over the floors (60 % speed).
+
+**Starts and supply points**: even players west, odd east, each pair the
+opposite camps: 0 / 1 the west and east edge camps by the sawmill and the
+works, 2 / 3 the next ones north, 4 / 5 the north-west and north-east
+corner, 6 / 7 the south-west and south-east camp, 8 / 9 the northern
+camps, 10 / 11 the southern ones (the west one beyond the river by the
+small bridge). The two inner east camps lie at x = 1380 like the west
+ones (the template's 1000; balance, below). Nine supply points: the
+village, the north viaduct (its west head), the south viaduct (its east
+head), the monastery, the fortress, the mountain house, the weather
+house, the works, the sawmill. Units per player: the limit of prompt 143
+(80; the base matches' limit already).
+
+| Camp | Player | Team | Position |
+|---|---|---|---|
+| west edge, by the sawmill | 0 | west | (−2660, 420) |
+| east edge, by the works | 1 | east | (2720, 420) |
+| west edge north | 2 | west | (−2700, −540) |
+| east edge north | 3 | east | (2680, −580) |
+| north-west corner | 4 | west | (−2400, −1500) |
+| north-east corner | 5 | east | (2460, −1600) |
+| south-west | 6 | west | (−2420, 1260) |
+| south-east | 7 | east | (2440, 1240) |
+| north (west) | 8 | west | (−1380, −1680) |
+| north (east) | 9 | east | (1380, −1660) |
+| south, beyond the river | 10 | west | (−1360, 1320) |
+| south (east) | 11 | east | (1380, 1330) |
+
+**Drive test** (`snow_pass_drive_test`, `_tunnels_against_the_ways_round`,
+`_towing_and_infantry`; Jagdtiger, the heaviest tank, fits the tunnels;
+seconds):
+
+| Way | Up / over | Down / back |
+|---|---|---|
+| west pass: west serpentine to the mountain house, east serpentine | 197 / 287 | 235 / 160 |
+| north pass: corridor to the saddle, serpentine | 91 / 193 | 153 |
+| monastery: along the corridor, its east serpentine | 82 / 177 | 142 |
+| east pass: west serpentine to the weather house, east serpentine | 181 / 173 | 149 / 138 |
+| south pass: west serpentine, east serpentine | 255 / 207 | 176 / 197 |
+| fortress: north serpentine, east serpentine | 325 / 298 | 260 / 281 |
+| north viaduct / south viaduct | 14 / 16 | 13 |
+| half-track with leFH 18: up the west pass, down into the basin, through the west tunnel; up the fortress's east serpentine | 188, 225, 101; 291 | |
+| rifle squad: stair paths to the monastery, mountain house, weather house, fortress | 321, 348, 338, 422 | |
+| rifle squad over the notches west, south-west, east, south-east (up and down the other side) | 291 + 321, 199 + 168, 180 + 80, 203 + 193 | 339 + 230, 232 + 180, 138 + 120, 224 + 168 |
+
+**Tunnel against the way round** (Jagdtiger from portal to portal, then
+the same with that tunnel blown): west 129 s against 673 s over the west
+pass (5.2 times), north 94 s against 669 s (7.1 times; round over the
+south viaduct, the works and the east tunnel), east 104 s against 530 s
+over the east pass (5.1 times), south 133 s against 484 s over the south
+pass (3.6 times). The prompt asked for two to four times: portal to portal
+three of the four ways round take longer (the tunnels are short, flat and
+paved, the passes climb 100 m in serpentines) [open; from a camp the
+difference is smaller].
+
+**Balance** (`snow_pass_drive_times_of_both_teams`, a Panzer IV from every
+camp to its nearest supply point, to the village and to its own end of the
+nearest viaduct): **west 5 969 s, east 5 217 s (14.4 %)**. The river and both
+viaducts lie in the east third of the map (template), so the east camps
+are 1.5–2 km from the viaducts and the west ones 3 km: to the viaducts the
+west needs 2 557 s against 1 479 s. Moved for it (decisions): the village's
+supply point to the square in the village's west, the works and the
+sawmill 300 m towards their camps, the mountain house 300 m west on its
+corridor, the two inner east camps to x = 1380 (the west ones' distance
+from the middle).
+
+**Sight** (`just map-sight snow_pass`): from the fortress's rim over the
+gorge an observer sees 12–17 ha, 9 ha of it 20 m or more below (the
+basin's south part, the gorge, the south viaduct); from the decks of the
+viaducts 14–18 ha (2–3 ha below); the village square 14 ha; the portals
+6–16 ha (a tunnel's forecourt lies in its valley); the saddle of the west
+pass 14 ha. The monastery, the mountain house and the weather house see
+9–16 ha of their corridors and none of the valleys below: the range round
+them is higher than they are and the serpentines' cuts stand between their
+rims and the valleys [open: they watch their passes, not the valleys]. A
+gun 40 m behind a rim (the fortress's terrace) sees nothing below: the
+observer stands at the rim (as on `height_steps`).
+
+**Ranges** (indirect 1/8, `snow_pass_ranges`): no divisional gun (up to the
+Hummel, 1 666 m) reaches a camp of the other team (the closest camps are
+2 740 m apart); from the fortress's terrace a light field howitzer (105 mm
+M2A1, 1 409 m) reaches the village (944 m) and the south viaduct (684 m).
+
+| From | village | north viaduct | south viaduct | west tunnel W / E | north tunnel N-valley / NE | east tunnel W / E | south tunnel W / E |
+|---|---|---|---|---|---|---|---|
+| monastery | 1 392 | 1 444 | 1 897 | 2 199 / 1 811 | 695 / 951 | 1 732 / 2 405 | 2 458 / 2 546 |
+| mountain house | 1 544 | 2 669 | 2 609 | 511 / 1 083 | 1 340 / 2 181 | 2 970 / 3 810 | 2 057 / 2 957 |
+| weather house | 2 021 | 718 | 1 393 | 3 579 / 2 753 | 1 935 / 1 100 | 574 / 637 | 2 772 / 1 978 |
+| fortress terrace | 944 | 1 404 | 684 | 2 396 / 1 365 | 1 633 / 1 445 | 1 501 / 2 244 | 781 / 574 |
+
+**Camera** (`just camera-check-shots build/snow_pass/camera
+--map=snow_pass --spots=-1480,-56;-2600,-640;-2210,480;-760,110;-2420,1150;125,970`):
+own units in the west tunnel (two: one sent there, one passing through on
+its way to the basin; 230 m of rock over them), in the south tunnel (240 m),
+at the foot of the west valley's wall, in the sawmill's valley and in the
+south-west valley, each seen from 30, 80, 220 and 600 m and every quarter
+turn: picked in all 96 views, the ones in a tunnel at their marker, which
+reads on the snow from 30 m to 600 m (a cyan dot on the dashed tunnel line
+at 600 m). The first run showed the camera inside the rock over a tunnel
+(its ground was the bore's sole) and units in a tunnel picked only deep
+below their marker; both fixed in prompt 150 (ARCHITECTURE.md, "Tunnels").
+Pictures (not in the repository): `build/snow_pass/camera/`,
+`build/snow_pass/stage4/camera_spot*.jpg`.
+
+**Checks**: `just map-check snow_pass` 0 errors, 0 warnings; `just
+map-reach snow_pass`: 23.2 % of the land for vehicles and infantry, 1.1 %
+for infantry only, every start and marker in the main part (notch tops for
+infantry only), with all four tunnels collapsed every start and supply
+point still in the main part. Generating takes about 12 s (release).
+Pictures: `just snow-pass-shots <prefix>` (top, oblique, basin, gorge, both
+viaducts, the falls, the four heights, the west and east pass, the west and
+north tunnel, the west and east half, the lower valley, the works, a camp)
+into `build/snow_pass/<prefix>/`, with top, oblique, basin, gorge, west and
+east beside the template (`compare_*.png`).
+`data/scenarios/bench_snow_pass.toml` is the benchmark of twelve armies.
+`LAN_MAP=snow_pass LAN_CLIENTS=3 LAN_COMPUTERS=8 LAN_MISSION= just
+lan-selftest` fills the twelve slots of the lobby with four instances and
+eight computers and passes (docs/LAN.md).
+AI and frame rate: [AI.md](AI.md#snow-pass-prompt-150),
+[PERFORMANCE.md](PERFORMANCE.md#snow-pass-prompt-150).
 
 ### Models of prompt 202, group E on the maps
 

@@ -162,6 +162,9 @@ facing each other; four teams of three by `p % 4` are south-west,
 south-east, north-west and north-east; docs/MAPS.md), and so is
 `hedgerow_coast` (prompt 147, west against east): its players are
 numbered so that every smaller match (1v1 up to 5v5) uses mirrored camps
+(docs/MAPS.md); and `snow_pass` (prompt 150, west against east, even
+players west, odd east): each pair of players (0/1, 2/3, …) holds camps
+facing each other across the map, so smaller matches use opposite camps
 (docs/MAPS.md).
 
 **Colours [provisional].** By player id: player 1 red, 2 blue, 3 yellow,

@@ -1193,6 +1193,87 @@ spread over the basins. [open: using heights for guns and observers,
 attacking up a ramp; a prompt of its own (not part of prompt 126)]
 
 
+### Snow pass (prompt 150)
+
+`snow_pass` (6.0 km × 4.0 km, a high mountain map for twelve players, not
+symmetric; team 0 west (even players), team 1 east (odd players); valleys
+cut into a range, a basin with the village west of a gorge, two steel arch
+viaducts, four road tunnels with a pass round each, four heights; 1v1
+player 0 at the west edge by the sawmill against player 1 at the east edge
+by the works, 5.4 km apart; docs/MAPS.md) needed no AI change and got none
+(the prompt says not to change the AI). Measured on 30.11.2026 on the Mac
+mini (M1) of the session, alone on the machine, battle mode, `--max-ticks
+36000` (30 min), `--jobs 7`, `--verbose`, normal against normal, equal
+factions, sides alternating every game (A plays team 0 in even games, team
+1 in odd ones); wins west / east / timeouts:
+
+| Pairing | de | su | us | uk | west share of decided games | mean length of decided games |
+|---|---|---|---|---|---|---|
+| 6v6, 10 games each (seed 1501) | 0 / 0 / 10 | 0 / 1 / 9 | 0 / 0 / 10 | 1 / 0 / 9 | 1 : 1 (2 decided) | 29 min |
+| 3v3, 10 games each (seed 1503) | 1 / 0 / 9 | 2 / 1 / 7 | 1 / 3 / 6 | 4 / 1 / 5 | 62 % (13 decided) | 23–28 min |
+| 1v1, 20 games each (seed 1505) | 11 / 1 / 8 | 11 / 8 / 1 | 6 / 3 / 11 | 8 / 6 / 6 | **67 %** (54 decided) | 11–15 min |
+
+The computer players think 39–52 µs per tick on average for all twelve
+(peaks of 5.5–6.5 ms, once 63 ms), 11–15 µs for six (peaks up to 166 ms)
+and 2 µs for two. Five games were traced (`--trace`, the living units and every
+AI's plan every minute, in 1v1 every 30 s; `build/snow_pass/ai/`, not in
+the repository; the unit positions classified by
+`build/snow_pass/design/trace_ways.py`: in a bore, on a viaduct, above +90 m
+by the nearest saddle or height, in the village): 6v6 su seed 1501, 6v6 de
+seed 1502, 3v3 de seed 1503, 1v1 us seed 1505, 1v1 su seed 1506, and a 1v1
+de game the east won in the field but not in the end (seed 1509).
+
+**Most team games time out.** 38 of 40 games of 6v6 and 27 of 40 of 3v3
+run into the 30-minute limit, as on `red_canyon` and `test_huge_city`
+(twelve AIs on a 6 km map with the starts at the edges: the choice of
+target of prompt 143). The teams do meet: in the traced 6v6 games the two
+northern inner camps (8 and 9) fight on the monastery's corridor between
+them and lose most of their units; the western camps 2, 4 and 8 come over
+the north pass, 0, 6 and 10 over the south pass and through the south
+tunnel; the eastern camps 1, 7 and 11 cross the south viaduct to the
+village, camp 3 drives through the east and the north tunnel (over the
+north viaduct's head) into the basin.
+
+**Tunnels, passes, viaducts, heights.** The AI takes every tunnel where
+it is its shortest way (in the traced games all four: the west tunnel by
+the western edge camps and in 3v3 by both western camps, the north and the
+east tunnel by camp 3, the south tunnel by camp 10), the north and the
+south pass and the monastery's corridor (positions above +90 m: 750–970 a
+game of 6v6), the south viaduct (the eastern camps' way to the village)
+and the north viaduct hardly (one position). Nobody took the west or the
+east pass (their tunnels are shorter), nor the mountain house, the weather
+house or the fortress as positions; the monastery only on the way along
+its corridor. No unit was seen stuck at a portal; the AI neither blows nor
+clears a portal (prompt 148). Whether the passes and viaducts end in a
+standstill: the team games time out with both teams' remains spread over
+the valleys, not at one crossing.
+
+**1v1: the west wins 67 % of the decided games**, but not the battles. In
+1v1 both armies meet in the basin after 9–12 minutes (the west through the
+west tunnel, the east over the south viaduct); counted by who won that
+battle (a timeout in which one side kept only its two rifle squads counts
+for the other), the **field battles are even: west 36, east 39 (48 %)**.
+All 21 timeouts after a won battle are the east's: the west's last two
+rifle squads follow their army into the west tunnel, and in 19 of the 21
+they are still inside the bore at the end (as far as 900 m in), where no
+surface viewshed sees them (prompt 148). In the traced game (de, seed
+1509) the east's three remaining tanks drive from the village to the
+tunnel's east portal and 200 m into the bore and back, again and again for
+18 minutes, without seeing the squads 500–700 m further in, which move
+through the bore at about 0.5 m/s; the game times out. The east's own last
+squads stay in the open east valley by the works, where the west's tanks
+find them: the west's wins end after 9–19 minutes. So the side bias comes from the
+tunnel on the west's way to the basin together with the AI, which neither
+hunts units it cannot see nor keeps its rear squads out of a bore [open: an
+AI matter; the map was not changed for it; on the other West-against-East
+maps the tournaments since prompt 136 lean east].
+
+[open: most team games undecided after 30 minutes (prompt 143); 1v1 67 %
+west from the west's last squads hidden in the west tunnel (the battles
+themselves 48 % west); the AI takes neither the west nor the east pass,
+nor the heights as positions, and the north viaduct hardly; no AI changes
+in prompt 150]
+
 ### Height steps (prompt 149)
 
 `height_steps` (1.2 km × 1.0 km, four players, 2 against 2 west against

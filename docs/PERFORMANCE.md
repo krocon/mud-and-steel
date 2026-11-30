@@ -610,7 +610,10 @@ of the track raster in the terrain shader and the raster pass (a 2048²
 window, drawn every second frame while stamps come in, once a second for
 the fading). Memory: the raster 16 MB at high (RGBA8), the stamp ring 2 MB.
 Graphics quality: `fx_track_texels` 0 turns tracks off; low draws 1024 ×
-0.5 m and no clods, snow dust or spray (`fx_ground_fx`).
+0.5 m and no clods, snow dust or spray (`fx_ground_fx`). Since prompt 150
+snow is drawn by the dust trail in snow white at every quality, without the
+snow dust emitter (it stalled the GPU with a few hundred tanks on the snow;
+"Snow pass" below).
 
 Kill sequences and state marks (prompt 105, 21.11.2026, `just bench-view
 --perf-kills`: 40 own vehicles of `bench_large` destroyed within 2 s for the
@@ -1238,6 +1241,79 @@ vision cell is 750 × 500 at 6 km), the path and vision budgets (rules).
   teams miss each other (`test_huge_city`: 20 of 20 games 6v6 undecided
   after 30 minutes; docs/AI.md, "Twelve players"): their choice of target
   needs work before a tournament on such a map.
+
+## Snow pass (prompt 150)
+
+`snow_pass` (6.0 km × 4.0 km sketch map for twelve players, 3 001 × 2 001
+samples, relief 472 m with 8 mm height steps; 37 980 objects: 32 945
+trees, 69 buildings, the monastery and the fortress, 4 901 rocks, boulders,
+dumps and camp pieces; four road tunnels of 790–1 205 m, two 120 m steel
+arches and three stone bridges, four waterfalls; 23 % of the land open to
+vehicles) measured on 30.11.2026 on the **Mac mini (M1)** of the session,
+far slower than the reference machine (M1 Max; the bare ground draws at
+about 28 FPS on "high" here). So it is measured **beside `red_canyon`** (the
+other 6 km canyon map for twelve players, prompt 146) on the same machine
+and the same build, one run right after the other, 1280 × 720, release
+builds for the simulation, the debug bridge in Godot. Nothing was thinned
+for the absolute numbers.
+
+**Found and fixed on the way** (no rule change, golden hash and the
+bench's end hash unchanged): the vision phase looked up the tunnel of
+every observer for every unit it decided about, n² bore projections a tick
+on a map with tunnels. With 1 543 units on four tunnels that was **18.8 ms
+of vision a tick** (sim step 26.4 ms); each unit's tunnel is now looked up
+once per tick: 0.57 ms (sim step 8.2 ms, the same scenario). Maps without
+tunnels never did this; `height_steps` (two tunnels, four players) did it
+on a small scale.
+
+| What | Command | `red_canyon` | `snow_pass` | Budget / judgement |
+|---|---|---|---|---|
+| Generating | `just gen-sketch snow_pass` | about 40 s | about 12 s (release) | – |
+| Load: decode + hash, objects | `cli scale-bench --map … --players 12` | 135 + 55 ms (4.7 MB files, 30 744 objects) | 225 + 56 ms (8.3 MB files: the 472 m relief in 8 mm steps; 37 980 objects) | |
+| Load: `Sim::new` battle / base building | `scale-bench` | 393 / 1 206 ms | 387 / 648 ms | |
+| Memory: path grid battle / base, vision grid, vision of twelve players; whole process | `scale-bench` | 47.4 / 116.2 MB, 7.2 MB, 17.7 MB; 334 MB | 50.3 / 116.2 MB, 7.2 MB, 17.7 MB; 298 MB | the same |
+| Longest path, tank / infantry (the two farthest open cells) | `scale-bench` | 40 ticks, 1.30 M nodes / 26 ticks, 0.82 M nodes | **8 ticks, 237 k nodes / 8 ticks, 239 k nodes** (the narrow valleys lead the search) | budget 32 768 nodes per tick |
+| Blowing every bridge | `scale-bench` | four: grid update 106 ms (26–28 ms per bridge), both routes again after 71 ticks | five: grid update 71 ms (4–21 ms per bridge), routes after 18 ticks | a one-off hitch per bridge, smaller than on `red_canyon` |
+| Path search, 200 single orders within 1 400 m | `cli path-bench --map … --range-m 1400` | 479 requests, 106 000 nodes per request, all planned after 1 503 ticks (75 s); planning ticks mean 4.11 ms (p99 7.4, max 8.6), all ticks mean 0.71 ms | 357 requests, **42 000 nodes per request, all planned after 428 ticks (21 s)**; planning ticks mean 4.15 ms (p99 7.2, max 8.8), all ticks mean 0.59 ms (0.98 before the vision fix) | the budget caps the tick; routes stand three times as fast as on `red_canyon` |
+| Twelve hard AIs, about 1 540 units (`bench_snow_pass.toml` / `bench_red_canyon.toml`, `--teams 2 --units 1500`, 6 000 ticks) | `cli bench` | sim step mean 7.34 ms (p99 9.3, max 70.2: armies spawned in olive scrub), paths 4.17, movement 1.34, vision 0.40, AI 0.56 ms | sim step mean **8.56 ms (p99 13.0, max 20.4)**, paths 3.76, movement 2.11, vision 0.94, AI 0.53 ms; before the vision fix (the first scenario, blocks along the valleys): 26.4 ms, vision 18.8 ms | p99 over the 10 ms of prompt 143 at 1 540 units: blocks of 25 in narrow valleys push against each other and the walls (movement +60 %) |
+| The same at the unit limit (`--units 960`: 80 a player and the starts' units, 1 098 in all) | `cli bench` | – | sim step mean 7.23 ms (p99 10.5, max 16.0), paths 3.71, movement 1.60, vision 0.79, AI 0.32 ms | at the budget of prompt 143 |
+| Vision with twelve players, 40 moving tanks each, shared in two teams | `scale-bench` | vision phase mean 0.087 ms (max 0.46), tick 3.78 ms | 0.41 ms (max 1.11), tick 4.63 ms; 3.17 / 7.40 ms before the fix | the rest of the gap: each unit's two tunnel lookups a tick and the tunnel checks of combat |
+| **Vision budget at 1 500 units** (two players, 750 units each moving within ±1 500 m) | `cli vision-bench --map … --units 1500` | 97 500 ray steps per tick (max 408 700, the budget is 400 000), longest queue 909 units, tick mean 5.07 ms (p99 8.5) | **112 900 ray steps per tick (+16 %), max 408 200, longest queue 1 449 units (+59 %)**, tick mean 5.82 ms (p99 9.4); one-cell sight 4.79 ms; 23.1 ms before the fix | seeing downhill from the rims and passes costs more ray steps and the budget runs full more often: late viewsheds lag a few ticks behind fast moves, the queue drains (574 of 600 ticks with updates) |
+| Frame rate, high | `just objects-bench <map> --markers=…` | wood near 28.4, middle 22.2, overview 25.9, bare 27.5, village 29.3; summit 28.6, north bridge 24.0, works 28.4, mine 28.7, canyon floor 22.7, terrace 27.6, north-west ruin 28.6 FPS | densest wood (155 trees in a chunk) near 30.3, middle 20.8, overview 23.8, bare 29.1, village 27.0; village square 29.3, north viaduct 24.3, west tunnel portal 22.2, monastery 25.2, north pass's saddle 26.5, works 25.6, fortress 25.9, sawmill 23.2 FPS | 60 FPS (M1 Max) |
+| Frame rate, medium | the same `--quality=medium` | – | near 38.1, middle 27.6, overview 33.2, bare 40.7, village 37.0; village square 39.0, north viaduct 33.3, portal 30.8, monastery 35.0, saddle 36.5, works 34.3, fortress 36.0, sawmill 31.3 FPS | |
+| Frame rate with twelve armies (`bench-view` on `bench_snow_pass.toml` / `bench_red_canyon.toml`: player 0's 252 units in view; then its army drives east and the hard AIs meet it) | `godot … --scenario=<bench> --ai=hard --perf-bench` | standing 24.0 / 23.0 / 22.9 FPS (40 / 150 / 600 m), "battle" 22.0 / 24.4 / 23.9 (no shot within 150 s: the armies stay 2–5 km apart) | standing 25.9 / 20.8 / 18.8, **battle 20.7 / 19.1 / 13.8** (21 shots after 116 s: the army meets the AIs; the debug bridge's simulation then takes 27–46 ms a frame, 1.45 ticks a frame at 600 m); **0.5 FPS before the snow fix** (below) | |
+| Whole game, max. resident set in `bench-view` | | 1.92 GB | 2.01 GB | |
+
+**The snow dust stalled the GPU** (fixed, presentation only): in the first
+`bench-view` run every frame of the battle took 2.1 s ("timeout waiting for
+fence" from the Metal driver, twice a frame). It began when player 0's army
+drove off on the snow and came from the ground effect of prompt 104: each
+driving tank got a second emitter of fine snow dust beside its dust trail
+and its exhausts. Neither the particle count (8 instead of 56), nor the
+material (unshaded, without soft particles), nor the kind (a dust trail in
+its place) mattered; without that emitter, or without the exhausts,
+nothing stalled (the experiments are in `build/snow_pass/perf/stall_*.txt`,
+not in the repository). Snow is now drawn by the vehicle's own dust trail in
+snow white at every quality (what low quality did already). Why the third
+emitter per tank stalls the GPU of the M1 was not found [open]; on maps
+without snow the ground emitters (mud clods, bow spray) start only for a
+few vehicles at a time.
+
+**Judgement.** Every view of `snow_pass` is within a few FPS of
+`red_canyon` on this machine (objects views 20.8–30.3 against 22.2–29.3
+FPS; the slowest are the middle distance over the conifers of the valley
+sides and the west tunnel's portal, where the 230 m range fills the screen),
+and as fast at medium as other winter maps (27.6–40.7 FPS). On the M1 Max
+the canyon maps run at 50–95 FPS [not measured there]. Nothing was thinned.
+The simulation is cheaper than on `red_canyon` where the valleys guide the
+path search (a third of the nodes per request, routes after a third of the
+time) and dearer where the valleys are narrow: crowds push against walls
+(movement +60 %), the vision does 16 % more ray steps with a longer queue
+(seeing downhill from rims and passes) and the tick stays at the budget of
+prompt 143 only at the unit limit (80 a player: p99 10.5 ms; 1 540 units:
+p99 13.0 ms). Twelve hard computer players think 0.3–0.5 ms per tick in
+the bench, twelve normal ones 39–52 µs on average in the tournament
+(`docs/AI.md`).
 
 ## Height steps (prompt 149)
 
