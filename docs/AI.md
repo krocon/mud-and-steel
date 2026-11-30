@@ -1193,6 +1193,47 @@ spread over the basins. [open: using heights for guns and observers,
 attacking up a ramp; a prompt of its own (not part of prompt 126)]
 
 
+### Polder small (prompt 151)
+
+`polder_small` (1.0 km × 1.0 km, four players, 2 against 2 west against
+east, mirror-symmetric: an island town in the middle reached only over two
+stone bridges, a ring canal and the main canal on the axis with a lock and
+a weir for up to 10 t; dikes, polders; docs/MAPS.md) needed no AI change
+and got none (the prompt says not to change the AI). Measured on
+30.11.2026 on the Mac mini (M1), battle mode, `--max-ticks 24000` (20
+minutes), `--jobs 8`, `--verbose`, 20 games per series, sides
+alternating, normal against normal, equal factions (logs
+`build/polder_small/ai/`):
+
+| Faction | 1v1 west / east / timeouts | 1v1 mean length | 2v2 west / east / timeouts | 2v2 mean length |
+|---|---|---|---|---|
+| de (seeds 1550, 1570) | 8 / 11 / 1 | 7.8 min | 8 / 8 / 4 | 6.3 min |
+| su (1590, 1610) | 4 / 12 / 4 | 6.6 min | 11 / 7 / 2 | 5.4 min |
+| us (1630, 1650) | 15 / 5 / 0 | 8.1 min | 3 / 16 / 1 | 7.8 min |
+| uk (1670, 1690) | 12 / 8 / 0 | 8.7 min | 11 / 8 / 1 | 9.0 min |
+| **all** | **39 / 36 / 5 (52 % west)** | | **33 / 39 / 8 (46 % west)** | |
+
+Even over all factions (52 % and 46 % west of the decided games); single
+factions spread (su 1v1 25 %, us 2v2 16 % west, us 1v1 75 %), as on the
+other west-against-east maps; the map is mirror-symmetric (test), so the
+spread is not bent into it (the east bias below). Games are short: 5.4–9
+minutes on average, about as long as on `height_steps` (1.2 km).
+
+**Crossings** (two traced games, `--trace 200`: 1v1 su seed 1700, 2v2 de
+seed 1701; positions within 22 m of a crossing, script
+`build/polder_small/design/trace_places.py`): both armies drive over their
+own stone bridge into the town and fight on the island (209 and 409
+positions on the island, 10–31 at the bridges); some tanks cross the
+island and the enemy's bridge. Nobody used the lock or the weir: the
+battle armies are tanks and rifle squads that keep together, and the tanks
+(25–32 t) may not take them. No unit stood still at a bridge (no jam), no
+game ended in a stalemate at the canals (timeouts 6 % in 1v1, 10 % in
+2v2: armies whittled down to a few units elsewhere). The AI neither blows
+up nor repairs bridges (`crates/ai` issues no `DemolishBridge` /
+`RepairBridge`; only the bridge-laying tank lays bridges), so a fallen
+bridge happens only through the players or heavy fire [open: the AI's use
+of lock and weir with light units, bridges as objectives].
+
 ### Snow pass (prompt 150)
 
 `snow_pass` (6.0 km × 4.0 km, a high mountain map for twelve players, not
@@ -2146,6 +2187,11 @@ hard vs normal 35 / 65 (us,us for comparison: 57 % and 47 / 52).
   (after seven minutes) then finds the eastern army near its camp and the
   western one gone, so the west waits for the east on the island. Why the
   column is slower is open; the map was not changed for it.
+
+- Polder small (prompt 151): the AI fights over the stone bridges and in the
+  town only; lock and weir (10 t) stay unused, the AI neither blows nor
+  repairs bridges (as before). Equal-faction series are even overall
+  (1v1 52 %, 2v2 46 % west), single factions spread from 16 to 75 % west.
 
 - East side bias (since prompt 136): the tournaments on the West-against-East
   maps favor the east start in 1v1 (`iron_tower` 1v1 normal 32 % west and

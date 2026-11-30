@@ -1496,7 +1496,11 @@ falling top), the stump at once, the top above 24 m tips over in about
 4 s, then the `Debris` band (laid shorter when the band ends at a river),
 dust and the crash. `world/big_wheel.gd` turns the intact wheel (130 s a
 turn; its wagons hang upright, one node each) and stops it for good at the
-first lost hit point.
+first lost hit point. Prompt 151: `world/windmill.gd` draws `env_windmill`
+the same way: the intact mill (`Intact` or the polder mill `Polder`) turns
+its sails (`<Variant>_Sails`, pivot on the hub; 9 s a turn) about the
+windshaft and stops them for good at the first lost hit point; the stages
+show `Damaged` / `Ruin` (`PolderDamaged` / `PolderRuin`).
 
 ### Castle ruin (prompt 139)
 

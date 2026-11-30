@@ -1347,6 +1347,45 @@ reference machine the comparable maps reach 60 FPS and more on medium
 [open]. The AI costs 1–2 µs per tick in 1v1 and 5–6 µs in 2v2 (normal;
 hard 4 / 10 µs; `docs/AI.md`).
 
+## Polder small (prompt 151)
+
+`polder_small` (1.0 km × 1.0 km sketch map, 501 × 501 samples, relief
+5.6 m (canal beds −1.6 m to the dikes' crowns 4 m); 1 279 objects: 30
+gabled and 16 village houses, the church, two windmills, two polder mills,
+two pumping stations, two polder farms, willows, tree rows and fences;
+four crossings: two stone bridges, a lock and a weir) measured on
+30.11.2026 on the **Mac mini (M1)** of the session, which is far slower
+than the reference machine (M1 Max: bare ground draws at about 28–32 FPS on
+"high" here). So the map is measured **beside a comparable map on the same
+machine, one run after the other**: `height_steps` (1.2 × 1.0 km, four
+players, prompt 149). Nothing was thinned for the absolute numbers.
+
+| What | Command | polder_small | height_steps (same machine, same session) |
+|---|---|---|---|
+| Loading and files | `just map-info polder_small` | 0.17 MB files, 1.26 MB in memory, decode + validate + hash 6 ms, objects parse + hash 8 ms; 36 % grass, 40 % fields, 7 % ways, 10 % water (5.4 % ditches, 5.0 % canals), 6 % tall grass | 0.49 MB, 1.51 MB, 15 ms, 13 ms |
+| Game start | the log of `objects-bench` | loaded in 768 ms (simulation 51 ms, terrain 298 ms, objects 52 ms); water 70 552 triangles | – |
+| Grid | `cli path-bench` "built in" (`Sim::new`) | 25.5 ms | 105 ms (prompt 149) |
+| Path search | `cli path-bench --map data/maps/polder_small --range-m 700` (200 single orders) | 1 942 requests (all found; units that never come to rest re-plan, below), 3 300 nodes per request (open land, four crossings), planning ticks mean 4.0 ms (p99 4.8, max 4.8), all ticks mean 0.28 ms (p99 1.5) | 12 000 nodes per request (prompt 149); planning ticks mean 3.9 ms (p99 4.6) |
+| Frame rate, high | `just objects-bench polder_small --markers=supply_church,height_bridge_w,supply_lock,height_dike_crown_w,supply_mill_w,reeds_w,farm_w` (1280 × 720) | near 23.8, middle 22.3, overview 25.4, bare 27.5, village 25.2; church square 25.1, west bridge 22.8, lock 21.8, dike crown 22.6, windmill 23.2, reed corner 22.3, farm 23.4 FPS; middle without shadows 22.6 | near 28.6, middle 19.3, overview 25.4, bare 31.9, village 25.6; village square 25.7, plateau 25.2 FPS |
+| Frame rate, medium | the same `--quality=medium` | near 28.6, middle 31.4, overview 35.5, bare 38.1, village 33.7; church square 33.7, west bridge 30.5, lock 30.4, dike crown 30.8, windmill 31.2, reed corner 31.3, farm 31.2 FPS | (prompt 149: near 34.3, middle 25.3, overview 34.3, bare 42.5, village 33.8) |
+| Stuck audit | `cli stuck-audit --map polder_small --no-ai` | 85 orders, 272 units: 271 arrived, 1 gave up (a rifle squad of a mixed group at the lock's west end, 1.2 % of the orders) | – |
+| Generating | `just gen-sketch polder_small` | under 1 s (release) | about 3 s |
+
+The views of `polder_small` are as fast as those of `height_steps` or
+within 4 FPS (high: middle 3 FPS faster, near and bare 4–5 slower: the
+water of canals and ditches covers 10 % of the map and the reed band along
+the water; medium: everything but the near view faster). The slowest view
+is the lock (21.8 FPS high): water, dikes, a tree row and the lock. On the
+reference machine the comparable maps reach 60 FPS and more on medium; this
+one was not measured there [open]. **Path search:** in the 200-order run
+three units never come to rest: one with a target beyond the map's east
+edge (`--range-m 700` reaches past the 500 m half) and two that circle at
+the waypoint where an avenue climbs the cross dike on its ramp (both
+following the same way north); they re-plan now and then, hence the 1 942
+requests [open: the movement at that ramp]. The column tests of
+`canal_test` (twelve tanks, a blown bridge) and the stuck audit show no
+jam at the bridges.
+
 ## Red canyon (prompt 146)
 
 `red_canyon` (6.0 km × 4.0 km sketch map for twelve players, 3 001 × 2 001

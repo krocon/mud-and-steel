@@ -2503,6 +2503,7 @@ sketch map twice and compares the files.
 | `height_steps` ("Höhenstufen", prompt 149) | a small snowy pass basin on three levels after the user's description (below; the template picture was not there): the valley with a village on both banks of a brook on the axis, a mine on a knoll between its two arms, four stone bridges, a timber footbridge and two stepping stones for infantry, three small waterfalls and one from the summit's wall; two plateaus (+25 m) with ruins, each with a serpentine, two ramps and a climb for infantry; the summit (+48 m) with the intact fortress, a gun position, a serpentine up each flank and a stair path for infantry up the south wall on each side of the waterfall; a frame of rock massifs (72 m, peaks to about 110 m) with a road tunnel under each plateau's rock flank; four camps on 12 m rock pulpits. Mirror-symmetric (`mirror = "west"`), look `rock` | 1.2 × 1.0 km | winter (rock), clear | team 0 west (players 0 south-west, 2 north-west), team 1 east (1 south-east, 3 north-east); 1v1 player 0 against 1 | the village bridge, the mine, the west and east plateau, the fortress |
 | `snow_pass` ("Schneepass", prompt 150) | a high mountain map after a template picture (below), for twelve players, not symmetric: a basin with a village round its church, valleys cut into a range of rock and snow up to +400 m (`[[canyon]]` branches with rock walls over a gentle foot, `[range]`), a mountain river in a gorge east and south of the basin with four falls, two 120 m steel arch viaducts, a stone bridge and two small bridges; four road tunnels (west, north, east, south), the west, north, east and south pass in serpentines over saddles, the monastery on its spur, the mountain house and the weather house on the west and east pass, the fortress on its knoll over the gorge; stair paths to every height and four notches for infantry; works, sawmill, twelve camps on clearings, forest below +90 m | 6.0 × 4.0 km | winter, clear | team 0 west (even players), team 1 east (odd players); 1v1 player 0 against 1 (the camps at the west and east edge by the sawmill and the works), 2v2 adds 2 and 3, 3v3 4 and 5 | the village, both viaducts (north: west head, south: east head), the monastery, the fortress, the mountain house, the weather house, the works, the sawmill |
 | `canal_test` (prompt 151) | a test map of the polder building blocks: a main canal of 36 m from west to east between two dikes with tracks on their crowns, a towpath and reeds on the south bank and a tree row behind the north dike; stone bridges A (x = -199 m) and B (x = 201 m) 400 m apart and the lock between them; a side canal of 16 m with a weir in the south-west, a wetering of 8 m in the north-east (for bridge-laying tanks); polders in strips with ditches, a cross dike, a farm and a reed corner. Used by the tests in `gen_sketch/polder_tests.rs` and `just canal-test-shots` | 0.8 × 0.5 km | forest, clear | player 0 north, player 1 south | north and south farm ways (markers `bridge_a`, `bridge_b`, `lock`, `weir`, `column`, `target`, `side_canal`, `wetering`, `cross_dike`) |
+| `polder_small` ("Polder (klein)", prompt 151) | a small Dutch polder land after the small map of a template sheet (below): a round island with a small town of gabled brick houses round its brick church, a ring canal round it and the main canal on the axis from edge to edge, dikes with tracks on both banks of the main canal and outside the ring, a cross dike before the west bridge; four crossings only (two stone bridges onto the island, the north lock and the south weir for up to 10 t); polders in strips with ditches and willows, a large open field north and south on each side, a polder farm, a windmill, a polder mill, a pumping station and a reed corner a side. Mirror-symmetric (`mirror = "west"`) | 1.0 × 1.0 km | forest, clear | team 0 west (players 0 north-west, 2 south-west), team 1 east (1, 3); 1v1 player 0 against 1 | church square, lock, weir, the two windmills |
 | `city_quarter` (prompt 134) | a viewing map of the city houses after the house types of `docs/.vorlagen/eisenturm/`: about 740 m of town inside a ring boulevard, fifteen perimeter blocks from `[[city_quarter]]` between a street grid of 120 × 240 m, a diagonal avenue from the palace terrace over the paved square to the quadrangle and a slanted street (acute corners with wedge houses), a curved palace (`[[palace]]`, two pieces per wing) in the north-west, a quadrangle (`[[quad]]` 110 × 170 m) in the south-east; 12 % of the houses damaged, 6 % ruins. Tests and benchmarks do not depend on it | 0.9 × 0.9 km | forest, clear | player 0 south, player 1 north | square, palace terrace, quadrangle |
 
 #### Mirror-symmetric maps (prompt 123)
@@ -5422,6 +5423,106 @@ lan-selftest` fills the twelve slots of the lobby with four instances and
 eight computers and passes (docs/LAN.md).
 AI and frame rate: [AI.md](AI.md#snow-pass-prompt-150),
 [PERFORMANCE.md](PERFORMANCE.md#snow-pass-prompt-150).
+
+#### `polder_small` ("Polder (klein)", prompt 151)
+
+A small Dutch polder land for four players after the small map (bottom
+right) of the template sheet `docs/.vorlagen/polder/polder.webp` and the
+user's figures (1 × 1 km, 2 against 2 west against east, quick fights for
+few, hard fought crossings; the sheet's scale bars are ignored).
+Mirror-symmetric about x = 1 m (`mirror = "west"`, test
+`polder_small_is_mirror_symmetric`). Written by a design script
+(`build/polder_small/design/design.py`, not in the repository) into
+`data/map_sketches/polder_small.toml`. The polder, the island and the
+canals use the building blocks of prompt 151 (above): `[[canal]]`,
+`[[dike]]`, `[[polder]]`, `[[gable_row]]`, `[[crossing]] kind = "lock"` /
+`"weir"`.
+
+| What | Where | Height |
+|---|---|---|
+| polders | everything outside the canals and the island: strips of 28–48 × 180–330 m between ditches, north of the cross dike along north–south, south of it along west–east | 0 m (±0.15) |
+| canals | the ring canal round the island (30 m, centre line 175 m from the middle), the main canal on the axis from the north edge to the ring and from the ring to the south edge (36 m) | water 1 m, bed 0.18 m at the walls, −1.6 m in the middle |
+| dikes | both banks of the main canal and outside the ring canal (crown 6 m with a track, 1 : 3), the cross dike (−490, −60) – (−212, −60) before the west bridge | crowns 4 m |
+| island | a round mound (warft) with a quay all round, the brick church on the square (1, −18), a main street from bridge to bridge, the north and south lane, a ring lane (radius 106 m), the quay track (147 m); 30 gabled houses in rows (main street north side, the north-west arc of the ring lane, the north lane) and 16 stepped-gable village houses, gardens | 1.8 m |
+
+**Crossings (four, no more):** the west and the east stone bridge onto
+the island (`env_bridge_stone` `Arch3`, 30 m; the ring canal narrowed to
+21 m there, deck 2 m over the bank: 3.6 m), the **north lock** (1, −331)
+and the **south weir** (1, 329) over the main canal (single lane, 10 t).
+Tanks and everything over 10 t cross from west to east only **through the
+town**; infantry, trucks, half-tracks and light tanks (Panzer II, 8.9 t)
+can flank over lock and weir. With both stone bridges down nobody reaches
+the island; every other target stays in reach of infantry and light
+vehicles over lock and weir (test `polder_small_ways`).
+
+**Landmarks:** per side the polder farm (`env_farm_polder`, (−330, −250)),
+the windmill (`env_windmill`, (−300, 206), its supply point beside it at
+(−300, 232)), a polder mill at the foot of the main canal's dike
+(−64, −425), the steam pumping station (−68, 432), the reed corner
+(−440, 440: tall grass, mud and open water in blotches, puddles, birches);
+a large open field north (grain, 150 × 198 m) and south (green) on each
+side for tank formations; willows on the ditches, cattle fences along some
+meadows, tree rows at the outer feet of the dikes and along the camps'
+roads, tents and trucks in the camps.
+
+**Starts:** team 0 west (player 0 north-west (−380, −380), player 2
+south-west (−380, 360)), team 1 east (1 north-east, 3 south-east: the
+images); 1v1 player 0 against 1. **Supply points (five):** the church
+square (1, 26), the lock (1, −331), the weir (1, 329), the two windmills.
+Ways: an avenue from each camp to its bridge (over the cross dike on a
+ramp), tracks from the camps over the dikes to lock and weir, field
+tracks to farm, mill and the island's edge.
+
+`just map-check` 0 errors, 0 warnings; `just map-reach`: land 0.95 km²,
+open to vehicles 93.8 %, infantry only 2.7 % (the berms beside the canal
+walls), nobody 3.5 % (canal walls, buildings). Path lengths (Panzer IV,
+loads ignored / infantry) from the north-west camp: church square 695 /
+678 m, lock 485 / 450 m, weir 904 / 891 m, own windmill 729 / 696 m, the
+enemy's windmill 1 189 / 1 156 m (through the town); the images are equal
+(the lock and weir points lie on their 10 t decks: a tank's way ends at
+the nearer end, picked by a tie between the two ends).
+
+**Dikes and sight** (`just map-sight polder_small`, eye 2 m; picture
+`build/polder_small/stage4/sight/`; the game's sight is 250 m):
+
+| Point | Sees | What it shows |
+|---|---|---|
+| crown of the main canal's west dike (−30, −230), 4 m | 14.4 ha | over the canal and the east dike into the east polder (`height_polder_e` in sight), but not the polder right behind the east dike (`height_behind_dike_e`, 17 m behind its foot) |
+| in the polder 17 m behind the west dike's foot (−62, −230) | 8.7 ha | only its own side: the dike hides it from the east and the east from it |
+| open polder (−150, −200) | 11.4 ha | both dike crowns (a vehicle on a crown stands free), not the ground behind the far dike |
+| crown of the cross dike (−300, −60) | 16.6 ha | the west bridge, the farm, the open field north of it |
+| west bridge deck (−175, 1), 4 m | 12.9 ha | the cross dike and the ring dike's crown, the bridgehead |
+| church square (1, 26) | 3.5 ha | the town's houses and gardens close it in |
+| windmill supply point | 15.6 ha | the open south field |
+
+The rule "seeing farther downhill" (from 20 m of drop) plays no part
+(relief 5.6 m). From a crown one sees and shoots over the polder's low
+cover (fields, fences, ditches); the willows and tree rows form forest
+cells where two trees share an 8 m cell.
+
+**Ranges** (indirect fire, game range = real × 1/8, 31 weapons of the
+catalog, the minimum ranges of `data/indirect.toml`):
+
+| From | Targets, distance | Reached by (of 31) |
+|---|---|---|
+| north-west camp | west bridge 433 m, lock 384 m, church square 557 m, east bridge 675 m, weir 805 m, east windmill 899 m, north-east camp 762 m, south-east camp 1 062 m | 23, 23, 20, 18, 14, 13, 16, 13 |
+| south-west camp | west bridge 413 m, weir 382 m, church square 507 m, lock 789 m, east windmill 699 m, south-east camp 762 m, north-east camp 1 062 m | 23, 23, 21, 14, 18, 16, 13 |
+| church square | the bridges 178 m, lock 357 m, weir 303 m, a windmill 351 m, the camps 507 / 557 m | 27, 25, 26, 25, 21 / 20 |
+| crown of the main canal's dike (north) | lock 106 m, east bridge 310 m, church square 258 m, north-east camp 438 m | 16, 26, 27, 23 |
+| cross dike | west bridge 139 m, church square 313 m, east bridge 481 m, enemy camps 753 / 801 m | 20, 26, 22, 17, 14 |
+
+On a 1 km map every target lies in range of most guns, also the enemy
+camps (16 of 31 weapons reach the camp across the map): the map is made
+for quick fights, and the dikes, not the distance, give cover.
+
+**Bridge test in the game** (trailer scene `data/trailer/polder_bridge.toml`,
+`just polder-small-shots ... "bridge_before bridge_after"`, pictures
+`build/polder_small/stage4/survey_polder_small_bridge_*`): eight Panzer IV
+drive from the west polder towards the west bridge, the bridge is blown up
+(mission action `demolish`) before the head reaches it; the tanks cannot
+take lock or weir (25 t) and stop on the west bank, the HUD says "Route
+cut – 8 units cannot reach their target". On `canal_test` the same column
+with a second bridge 400 m away plans again over it (MAPS.md, "Bridges").
 
 ### Models of prompt 202, group E on the maps
 
