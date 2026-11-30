@@ -109,6 +109,8 @@ pub const ALL: [&str; 37] = [
 ];
 
 const START_CLEAR_M: f64 = 60.0;
+/// Flat places blend back into the land over this distance (m).
+const FLAT_BLEND_M: f64 = 40.0;
 /// River: banks cut below the ground over a valley beside the water.
 const BANK_CUT_M: f64 = 3.0;
 const RIVER_VALLEY_M: f64 = 40.0;
@@ -402,9 +404,19 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
     for r in &sketch.ring_road {
         flat_spots.push(((r.center_m[0], r.center_m[1]), r.radius_m + 6.0));
     }
+    // Prompt 149: a start may blend back into the land over less than the
+    // usual 40 m (a camp on a rock pulpit); the starts come first.
+    let blend = |k: usize| {
+        sketch
+            .start
+            .get(k)
+            .and_then(|s| s.blend_m)
+            .unwrap_or(FLAT_BLEND_M)
+    };
     plan.flats = flat_spots
         .iter()
-        .map(|&(c, r)| (c, r, plan.natural(c.0, c.1)))
+        .enumerate()
+        .map(|(k, &(c, r))| (c, r, plan.natural(c.0, c.1), blend(k)))
         .collect();
 
     let mut heights = Vec::with_capacity(sx * sy);
@@ -428,7 +440,7 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
                     -half.0 + (k % sx) as f64 * CELL_M,
                     -half.1 + (k / sx) as f64 * CELL_M,
                 );
-                let depth = sketch.unmirrored_at((x, y));
+                let depth = sketch.unmirrored_ground_at((x, y));
                 (depth > 0.0).then(|| (k, smoothstep(0.0, UNMIRRORED_BLEND_M, depth)))
             })
             .collect()
@@ -495,8 +507,14 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
             for i in 0..sx {
                 let k = j * sx + i;
                 let (x, y) = (-half.0 + i as f64 * CELL_M, -half.1 + j as f64 * CELL_M);
+                // Prompt 149: on a mirrored map the drift is read at the
+                // image in the source half, so that it is symmetric too.
+                let (nx, ny) = match mirror {
+                    Some(m) if m.across((x, y)) > m.axis() => m.map((x, y)),
+                    _ => (x, y),
+                };
                 if terrain[k] == GRASS
-                    && drift.at(x, y) > 0.78
+                    && drift.at(nx, ny) > 0.78
                     && sketch
                         .start
                         .iter()
@@ -1021,6 +1039,12 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
         let points: Vec<(f64, f64)> = r.points_m.iter().map(|p| (p[0], p[1])).collect();
         objects.poles(&Way::new(&points, RAIL_BED_M, DIRT_TRACK), 7.0);
     }
+    // Prompt 149: stepping stones (fords for infantry only; none before).
+    let stepping = ford_stops(&mut objects, &crossings, &sketch.crossing, &|x, y| {
+        let i = ((x + half.0) / CELL_M).round().clamp(0.0, (sx - 1) as f64) as usize;
+        let j = ((y + half.1) / CELL_M).round().clamp(0.0, (sy - 1) as f64) as usize;
+        matches!(terrain[j * sx + i], SHALLOW_WATER | DEEP_WATER)
+    });
     let field_at = |x: f64, y: f64, terrain: &[u8]| {
         let i = ((x + half.0) / CELL_M).round().clamp(0.0, (sx - 1) as f64) as usize;
         let j = ((y + half.1) / CELL_M).round().clamp(0.0, (sy - 1) as f64) as usize;
@@ -1084,6 +1108,11 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
         objects.other,
         bridges.len()
     );
+    if stepping > 0 {
+        summary.push_str(&format!(
+            ", {stepping} boulders and stones at stepping stones"
+        ));
+    }
     if alpine_pieces > 0 {
         summary.push_str(&format!(
             ", {alpine_pieces} pieces of viaducts, churches, rail yards and airfields"

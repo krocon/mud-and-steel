@@ -210,7 +210,9 @@ pub(super) struct Plan<'a> {
     /// Painted terrain: id, blotch noise and its threshold.
     pub(super) paints: Vec<(u8, Option<crate::gen_land::Noise>, f64)>,
     pub(super) crossings: Vec<Crossing>,
-    pub(super) flats: Vec<((f64, f64), f64, f64)>,
+    /// Flat places: center, radius, level and the distance over which they
+    /// blend back into the land (prompt 149; 40 m before).
+    pub(super) flats: Vec<((f64, f64), f64, f64, f64)>,
     pub(super) ground: crate::gen_land::Noise,
     pub(super) detail: crate::gen_land::Noise,
     pub(super) bumps: Vec<(f64, f64, f64, f64)>,
@@ -237,7 +239,19 @@ impl Plan<'_> {
         if let Some(canyon) = &self.canyon {
             h += canyon.lift((x, y));
         }
-        if !self.mesas.is_empty() {
+        if self.mesas.iter().any(|m| m.over) {
+            // Prompt 149: mesas with `over` rise over the sum of the others.
+            let (mut sum, mut over) = (0.0, f64::NEG_INFINITY);
+            for m in &self.mesas {
+                let v = m.height((x, y), &self.fray);
+                if m.over {
+                    over = over.max(v);
+                } else {
+                    sum += v;
+                }
+            }
+            h += f64::max(sum, over);
+        } else if !self.mesas.is_empty() {
             h += self
                 .mesas
                 .iter()
@@ -290,8 +304,8 @@ impl Plan<'_> {
     pub(super) fn sample(&self, x: f64, y: f64) -> (f64, u8) {
         let p = (x, y);
         let mut h = self.natural(x, y);
-        for &(c, r, level) in &self.flats {
-            let blend = smoothstep(r, r + 40.0, dist(p, c));
+        for &(c, r, level, reach) in &self.flats {
+            let blend = smoothstep(r, r + reach, dist(p, c));
             h = level + (h - level) * blend;
         }
         let s = self.sketch;
@@ -411,6 +425,10 @@ impl Plan<'_> {
                 self.natural(x, y)
             };
             let island = -self.islet_edge(p);
+            // Prompt 149: a brook falling in steps: the water at its own
+            // level (never above 0.3 m below the ground), the banks fall to
+            // it like those of a river through hills.
+            let stepped = river.level_at(p).map(|l| l.min(h.min(base) - 0.3));
             let ford = river.shallow
                 || self.crossings.iter().any(|c| {
                     c.kind == CrossingKind::Ford
@@ -432,7 +450,10 @@ impl Plan<'_> {
             }
             if d < w && island > 0.0 {
                 let channel = if ford { 0.0 } else { 1.0 };
-                let h_bank = h.min(base) - BANK_CUT_M - WATERLINE_M;
+                let h_bank = match stepped {
+                    Some(top) => top - WATERLINE_M,
+                    None => h.min(base) - BANK_CUT_M - WATERLINE_M,
+                };
                 h = h_bank
                     - SHALLOW_DEPTH_M * smoothstep(w, w * 0.55, d)
                     - CHANNEL_DEPTH_M * channel * smoothstep(w * 0.55, w * 0.25, d);
@@ -465,7 +486,9 @@ impl Plan<'_> {
                 }
                 return (h, terrain);
             }
-            if river.through_hills && island > 0.0 {
+            if let Some(top) = stepped.filter(|_| island > 0.0) {
+                h = h.min(top + (h - top) * smoothstep(w, w + valley, d));
+            } else if river.through_hills && island > 0.0 {
                 // The banks fall from the hills to the cut plain ground.
                 let level = base - BANK_CUT_M;
                 h = h.min(level + (h - level) * smoothstep(w, w + valley, d));

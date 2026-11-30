@@ -76,6 +76,22 @@ pub(super) struct MesaDef {
     /// over the ground below (no apron of scree a vehicle could climb).
     #[serde(default)]
     pub(super) ledges: bool,
+    /// Prompt 149: winding climbs for infantry along lines from the foot to
+    /// the top (a stair path up a rock wall): the bed (`climb_width_m`
+    /// wide) rises evenly along the line, cut into the wall above it with a
+    /// steep drop below it, without a track; two rows of large boulders
+    /// across the bed 28 m from the foot (above the scree) and 12 m from the
+    /// top stop vehicles, log steps run up the middle. Markers
+    /// `climb_<name>_p<k>` 12 m beyond the top.
+    #[serde(default)]
+    pub(super) climb_paths_m: Vec<Vec<P>>,
+    /// Prompt 149: the mesa rises over the others instead of adding to
+    /// them: the ground takes the higher of it and the sum of the other
+    /// mesas (a frame of rock massifs whose walls stand on plateaus and
+    /// pulpits that run on under it, without steps on its top or a trench
+    /// at its foot). Without it nothing changes.
+    #[serde(default)]
+    pub(super) over: bool,
 }
 
 /// A step (`height_m` above the plateau's height) or a hollow (below it)
@@ -184,6 +200,11 @@ pub(super) const RAMP_FILL_GRADE: f64 = 0.5;
 pub(super) const RAMP_CUT_GRADE: f64 = 1.5;
 /// Share of a ramp cut into the higher level.
 pub(super) const RAMP_CUT: f64 = 0.5;
+/// Prompt 149: the drop beside a stair path for infantry (impassable).
+pub(super) const CLIMB_EDGE_GRADE: f64 = 3.0;
+/// Prompt 149: the boulder rows of a stair path lie this far from its foot
+/// (above the scree at the foot of a wall) and from its top.
+pub(super) const CLIMB_ROWS_M: [f64; 2] = [28.0, 12.0];
 /// Width of a ramp's flat bed without a track on it on each side (m).
 pub(super) const RAMP_SHOULDER_M: f64 = 4.0;
 
@@ -332,6 +353,39 @@ impl PathRamp {
             b.1 + (b.1 - a.1) / l * beyond,
         )
     }
+
+    /// Prompt 149: a stair path for infantry cut into a wall: the bed rises
+    /// evenly from `lo` to `hi`; above it the wall is cut back at
+    /// `RAMP_CUT_GRADE`, below it a wedge of fill drops at once at
+    /// `CLIMB_EDGE_GRADE` (no shoulder a vehicle could drive along).
+    pub(super) fn climb(&self, p: (f64, f64), value: f64, lo: f64, hi: f64) -> f64 {
+        if !self.near(p, (hi - lo) / RAMP_CUT_GRADE + 1.0) {
+            return value;
+        }
+        let (s, v) = self.frame(p);
+        let bed = lo + (hi - lo) * (s / self.len).clamp(0.0, 1.0);
+        let off = (v - self.half_w).max(0.0);
+        value
+            .max(bed - off * CLIMB_EDGE_GRADE)
+            .min(bed + off * RAMP_CUT_GRADE)
+    }
+
+    /// Prompt 149: the point `s` m along the line and the unit direction
+    /// of the line there.
+    pub(super) fn at(&self, s: f64) -> ((f64, f64), (f64, f64)) {
+        let s = s.clamp(0.0, self.len);
+        let mut i = 0;
+        while i + 2 < self.along.len() && self.along[i + 1] < s {
+            i += 1;
+        }
+        let (a, b) = (self.points[i], self.points[i + 1]);
+        let l = (self.along[i + 1] - self.along[i]).max(1e-9);
+        let t = (s - self.along[i]) / l;
+        (
+            (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t),
+            ((b.0 - a.0) / l, (b.1 - a.1) / l),
+        )
+    }
 }
 
 /// Prompt 129: an edge as a slope with rock bands in sectors (`SlopeDef`).
@@ -474,6 +528,9 @@ pub(super) struct MesaEdge {
     pub(super) reach: crate::gen_land::Rect,
     /// Prompt 146: ramps along lines are ledges (`MesaDef::ledges`).
     pub(super) ledges: bool,
+    /// Prompt 149: winding climbs for infantry (`MesaDef::climb_paths_m`;
+    /// none before).
+    pub(super) climb_paths: Vec<PathRamp>,
 }
 
 pub(super) fn in_rect(r: &crate::gen_land::Rect, p: (f64, f64)) -> bool {
@@ -594,7 +651,30 @@ impl MesaEdge {
             near,
             reach,
             ledges: false,
+            climb_paths: Vec::new(),
         })
+    }
+
+    /// Prompt 149: winding climbs for infantry along lines (`half_w`
+    /// across), with the bounds of what they change.
+    pub(super) fn add_climb_paths(&mut self, paths: &[Vec<P>], half_w: f64) -> Result<(), String> {
+        let spread = (self.hi - self.lo) / RAMP_FILL_GRADE;
+        for p in paths {
+            let r = PathRamp::new(p, half_w)?;
+            let around = grow(r.bounds, r.half_w + spread);
+            self.reach.x0 = self.reach.x0.min(around.x0);
+            self.reach.y0 = self.reach.y0.min(around.y0);
+            self.reach.x1 = self.reach.x1.max(around.x1);
+            self.reach.y1 = self.reach.y1.max(around.y1);
+            self.climb_paths.push(r);
+        }
+        Ok(())
+    }
+
+    /// Ramps and climbs along lines (prompt 149: the climbs after the
+    /// ramps).
+    pub(super) fn lines(&self) -> impl Iterator<Item = &PathRamp> {
+        self.paths.iter().chain(&self.climb_paths)
     }
 
     /// Height and width of the scree at the foot.
@@ -676,6 +756,9 @@ impl MesaEdge {
                 r.apply(p, v, self.lo, self.hi)
             };
         }
+        for r in &self.climb_paths {
+            v = r.climb(p, v, self.lo, self.hi);
+        }
         v
     }
 }
@@ -686,6 +769,8 @@ pub(super) struct MesaPlan {
     pub(super) edges: Vec<MesaEdge>,
     pub(super) reach: crate::gen_land::Rect,
     pub(super) boulders: f64,
+    /// Prompt 149: combined by the maximum, not added (`MesaDef::over`).
+    pub(super) over: bool,
 }
 
 impl MesaPlan {
@@ -707,6 +792,7 @@ impl MesaPlan {
             &slope_def!(m),
         )?];
         edges[0].ledges = m.ledges;
+        edges[0].add_climb_paths(&m.climb_paths_m, climb.1 / 2.0)?;
         for (i, t) in m.tier.iter().enumerate() {
             let first = (t.polygon_m[0][0], t.polygon_m[0][1]);
             let parent = m.tier[..i]
@@ -743,6 +829,7 @@ impl MesaPlan {
             edges,
             reach,
             boulders: m.boulders.unwrap_or(1.0),
+            over: m.over,
         })
     }
 
@@ -793,6 +880,10 @@ impl MesaPlan {
                     format!("ramp_{}_t{i}_p{}", self.name, k + 1)
                 };
                 out.push((name, r.top(12.0)));
+            }
+            // Prompt 149: winding climbs for infantry.
+            for (k, r) in e.climb_paths.iter().enumerate() {
+                out.push((format!("climb_{}_p{}", self.name, k + 1), r.top(12.0)));
             }
         }
         out
@@ -850,10 +941,50 @@ pub(super) fn climb_stoppers(objects: &mut Objects, mesas: &[MesaPlan]) -> usize
             }
         }
     }
-    // Prompt 129: the beds of the ramps along lines too.
+    // Prompt 149: winding climbs: two rows of large boulders across the bed
+    // near each end (above the scree at the foot), log steps up the middle
+    // between them.
     for m in mesas {
         for e in &m.edges {
-            for r in &e.paths {
+            for r in &e.climb_paths {
+                let (foot, top) = (CLIMB_ROWS_M[0], CLIMB_ROWS_M[1]);
+                let rows = [foot, foot + 4.0, r.len - top - 4.0, r.len - top];
+                for (row, &s) in rows.iter().enumerate() {
+                    let (c, d) = r.at(s);
+                    let side = (-d.1, d.0);
+                    let mut v = -r.half_w + 1.5;
+                    let mut k = 0;
+                    while v <= r.half_w - 1.5 + 1e-9 {
+                        let p = (c.0 + side.0 * v, c.1 + side.1 * v);
+                        let heading = ((row * 7 + k) * 67 % 360) as u16;
+                        if objects.place("env_rock", "Large", p, heading, -0.2) {
+                            placed += 1;
+                        }
+                        v += 3.0;
+                        k += 1;
+                    }
+                }
+                let mut s = 2.0;
+                let mut k = 0;
+                while s <= r.len - 2.0 {
+                    if !(foot - 2.5..=foot + 6.5).contains(&s)
+                        && !(r.len - top - 6.5..=r.len - top + 2.5).contains(&s)
+                    {
+                        let (c, d) = r.at(s);
+                        let variant = if k % 5 == 3 { "Ladder" } else { "Steps" };
+                        objects.place("env_climb_steps", variant, c, heading_of(d.0, d.1), -0.2);
+                        k += 1;
+                    }
+                    s += 3.5;
+                }
+            }
+        }
+    }
+    // Prompt 129: the beds of the ramps along lines too (prompt 149: and
+    // of the climbs along lines).
+    for m in mesas {
+        for e in &m.edges {
+            for r in e.lines() {
                 let mut s = 0.0;
                 while s <= r.len {
                     let mut i = 0;
@@ -929,7 +1060,7 @@ pub(super) fn slope_stoppers(objects: &mut Objects, mesas: &[MesaPlan], fray: &F
                                 let (u, v) = r.frame(q);
                                 u > r.u_top - 6.0 && u < r.u_top + r.len + 6.0 && v < r.half_w + 6.0
                             })
-                            && !e.paths.iter().any(|r| r.near(q, 6.0));
+                            && !e.lines().any(|r| r.near(q, 6.0));
                         if open {
                             let heading = ((row * 7 + k) * 67 % 360) as u16;
                             if objects.place("env_rock", "Large", q, heading, -0.2) {
@@ -998,7 +1129,7 @@ pub(super) fn mesa_boulders(
                         let on_ramp = e.ramps.iter().any(|r| {
                             let (u, v) = r.frame(q);
                             u > r.u_top - 6.0 && u < r.u_top + r.len + 6.0 && v < r.half_w + 14.0
-                        }) || e.paths.iter().any(|r| r.near(q, 14.0));
+                        }) || e.lines().any(|r| r.near(q, 14.0));
                         if on_ramp {
                             break;
                         }

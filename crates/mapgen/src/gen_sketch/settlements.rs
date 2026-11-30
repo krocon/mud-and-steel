@@ -585,6 +585,73 @@ pub(super) fn unit_circle(k: u32, n: u32) -> (f64, f64) {
 /// infantry) in a row of three across the axis 2.5 m beyond both ends of
 /// every chain of a footbridge (`infantry_only`, long stone bridges only)
 /// and of its image (turned like the mirror turns objects).
+/// Prompt 149: stepping stones: a `ford` with `infantry_only` gets two rows
+/// of large boulders (`env_rock` `Large`, they stop vehicles, not
+/// infantry) across its way on each bank, 3 m and 7 m beyond the water's
+/// edge, and stones (`Small`, `Medium`: they block nothing) in the water
+/// along its axis. `water` tells whether a point is water. Returns the
+/// objects placed (all in the source half on symmetric maps: the mirror
+/// makes their images).
+pub(super) fn ford_stops(
+    objects: &mut Objects,
+    crossings: &[Crossing],
+    defs: &[CrossingDef],
+    water: &dyn Fn(f64, f64) -> bool,
+) -> usize {
+    let mut placed = 0;
+    for (c, d) in crossings.iter().zip(defs) {
+        if c.kind != CrossingKind::Ford || !d.infantry_only {
+            continue;
+        }
+        // u along the way, v across it.
+        let at = |u: f64, v: f64| {
+            if c.ns {
+                (c.x + v, c.y + u)
+            } else {
+                (c.x + u, c.y + v)
+            }
+        };
+        let edge = |sign: f64| {
+            let mut u = 0.0;
+            while u < 40.0 && water(at(sign * u, 0.0).0, at(sign * u, 0.0).1) {
+                u += 0.5;
+            }
+            u
+        };
+        let heading = if c.ns { 90 } else { 0 };
+        for sign in [-1.0, 1.0] {
+            let e = edge(sign);
+            for (row, off) in [3.0, 7.0].into_iter().enumerate() {
+                let mut v = -9.0;
+                let mut k = 0;
+                while v <= 9.0 + 1e-9 {
+                    let p = at(sign * (e + off), v);
+                    let h = (heading + (row * 7 + k) * 67) % 360;
+                    if objects.place_on_road("env_rock", "Large", p, h as u16, -0.2) {
+                        placed += 1;
+                    }
+                    v += 3.0;
+                    k += 1;
+                }
+            }
+        }
+        // The stepping stones: every 2.5 m across the water, a little off
+        // the axis by turns.
+        let (e0, e1) = (edge(-1.0), edge(1.0));
+        let mut u = -e0 + 1.5;
+        let mut k = 0;
+        while u <= e1 - 1.5 {
+            let p = at(u, if k % 2 == 0 { -1.2 } else { 1.2 });
+            let variant = if k % 3 == 1 { "Medium" } else { "Small" };
+            objects.place_row("env_rock", variant, p, ((k * 53) % 360) as u16);
+            placed += 1;
+            u += 2.5;
+            k += 1;
+        }
+    }
+    placed
+}
+
 pub(super) fn footbridge_stops(
     bridges: &[BridgeRow],
     crossings: &[Crossing],
@@ -593,13 +660,25 @@ pub(super) fn footbridge_stops(
 ) -> Result<Vec<String>, String> {
     // crossing, position across the axis (mm), first and last piece along it
     let mut chains: Vec<(usize, i64, f64, f64)> = Vec::new();
+    // Half the length of a piece of each chain (prompt 149: a timber
+    // footbridge is one piece of its variant's length).
+    let mut halves: Vec<(usize, f64)> = Vec::new();
     for b in bridges.iter().filter(|b| defs[b.crossing].infantry_only) {
         let c = &crossings[b.crossing];
-        if c.kind != CrossingKind::StoneLong {
-            return Err(format!(
-                "the footbridge at ({:.0}, {:.0}) must be a stone_long crossing",
-                c.x, c.y
-            ));
+        let half = match (c.kind, b.variant) {
+            (CrossingKind::StoneLong, _) => LONG_PIECE_M / 2.0,
+            (CrossingKind::Wood, "Span8") => 4.0,
+            (CrossingKind::Wood, "Span12") => 6.0,
+            (CrossingKind::Wood, "Span16") => 8.0,
+            _ => {
+                return Err(format!(
+                    "the footbridge at ({:.0}, {:.0}) must be a stone_long or wood crossing",
+                    c.x, c.y
+                ));
+            }
+        };
+        if !halves.iter().any(|h| h.0 == b.crossing) {
+            halves.push((b.crossing, half));
         }
         let (along, across) = if c.ns { (b.y, b.x) } else { (b.x, b.y) };
         let key = (across * 1000.0).round() as i64;
@@ -621,10 +700,11 @@ pub(super) fn footbridge_stops(
             Some(Mirror::North(_) | Mirror::Point(..)) if !drawn => 180,
             _ => 0,
         };
-        for u in [
-            first - LONG_PIECE_M / 2.0 - 2.5,
-            last + LONG_PIECE_M / 2.0 + 2.5,
-        ] {
+        let half = halves
+            .iter()
+            .find(|h| h.0 == crossing)
+            .map_or(LONG_PIECE_M / 2.0, |h| h.1);
+        for u in [first - half - 2.5, last + half + 2.5] {
             for side in [-3000, 0, 3000] {
                 let (u_mm, v_mm) = ((u * 1000.0).round() as i64, key + side);
                 let (x, y) = if ns { (v_mm, u_mm) } else { (u_mm, v_mm) };

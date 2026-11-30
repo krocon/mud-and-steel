@@ -276,8 +276,21 @@ impl Sketch {
     /// Prompt 136: how far `p` lies inside an `[[unmirrored]]` area (m);
     /// negative outside every one (`NEG_INFINITY` without any).
     pub(super) fn unmirrored_at(&self, p: (f64, f64)) -> f64 {
+        self.unmirrored_areas_at(p, true)
+    }
+
+    /// Prompt 149: as [`Self::unmirrored_at`], but over the areas whose
+    /// ground (heights, terrain) stays as drawn: an area with
+    /// `kind = "objects"` keeps only its objects and is mirrored like the
+    /// rest of the ground (a church on one bank, a town hall on the other).
+    pub(super) fn unmirrored_ground_at(&self, p: (f64, f64)) -> f64 {
+        self.unmirrored_areas_at(p, false)
+    }
+
+    fn unmirrored_areas_at(&self, p: (f64, f64), objects: bool) -> f64 {
         self.unmirrored
             .iter()
+            .filter(|a| objects || a.kind != "objects")
             .map(|a| {
                 if inside(p, &a.polygon_m) {
                     edge_distance(p, &a.polygon_m)
@@ -692,6 +705,11 @@ pub(super) struct StartDef {
     pub(super) player: u8,
     pub(super) team: u8,
     pub(super) position_m: P,
+    /// Prompt 149: the ground beyond the 60 m kept flat blends back into
+    /// the land over this distance (default 40 m); short on a rock pulpit,
+    /// so that its walls stay walls.
+    #[serde(default)]
+    pub(super) blend_m: Option<f64>,
 }
 
 #[derive(Deserialize, Clone)]
@@ -737,12 +755,29 @@ pub(super) struct RiverDef {
     /// shallow margin); islands in it get walls too.
     #[serde(default)]
     pub(super) quay: bool,
+    /// Prompt 149: the water level at each point of `points_m` (m, in the
+    /// heights of the map; interpolated along the line), so a brook falls
+    /// in steps: two points a few meters apart with different levels are a
+    /// waterfall. The water never stands higher than 0.3 m below the
+    /// ground beside it, and the banks fall to it over `valley_m` (default
+    /// 40 m). Empty: the water follows the ground as before.
+    #[serde(default)]
+    pub(super) levels_m: Vec<f64>,
 }
 
 impl RiverDef {
     /// The widest the river gets (m).
     pub(super) fn max_width(&self) -> f64 {
         self.widths_m.iter().copied().fold(self.width_m, f64::max)
+    }
+
+    /// Prompt 149: the water level at `p` (`levels_m` interpolated along
+    /// the line at its nearest point), or `None` without `levels_m`.
+    pub(super) fn level_at(&self, p: (f64, f64)) -> Option<f64> {
+        if self.levels_m.len() != self.points_m.len() || self.levels_m.is_empty() {
+            return None;
+        }
+        Some(along_line(&self.points_m, &self.levels_m, p))
     }
 
     /// Prompt 136: the width at `p` (m): `widths_m` interpolated along the
@@ -771,6 +806,28 @@ impl RiverDef {
         }
         best.1
     }
+}
+
+/// A value given at every point of a line, interpolated along it at the
+/// line's nearest point to `p` (prompt 149; the widths of prompt 136 work
+/// the same way).
+pub(super) fn along_line(points: &[P], values: &[f64], p: (f64, f64)) -> f64 {
+    let mut best = (f64::INFINITY, values[0]);
+    for (k, s) in points.windows(2).enumerate() {
+        let (a, b) = ((s[0][0], s[0][1]), (s[1][0], s[1][1]));
+        let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+        let len2 = dx * dx + dy * dy;
+        let t = if len2 > 0.0 {
+            (((p.0 - a.0) * dx + (p.1 - a.1) * dy) / len2).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        let d = dist(p, (a.0 + t * dx, a.1 + t * dy));
+        if d < best.0 {
+            best = (d, values[k] + (values[k + 1] - values[k]) * t);
+        }
+    }
+    best.1
 }
 
 /// An island: a circle (`center_m`, `radius_m`) or (prompt 123) a polygon.
