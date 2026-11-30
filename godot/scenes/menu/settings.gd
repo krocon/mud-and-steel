@@ -276,6 +276,9 @@ const DEFAULTS := {
 	"fps_limit": 0,
 	"render_scale": 1.0,
 	"upscaler": "fsr1",
+	# Developer switch (prompt 247): the map picker also lists maps tagged
+	# `test` (viewing and test maps; `--dev-maps` on the command line too).
+	"show_test_maps": false,
 }
 
 ## `language`: `auto` (system language) or a code of `Language.LANGUAGES`.

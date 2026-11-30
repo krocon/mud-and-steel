@@ -74,6 +74,13 @@ MAP_PICKER_VIEW_TOP,Top view,Draufsicht
 MAP_PICKER_EXAGGERATE,Heights exaggerated,Höhen überhöht
 MAP_PICKER_CHOOSE,Choose,Wählen
 MAP_PICKER_DEFAULT_WEATHER,Default weather,Wettervorgabe
+MAP_PICKER_PURPOSE,Purpose,Zweck
+MAP_PICKER_ALL_PURPOSES,All purposes,Alle Zwecke
+MAP_TAG_MULTIPLAYER,Multiplayer,Mehrspieler
+MAP_TAG_MISSION,Mission,Mission
+MAP_TAG_DEMO,Demo,Demo
+MAP_TAG_LEARNING,Learning,Lernen
+MAP_TAG_TEST,Test,Test
 MAP_ORIGIN_GEO,real geodata,echte Geodaten
 MAP_ORIGIN_SKETCH,picture sketch,Bildskizze
 MAP_ORIGIN_GENERATED,generator,Generator

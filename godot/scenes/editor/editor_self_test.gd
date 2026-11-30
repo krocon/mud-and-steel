@@ -75,9 +75,16 @@ func _run() -> void:
 	# Default weather of the map (prompt 040): the match below plays in it.
 	_check(editor.set_map_weather("fog", "evening"), "setting the map weather failed")
 	_check(editor.map_weather() == PackedStringArray(["fog", "evening"]), "map weather %s" % editor.map_weather())
+	# Purpose of the map (prompt 247): a new map is multiplayer; set two tags.
+	_check(editor.map_tags() == PackedStringArray(["multiplayer"]), "new map tags %s" % editor.map_tags())
+	_check(not editor.set_map_tags(PackedStringArray(["campaign"])), "an unknown tag was accepted")
+	_check(not editor.set_map_tags(PackedStringArray()), "no tags were accepted")
+	_check(editor.set_map_tags(PackedStringArray(["demo", "multiplayer"])), "setting the map tags failed")
+	_check(editor.map_tags() == PackedStringArray(["multiplayer", "demo"]), "map tags %s" % editor.map_tags())
 	_check(scene.save_as(MAP_NAME), "saving failed")
 	var dir: String = scene.map_dir(MAP_NAME)
 	_check(FileAccess.get_file_as_string(dir.path_join("map.toml")).contains("weather = \"fog\""), "map.toml without the weather")
+	_check(FileAccess.get_file_as_string(dir.path_join("map.toml")).contains("tags = [\"multiplayer\", \"demo\"]"), "map.toml without the tags")
 	for file in ["map.toml", "height.png", "terrain.png", "objects.csv"]:
 		_check(FileAccess.file_exists(dir.path_join(file)), "%s not written" % file)
 	var points := FileAccess.get_file_as_string(dir.path_join("mission_points.toml"))
@@ -143,6 +150,9 @@ func _open_dialog_test(scene: Node3D) -> void:
 	if picker == null:
 		return
 	_check(picker.select(MAP_NAME), "the map picker does not list the saved map")
+	# Prompt 247: the editor opens test maps without the developer switch.
+	_check(picker.select("canal_test"), "the editor's map picker hides the test map canal_test")
+	_check(picker.select(MAP_NAME), "the map picker lost the saved map")
 	await _frames(2)
 	_check(picker.preview.map_name == MAP_NAME, "the picker's details show %s" % picker.preview.map_name)
 	picker.cancel()

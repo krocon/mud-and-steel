@@ -11,7 +11,10 @@ extends Control
 ## or `cancelled` (Esc, Cancel) and then frees itself. `filter`:
 ## `min_starts` (only maps with at least that many starts in some layout),
 ## `maps` (the names to offer; default `MatchSetup.available_maps()`),
-## `title` (translation key of the heading).
+## `title` (translation key of the heading), `show_test` (also maps tagged
+## `test`; else only with the developer switch, `MatchSetup.show_test_maps`).
+## Prompt 247: a filter by purpose (map tags); maps tagged `test` are hidden
+## unless the developer switch is on.
 ## Used by the single-player setup, the LAN and Steam lobbies and the map
 ## editor's "Open".
 
@@ -49,6 +52,9 @@ var preview: MapPreview
 var search: LineEdit
 var biome_filter: OptionButton
 var players_filter: OptionButton
+## Purpose filter (prompt 247): "" (all) and the tags of `tag_filters`.
+var tag_filter: OptionButton
+var tag_filters: Array[String] = [""]
 var layout_option: OptionButton
 var view_button: Button
 var exaggerate_box: CheckBox
@@ -121,6 +127,15 @@ func _ready() -> void:
 		players_filter.add_item(tr("MAP_PICKER_MIN_PLAYERS") % n)
 	players_filter.item_selected.connect(func(_i: int) -> void: _fill())
 	filters.add_child(players_filter)
+	tag_filter = OptionButton.new()
+	tag_filter.add_item("MAP_PICKER_ALL_PURPOSES")
+	for tag: String in MatchSetup.MAP_TAGS:
+		if tag == "test" and not shows_test():
+			continue
+		tag_filters.append(tag)
+		tag_filter.add_item(MatchSetup.MAP_TAGS[tag])
+	tag_filter.item_selected.connect(func(_i: int) -> void: _fill())
+	filters.add_child(tag_filter)
 
 	_split = BoxContainer.new()
 	_split.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -222,6 +237,22 @@ func cancel() -> void:
 	queue_free()
 
 
+## Whether maps tagged `test` are offered (filter `show_test` or the
+## developer switch).
+func shows_test() -> bool:
+	return bool(_filter.get("show_test", false)) or MatchSetup.show_test_maps()
+
+
+## Chooses the purpose filter `tag` ("" = all); false if it is not offered.
+func filter_tag(tag: String) -> bool:
+	var index := tag_filters.find(tag)
+	if index < 0:
+		return false
+	tag_filter.select(index)
+	_fill()
+	return true
+
+
 ## Marks `map_name` in the table (false if it is not shown).
 func select(map_name: String) -> bool:
 	var item := table.get_root().get_first_child() if table.get_root() != null else null
@@ -253,7 +284,8 @@ func _fit() -> void:
 ## What the table and the details show of a map: `name`, `title`,
 ## `size_m`, `biome`, `starts` (standard layout), `max_starts` (any
 ## layout), `layouts`, `missions` (mission scripts and battles on it),
-## `origin` (translation key), `weather`, `daytime`.
+## `origin` (translation key), `weather`, `daytime`, `tags` (purposes,
+## prompt 247).
 static func entry(map_name: String) -> Dictionary:
 	var info := MapPreview.info(map_name)
 	var layouts: Array = info.get("layouts", [])
@@ -277,7 +309,16 @@ static func entry(map_name: String) -> Dictionary:
 		"missions": _count_files(GamePaths.map_dir(map_name).path_join("missions"), ".toml")
 			+ _count_files(GamePaths.data_dir().path_join("battles").path_join(map_name), ".toml"),
 		"origin": origin(map_name),
+		"tags": PackedStringArray(info.get("tags", PackedStringArray(["multiplayer"]))),
 	}
+
+
+## The purposes of a map entry as text ("Multiplayer, Demo").
+static func tags_text(e: Dictionary) -> String:
+	var names: PackedStringArray = []
+	for tag: String in e.get("tags", PackedStringArray()):
+		names.append(TranslationServer.translate(MatchSetup.MAP_TAGS.get(tag, tag)))
+	return ", ".join(names)
 
 
 ## Translation key of how a map was made, from `generator` in its
@@ -320,6 +361,12 @@ func _passes(e: Dictionary) -> bool:
 		return false
 	var biome := BIOME_FILTERS[maxi(biome_filter.selected, 0)]
 	if not biome.is_empty() and e["biome"] != biome:
+		return false
+	var tags: PackedStringArray = e["tags"]
+	if tags.has("test") and not shows_test():
+		return false
+	var tag := tag_filters[maxi(tag_filter.selected, 0)]
+	if not tag.is_empty() and not tags.has(tag):
 		return false
 	var players := maxi(PLAYER_FILTERS[maxi(players_filter.selected, 0)], int(_filter.get("min_starts", 0)))
 	return e["max_starts"] >= players
@@ -437,6 +484,7 @@ func _show_details(map_name: String) -> void:
 			Language.code_text("MATCH_WEATHER_", e["weather"]), Language.code_text("MATCH_DAYTIME_", e["daytime"])],
 		"%s: %d   %s: %d   %s: %d" % [tr("MAP_PICKER_STARTS"), e["max_starts"], tr("MAP_PICKER_LAYOUTS"), e["layouts"], tr("MAP_PICKER_MISSIONS"), e["missions"]],
 		"%s: %s" % [tr("MAP_PICKER_ORIGIN"), tr(e["origin"])],
+		"%s: %s" % [tr("MAP_PICKER_PURPOSE"), tags_text(e)],
 	]
 	if MatchSetup.is_large(map_name):
 		lines.append(tr("MATCH_LARGE_MAP"))

@@ -181,3 +181,5 @@ SET_LINES_STRONG,Strong,Kräftig
 SET_LINES_SUBTLE,Subtle,Dezent
 SET_LINES_OFF,Off,Aus
 SET_SUPPLY_BORDER,Border of supply point areas,Grenzlinie der Versorgungspunkte
+SET_SHOW_TEST_MAPS,Developer: show test maps,Entwickler: Testkarten zeigen
+SET_SHOW_TEST_MAPS_HINT,"The map selection also lists the viewing and test maps (tag “test”), which are meant for developers.","Die Kartenauswahl zeigt auch die Ansichts- und Testkarten (Zweck „Test“), die für Entwickler gedacht sind."

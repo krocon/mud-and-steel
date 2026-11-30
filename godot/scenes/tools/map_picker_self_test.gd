@@ -12,10 +12,13 @@ extends RefCounted
 ##    show the marked map and its 3D relief builds; Enter on a row chooses
 ##    it (the setup's map and preview follow, with the starts of the
 ##    chosen layout); Esc closes it without a change.
+## 3. Prompt 247: maps tagged `test` are hidden; the purpose filter lists
+##    only maps of that purpose; the developer switch shows the test maps.
 
 const MatchSetup := preload("res://scenes/menu/match_setup.gd")
 const MapPreview := preload("res://scenes/menu/map_preview.gd")
 const MapPicker := preload("res://scenes/menu/map_picker.gd")
+const Settings := preload("res://scenes/menu/settings.gd")
 
 
 func run(flow: Node, menu: Control) -> void:
@@ -77,8 +80,17 @@ func _picker_test(flow: Node, menu: Control) -> void:
 		return
 	await flow._frames(2)
 	var maps := MatchSetup.available_maps()
-	flow._check(picker.rows.size() == maps.size(), "the picker lists %d of %d maps" % [picker.rows.size(), maps.size()])
+	# Prompt 247: maps tagged `test` only with the developer switch.
+	var test_maps: PackedStringArray = []
+	for map_name in maps:
+		if (MapPicker.entry(map_name)["tags"] as PackedStringArray).has("test"):
+			test_maps.append(map_name)
+	flow._check(test_maps.has("canal_test") and not test_maps.has("skirmish"), "test maps %s" % test_maps)
+	flow._check(picker.rows.size() == maps.size() - test_maps.size(), "the picker lists %d of %d maps (%d test maps hidden)" % [picker.rows.size(), maps.size(), test_maps.size()])
 	print("map picker self-test: picker opened in %.0f ms with %d maps" % [MapPicker.last_open_ms, picker.rows.size()])
+	await _tags_test(flow, menu, picker, maps, test_maps)
+	picker = menu.open_map_picker()
+	await flow._frames(2)
 	# Search.
 	picker.search.text = "coastal"
 	picker.search.text_changed.emit(picker.search.text)
@@ -126,3 +138,35 @@ func _picker_test(flow: Node, menu: Control) -> void:
 	menu.show_screen("main")
 	await flow._frames(1)
 	print("map picker self-test: picker, search, sorting, 3D relief, Enter and Esc ok")
+
+
+## Prompt 247: the purpose filter and the developer switch for test maps;
+## closes `picker`.
+func _tags_test(flow: Node, menu: Control, picker: Control, maps: PackedStringArray, test_maps: PackedStringArray) -> void:
+	flow._check(not picker.filter_tag("test"), "the purpose filter offers test without the developer switch")
+	flow._check(picker.filter_tag("multiplayer"), "no multiplayer filter")
+	var names: Array = picker.rows.map(func(r: Dictionary) -> String: return r["name"])
+	flow._check(names.has("skirmish") and not names.has("bocage_village") and not names.has("test_small"), "multiplayer lists %s" % [names])
+	for r: Dictionary in picker.rows:
+		flow._check((r["tags"] as PackedStringArray).has("multiplayer"), "%s is no multiplayer map" % r["name"])
+	var mp_count: int = picker.rows.size()
+	flow._check(picker.filter_tag("demo"), "no demo filter")
+	names = picker.rows.map(func(r: Dictionary) -> String: return r["name"])
+	flow._check(names.has("bocage_village") and names.has("valley_fields") and not names.has("skirmish"), "demo lists %s" % [names])
+	flow._check(picker.select("valley_fields"), "valley_fields not under demo")
+	await flow._frames(1)
+	flow._check(picker.facts.text.contains(tr("MAP_TAG_MULTIPLAYER") + ", " + tr("MAP_TAG_DEMO")), "the details show no purposes: %s" % picker.facts.text)
+	flow._check(picker.filter_tag("learning") and picker.rows.size() >= 1 and picker.rows[0]["name"] == "test_small", "learning lists %s" % [picker.rows.map(func(r: Dictionary) -> String: return r["name"])])
+	picker.filter_tag("")
+	picker.cancel()
+	await flow._frames(2)
+	# The developer switch shows the test maps and offers their filter.
+	Settings.set_value("show_test_maps", true)
+	picker = menu.open_map_picker()
+	await flow._frames(2)
+	flow._check(picker.rows.size() == maps.size(), "with the developer switch the picker lists %d of %d maps" % [picker.rows.size(), maps.size()])
+	flow._check(picker.filter_tag("test") and picker.rows.size() == test_maps.size(), "the test filter lists %d of %d test maps" % [picker.rows.size(), test_maps.size()])
+	picker.cancel()
+	await flow._frames(2)
+	Settings.set_value("show_test_maps", false)
+	print("map picker self-test: purposes ok (%d multiplayer maps, %d test maps hidden without the developer switch)" % [mp_count, test_maps.size()])

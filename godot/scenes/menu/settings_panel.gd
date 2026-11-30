@@ -69,6 +69,8 @@ var ui_scale_slider: HSlider
 var subtitles_box: CheckBox
 var shake_box: CheckBox
 var cloud_box: CheckBox
+## Developer switch (prompt 247): test maps in the map picker.
+var test_maps_box: CheckBox
 var save_button: Button
 var cancel_button: Button
 ## Action whose key is being captured, or "".
@@ -338,6 +340,11 @@ func _interface_tab() -> Control:
 	supply_border_option.item_selected.connect(func(index: int) -> void:
 		_change("supply_border", Settings.SUPPLY_BORDER_MODES[index]))
 	tab.add_child(_row("SET_SUPPLY_BORDER", supply_border_option))
+	test_maps_box = CheckBox.new()
+	test_maps_box.text = "SET_SHOW_TEST_MAPS"
+	test_maps_box.toggled.connect(func(on: bool) -> void: _change("show_test_maps", on))
+	tab.add_child(test_maps_box)
+	tab.add_child(MenuTheme.hint("SET_SHOW_TEST_MAPS_HINT"))
 	return _scrolled(tab)
 
 
@@ -383,6 +390,7 @@ func _refresh() -> void:
 	subtitles_box.set_pressed_no_signal(Settings.get_value("subtitles"))
 	shake_box.set_pressed_no_signal(Settings.get_value("screen_shake"))
 	cloud_box.set_pressed_no_signal(Settings.get_value("cloud_shadows"))
+	test_maps_box.set_pressed_no_signal(Settings.get_value("show_test_maps"))
 	fps_option.select(maxi(Settings.FPS_LIMITS.find(Settings.get_value("fps_limit")), 0))
 	var resolution: String = Settings.get_value("resolution")
 	resolution_option.select(0 if resolution.is_empty() else 1 + Settings.RESOLUTIONS.find(resolution))

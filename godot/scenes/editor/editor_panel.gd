@@ -37,6 +37,8 @@ var new_biome: OptionButton
 var save_name: LineEdit
 ## Default weather and time of day of matches on the map (prompt 040).
 var save_weather: OptionButton
+## Purpose of the map (prompt 247): a check box per tag.
+var save_tags: Dictionary[String, CheckBox] = {}
 var save_daytime: OptionButton
 
 var _settings: Dictionary[String, Control] = {}
@@ -234,7 +236,7 @@ func show_dialog(dialog: String) -> void:
 				var layer := CanvasLayer.new()
 				layer.layer = 100
 				add_child(layer)
-				picker = MapPicker.open(layer, main.editor.map_name(), {"title": "EDITOR_OPEN_MAP"})
+				picker = MapPicker.open(layer, main.editor.map_name(), {"title": "EDITOR_OPEN_MAP", "show_test": true})
 				picker.tree_exited.connect(layer.queue_free)
 				picker.map_chosen.connect(func(map_name: String) -> void: main.open_map(map_name))
 				picker.tree_exited.connect(func() -> void: picker = null)
@@ -244,6 +246,9 @@ func show_dialog(dialog: String) -> void:
 			if current.size() == 2:
 				save_weather.select(maxi(MatchSetup.WEATHERS.keys().find(current[0]) - 1, 0))
 				save_daytime.select(maxi(MatchSetup.DAYTIMES.keys().find(current[1]) - 1, 0))
+			var tags: PackedStringArray = main.editor.map_tags()
+			for tag in save_tags:
+				save_tags[tag].button_pressed = tags.has(tag)
 
 
 func _build_dialogs() -> void:
@@ -277,6 +282,13 @@ func _build_dialogs() -> void:
 		if not id.is_empty():
 			save_daytime.add_item(MatchSetup.DAYTIMES[id])
 	box.add_child(_row("EDITOR_DAYTIME", save_daytime))
+	var tag_row := HBoxContainer.new()
+	for tag: String in MatchSetup.MAP_TAGS:
+		var check := CheckBox.new()
+		check.text = MatchSetup.MAP_TAGS[tag]
+		save_tags[tag] = check
+		tag_row.add_child(check)
+	box.add_child(_row("MAP_PICKER_PURPOSE", tag_row))
 	box.add_child(MenuTheme.hint("EDITOR_SAVE_HINT"))
 	_dialog_buttons(box, "COMMON_SAVE", _save_map)
 
@@ -287,6 +299,13 @@ func _create_map() -> void:
 
 func _save_map() -> void:
 	main.editor.set_map_weather(MatchSetup.WEATHERS.keys()[save_weather.selected + 1], MatchSetup.DAYTIMES.keys()[save_daytime.selected + 1])
+	var tags: PackedStringArray = []
+	for tag in save_tags:
+		if save_tags[tag].button_pressed:
+			tags.append(tag)
+	# No tag ticked: the map keeps the ones it has.
+	if not tags.is_empty():
+		main.editor.set_map_tags(tags)
 	if main.save_as(save_name.text):
 		show_dialog("")
 

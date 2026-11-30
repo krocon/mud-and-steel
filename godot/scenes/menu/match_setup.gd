@@ -211,6 +211,27 @@ static func map_starts(map_name: String) -> Array[Dictionary]:
 	return starts
 
 
+## Purposes of maps (prompt 247, `tags` in map.toml, docs/MAPS.md "Map
+## tags"): tag → translation key, in the order of `sim::MapTag::ALL`.
+const MAP_TAGS: Dictionary[String, String] = {
+	"multiplayer": "MAP_TAG_MULTIPLAYER",
+	"mission": "MAP_TAG_MISSION",
+	"demo": "MAP_TAG_DEMO",
+	"learning": "MAP_TAG_LEARNING",
+	"test": "MAP_TAG_TEST",
+}
+
+
+## The developer switch (prompt 247): maps tagged `test` are offered too.
+## On in the settings (Interface tab) or with `--dev-maps`.
+static func show_test_maps() -> bool:
+	if OS.get_cmdline_user_args().has("--dev-maps"):
+		return true
+	var settings: GDScript = load("res://scenes/menu/settings.gd")
+	settings.ensure_loaded()
+	return bool(settings.get_value("show_test_maps"))
+
+
 ## Whether `map` is large enough that loading takes a while.
 static func is_large(map_name: String) -> bool:
 	return map_name != BUILTIN_MAP and describe_map(map_name).contains("km")
