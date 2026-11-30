@@ -1215,7 +1215,7 @@ factions, sides alternating every game (A plays team 0 in even games, team
 
 The computer players think 39–52 µs per tick on average for all twelve
 (peaks of 5.5–6.5 ms, once 63 ms), 11–15 µs for six (peaks up to 166 ms)
-and 2 µs for two. Five games were traced (`--trace`, the living units and every
+and 2 µs for two. Six games were traced (`--trace`, the living units and every
 AI's plan every minute, in 1v1 every 30 s; `build/snow_pass/ai/`, not in
 the repository; the unit positions classified by
 `build/snow_pass/design/trace_ways.py`: in a bore, on a viaduct, above +90 m
