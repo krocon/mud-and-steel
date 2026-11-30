@@ -593,6 +593,18 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"perspective": "wide", "elevation": "min", "weather": "clear",
 		"camera": [{"t": 0.0, "at": Vector2(0, 300), "dist": 48.0, "yaw": 0.0}],
 	},
+	# The close view (Shift + F, `close_view.gd`): 22 m (classic meters) at the flattest tilt.
+	"survey_sky_close_wide_min": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "wide", "elevation": "min",
+		"camera": [{"t": 0.0, "at": Vector2(5, 0), "dist": 13.2, "yaw": 0.0}],
+	},
+	# The close view (Shift + F, `close_view.gd`): 22 m (classic meters) at the flattest tilt.
+	"survey_sky_close_classic_min": {
+		"map": "polder_large", "scene": "survey", "seed": 1, "daytime": "day", "dof": "off", "game_camera": true, "start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"perspective": "classic", "elevation": "min",
+		"camera": [{"t": 0.0, "at": Vector2(5, 0), "dist": 22.0, "yaw": 0.0}],
+	},
 	# --- Maps from above, for planning shots ----------------------------------
 	# Impact markers of the own shells (prompt 084): the launchers' salvo
 	# into the wood's edge seen with the player's interface, by day and in

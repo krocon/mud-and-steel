@@ -12,8 +12,10 @@ extends Node
 ## the big presentation systems (the HUD of prompt 031 included; the battle
 ## views have a dozen units selected). Screenshots go to `user://perf-bench/`. See docs/PERFORMANCE.md.
 ##
-## `--perf-tilts` (prompt 096) measures the standing views three times: with
-## the tilt of the zoom, tilted as flat and as steep as the camera goes.
+## `--perf-tilts` (prompt 096) measures the standing views four times: with
+## the tilt of the zoom, tilted as flat as the camera went before prompt 246
+## ("ground": no sky, `tilt_min_ground`), as flat as it goes now, up to the
+## sky ("flat"), and as steep as it goes.
 ## `--perf-distances=600,1000,1500` (prompt 103) measures other distances,
 ## beyond the game's zoom limit too. `--perf-overview` also measures the
 ## overview of prompt 103.
@@ -101,7 +103,7 @@ func _run() -> void:
 	var battle_only := "--perf-battle" in OS.get_cmdline_user_args()
 	var tilts: Array[String] = [""]
 	if "--perf-tilts" in OS.get_cmdline_user_args():
-		tilts.append_array(["flat", "steep"])
+		tilts.append_array(["ground", "flat", "steep"])
 	var distances: Array[float] = DISTANCES.duplicate()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--perf-distances="):
@@ -296,7 +298,8 @@ func _front() -> Vector3:
 	return best if best.z < INF else Vector3.ZERO
 
 
-## `tilt`: "" for the tilt of the zoom, "flat" or "steep" for the limits.
+## `tilt`: "" for the tilt of the zoom, "flat" or "steep" for the limits,
+## "ground" for the flattest view without sky (prompt 246).
 func _measure(phase: String, distance: float, tilt := "") -> void:
 	var label := "%s, %d m" % [phase, int(distance)]
 	# The same zoom percent in every camera perspective (prompt 217).
@@ -310,7 +313,8 @@ func _measure(phase: String, distance: float, tilt := "") -> void:
 	if phase == "column" or phase == "kills" or phase.begins_with("battery"):
 		focus = _center(_column_units)
 	main.camera_rig.snap_to(focus, distance, yaw)
-	main.camera_rig.snap_tilt({"": 0.0, "flat": -PI, "steep": PI}[tilt])
+	var ground: float = deg_to_rad(float(main.camera_rig.optics().tilt_min_ground)) - main.camera_rig.base_pitch(distance)
+	main.camera_rig.snap_tilt({"": 0.0, "ground": ground, "flat": -PI, "steep": PI}[tilt])
 	if not tilt.is_empty():
 		label = "%s, %d m %s" % [phase, int(distance), tilt]
 		phase += "_" + tilt
