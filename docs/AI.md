@@ -1291,6 +1291,63 @@ player is the map's or the AI's, a series with the north camps moved
 would tell); the AI does not take the fortress or put guns on it; 1v1
 hard east bias (outside the map); no AI changes in prompt 142]
 
+### Ochre city (prompt 145)
+
+`ochre_city` (6.0 km × 4.0 km, the first map for twelve players: team 0
+north-west (even players: north 1–4, west 1 and 2) against team 1 south-east
+(odd players: south 1–4, east 1 and 2), the camps point-symmetric, the land
+not; a river in a C round the inner city with eight bridges and the
+avenue's bridge, no ford) needed no AI change; measured on 30.11.2026 on
+the Mac mini (M1) of the session, battle mode (the demo armies: per player
+eight tanks, two squads and two trucks), `--max-ticks 36000` (30 min),
+`--jobs 6`, `--verbose`, sides alternating every game, equal AIs and equal
+factions, 10 games per row. Wins north-west / south-east / timeouts:
+
+| Pairing | su | de | north-west share of decided games | mean length of decided games | AI per tick, all players (max) | wall time per 10 games |
+|---|---|---|---|---|---|---|
+| 6v6 normal (seed 145601) | 4 / 4 / 2 | 0 / 2 / 8 | 40 % (10 decided) | 25 min | 29–41 µs (2.0–9.1 ms) | 290–360 s |
+| 6v6 hard (seed 145701) | 4 / 3 / 3 | – | 57 % (7 decided) | 20 min | 65 µs (3.0 ms) | 240 s |
+| 3v3 normal (seed 145301) | 4 / 4 / 2 | 4 / 4 / 2 | 50 % (16 decided) | 22 min | 12 µs (5.9–6.4 ms) | 160–210 s |
+| 1v1 normal (seed 145101) | 5 / 0 / 5 | 3 / 5 / 2 | 62 % (13 decided) | 17 min | 2 µs | 100–130 s |
+| 1v1 hard (seed 145201) | 1 / 3 / 6 | – | 25 % (4 decided) | 26 min | 4 µs | 120 s |
+
+**Reading the numbers.** Unlike `test_huge_city` (prompt 143: 20 of 20
+games 6v6 undecided, the two teams missed each other), the twelve AIs of
+`ochre_city` meet and decide most 6v6 games with Soviet armies (8 of 10
+normal, 7 of 10 hard, 20–25 minutes): the river lets both teams into the
+city only over its bridges, so the armies that head for the enemy homes
+cross at the same few places and run into each other. With German armies
+8 of 10 games 6v6 normal ran into the time limit, mostly with every army
+reduced to its two trucks or a tank or two (units left 2–10 per player):
+the remnants do not find each other's camps 2–5 km apart in time.
+Two traced games (`--games 1 --trace 1200`, 6v6 normal; positions per
+minute, `build/ochre_city/trace_areas.py`, not in the repository): in seed
+145601 (Soviet, the south-east won after 16 minutes) the armies of south 3
+and south 4 (on the north-west's land) and the main armies of the
+south-east enter the inner city within 5–8 minutes and go on over the
+stadium and west bridges onto the west bank, where they beat the armies of
+west 1 and west 2; the army of north 4 waits on the north strip, and the
+north-west's armies cross the river only briefly (10 units in the inner
+city in minutes 10–12). In seed 145603 (German, timeout) both teams keep
+their armies at home for ten minutes, then meet in the inner city (8–25
+units of each team there from minute 13 to 25), move on to the other
+side's camps across the river (the north-west into the south-west quarter,
+the south-east onto the west bank) and end with 50 / 47 units spread over
+four areas. So six AIs of a team do not work together beyond heading for
+the same enemy homes; they get over the bridges; the fighting gathers in
+the inner city and on the west bank, not at a single bridge; standstills
+come from armies that wait at home and from remnants wandering between the
+far camps.
+
+The sides are even in 3v3 (50 %) and 6v6 (40 % and 57 %); 1v1 normal leans
+to the north-west (62 %, 2 points over the target of 60 %, 13 decided
+games) and 1v1 hard to the south-east (1 of 4 decided games north-west,
+six timeouts); with ten games per row both lie within what chance gives.
+The map was not changed for balance (the user's decision on the east side
+bias: report it, do not bend maps; here the south-east is the "east").
+[open: 6v6 timeouts with German armies (remnants do not find the far
+camps); larger series per pairing; no AI changes in prompt 145]
+
 ### Taunus fever (prompt 140)
 
 `taunus_fever` (3.6 km × 2.4 km, a spa town in wooded low mountains,
@@ -1756,13 +1813,19 @@ hard vs normal 35 / 65 (us,us for comparison: 57 % and 47 / 52).
   to the same enemy home on its own way; `test_huge_city` 6v6: 20 of 20
   games undecided after 30 minutes, 1v1 decided). The choice of target
   needs to follow the enemy armies a team knows, or split the team's
-  targets, before the twelve-player maps (prompts 145–147, 150).
+  targets, before the twelve-player maps (prompts 145–147, 150). On
+  `ochre_city` (prompt 145) the river funnels both teams over the same
+  bridges and most 6v6 games are decided (8 of 10 with Soviet armies);
+  with German armies 8 of 10 still time out, the remnants not finding the
+  far camps.
 
 - East side bias (since prompt 136): the tournaments on the West-against-East
   maps favor the east start in 1v1 (`iron_tower` 1v1 normal 32 % west and
   only 12 % on a fully symmetric variant, `clock_tower` 1v1 hard 35 %,
   `taunus_fever` 1v1 hard 33 %, `alpine_city` 1v1 hard 29 % and 3v3 normal
-  38 %), while 2v2 stays near even. The symmetric
+  38 %, `ochre_city` 1v1 hard 25 % north-west with only 4 of 10 games
+  decided, while its 1v1 normal leans the other way, 62 %), while 2v2
+  stays near even. The symmetric
   variant shows that it does not come from the maps; suspects are player
   order (who thinks and moves first in a tick), the vision grid's 2 m
   offset against the map symmetry, and tie-breaks in the AI's target and

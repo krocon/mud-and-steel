@@ -1239,6 +1239,104 @@ vision cell is 750 × 500 at 6 km), the path and vision budgets (rules).
   after 30 minutes; docs/AI.md, "Twelve players"): their choice of target
   needs work before a tournament on such a map.
 
+## Ochre city (prompt 145)
+
+`ochre_city` (6.0 km × 4.0 km sketch map for twelve players, 3 001 × 2 001
+samples, relief 91 m; 120 700 objects: 68 800 trees, 32 000 macchia bushes,
+13 000 railing pieces, 3 871 houses of the family "south" in 195 blocks,
+2 039 palazzine, 4 palazzi, the stadium and the small one, 54 bridge
+arches) measured on 30.11.2026 on the Mac mini of the session (Apple M1,
+8 GPU cores; GPU-bound, the bare ground alone stays under 30 FPS), so
+**relative to `test_huge_city`** (the dense 6 km test map of prompt 143:
+6 259 buildings, 94 759 trees) and `test_huge` / `test_large` on the same
+machine, directly after one another, 1280 × 720, high, debug bridge (the
+ticks, the path search and the twelve-player frame rates were measured
+before the last four blocks of the loop quarter, 67 houses, were added):
+
+| What | `ochre_city` | comparison (same machine) |
+|---|---|---|
+| Load (`just scale-bench <map> 12`): files, decode + hash, objects | 2 ms (9.6 MB), 176 ms, 82 ms (120 672 objects) | `test_huge_city`: 4 ms (8.6 MB), 155 ms, 79 ms (102 462) |
+| Memory: rasters, objects; path grid battle / base building; vision of 12 players | 28.6 MB, 2.8 MB; 41.7 / 110.5 MB; 17.7 MB | 28.6 MB, 2.3 MB; 41.8 / 110.9 MB; 17.7 MB |
+| Longest path corner to corner, tank / infantry | 34 ticks, 1.10 M nodes / 30 ticks, 0.97 M nodes (slowest tick 5.5 / 5.9 ms) | 28 ticks, 0.90 M / 20 ticks, 0.64 M |
+| Blowing every bridge (grid update in its tick) | 54 arches of nine bridges, at most 104 ms (the arch whose fall splits the map in two; another one 76 ms), routes again within 8 ticks | 8 bridges, at most 90 ms |
+| Vision, 40 moving tanks per player, shared vision in two teams | vision phase 0.17 ms per tick (p99 0.54), fog of the team 0.50 ms | 0.08 ms, 0.48 ms |
+| Path search (`cli path-bench --range-m 1800`, 200 single orders) | 305 requests (all found), 26 000 nodes per request, planning ticks mean 5.0 ms (p99 6.0, max 6.6), all ticks mean 0.59 ms (one of 14 216 at 33 ms) | 264 requests, 59 000 nodes per request, planning ticks mean 5.0 ms (p99 6.6, max 6.9) |
+| Path search, shelled (a copy with 769 objects in ruins: the inner city within 450 m of the rondel, the stadium, the palazzine within 300 m of the square of the south; `build/ochre_city/design/ruined_copy.py`, not in the repository) | 265 requests, 29 000 nodes per request, planning ticks mean 5.0 ms (p99 6.2, max 6.3) | – |
+
+**Ticks with twelve players at the unit limit** (`cli bench --scenario
+data/scenarios/bench_ochre.toml --teams 2 --ticks 12000`: twelve hard AIs
+in the map's two teams with shared vision, 40 tanks and 40 rifle squads per
+player, 984 units with the trucks, 4 320 soldiers; for comparison
+`bench_huge.toml --units 960` on `test_huge`, the same number of units; ms
+per tick):
+
+| | sim step mean | p99 | max | path search mean | vision mean | AI think, all (max) | lockstep frames per tick |
+|---|---|---|---|---|---|---|---|
+| `ochre_city` | 8.08 | 11.9 | 103.1 (tick 0: 95 ms in destruction, 59 of the units were placed on cells blocked for them in the woods; later at most 59.9 with one path search tick of 54 ms) | 4.48 | 1.29 | 2.08 (15.2) | 66 B |
+| `test_huge` | 6.82 | 10.3 | 49.5 (burning objects) | 3.86 | 0.86 | 2.89 (27.6) | 68 B |
+
+The armies march from the camps into the city in the first five minutes
+and meet at the bridges in the next five (967 of 984 units alive after ten
+minutes: the fighting only begins; the AI's think time grows to 5 ms per
+tick while they meet). The tick stays within p99 12 ms and mean 8 ms, as
+prompt 143 projected for about 1 000 units (6–8 ms, p99 under 10 ms on
+`test_huge`; 20 % more here: the city's vision and paths). The path search
+runs at its budget every tick (4.5 ms; 9 243 of 13 674 requests were
+dropped by newer orders before they were planned), so routes wait, as on
+`test_huge`.
+
+**Frame rate** (`just objects-bench <map> --markers=…`, objects-bench
+`--blocks-bench`; FPS, frame time in brackets):
+
+| View | `ochre_city` | `test_huge_city` | `ochre_city` / `test_huge_city` |
+|---|---|---|---|
+| densest wood, near (15 m) | 20.2 (49.4 ms; 182 trees in the chunk) | 17.9 (55.8 ms; 408 trees) | +13 % |
+| wood, middle (120 m) | 19.0 (52.7 ms) | 15.3 (65.5 ms) | +24 % |
+| overview (600 m) | 21.6 (46.4 ms; 2 476 draw calls, 0.61 M triangles) | 17.0 (59.0 ms; 3 781 draw calls, 1.19 M) | +27 % |
+| bare ground (600 m) | 26.4 (38.0 ms) | 26.4 (37.9 ms) | 0 % |
+| village / city at 150 m | palazzine 22.5 (1.95 M triangles) | village 25.5 | −12 % |
+| 150 m over the city (`--markers`) | rondel 25.8, blocks 26.8, stadium 26.1, park hill 24.8, square of the south 26.6, axis bridge 22.4, north avenue 25.1 | central place 28.7, north quarter 25.0, south-east quarter 23.8, station 24.4 | about the same (22–27 against 24–29) |
+| over the blocks at 35 / 110 / 350 m (`--blocks-bench`) | 32.7 / 26.2 / 21.4 (5 893 draw calls at 350 m) | `south_city_test` 32.2 / 25.4 / 23.0 | +2 / +3 / −7 % |
+| loading until the first frame | 5.2 s (simulation 1.4, terrain 2.3, objects 0.7 s; 120 739 objects in 30 772 nodes) | 4.7 s (1.3 / 2.2 / 0.5 s; 102 462 in 29 188 nodes) | +0.7 s |
+
+The ochre city lies in the range of the dense 6 km test map in every view:
+its woods are lighter (the Mediterranean stands: stone pines, holm oaks,
+olives, cypresses; 182 trees in the densest 128 m chunk against 408
+conifers and oaks), so the wood and the overview views are 13–27 % faster;
+over the garden city of palazzine (the heaviest objects: up to 1.95 M
+triangles in view at 150 m) it is 12 % slower than the village of
+`test_huge_city`, over the blocks as fast as `south_city_test` (prompt 144)
+except at 350 m (−7 %). With the factor of about 3.9 between this M1 and the
+M1 Max (prompts 139/141/144) the slowest views (the wood at 120 m, 19 FPS;
+the palazzine and the axis bridge at 150 m, 22.5 FPS) are expected at
+about 75–90 FPS on the M1 Max [not measured there]. Nothing was thinned.
+The measurements ran on the final map; a draft with 230 buildings fewer
+and woods at 11 m instead of 10 m measured the same within 1 FPS in every
+view but the middle one (15.5 FPS: the densest wood chunk was another one).
+
+**Frame rate with twelve players at the unit limit** (Godot with
+`--scenario=bench_ochre.toml --ai=hard --perf-bench`: the own army of 82
+units in view; `bench_large` on `test_large`, 254 own units, for comparison):
+
+| View | `ochre_city`, 12 players × 80 units | `test_large`, `bench_large` (2 players, 504 units) | ratio |
+|---|---|---|---|
+| standing 40 / 150 / 600 m | 19.2 / 17.1 / 21.0 FPS | 21.8 / 21.0 / 20.5 FPS | −12 / −19 / +2 % |
+| "battle" 40 / 150 / 600 m (no shot within 150 s: the armies only advance) | 23.3 / 23.6 / 24.6 FPS | 24.7 / 21.8 / 21.7 FPS | −6 / +8 / +13 % |
+| simulation and AIs per frame (`SimHost.process_usec`, about one tick a frame) | 10.1–14.3 ms | 2.5–7.3 ms | |
+| "Too many instances using shader instance variables" | 0 (1 130 before raising the buffer, decision 18 of the prompt) | 0 | |
+
+The frame rate with twelve players at the unit limit lies within a fifth of
+`bench_large` on `test_large` on this machine; the simulation of twelve hard
+AIs takes 10–14 ms of every frame (as in prompt 143 with `bench_huge`:
+16–21 ms for 3 024 units). With 960 units on the city the shader
+instance-uniform buffer (`limits/global_shader_variables/buffer_size`, halved
+to 524 288 in prompt 208 [provisional]) overflowed: `bench-view` printed
+1 130 errors "Too many instances using shader instance variables", without
+units and on `test_large` none. Back at 1 048 576 (16 MB of GPU memory) the
+errors are gone; the frame rates moved by +1 to +3 FPS (19.2 / 17.1 / 21.0
+standing against 17.8 / 15.7 / 20.0 with the smaller buffer in the
+first run).
+
 ## Alpine city (prompt 142)
 
 `alpine_city` (4.0 km × 2.664 km sketch map for six players, 2 001 × 1 333

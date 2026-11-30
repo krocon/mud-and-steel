@@ -153,7 +153,10 @@ the vision masks); prompt 143 raised the lobbies and the presentation.
 
 Twelve players on maps with fewer starts: the lobby offers as many slots
 as the map has starts, as before. The 6 km test map `test_huge` has twelve
-starts in two teams.
+starts in two teams; the first map for play with twelve starts is
+`ochre_city` (prompt 145, 6 against 6 north-west against south-east; the
+players of a 4 × 3 and a 3 × 4 line-up by neighbouring camps are in
+[MAPS.md](MAPS.md)).
 
 **Colours [provisional].** By player id: player 1 red, 2 blue, 3 yellow,
 4 orange, 5 purple, 6 cyan, 7 magenta, 8 lime, 9 pink, 10 turquoise, 11
