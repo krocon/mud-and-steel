@@ -1,0 +1,327 @@
+# Performance benchmark of prompt 145: twelve players on `ochre_city` (6 km x
+# 4 km) at the unit limit of base matches (`max_units = 80` in
+# data/economy.toml, the recommendation of prompt 143 for twelve players):
+# every player 40 tanks and 40 rifle squads (960 units, 4 320 soldiers), in two
+# blocks 220 and 330 m from the camp towards the map's middle, on the camp's
+# hill (woods and clearings). `cli bench --scenario
+# data/scenarios/bench_ochre.toml --teams 2` plays it with twelve hard AIs in the
+# map's two teams (north-west against south-east) with shared vision; the
+# armies march into the city and meet at the bridges (docs/PERFORMANCE.md,
+# "Ochre city"). Even players German, odd players Soviet. Integers only.
+#
+# The first group of every player (two trucks) moves to the map's start
+# position; the armies keep the positions below.
+
+map = "ochre_city"
+
+# Player 0 (west 1).
+[[group]]
+owner = 0
+unit = "de_opel_blitz"
+count = 2
+columns = 2
+spacing_m = 15
+center_m = [-2650, -800]
+
+[[group]]
+owner = 0
+unit = "de_pz4_h"
+count = 40
+columns = 8
+spacing_m = 14
+center_m = [-2439, -736]
+
+[[group]]
+owner = 0
+unit = "de_inf_rifle_squad"
+role = "infantry"
+count = 40
+columns = 8
+spacing_m = 16
+center_m = [-2334, -705]
+
+# Player 1 (east 1).
+[[group]]
+owner = 1
+unit = "su_zis5"
+count = 2
+columns = 2
+spacing_m = 15
+center_m = [2650, 800]
+
+[[group]]
+owner = 1
+unit = "su_t34_76_1943"
+count = 40
+columns = 8
+spacing_m = 14
+center_m = [2439, 736]
+
+[[group]]
+owner = 1
+unit = "su_inf_rifle_squad"
+role = "infantry"
+count = 40
+columns = 8
+spacing_m = 16
+center_m = [2334, 705]
+
+# Player 2 (north 2).
+[[group]]
+owner = 2
+unit = "de_opel_blitz"
+count = 2
+columns = 2
+spacing_m = 15
+center_m = [-600, -1750]
+
+[[group]]
+owner = 2
+unit = "de_pz4_h"
+count = 40
+columns = 8
+spacing_m = 14
+center_m = [-529, -1542]
+
+[[group]]
+owner = 2
+unit = "de_inf_rifle_squad"
+role = "infantry"
+count = 40
+columns = 8
+spacing_m = 16
+center_m = [-493, -1438]
+
+# Player 3 (south 2).
+[[group]]
+owner = 3
+unit = "su_zis5"
+count = 2
+columns = 2
+spacing_m = 15
+center_m = [600, 1750]
+
+[[group]]
+owner = 3
+unit = "su_t34_76_1943"
+count = 40
+columns = 8
+spacing_m = 14
+center_m = [529, 1542]
+
+[[group]]
+owner = 3
+unit = "su_inf_rifle_squad"
+role = "infantry"
+count = 40
+columns = 8
+spacing_m = 16
+center_m = [493, 1438]
+
+# Player 4 (north 3).
+[[group]]
+owner = 4
+unit = "de_opel_blitz"
+count = 2
+columns = 2
+spacing_m = 15
+center_m = [650, -1750]
+
+[[group]]
+owner = 4
+unit = "de_pz4_h"
+count = 40
+columns = 8
+spacing_m = 14
+center_m = [573, -1544]
+
+[[group]]
+owner = 4
+unit = "de_inf_rifle_squad"
+role = "infantry"
+count = 40
+columns = 8
+spacing_m = 16
+center_m = [535, -1441]
+
+# Player 5 (south 3).
+[[group]]
+owner = 5
+unit = "su_zis5"
+count = 2
+columns = 2
+spacing_m = 15
+center_m = [-650, 1750]
+
+[[group]]
+owner = 5
+unit = "su_t34_76_1943"
+count = 40
+columns = 8
+spacing_m = 14
+center_m = [-573, 1544]
+
+[[group]]
+owner = 5
+unit = "su_inf_rifle_squad"
+role = "infantry"
+count = 40
+columns = 8
+spacing_m = 16
+center_m = [-535, 1441]
+
+# Player 6 (west 2).
+[[group]]
+owner = 6
+unit = "de_opel_blitz"
+count = 2
+columns = 2
+spacing_m = 15
+center_m = [-2650, 220]
+
+[[group]]
+owner = 6
+unit = "de_pz4_h"
+count = 40
+columns = 8
+spacing_m = 14
+center_m = [-2431, 202]
+
+[[group]]
+owner = 6
+unit = "de_inf_rifle_squad"
+role = "infantry"
+count = 40
+columns = 8
+spacing_m = 16
+center_m = [-2321, 193]
+
+# Player 7 (east 2).
+[[group]]
+owner = 7
+unit = "su_zis5"
+count = 2
+columns = 2
+spacing_m = 15
+center_m = [2650, -220]
+
+[[group]]
+owner = 7
+unit = "su_t34_76_1943"
+count = 40
+columns = 8
+spacing_m = 14
+center_m = [2431, -202]
+
+[[group]]
+owner = 7
+unit = "su_inf_rifle_squad"
+role = "infantry"
+count = 40
+columns = 8
+spacing_m = 16
+center_m = [2321, -193]
+
+# Player 8 (north 1).
+[[group]]
+owner = 8
+unit = "de_opel_blitz"
+count = 2
+columns = 2
+spacing_m = 15
+center_m = [-1700, -1720]
+
+[[group]]
+owner = 8
+unit = "de_pz4_h"
+count = 40
+columns = 8
+spacing_m = 14
+center_m = [-1545, -1564]
+
+[[group]]
+owner = 8
+unit = "de_inf_rifle_squad"
+role = "infantry"
+count = 40
+columns = 8
+spacing_m = 16
+center_m = [-1468, -1485]
+
+# Player 9 (south 1).
+[[group]]
+owner = 9
+unit = "su_zis5"
+count = 2
+columns = 2
+spacing_m = 15
+center_m = [1700, 1720]
+
+[[group]]
+owner = 9
+unit = "su_t34_76_1943"
+count = 40
+columns = 8
+spacing_m = 14
+center_m = [1545, 1564]
+
+[[group]]
+owner = 9
+unit = "su_inf_rifle_squad"
+role = "infantry"
+count = 40
+columns = 8
+spacing_m = 16
+center_m = [1468, 1485]
+
+# Player 10 (north 4).
+[[group]]
+owner = 10
+unit = "de_opel_blitz"
+count = 2
+columns = 2
+spacing_m = 15
+center_m = [1750, -1720]
+
+[[group]]
+owner = 10
+unit = "de_pz4_h"
+count = 40
+columns = 8
+spacing_m = 14
+center_m = [1593, -1566]
+
+[[group]]
+owner = 10
+unit = "de_inf_rifle_squad"
+role = "infantry"
+count = 40
+columns = 8
+spacing_m = 16
+center_m = [1515, -1489]
+
+# Player 11 (south 4).
+[[group]]
+owner = 11
+unit = "su_zis5"
+count = 2
+columns = 2
+spacing_m = 15
+center_m = [-1750, 1720]
+
+[[group]]
+owner = 11
+unit = "su_t34_76_1943"
+count = 40
+columns = 8
+spacing_m = 14
+center_m = [-1593, 1566]
+
+[[group]]
+owner = 11
+unit = "su_inf_rifle_squad"
+role = "infantry"
+count = 40
+columns = 8
+spacing_m = 16
+center_m = [-1515, 1489]

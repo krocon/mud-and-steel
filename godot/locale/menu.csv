@@ -150,6 +150,7 @@ MAP_ALPINE_CITY,Alpine city,Alpenstadt
 MAP_RED_CANYON,Red canyon,Roter Canyon
 MAP_HEDGEROW_COAST,Hedgerow coast,Heckenküste
 MAP_HEDGEROW_COAST_DESC,"A stretch of coast for twelve players, west against east: a beach with bunkers under a dune step with three exits a side, behind it small fields enclosed by hedgerow banks that vehicles pass only through their gaps, sunken lanes, a church village, an abbey ruin, brooks with stone bridges and fords.","Ein Küstenstrich für zwölf Spieler, West gegen Ost: ein Strand mit Bunkern unter einer Dünenstufe mit drei Ausgängen je Seite, dahinter kleine Felder zwischen Wallhecken, durch die Fahrzeuge nur an ihren Durchfahrten kommen, Hohlwege, ein Kirchdorf, eine Abteiruine, Bäche mit Steinbrücken und Furten."
+MAP_OCHRE_CITY,Ochre city,Ockerstadt
 MATCH_SLOT_OPEN,Open,Offen
 MATCH_SLOT_CLOSED,Closed,Geschlossen
 MATCH_SLOT_COMPUTER,Computer: %s,Computer: %s

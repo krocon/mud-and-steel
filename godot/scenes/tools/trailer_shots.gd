@@ -1768,6 +1768,90 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(1900, 0), "dist": 2600.0, "yaw": 0.0, "pitch": 50.0, "haze": 8000.0}],
 	},
+	# Prompt 145: the ochre city map beside the template (`just ochre-city-shots`):
+	# from above, oblique, the inner city with the rondel and the axis bridge, the stadium,
+	# the park hill, the S-loop, the south-east quarter of palazzine, the north, north-west
+	# and south-west quarters, the south bridge, a camp and the sports grounds.
+	"survey_ochre_city_top": {
+		"map": "ochre_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 0), "dist": 7600.0, "yaw": 0.0, "pitch": 89.0, "haze": 14000.0}],
+	},
+	"survey_ochre_city_oblique": {
+		"map": "ochre_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 450), "dist": 6200.0, "yaw": 0.0, "pitch": 40.0, "haze": 13000.0}],
+	},
+	"survey_ochre_city_inner_city": {
+		"map": "ochre_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-520, 300), "dist": 1600.0, "yaw": 0.0, "pitch": 45.0, "haze": 7000.0}],
+	},
+	"survey_ochre_city_rondel": {
+		"map": "ochre_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-240, 230), "dist": 420.0, "yaw": 0.0}],
+	},
+	"survey_ochre_city_axis_bridge": {
+		"map": "ochre_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-119, -620), "dist": 480.0, "yaw": 180.0}],
+	},
+	"survey_ochre_city_stadium": {
+		"map": "ochre_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1950, -330), "dist": 1150.0, "yaw": 0.0, "pitch": 45.0, "haze": 6000.0}],
+	},
+	"survey_ochre_city_park_hill": {
+		"map": "ochre_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(640, 80), "dist": 950.0, "yaw": 0.0, "pitch": 45.0, "haze": 6000.0}],
+	},
+	"survey_ochre_city_loop": {
+		"map": "ochre_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1300, -650), "dist": 1500.0, "yaw": 0.0, "pitch": 45.0, "haze": 7000.0}],
+	},
+	"survey_ochre_city_south_east": {
+		"map": "ochre_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1500, 850), "dist": 1600.0, "yaw": 0.0, "pitch": 45.0, "haze": 7000.0}],
+	},
+	"survey_ochre_city_palazzine": {
+		"map": "ochre_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1250, 820), "dist": 320.0, "yaw": 30.0}],
+	},
+	"survey_ochre_city_north": {
+		"map": "ochre_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, -1300), "dist": 1600.0, "yaw": 0.0, "pitch": 45.0, "haze": 7000.0}],
+	},
+	"survey_ochre_city_north_west": {
+		"map": "ochre_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1600, -900), "dist": 1500.0, "yaw": 0.0, "pitch": 45.0, "haze": 7000.0}],
+	},
+	"survey_ochre_city_south_west": {
+		"map": "ochre_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1500, 1300), "dist": 1500.0, "yaw": 0.0, "pitch": 45.0, "haze": 7000.0}],
+	},
+	"survey_ochre_city_south_bridge": {
+		"map": "ochre_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-360, 1541), "dist": 520.0, "yaw": 0.0}],
+	},
+	"survey_ochre_city_camp": {
+		"map": "ochre_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-2600, -790), "dist": 420.0, "yaw": 270.0, "pitch": 40.0, "haze": 3000.0}],
+	},
+	"survey_ochre_city_sports": {
+		"map": "ochre_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1760, -830), "dist": 700.0, "yaw": 0.0, "pitch": 45.0, "haze": 5000.0}],
+	},
 	# Prompt 140: the taunus fever map beside the template
 	# (`just taunus-fever-shots`): from above, oblique, the mountain with the
 	# serpentine and its summit, the castle hill and its gate, the rock ridge,

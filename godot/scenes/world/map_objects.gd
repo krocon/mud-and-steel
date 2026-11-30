@@ -83,6 +83,9 @@ const OBJECT_CLASSES: Array[Dictionary] = [
 	{"prefix": "env_stadium_", "range": 0.0, "shadow": true},
 	{"prefix": "env_palazz", "range": 0.0, "shadow": true},
 	{"prefix": "env_hall_concrete", "range": 0.0, "shadow": true},
+	# Prompt 145: the barracks huts of the camps (prompt 202) are houses too; in
+	# the default class they disappeared beyond 300 m.
+	{"prefix": "env_barracks", "range": 0.0, "shadow": true},
 	{"prefix": "env_kiosk", "range": 700.0, "shadow": true},
 	{"prefix": "env_fountain", "range": 900.0, "shadow": true},
 	{"prefix": "env_pitch_lines", "range": 1400.0, "shadow": false},

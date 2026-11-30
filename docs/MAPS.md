@@ -2450,6 +2450,7 @@ sketch map twice and compares the files.
 | `red_canyon` ("Roter Canyon", prompt 146) | a red rock upland after a template picture (below), for twelve players, not symmetric: a 110 m deep canyon with a wild river from north to south (`[[canyon]]`: banded walls, terraces halfway down on eight stretches) that forks round an island mountain and joins again above a 12 m waterfall; four steel arches of 244 m over narrows (`steel_arch`), three fords in the floor, 14 descents cut into the walls (plain to terrace to floor; the floor splits at the bridges into sections); twelve camp tables, four ruin tables and the island's summit, each with two ledges on different sides (`[[mesa]] ledges`); a mine with a headframe, works with water towers and tanks, seventeen rock massifs, pistes, olive trees and camelthorn. Look `canyon` | 6.0 × 4.0 km | desert (canyon), clear | team 0 west (even players), team 1 east (odd players); 1v1 player 0 against 1 at the west and east edge | the summit, the four ruin tables, the mine, the works, the north and the south bridge's west and east heads |
 | `hedgerow_coast` ("Heckenküste", prompt 147) | a stretch of coast with the bocage behind it after a template picture (below): a beach with three MG bunkers a side on the dune crest, hedgehogs, wire and concrete teeth, a dune step of 9 m that vehicles climb only on three ramps a side; small fields (120–260 m) enclosed by hedgerow banks with one to three gaps each (`[[bocage]]`, 550 fields, 33 700 bank pieces), lanes and sunken lanes between banks, an open strip with the bunkers behind the dune crest; a church village at a crossroads on the axis, a hamlet north and a village south of it, an abbey ruin on a knoll, farmsteads, a hamlet by the brook; the west brook and the south brook (shallow, in valleys, between belts of dense trees) with eight stone bridges and four fords; an open south field and two edge fields for tanks; woods at the edges. Mirror-symmetric (`mirror = "west"`), for 6 against 6 | 6.0 × 4.0 km | forest, clear | team 0 west (even players), team 1 east (odd players), mirrored pairs: 0/1 behind the beach near the axis, 2/3 south near the axis, 4/5 west and east edge north, 6/7 edge south, 8/9 behind the beach outside, 10/11 south-west and south-east | the church village, the north hamlet, the south village; the abbey, the farm, the hamlet by the brook and the beach battery a side |
 | `bocage_test` (prompt 147) | a viewing map of the bocage: sixteen fields enclosed by hedgerow banks with one or two gaps each (`[[bocage]]`), a country road, two sunken lanes, a farmstead, an open field without banks. Used by `just bocage-test-shots`; the test `bocage_test_fields_have_gaps_and_are_reached` | 0.8 × 0.8 km | forest, clear | player 0 south-east, player 1 north-west | the farm, the crossroads |
+| `ochre_city` ("Ockerstadt", prompt 145) | the largest map: a southern city round a great bend of a river after a template picture (below), for twelve players, deliberately not symmetric (the camps point-symmetric): a 110 m river in from the south edge, west round the inner city, back east along its north side and in a tight S-loop out at the north edge (quay walls in the city, banks and floodplain wood at the edges; no ford), eight long stone bridges and the north avenue's bridge over the loop; the inner city in the bend with the north-south axis (35 m, stone pines), a rondel with a fountain, two ring roads, radial streets, perimeter blocks of the southern family, three palazzi, a small stadium and squares with fountains at the bridgeheads; the stadium (250 × 190 m) with its forecourt, a hall and a palazzo on the west bank; blocks and palazzine on the north bank and in the loop, the north park, the round park on a 31 m hill, sports grounds in the north-east; a garden city of palazzine in the south-east with two squares and a church with campanile; the north avenue (40 m, four rows of pines, squares at its crossings) from edge to edge, the south road; quarters of palazzine at the edges; wooded ridges along every edge with twelve camps on knolls and clearings, two forest roads each | 6.0 × 4.0 km | mediterranean, clear | team 0 north-west (players 0 west 1, 2 north 2, 4 north 3, 6 west 2, 8 north 1, 10 north 4), team 1 south-east (1 east 1, 3 south 2, 5 south 3, 7 east 2, 9 south 1, 11 south 4); 1v1 player 0 against 1, 2v2 adds 2 and 3, 3v3 4 and 5 | rondel, axis bridge, axis south, stadium forecourt, west bridge south, north-west bank, north avenue, north park, sports grounds, park hill, east bridgehead, square of the south-east, square of the south |
 | `city_quarter` (prompt 134) | a viewing map of the city houses after the house types of `docs/.vorlagen/eisenturm/`: about 740 m of town inside a ring boulevard, fifteen perimeter blocks from `[[city_quarter]]` between a street grid of 120 × 240 m, a diagonal avenue from the palace terrace over the paved square to the quadrangle and a slanted street (acute corners with wedge houses), a curved palace (`[[palace]]`, two pieces per wing) in the north-west, a quadrangle (`[[quad]]` 110 × 170 m) in the south-east; 12 % of the houses damaged, 6 % ruins. Tests and benchmarks do not depend on it | 0.9 × 0.9 km | forest, clear | player 0 south, player 1 north | square, palace terrace, quadrangle |
 
 #### Mirror-symmetric maps (prompt 123)
@@ -4650,6 +4651,267 @@ a bridge, the south field and a camp into `build/hedgerow_coast/<prefix>/`
 and sets the top, oblique, church, abbey, bocage and beach views beside
 the template (`compare_*.png`). `just bocage-test-shots` does the same for
 `bocage_test`.
+
+#### `ochre_city` ("Ockerstadt", prompt 145)
+
+The largest map of the game: a southern city round a great bend of a river
+after the template `docs/.vorlagen/ockerstadt/` (an AI picture of a quarter
+of a southern capital, not true to any place; an invented city, no place
+names in map, markers or menus), **6.0 km × 4.0 km** (the size limit of
+prompt 143; the picture's title box and scale bar are ignored, the
+picture's 1 500 × 1 000 pixels are 4 m each), Mediterranean biome, clear,
+for **twelve players, 6 against 6** (team 0 north-west against team 1
+south-east; also 4 × 3, 3 × 4 and smaller line-ups, below). **Deliberately
+not symmetric**: the camps are point-symmetric, the land is not; the
+balance comes from the drive times (below). 1944 instead of the picture's
+present: a broad avenue with four rows of stone pines at ground level
+instead of the elevated road with its cloverleaves, paved squares instead
+of the roundabouts, the open stadium of the 1930s (prompt 144) instead of
+the roofed modern one. The sketch was written by a design script (the
+river as straight pieces across every bridge joined by arcs, the quay roads
+as offsets of it, street grids clipped to the quarters, the camps' roads
+and the woods with clearings) and is edited like any other.
+
+**Relief** (over the inner city at about 21 m; a broad lift keeps
+everything above 0 m): the inner city and the river plain nearly flat; the
+park hill east of the inner city 31 m (a broad dome, its top an open
+lawn); wooded ridges along every edge 55–75 m over the city (bumps just
+beyond the edge), a broad knoll under every camp: its shoulder 25–34 m over
+the city, nearly flat on top, so the camp's flat pad needs no cut into a
+slope (on a steeper hillside the 40 m blend of the pad made walls closed to
+everybody); the knolls of south 3 and north 4 are smaller and moved away
+from the river, which keeps the river and the bridges on the plain. Rock
+bands: rows of rock ridge pieces (`env_rock_massif`) on the outer flanks
+between the camps (in the Mediterranean biome every wood kind is the pine,
+holm oak, olive and cypress mix, so the rock woods of other maps do not
+apply).
+
+**River.** 110 m wide, nowhere to be waded, in a C round the inner city:
+in from the south edge at (−330, 2 000), west round the inner city
+(x ≈ −1 600), back east along its north side (y ≈ −650), then in a tight
+S-loop (east, north at x ≈ 1 375, north-west, north at x = 1 180) and east
+along the north to leave at the north edge at x = 2 360. Corners are arcs
+of 110 m; at every bridge the river runs straight for 130 m across the
+bridge's axis. In the city (from just south of the south bridge to beyond
+the north-east bridge) it has quay walls (`quay = true`) and quay roads
+with a row of trees on the promenade 81 m from its middle; where it comes
+in and goes out it runs through the edge hills (`through_hills`) with banks
+and floodplain wood. **Eight long stone bridges** (`stone_long`, chains of
+six high arches over the whole water, not narrowed; deck 0.5 m over the
+quay) and the north avenue's own bridge over the S-loop (not one of the
+eight):
+
+| bridge | crossing | axis |
+|---|---|---|
+| `bridge_stadium` | (−1 600, −39), the stadium's forecourt to the inner city | west–east |
+| `bridge_west_south` | (−1 560, 561) | west–east |
+| `bridge_north_west` | (−699, −660) | north–south |
+| `bridge_axis` | (−119, −652), on the north–south axis | north–south |
+| `bridge_park` | (741, −400), the north park to the park hill | north–south |
+| `bridge_east` | (1 201, −190), the loop quarter to the east bridgehead | north–south |
+| `bridge_north_east` | (2 061, −1 340), the north strip to the sports grounds | north–south |
+| `bridge_south` | (−360, 1 541), the south-west quarter to the south-east quarter | west–east |
+| `bridge_avenue` | (1 180, −999), the north avenue over the S-loop | west–east |
+
+The river splits the map into two lands: the **north-west land** (the west
+bank with the stadium, the north bank, the loop quarter, the north strip,
+and south-west of the river's entry the south-west quarter) and the
+**south-east land** (the inner city in the bend, the park hill, the
+south-east quarter, the sports grounds and the east). Every bridge joins
+the two; the last one blown splits the map (the one-off hitch of prompt
+143, measured below).
+
+**Inner city** (the peninsula in the bend, about x −1 450 … 500,
+y −550 … 1 450): the **north–south axis** (35 m, two rows of stone pines)
+from the north edge over the axis bridge to the south edge at x = −119;
+the **rondel** (−240, 230) with its fountain on a paved island; two **ring
+roads** (20 m) about 300 m and 620 m from the river; radial streets (20 m)
+from the rondel to the stadium, west-south and north-west bridges, the
+south bridge and towards the park hill; a street grid of 12 m every 170 m;
+perimeter blocks of the family "south" (`[[city_quarter]] family =
+"south"`) between all streets; three **palazzi** (−760, 300) 147.6 ×
+107.6 m, (220, 320) 107.6 m square and (−500, −150) 147.6 × 107.6 m, each
+in a street of its own; the **small stadium** (−290, 600) (one stand west,
+banks) in its own street; the square of the axis south with its fountain
+(the axis's supply point); squares with fountains at six bridgeheads. The
+**west bank**: the **stadium** (−2 000, −340) (250 × 190 m, long axis
+north–south, gates to the east and south, the east one onto the paved
+forecourt towards the stadium bridge, the stadium's supply point), the
+concrete hall and a palazzo (barracks) north of it, blocks between it and
+the river and a quarter of blocks south of it down to the west bridge
+south. The **north bank**: two rows of
+blocks along the river from the north-west bank to the north park,
+palazzine towards the north avenue, the square of the north-west bank, the
+**north park** (780, −780); the **loop quarter**
+in the S-loop between the quay road and the north park: blocks and
+palazzine. The **park hill** (640, 80): a round
+park of 600 m with a ring street, paths in a star, a wood of stone pines,
+cypresses, olives and holm oaks on its slopes, the lookout square on the
+open lawn of the top. The **sports
+grounds** (1 760, −830): three football grounds, tennis courts, a track
+with its pitch, changing houses.
+
+**North avenue** (40 m, four rows of stone pines) from the west edge
+(−3 000, −1 200) to the east edge (3 000, −1 150), over its own bridge
+over the S-loop; paved squares with a kiosk at its crossings (the
+picture's interchanges): at the axis, at the north-west quarter's street
+(the supply point), at the west bank road and at the loop. **South road**
+(18 m) from the west edge through the south-west quarter over the south
+bridge and through the south-east quarter to the east edge.
+
+**South-east quarter**: a garden city of palazzine (`[[palazzine]]`, plots
+of 22 × 26 m, 45 % of them with a house, all with railings and stone pines
+or cypresses; about 1 470 houses) along 16 gently bent west–east streets
+64 m apart (three more north-east of the park hill) and nine cross
+streets, from the axis to x = 2 160; the **square of
+the south** (900, 900) with its fountain, the church with its campanile
+(`env_church_med`) and a kiosk, the **square of the south-east** (1 680,
+640); olive groves and farms east of it towards the east camps. **Edge
+quarters** of palazzine: the north bank towards the avenue, the north
+quarter (north of the avenue at the axis), the north-west quarter and the
+south-west quarter south of the river's bend. Groves and loose trees
+between the quarters and the edge woods, houses and farms east of the
+loop.
+
+Counts: 3 871 houses of the family "south" in 195 blocks, 2 039
+palazzine, 4 palazzi, the two stadiums, the hall, the church: about 6 000
+buildings (the recommendation of prompt 143: up to about 6 000); 68 800
+trees and 32 000 macchia bushes; 120 700 objects in all.
+
+**Camps and players.** Twelve camps on clearings of the edge woods (150 m
+round the start free of trees, barracks as scenery, two forest roads each),
+point-symmetric pairs (x, y) → (−x, −y):
+
+| player | team | camp | position | player | team | camp | position |
+|---|---|---|---|---|---|---|---|
+| 0 | 0 NW | west 1 | (−2 650, −800) | 1 | 1 SE | east 1 | (2 650, 800) |
+| 2 | 0 NW | north 2 | (−600, −1 750) | 3 | 1 SE | south 2 | (600, 1 750) |
+| 4 | 0 NW | north 3 | (650, −1 750) | 5 | 1 SE | south 3 | (−650, 1 750) |
+| 6 | 0 NW | west 2 | (−2 650, 220) | 7 | 1 SE | east 2 | (2 650, −220) |
+| 8 | 0 NW | north 1 | (−1 700, −1 720) | 9 | 1 SE | south 1 | (1 700, 1 720) |
+| 10 | 0 NW | north 4 | (1 750, −1 720) | 11 | 1 SE | south 4 | (−1 750, 1 720) |
+
+1 against 1 is players 0 and 1 (west 1 against east 1), 2 against 2 adds
+north 2 and south 2, 3 against 3 north 3 and south 3, 4 against 4 west 2
+and east 2, 5 against 5 north 1 and south 1. West 2 and east 2 lie 80 m
+nearer the middle of their edge than the prompt's values (−2 650, 300) /
+(2 650, −300): so the nearest enemy camps (west 2 – south 4 and east 2 –
+north 4) are 1 749 m apart, beyond the divisional guns. South 3 and south 4
+lie in the north-west land (south-west of the river's entry, as in the
+picture): the south-east team has two camps across the river from its
+others, joined to them over the south bridge.
+
+**Other line-ups** (the lobby's teams; the map's `team` suggests 6 against
+6): **4 × 3** north (north 1, 2, 3), east (north 4, east 2, east 1), south
+(south 1, 2, 3), west (south 4, west 2, west 1) = players {8, 2, 4},
+{10, 7, 1}, {9, 3, 5}, {11, 6, 0}; **3 × 4** north (north 1–4) = {8, 2, 4,
+10}, south-east (east 2, east 1, south 1, south 2) = {7, 1, 9, 3}, south-
+west (south 3, south 4, west 2, west 1) = {5, 11, 6, 0}. The tournament's
+`--teams 4x3` / `3x4` put player p on team p % N instead (not neighbours
+on this map).
+
+**Supply points** (13): the rondel (−240, 230), contested; the axis bridge
+(on its deck, (−119, −652)); the square of the axis south (−180, 935); the
+stadium's forecourt (−1 790, −30); the west bridge south (its east
+approach, (−1 420, 561)); the square of the north-west bank (−1 140,
+−620); the north avenue (−370, −1 240); the north park (780, −780); the
+sports grounds (1 760, −830); the park hill (640, 80); the east bridgehead
+(1 230, 10); the square of the south-east (1 680, 640); the square of the
+south (900, 900). The west bridge's point moved from the prompt's
+(−1 360, 640) onto the bridge's approach: there it lay in a block's court
+(closed to vehicles). By the nearest camp of each team, six points lie
+nearer to the north-west team, seven nearer to the south-east team; the
+three nearest of every camp add up to 23.4 km (north-west) and 24.2 km
+(south-east) as the crow flies. With all nine bridges blown every camp
+keeps four (north-west land) or eight (south-east land) supply points, by
+tank and on foot (test `ochre_city_without_bridges`).
+
+**Drive times** of a Panzer IV from every camp to its nearest supply point,
+to the rondel and to its nearest bridge (both nearest by the length of the
+tank's path; test `ochre_city_drive_times`, the twelve tanks of a leg drive
+at once):
+
+| camp (team) | nearest supply point | rondel | nearest bridge | camp (team) | nearest supply point | rondel | nearest bridge |
+|---|---|---|---|---|---|---|---|
+| west 1 (NW) | stadium 222 s | 363 s | stadium bridge 232 s | east 1 (SE) | square of the south-east 148 s | 360 s | east bridge 275 s |
+| north 2 (NW) | north avenue 100 s | 254 s | north-west bridge 164 s | south 2 (SE) | square of the south 134 s | 226 s | south bridge 134 s |
+| north 3 (NW) | north park 168 s | 278 s | avenue bridge 166 s | south 3 (SE) | axis south 132 s | 189 s | south bridge 57 s |
+| west 2 (NW) | stadium 83 s | 233 s | stadium bridge 102 s | east 2 (SE) | sports grounds 203 s | 371 s | north-east bridge 246 s |
+| north 1 (NW) | north-west bank 170 s | 305 s | north-west bridge 204 s | south 1 (SE) | square of the south-east 148 s | 336 s | east bridge 272 s |
+| north 4 (NW) | sports grounds 157 s | 361 s | north-east bridge 84 s | south 4 (SE) | west bridge south 201 s | 317 s | south bridge 180 s |
+| **sum** | 900 s | 1 794 s | 952 s | **sum** | 966 s | 1 799 s | 1 164 s |
+
+All three targets: north-west 3 646 s, south-east 3 929 s (8 % more,
+within the 15 % of the prompt). The rondel is equally far for both teams;
+the bridges lie nearer to the north-west team (the river runs round the
+north-west of the inner city), the supply points about equally near. A
+first draft ran the river over the knoll of south 3 (the water climbed the
+slope and the south bridge ended at a step: 4.4 km for south 2 to the south
+bridge) and gave the south-east team 33 % more; the knolls of south 3 and
+north 4 were moved away from the river, the camp roads of east 2 and south
+4 lead to the sports grounds and through the south-west quarter.
+
+`map-reach`: every camp reaches every supply point and every other camp by
+tank and on foot (81.8 % of the land open to vehicles, 96.1 % of it in one
+part; 7.8 % to infantry only: the woods' dense stands, block courts); both
+roads of every camp lead into the land (test
+`ochre_city_has_its_buildings_and_ways`).
+
+**Sight** (`just map-sight ochre_city`, eye 2 m; the game's sight is 250 m
+plus up to 25 % downhill): the rondel sees 4.3 ha (its streets), the axis
+bridge 8.8 ha (along the river), the stadium's forecourt 15.2 ha, the park
+hill's lookout 4.7 ha (its lawn: the dome's own slopes and the pines beyond
+hide the rest; the inner city lies beyond the game's sight anyway), a cross
+street of the south-east quarter 2.6 ha (the palazzine close it in).
+Pictures: `build/ochre_city/sight/`.
+
+**Ranges** (indirect fire 1/8; distances in m; lh+ = also the 7.5 cm pack
+howitzer (1 099 m), lh = the light field howitzers from the 105 mm M2A1
+(1 409 m), fh = leFH 18 (1 532 m), hum = Hummel (1 666 m), ML-20 = only
+the 152 mm ML-20 (2 154 m), – = none):
+
+| from \ to | rondel | axis br. | park hill | stadium | north av. | SE square | nearest enemy camp |
+|---|---|---|---|---|---|---|---|
+| park hill | 893 lh+ | 1 054 lh+ | – | 2 421 – | 1 662 hum | 1 181 lh |  |
+| stadium | 1 556 hum | 1 788 ML-20 | 2 421 – | – | 1 884 ML-20 | 3 517 – |  |
+| north av. | 1 476 fh | 639 lh+ | 1 662 hum | 1 884 ML-20 | – | 2 782 – |  |
+| start 0 (W1) | 2 621 – | 2 535 – | 3 406 – | 1 189 lh | 2 322 – | 4 563 – | 2 676 – (start 11 S4) |
+| start 1 (E1) | 2 946 – | 3 127 – | 2 135 ML-20 | 4 500 – | 3 644 – | 983 lh+ | 2 676 – (start 10 N4) |
+| start 2 (N2) | 2 012 ML-20 | 1 199 lh | 2 211 – | 2 119 ML-20 | 559 lh+ | 3 303 – | 3 500 – (start 5 S3) |
+| start 3 (S2) | 1 737 ML-20 | 2 507 – | 1 670 ML-20 | 2 948 – | 3 143 – | 1 549 hum | 3 500 – (start 4 N3) |
+| start 4 (N3) | 2 171 – | 1 341 lh | 1 830 ML-20 | 3 000 – | 1 140 lh | 2 602 – | 2 518 – (start 7 E2) |
+| start 5 (S3) | 1 574 hum | 2 460 – | 2 110 ML-20 | 2 075 ML-20 | 3 003 – | 2 581 – | 2 518 – (start 6 W2) |
+| start 6 (W2) | 2 410 – | 2 677 – | 3 293 – | 895 lh+ | 2 707 – | 4 350 – | 1 749 ML-20 (start 11 S4) |
+| start 7 (E2) | 2 925 – | 2 802 – | 2 032 ML-20 | 4 436 – | 3 188 – | 1 296 lh | 1 749 ML-20 (start 10 N4) |
+| start 8 (N1) | 2 436 – | 1 908 ML-20 | 2 952 – | 1 732 ML-20 | 1 414 fh | 4 122 – | 3 440 – (start 11 S4) |
+| start 9 (S1) | 2 446 – | 2 989 – | 1 953 ML-20 | 3 877 – | 3 612 – | 1 080 lh+ | 3 440 – (start 10 N4) |
+| start 10 (N4) | 2 786 – | 2 153 ML-20 | 2 115 ML-20 | 3 931 – | 2 174 – | 2 361 – | 1 749 ML-20 (start 7 E2) |
+| start 11 (S4) | 2 121 ML-20 | 2 879 – | 2 899 – | 1 710 ML-20 | 3 266 – | 3 596 – | 1 749 ML-20 (start 6 W2) |
+
+No camp lies in range of a divisional gun from an enemy camp (the nearest
+pairs, west 2 – south 4 and east 2 – north 4, are 1 749 m apart: only the
+corps' ML-20 reaches); from the park hill a light howitzer reaches the
+rondel, the axis bridge and the east bridgehead; test `ochre_city_ranges`.
+
+**Destruction** (`ochre_city_shelling`): rockets bring down the north stand
+of the stadium: infantry climbs through the rubble onto the field (155 m),
+tanks drive round to the gate (298 m); a house of a block next to the
+rondel and a palazzina of the south-east quarter fall and their streets stay
+open to tanks. Path search on a copy with the inner city within 450 m of
+the rondel, the stadium and the palazzine within 300 m of the square of the
+south in ruins: docs/PERFORMANCE.md ("Ochre city").
+
+**Tools.** `just ochre-city-shots <prefix>` takes the survey pictures
+(top, oblique, inner city, rondel, axis bridge, stadium, park hill, S-loop,
+south-east quarter and its palazzine, north, north-west and south-west
+quarters, south bridge, a camp, sports grounds) into
+`build/ochre_city/<prefix>/` and puts top, oblique, inner city, stadium,
+park hill, loop and south-east beside the template (`compare_*.png`).
+`data/scenarios/bench_ochre.toml` is the benchmark of twelve players at the
+unit limit (docs/PERFORMANCE.md, "Ochre city"). `LAN_MAP=ochre_city
+LAN_CLIENTS=3 LAN_COMPUTERS=8 LAN_MISSION= just lan-selftest` fills the
+twelve slots of the lobby with four instances and eight computers and
+passes (docs/LAN.md).
 
 ### Models of prompt 202, group E on the maps
 
