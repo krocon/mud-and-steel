@@ -828,6 +828,26 @@ height-steps-shots prefix="after" views="top oblique levels west summit serpenti
         echo "comparison pictures: $dir/compare_*.png (template, game)"
     fi
 
+# The snow pass map (prompt 150; needs a window): top, oblique, the basin, the gorge, both viaducts, the falls, the fortress, the monastery, the mountain and the weather house, the west and the east pass, two tunnel portals, the west and the east half, the lower valley, the works and a camp as stills into build/snow_pass/<prefix>/, then top, oblique, basin, gorge, west and east beside the template if docs/.vorlagen/schneepass/ is there (compare_*.png); `views` picks some
+[group('godot')]
+snow-pass-shots prefix="after" views="top oblique basin gorge north_viaduct south_viaduct falls fortress monastery mountain_house weather_house west_pass east_pass west_tunnel north_tunnel west east lower works camp": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shots=""
+    for view in {{ views }}; do shots="$shots,survey_snow_pass_${view}"; done
+    bash tools/trailer-shots.sh --stills --only="${shots#,}"
+    dir=build/snow_pass/{{ prefix }}
+    mkdir -p "$dir" && mv build/trailer/stills/survey_snow_pass_*.png "$dir"/
+    ref=docs/.vorlagen/schneepass/schneepass.webp
+    if [ -f "$ref" ] && command -v magick >/dev/null; then
+        for view in top oblique basin gorge west east; do
+            pic=$(ls "$dir"/survey_snow_pass_${view}_0*.png 2>/dev/null | head -1 || true)
+            [ -n "$pic" ] || continue
+            magick \( "$ref" -resize x720 \) \( "$pic" -resize x720 \) +append "$dir/compare_$view.png"
+        done
+        echo "comparison pictures: $dir/compare_*.png (template, game)"
+    fi
+
 # The ochre city map (prompt 145; needs a window): top, oblique, the inner city, the rondel, the axis bridge, the stadium, the park hill, the S-loop, the south-east quarter and its palazzine, the north, north-west and south-west quarters, the south bridge, a camp and the sports grounds as stills into build/ochre_city/<prefix>/, then top, oblique, inner city, stadium, park hill, loop and south-east beside the template if docs/.vorlagen/ockerstadt/ is there (compare_*.png); `views` picks some
 [group('godot')]
 ochre-city-shots prefix="after" views="top oblique inner_city rondel axis_bridge stadium park_hill loop south_east palazzine north north_west south_west south_bridge camp sports": build

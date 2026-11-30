@@ -1847,6 +1847,111 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(-470, 300), "dist": 420.0, "yaw": 0.0}],
 	},
+	# Prompt 150: the snow pass map beside the template (`just snow-pass-shots`):
+	# from above, oblique, the basin, the gorge, both viaducts, the falls, the
+	# fortress, the monastery, the mountain and the weather house, the west and
+	# the east pass, two tunnel portals, the west and the east half, the lower
+	# valley in the south-west, the works and a camp.
+	"survey_snow_pass_top": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 0), "dist": 7600.0, "yaw": 0.0, "pitch": 89.0, "haze": 14000.0}],
+	},
+	"survey_snow_pass_oblique": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 450), "dist": 6200.0, "yaw": 0.0, "pitch": 38.0, "haze": 12000.0}],
+	},
+	"survey_snow_pass_basin": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-60, 40), "dist": 1700.0, "yaw": 0.0, "pitch": 40.0, "haze": 7000.0}],
+	},
+	"survey_snow_pass_gorge": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(900, -150), "dist": 1100.0, "yaw": 340.0, "pitch": 30.0, "haze": 5000.0}],
+	},
+	"survey_snow_pass_north_viaduct": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(960, -470), "dist": 520.0, "yaw": 20.0, "pitch": 24.0, "haze": 3000.0}],
+	},
+	"survey_snow_pass_south_viaduct": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(730, 260), "dist": 520.0, "yaw": 340.0, "pitch": 24.0, "haze": 3000.0}],
+	},
+	"survey_snow_pass_falls": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1020, -760), "dist": 420.0, "yaw": 300.0, "pitch": 20.0, "haze": 3000.0}],
+	},
+	"survey_snow_pass_fortress": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-110, 775), "dist": 620.0, "yaw": 0.0}],
+	},
+	"survey_snow_pass_monastery": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-20, -1470), "dist": 620.0, "yaw": 0.0}],
+	},
+	"survey_snow_pass_mountain_house": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1390, -680), "dist": 620.0, "yaw": 0.0}],
+	},
+	"survey_snow_pass_weather_house": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1600, -860), "dist": 620.0, "yaw": 0.0}],
+	},
+	"survey_snow_pass_west_pass": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1650, -690), "dist": 1000.0, "yaw": 0.0, "pitch": 38.0, "haze": 5000.0}],
+	},
+	"survey_snow_pass_east_pass": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1800, -920), "dist": 1000.0, "yaw": 0.0, "pitch": 38.0, "haze": 5000.0}],
+	},
+	"survey_snow_pass_west_tunnel": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-2060, -240), "dist": 260.0, "yaw": 90.0, "pitch": 22.0, "haze": 2000.0}],
+	},
+	"survey_snow_pass_north_tunnel": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(500, -690), "dist": 260.0, "yaw": 270.0, "pitch": 22.0, "haze": 2000.0}],
+	},
+	"survey_snow_pass_west": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1900, 0), "dist": 2600.0, "yaw": 0.0, "pitch": 50.0, "haze": 8000.0}],
+	},
+	"survey_snow_pass_east": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1900, 0), "dist": 2600.0, "yaw": 0.0, "pitch": 50.0, "haze": 8000.0}],
+	},
+	"survey_snow_pass_lower": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-1150, 1150), "dist": 1300.0, "yaw": 0.0, "pitch": 40.0, "haze": 6000.0}],
+	},
+	"survey_snow_pass_works": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(1910, 210), "dist": 620.0, "yaw": 0.0}],
+	},
+	"survey_snow_pass_camp": {
+		"map": "snow_pass", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-2660, 420), "dist": 520.0, "yaw": 0.0}],
+	},
 	# Prompt 145: the ochre city map beside the template (`just ochre-city-shots`):
 	# from above, oblique, the inner city with the rondel and the axis bridge, the stadium,
 	# the park hill, the S-loop, the south-east quarter of palazzine, the north, north-west

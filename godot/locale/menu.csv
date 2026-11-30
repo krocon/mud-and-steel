@@ -153,6 +153,8 @@ MAP_HEDGEROW_COAST_DESC,"A stretch of coast for twelve players, west against eas
 MAP_OCHRE_CITY,Ochre city,Ockerstadt
 MAP_HEIGHT_STEPS,Height steps,Höhenstufen
 MAP_HEIGHT_STEPS_DESC,"A small snowy pass basin for four players, west against east, on three levels: the valley with the village, the mine and a brook with waterfalls; two plateaus with ruins; the summit with its fortress and a gun position. Serpentines for tanks, stair paths for infantry, a tunnel under each plateau's rock flank.","Ein kleiner verschneiter Passkessel für vier Spieler, West gegen Ost, auf drei Ebenen: das Tal mit Dorf, Mine und einem Bach mit Wasserfällen; zwei Plateaus mit Ruinen; der Gipfel mit Festung und Geschützstellung. Serpentinen für Panzer, Steige für Infanterie, ein Tunnel unter der Felsflanke jedes Plateaus."
+MAP_SNOW_PASS,Snow pass,Schneepass
+MAP_SNOW_PASS_DESC,"A high mountain map for twelve players, west against east: a basin with a village round its church, a mountain river in a gorge east and south of it with two steel arch viaducts, four road tunnels, passes in serpentines over the saddles, a monastery, a mountain house, a weather house and a fortress on heights. Stair paths and notches for infantry.","Eine Hochgebirgskarte für zwölf Spieler, West gegen Ost: ein Talkessel mit einem Dorf um seine Kirche, ein Bergfluss in einer Schlucht östlich und südlich davon mit zwei Stahlbogenviadukten, vier Straßentunnel, Passstraßen in Serpentinen über die Sättel, ein Kloster, ein Berghaus, ein Wetterhaus und eine Festung auf Höhen. Steige und Scharten für Infanterie."
 MATCH_SLOT_OPEN,Open,Offen
 MATCH_SLOT_CLOSED,Closed,Geschlossen
 MATCH_SLOT_COMPUTER,Computer: %s,Computer: %s

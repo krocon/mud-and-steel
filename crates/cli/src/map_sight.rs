@@ -1631,6 +1631,70 @@ mod tests {
         }
     }
 
+    /// Prompt 150: `snow_pass`. No divisional indirect gun (up to the
+    /// Hummel) reaches a camp of the other team from any camp; from the
+    /// fortress a light howitzer (the 105 mm M2A1) reaches the village and
+    /// the south viaduct. Prints the range table of docs/MAPS.md: from every
+    /// height to the village, the viaducts and the tunnel portals.
+    #[test]
+    fn snow_pass_ranges() {
+        let map = load("snow_pass");
+        let (weapons, _) = divisional_indirect_weapons();
+        let light = weapons.iter().find(|w| w.0 == "us_m2a1_105").unwrap().1;
+        let farthest = weapons.last().unwrap().1;
+        let marker = |n: &str| map.markers().iter().find(|m| m.name == n).unwrap().position;
+        let d = |a: sim::Vec2, b: sim::Vec2| (a - b).length().to_num::<f64>();
+        let mut closest = f64::MAX;
+        for a in map.starts().iter().filter(|s| s.team == Some(0)) {
+            for b in map.starts().iter().filter(|s| s.team == Some(1)) {
+                let r = d(a.position, b.position);
+                closest = closest.min(r);
+                assert!(
+                    r > farthest,
+                    "camp {} -> camp {}: {r:.0} m",
+                    a.player,
+                    b.player
+                );
+            }
+        }
+        println!(
+            "closest camps of the two teams: {closest:.0} m (farthest divisional gun {farthest:.0} m)"
+        );
+        let fortress = marker("battery_fortress");
+        for t in ["supply_village", "view_deck_south"] {
+            let r = d(fortress, marker(t));
+            assert!(r <= light, "fortress -> {t}: {r:.0} m");
+        }
+        let targets = [
+            "supply_village",
+            "view_deck_north",
+            "view_deck_south",
+            "portal_west_a",
+            "portal_west_b",
+            "portal_north_a",
+            "portal_north_b",
+            "portal_east_a",
+            "portal_east_b",
+            "portal_south_a",
+            "portal_south_b",
+        ];
+        for from in [
+            "supply_monastery",
+            "supply_mountain_house",
+            "supply_weather_house",
+            "battery_fortress",
+        ] {
+            let row: Vec<String> = targets
+                .iter()
+                .map(|t| format!("{t} {:.0}", d(marker(from), marker(t))))
+                .collect();
+            println!("{from}: {}", row.join(", "));
+        }
+        for w in &weapons {
+            println!("{} {:.0} m ({})", w.0, w.1, w.2);
+        }
+    }
+
     /// Prompt 145: `ochre_city`. No camp lies in range of a divisional gun
     /// (up to the Hummel; the corps' 152 mm ML-20 reaches farther) from a
     /// camp of the other team; from the park hill a light field howitzer

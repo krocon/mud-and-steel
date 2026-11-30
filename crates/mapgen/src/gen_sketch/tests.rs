@@ -4993,3 +4993,705 @@ fn height_steps_drive_test() {
     );
     eprintln!("height_steps rifle squad: {foot:?}");
 }
+
+fn snow_pass_sketch() -> super::Sketch {
+    let sketches = std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../data/map_sketches"
+    ));
+    super::load(sketches, "snow_pass").unwrap()
+}
+
+/// The line of the canyon ramp (or climb) `name` of `snow_pass`.
+fn snow_pass_ramp(sketch: &super::Sketch, name: &str) -> Vec<super::P> {
+    sketch
+        .canyon_ramp
+        .iter()
+        .find(|r| r.name == name)
+        .unwrap_or_else(|| panic!("{name}"))
+        .points_m
+        .clone()
+}
+
+/// Prompt 150: the ways of `snow_pass` on the path grid of a Jagdtiger and
+/// a rifle squad. Every start and supply point is reached by tank from
+/// every start with all ways open, with any one tunnel collapsed and with
+/// all four, with any one bridge down; with every tunnel collapsed and
+/// every bridge down each start still reaches at least two supply points.
+/// Each height (monastery, mountain house, weather house, fortress) is
+/// reached by tank over either of its two ways alone, by neither with both
+/// shut, and then still by infantry over its stair path. Infantry crosses
+/// every notch, tanks get onto none. Every ramp for vehicles climbs under
+/// 13 %, every stair path under 30 %.
+#[test]
+fn snow_pass_ways() {
+    use sim::path::{PathGrid, SizeClass};
+    use sim::{Catalog, Scale, TerrainRules, Vec2};
+    let map = load_map("snow_pass");
+    let sketch = snow_pass_sketch();
+    let catalog = Catalog::builtin().unwrap();
+    let scale = Scale::builtin().unwrap();
+    let types =
+        sim::unit_types_from_catalog(&catalog, &scale, &["de_jagdtiger", "de_inf_rifle_squad"])
+            .unwrap();
+    let rules = TerrainRules::builtin().unwrap();
+    let grid = PathGrid::new(&map, &rules, &types);
+    let w = map.samples().0 / 2;
+    let at = |seen: &[bool], g: &PathGrid, p: Vec2| {
+        let (x, y) = g.cell_of(p);
+        seen[(y * w + x) as usize]
+    };
+    for r in &sketch.canyon_ramp {
+        let len: f64 = r
+            .points_m
+            .windows(2)
+            .map(|w| super::dist((w[0][0], w[0][1]), (w[1][0], w[1][1])))
+            .sum();
+        assert!(len > 100.0, "{}", r.name);
+    }
+    let supply: Vec<(String, Vec2)> = map
+        .markers()
+        .iter()
+        .filter(|m| m.name.starts_with("supply_"))
+        .map(|m| (m.name.clone(), m.position))
+        .collect();
+    assert_eq!(supply.len(), 9);
+    let targets: Vec<(String, Vec2)> = map
+        .starts()
+        .iter()
+        .map(|s| (format!("start {}", s.player), s.position))
+        .chain(supply.iter().cloned())
+        .collect();
+    let all_reached = |map: &Map, grid: &PathGrid, closed: &dyn Fn(Vec2) -> bool, what: &str| {
+        for s in map.starts() {
+            let seen = reached_cells(grid, map, SizeClass::Large, s.position, closed);
+            for (name, p) in &targets {
+                assert!(
+                    at(&seen, grid, *p),
+                    "{what}: start {} does not reach {name} by tank",
+                    s.player
+                );
+            }
+        }
+    };
+    all_reached(&map, &grid, &|_| false, "all open");
+    assert_eq!(map.tunnels().len(), 4);
+    let mut closed_sets: Vec<Vec<usize>> = (0..4).map(|t| vec![t]).collect();
+    closed_sets.push(vec![0, 1, 2, 3]);
+    for closed in closed_sets {
+        let mut m = map.clone();
+        for &t in &closed {
+            m.set_tunnel_portal_open(t, 0, false);
+            m.set_tunnel_portal_open(t, 1, false);
+        }
+        let g = PathGrid::new(&m, &rules, &types);
+        all_reached(&m, &g, &|_| false, &format!("tunnels {closed:?} collapsed"));
+    }
+    for b in 0..map.bridges().len() {
+        let mut m = map.clone();
+        m.set_bridge_intact(b, false);
+        let g = PathGrid::new(&m, &rules, &types);
+        all_reached(&m, &g, &|_| false, &format!("bridge {b} down"));
+    }
+    // Cut off: every tunnel collapsed, every bridge down.
+    let mut m = map.clone();
+    for t in 0..m.tunnels().len() {
+        m.set_tunnel_portal_open(t, 0, false);
+        m.set_tunnel_portal_open(t, 1, false);
+    }
+    for b in 0..m.bridges().len() {
+        m.set_bridge_intact(b, false);
+    }
+    let g = PathGrid::new(&m, &rules, &types);
+    for s in m.starts() {
+        let seen = reached_cells(&g, &m, SizeClass::Large, s.position, &|_| false);
+        let reached: Vec<&str> = supply
+            .iter()
+            .filter(|(_, p)| at(&seen, &g, *p))
+            .map(|(n, _)| n.as_str())
+            .collect();
+        eprintln!(
+            "snow_pass cut off: start {} reaches {} supply points: {reached:?}",
+            s.player,
+            reached.len()
+        );
+        assert!(reached.len() >= 2, "start {}: {reached:?}", s.player);
+    }
+    // The heights: two ways for vehicles each, a stair path for infantry.
+    let near = |l: Vec<super::P>, r: f64| {
+        move |p: Vec2| super::polyline_distance((p.x.to_num::<f64>(), p.y.to_num::<f64>()), &l) < r
+    };
+    let ramp = |n: &str| snow_pass_ramp(&sketch, n);
+    // The monastery's corridor from the north pass: a disc across it.
+    let corridor = vec![[-420.0, -1300.0], [-420.0, -1240.0]];
+    // (target, name of the first way, the two ways, the stair path)
+    type Height<'a> = (&'a str, &'a str, Vec<super::P>, Vec<super::P>, &'a str);
+    let heights: [Height; 4] = [
+        (
+            "supply_monastery",
+            "corridor",
+            corridor,
+            ramp("monastery_e"),
+            "monastery",
+        ),
+        (
+            "supply_mountain_house",
+            "west_pass_w",
+            ramp("west_pass_w"),
+            ramp("west_pass_e"),
+            "mountain_house",
+        ),
+        (
+            "supply_weather_house",
+            "east_pass_w",
+            ramp("east_pass_w"),
+            ramp("east_pass_e"),
+            "weather_house",
+        ),
+        (
+            "supply_fortress",
+            "fortress_n",
+            ramp("fortress_n"),
+            ramp("fortress_e"),
+            "fortress",
+        ),
+    ];
+    let from = map.starts()[0].position;
+    let from_east = map.starts()[1].position;
+    for (target, first, a, b, stair) in heights {
+        let p = marker_of(&map, target);
+        for (name, line) in [(first, &a), ("the second way", &b)] {
+            let shut = near(line.clone(), 18.0);
+            for start in [from, from_east] {
+                let seen = reached_cells(&grid, &map, SizeClass::Large, start, &shut);
+                assert!(at(&seen, &grid, p), "{target} with {name} shut");
+            }
+        }
+        let (sa, sb) = (near(a.clone(), 18.0), near(b.clone(), 18.0));
+        let both = |q: Vec2| sa(q) || sb(q);
+        let tanks = reached_cells(&grid, &map, SizeClass::Large, from, &both);
+        let squads = reached_cells(&grid, &map, SizeClass::Small, from, &both);
+        assert!(
+            !at(&tanks, &grid, p),
+            "a tank gets to {target} with both ways shut"
+        );
+        assert!(
+            at(&squads, &grid, p),
+            "infantry does not get to {target} over its stair path ({stair})"
+        );
+    }
+    // The notches: infantry over them, tanks onto none.
+    let tanks = reached_cells(&grid, &map, SizeClass::Large, from, &|_| false);
+    let squads = reached_cells(&grid, &map, SizeClass::Small, from, &|_| false);
+    for n in ["notch_w", "notch_sw", "notch_e", "notch_se"] {
+        for side in ["a", "b"] {
+            let top = marker_of(&map, &format!("descent_{n}_{side}_top"));
+            assert!(
+                at(&squads, &grid, top),
+                "infantry does not reach {n} ({side})"
+            );
+            assert!(!at(&tanks, &grid, top), "a tank gets onto {n} ({side})");
+        }
+    }
+}
+
+/// Prompt 150: a simulation on `snow_pass` with the given units of player
+/// 0 (and a squad of player 1 far away); `drive` moves unit 0 over the legs
+/// and returns the seconds of each leg and whether it went through a
+/// tunnel.
+fn snow_pass_sim(spawns: &[(&str, sim::Vec2)], closed: &[usize]) -> sim::Sim {
+    use sim::{FireMode, PlayerId, Sim, SimConfig, Spawn};
+    use std::sync::Arc;
+    use std::sync::OnceLock;
+    static MAP: OnceLock<Arc<Map>> = OnceLock::new();
+    let map = MAP.get_or_init(|| Arc::new(load_map("snow_pass")));
+    let catalog = sim::Catalog::builtin().unwrap();
+    let scale = sim::Scale::builtin().unwrap();
+    let mut list: Vec<Spawn> = spawns
+        .iter()
+        .map(|(t, p)| Spawn {
+            owner: PlayerId(0),
+            unit_type: (*t).into(),
+            position: *p,
+            fire_mode: FireMode::HoldFire,
+        })
+        .collect();
+    list.push(Spawn {
+        owner: PlayerId(1),
+        unit_type: "de_inf_rifle_squad".into(),
+        position: map.starts()[7].position,
+        fire_mode: FireMode::HoldFire,
+    });
+    let config = SimConfig {
+        tick_hz: 20,
+        unit_types: sim::unit_types_from_catalog(
+            &catalog,
+            &scale,
+            &[
+                "de_inf_rifle_squad",
+                "de_jagdtiger",
+                "de_sdkfz251_1",
+                "de_lefh18",
+            ],
+        )
+        .unwrap(),
+        spawns: list,
+        map: map.reference(),
+        terrain: sim::TerrainRules::builtin().unwrap(),
+        combat: sim::CombatRules::builtin().unwrap(),
+        vision: sim::VisionRules::builtin().unwrap(),
+        infantry: sim::InfantryRules::builtin().unwrap(),
+        teams: sim::Teams::default(),
+        weather: sim::WeatherSetup::default(),
+        mission: None,
+        variant: None,
+    };
+    let mut sim = Sim::new(&config, Arc::clone(map), 7).unwrap();
+    for &t in closed {
+        sim.set_tunnel_portal_open(t, 0, false);
+        sim.set_tunnel_portal_open(t, 1, false);
+    }
+    sim
+}
+
+fn snow_pass_drive(
+    sim: &mut sim::Sim,
+    legs: &[(&str, sim::Vec2)],
+    what: &str,
+) -> Vec<(String, u64, bool)> {
+    snow_pass_drive_tunnels(sim, legs, what)
+        .into_iter()
+        .map(|(n, t, used)| (n, t, !used.is_empty()))
+        .collect()
+}
+
+/// [`snow_pass_drive`] with the tunnels each leg went through.
+fn snow_pass_drive_tunnels(
+    sim: &mut sim::Sim,
+    legs: &[(&str, sim::Vec2)],
+    what: &str,
+) -> Vec<(String, u64, Vec<usize>)> {
+    use sim::{Command, PlayerCommand, PlayerId, UnitId};
+    let mut out = Vec::new();
+    for &(name, target) in legs {
+        sim.step(&[PlayerCommand::new(
+            PlayerId(0),
+            Command::MoveTo {
+                units: vec![UnitId(0)],
+                target,
+            },
+        )]);
+        let begin = sim.tick();
+        let mut tunnels: Vec<usize> = Vec::new();
+        loop {
+            let p = sim
+                .snapshot()
+                .units
+                .iter()
+                .find(|u| u.id == UnitId(0))
+                .unwrap()
+                .position;
+            if let Some(t) = sim.unit_in_tunnel(UnitId(0))
+                && !tunnels.contains(&t)
+            {
+                tunnels.push(t);
+            }
+            if (p - target).length() <= sim::Fixed::from_num(14) {
+                break;
+            }
+            assert!(
+                sim.tick() - begin < 20 * 1800,
+                "{what}, {name}: not arrived, at ({:.0}, {:.0})",
+                p.x.to_num::<f64>(),
+                p.y.to_num::<f64>()
+            );
+            sim.step(&[]);
+        }
+        out.push((name.to_string(), (sim.tick() - begin) / 20, tunnels));
+    }
+    out
+}
+
+/// Prompt 150: the Jagdtiger (the heaviest tank; it fits the tunnels'
+/// profile) on `snow_pass`: through every tunnel both ways, and from portal
+/// to portal with that tunnel blown (the way round over a pass or through
+/// the basin); the times side by side (docs/MAPS.md).
+#[test]
+fn snow_pass_tunnels_against_the_ways_round() {
+    let map = load_map("snow_pass");
+    let m = |n: &str| marker_of(&map, n);
+    let grid = tank_and_squad(&map);
+    for (t, name) in ["west", "north", "east", "south"].iter().enumerate() {
+        // Up to 90 m before each portal (a collapsed portal closes its
+        // forecourt), on open ground.
+        let (pa, pb) = (
+            m(&format!("portal_{name}_a")),
+            m(&format!("portal_{name}_b")),
+        );
+        let out = |p: sim::Vec2, q: sim::Vec2| {
+            let d = p - q;
+            [60, 45, 30, 15, 0]
+                .iter()
+                .map(|&k| p + d.scale(sim::Fixed::from_num(k) / d.length()))
+                .find(|c| {
+                    let (x, y) = grid.cell_of(*c);
+                    grid.passable(sim::path::SizeClass::Large, x, y)
+                })
+                .unwrap()
+        };
+        let (a, b) = (out(pa, pb), out(pb, pa));
+        let mut sim = snow_pass_sim(&[("de_jagdtiger", a)], &[]);
+        let through = snow_pass_drive(&mut sim, &[("through", b), ("back", a)], name);
+        assert!(
+            through.iter().all(|l| l.2),
+            "{name}: went round: {through:?}"
+        );
+        let mut sim = snow_pass_sim(&[("de_jagdtiger", a)], &[t]);
+        let round = snow_pass_drive_tunnels(&mut sim, &[("round", b)], name);
+        assert!(!round[0].2.contains(&t), "{name}: through the blown tunnel");
+        eprintln!(
+            "snow_pass Jagdtiger, {name} tunnel: through {} s / back {} s, round {} s ({:.1} times)",
+            through[0].1,
+            through[1].1,
+            round[0].1,
+            round[0].1 as f64 / through[0].1.max(1) as f64
+        );
+    }
+}
+
+/// Prompt 150: the Jagdtiger on `snow_pass` over every pass and onto
+/// every height over both of its ways, over both viaducts; times
+/// (docs/MAPS.md).
+#[test]
+fn snow_pass_drive_test() {
+    let map = load_map("snow_pass");
+    let m = |n: &str| marker_of(&map, n);
+    let start = |p: u8| {
+        map.starts()
+            .iter()
+            .find(|s| s.player == p)
+            .unwrap()
+            .position
+    };
+    type Route<'a> = (&'a str, sim::Vec2, Vec<(&'a str, sim::Vec2)>);
+    let routes: Vec<Route> = vec![
+        (
+            "west pass and mountain house",
+            m("descent_west_pass_w_foot"),
+            vec![
+                ("up the west serpentine", m("supply_mountain_house")),
+                ("down the east serpentine", m("descent_west_pass_e_foot")),
+                ("up the east serpentine", m("supply_mountain_house")),
+                ("down the west serpentine", m("descent_west_pass_w_foot")),
+            ],
+        ),
+        (
+            "north pass and monastery",
+            start(8),
+            vec![
+                ("up to the saddle", m("saddle_north")),
+                ("down the serpentine", m("descent_north_pass_e_foot")),
+                ("up the serpentine", m("saddle_north")),
+                ("along to the monastery", m("supply_monastery")),
+                ("down the east serpentine", m("descent_monastery_e_foot")),
+                ("up the east serpentine", m("supply_monastery")),
+            ],
+        ),
+        (
+            "east pass and weather house",
+            m("descent_east_pass_w_foot"),
+            vec![
+                ("up the west serpentine", m("supply_weather_house")),
+                ("down the east serpentine", m("descent_east_pass_e_foot")),
+                ("up the east serpentine", m("supply_weather_house")),
+                ("down the west serpentine", m("descent_east_pass_w_foot")),
+            ],
+        ),
+        (
+            "south pass",
+            m("descent_south_pass_w_foot"),
+            vec![
+                ("up the west serpentine", m("saddle_south")),
+                ("over and down the east one", m("descent_south_pass_e_foot")),
+                ("up the east serpentine", m("saddle_south")),
+                ("over and down the west one", m("descent_south_pass_w_foot")),
+            ],
+        ),
+        (
+            "fortress",
+            m("descent_fortress_n_foot"),
+            vec![
+                ("up the north serpentine", m("supply_fortress")),
+                ("down the east serpentine", m("descent_fortress_e_foot")),
+                ("up the east serpentine", m("supply_fortress")),
+                ("down the north serpentine", m("descent_fortress_n_foot")),
+            ],
+        ),
+        (
+            "viaducts",
+            m("bridge_north_viaduct_w"),
+            vec![
+                ("over the north viaduct", m("bridge_north_viaduct_e")),
+                ("back", m("bridge_north_viaduct_w")),
+                ("to the south viaduct", m("bridge_south_viaduct_w")),
+                ("over the south viaduct", m("bridge_south_viaduct_e")),
+            ],
+        ),
+    ];
+    for (what, from, legs) in &routes {
+        let mut sim = snow_pass_sim(&[("de_jagdtiger", *from)], &[]);
+        let times = snow_pass_drive(&mut sim, legs, what);
+        eprintln!("snow_pass Jagdtiger, {what}: {times:?}");
+    }
+}
+
+/// Prompt 150: a half-track towing a light field howitzer on `snow_pass`
+/// over the west pass, through the west tunnel and up the fortress's west
+/// serpentine; a rifle squad over every notch and up every stair path.
+#[test]
+fn snow_pass_towing_and_infantry() {
+    use sim::{Command, PlayerCommand, PlayerId, UnitId, Vec2};
+    let map = load_map("snow_pass");
+    let m = |n: &str| marker_of(&map, n);
+    let foot = m("descent_west_pass_w_foot");
+    let mut sim = snow_pass_sim(
+        &[
+            ("de_sdkfz251_1", foot),
+            ("de_lefh18", foot + Vec2::from_meters(0, 14)),
+        ],
+        &[],
+    );
+    assert!(sim.can_tow(UnitId(0), UnitId(1)));
+    sim.step(&[PlayerCommand::new(
+        PlayerId(0),
+        Command::Tow {
+            units: vec![UnitId(0)],
+            gun: UnitId(1),
+        },
+    )]);
+    let begin = sim.tick();
+    while !sim
+        .snapshot()
+        .units
+        .iter()
+        .any(|u| u.id == UnitId(1) && u.carrier == Some(UnitId(0)))
+    {
+        assert!(sim.tick() - begin < 20 * 120, "not hitched");
+        sim.step(&[]);
+    }
+    let towed = snow_pass_drive(
+        &mut sim,
+        &[
+            ("up the west pass", m("supply_mountain_house")),
+            ("down to the basin", m("descent_west_pass_e_foot")),
+            ("to the west tunnel", m("portal_west_b")),
+            ("through it", m("portal_west_a")),
+        ],
+        "towing",
+    );
+    assert!(towed[3].2, "the half-track went round the west tunnel");
+    let gun = sim
+        .snapshot()
+        .units
+        .iter()
+        .find(|u| u.id == UnitId(1))
+        .unwrap()
+        .position;
+    assert!(
+        (gun - m("portal_west_a")).length() < sim::Fixed::from_num(40),
+        "the gun stayed behind at {gun:?}"
+    );
+    eprintln!("snow_pass Sd.Kfz. 251 with leFH 18: {towed:?}");
+    let mut sim = snow_pass_sim(
+        &[
+            ("de_sdkfz251_1", m("descent_fortress_e_foot")),
+            (
+                "de_lefh18",
+                m("descent_fortress_e_foot") + Vec2::from_meters(14, 0),
+            ),
+        ],
+        &[],
+    );
+    sim.step(&[PlayerCommand::new(
+        PlayerId(0),
+        Command::Tow {
+            units: vec![UnitId(0)],
+            gun: UnitId(1),
+        },
+    )]);
+    for _ in 0..20 * 60 {
+        sim.step(&[]);
+    }
+    let up = snow_pass_drive(
+        &mut sim,
+        &[("up to the fortress", m("supply_fortress"))],
+        "towing",
+    );
+    eprintln!("snow_pass Sd.Kfz. 251 with leFH 18, fortress: {up:?}");
+    // The rifle squad over the notches and up the stair paths.
+    for n in ["notch_w", "notch_sw", "notch_e", "notch_se"] {
+        let mut sim = snow_pass_sim(
+            &[("de_inf_rifle_squad", m(&format!("descent_{n}_a_foot")))],
+            &[0, 1, 2, 3],
+        );
+        let over = snow_pass_drive(
+            &mut sim,
+            &[
+                ("up", m(&format!("descent_{n}_a_top"))),
+                ("down the other side", m(&format!("descent_{n}_b_foot"))),
+                ("up again", m(&format!("descent_{n}_b_top"))),
+                ("back down", m(&format!("descent_{n}_a_foot"))),
+            ],
+            n,
+        );
+        // (Every tunnel collapsed: the way over the notch is the short one.)
+        let ways_round = 4.0;
+        let direct = over[1].1 + over[0].1;
+        assert!((direct as f64) < ways_round * 300.0, "{n}: {over:?}");
+        eprintln!("snow_pass rifle squad, {n}: {over:?}");
+    }
+    for c in ["monastery", "mountain_house", "weather_house", "fortress"] {
+        // (The tunnels collapsed: through them and up a serpentine is
+        // quicker than some stair paths.)
+        let mut sim = snow_pass_sim(
+            &[("de_inf_rifle_squad", m(&format!("descent_{c}_foot")))],
+            &[0, 1, 2, 3],
+        );
+        let up = snow_pass_drive(&mut sim, &[("up", m(&format!("descent_{c}_top")))], c);
+        eprintln!("snow_pass rifle squad, stair path to the {c}: {up:?}");
+    }
+}
+
+/// Prompt 150: the balance of `snow_pass`: a Panzer IV from every camp to
+/// the nearest supply point, to the village and to its own end of the
+/// nearest viaduct (all twelve in one match each, the times in seconds);
+/// the sums of the two teams differ by at most 15 % (docs/MAPS.md).
+#[test]
+fn snow_pass_drive_times_of_both_teams() {
+    use sim::{Command, FireMode, PlayerCommand, PlayerId, Sim, SimConfig, Spawn, UnitId, Vec2};
+    use std::sync::Arc;
+    let map = Arc::new(load_map("snow_pass"));
+    let grid = tank_and_squad(&map);
+    let catalog = sim::Catalog::builtin().unwrap();
+    let scale = sim::Scale::builtin().unwrap();
+    let path_len = |a: Vec2, b: Vec2| {
+        grid.find_path(a, b, 0).map_or(f64::MAX, |p| {
+            p.waypoints
+                .windows(2)
+                .map(|w| (w[1] - w[0]).length().to_num::<f64>())
+                .sum::<f64>()
+        })
+    };
+    let nearest = |from: Vec2, names: &[String]| -> (String, Vec2) {
+        names
+            .iter()
+            .map(|n| (n.clone(), marker_of(&map, n)))
+            .min_by(|a, b| path_len(from, a.1).total_cmp(&path_len(from, b.1)))
+            .unwrap()
+    };
+    let supply: Vec<String> = map
+        .markers()
+        .iter()
+        .filter(|m| m.name.starts_with("supply_"))
+        .map(|m| m.name.clone())
+        .collect();
+    let starts: Vec<(u8, u8, Vec2)> = map
+        .starts()
+        .iter()
+        .map(|s| (s.player, s.team.unwrap(), s.position))
+        .collect();
+    let mut sums = [0u64; 2];
+    for kind in ["objective", "village", "viaduct"] {
+        let targets: Vec<(String, Vec2)> = starts
+            .iter()
+            .map(|&(_, team, p)| match kind {
+                "village" => ("supply_village".into(), marker_of(&map, "supply_village")),
+                "viaduct" => {
+                    let side = if team == 0 { "w" } else { "e" };
+                    let ends = vec![
+                        format!("bridge_north_viaduct_{side}"),
+                        format!("bridge_south_viaduct_{side}"),
+                    ];
+                    nearest(p, &ends)
+                }
+                _ => nearest(p, &supply),
+            })
+            .collect();
+        let config = SimConfig {
+            tick_hz: 20,
+            unit_types: sim::unit_types_from_catalog(&catalog, &scale, &["de_pz4_h"]).unwrap(),
+            spawns: starts
+                .iter()
+                .map(|&(_, team, p)| Spawn {
+                    owner: PlayerId(team),
+                    unit_type: "de_pz4_h".into(),
+                    position: p,
+                    fire_mode: FireMode::HoldFire,
+                })
+                .collect(),
+            map: map.reference(),
+            terrain: sim::TerrainRules::builtin().unwrap(),
+            combat: sim::CombatRules::builtin().unwrap(),
+            vision: sim::VisionRules::builtin().unwrap(),
+            infantry: sim::InfantryRules::builtin().unwrap(),
+            teams: sim::Teams::default(),
+            weather: sim::WeatherSetup::default(),
+            mission: None,
+            variant: None,
+        };
+        let mut sim = Sim::new(&config, Arc::clone(&map), 7).unwrap();
+        let orders: Vec<PlayerCommand> = targets
+            .iter()
+            .enumerate()
+            .map(|(i, (_, t))| {
+                PlayerCommand::new(
+                    PlayerId(starts[i].1),
+                    Command::MoveTo {
+                        units: vec![UnitId(i as u32)],
+                        target: *t,
+                    },
+                )
+            })
+            .collect();
+        sim.step(&orders);
+        let begin = sim.tick();
+        let mut arrived = vec![None; starts.len()];
+        while arrived.iter().any(Option::is_none) {
+            let snapshot = sim.snapshot();
+            for (i, (_, t)) in targets.iter().enumerate() {
+                let u = snapshot
+                    .units
+                    .iter()
+                    .find(|u| u.id == UnitId(i as u32))
+                    .unwrap();
+                if arrived[i].is_none() && (u.position - *t).length() <= sim::Fixed::from_num(22) {
+                    arrived[i] = Some((sim.tick() - begin) / 20);
+                }
+            }
+            assert!(
+                sim.tick() - begin < 20 * 60 * 40,
+                "{kind}: not all arrived: {arrived:?}"
+            );
+            sim.step(&[]);
+        }
+        for (i, &(player, team, _)) in starts.iter().enumerate() {
+            let t = arrived[i].unwrap();
+            sums[team as usize] += t;
+            eprintln!(
+                "snow_pass Panzer IV camp {player} (team {team}) -> {} ({kind}): {t} s",
+                targets[i].0
+            );
+        }
+    }
+    eprintln!(
+        "snow_pass Panzer IV sums: west {} s, east {} s",
+        sums[0], sums[1]
+    );
+    let (lo, hi) = (sums[0].min(sums[1]), sums[0].max(sums[1]));
+    assert!(
+        hi * 100 <= lo * 115,
+        "west {} s, east {} s",
+        sums[0],
+        sums[1]
+    );
+}
