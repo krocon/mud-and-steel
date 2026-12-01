@@ -6,7 +6,9 @@
 
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
-export GODOT := env("GODOT", "godot")
+# On macOS Godot is often only installed as an app and not in PATH: use
+# `godot` from PATH when there is one, else the app in /Applications.
+export GODOT := env("GODOT", if os() == "macos" { `command -v godot || echo /Applications/Godot.app/Contents/MacOS/Godot` } else { "godot" })
 BLENDER := env("BLENDER", if os() == "macos" { "/Applications/Blender.app/Contents/MacOS/Blender" } else { "blender" })
 
 # PowerShell needs the call operator to run a quoted executable path.
