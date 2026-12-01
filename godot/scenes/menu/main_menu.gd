@@ -111,11 +111,15 @@ var credits_panel: PanelContainer
 
 ## `+connect_lobby` is followed once per process, not on every menu visit.
 static var _launch_handled := false
+## A direct start (`--battle=…`, `--map=…`, ...) is followed once per process:
+## "Main menu" after such a match shows the menu instead of starting it again.
+static var _direct_start_handled := false
 var _map_info: Label
 
 
 func _ready() -> void:
-	if _is_direct_start():
+	if not _direct_start_handled and _is_direct_start():
+		_direct_start_handled = true
 		get_tree().change_scene_to_file.call_deferred(MatchSetup.MAIN_SCENE)
 		return
 	if Array(OS.get_cmdline_user_args()).any(func(arg: String) -> bool: return arg.begins_with("--sound-gallery")):
