@@ -296,6 +296,100 @@ actions = [
     assert!(fired, "no rocket was fired");
 }
 
+/// Prompt 249: an `air` action with `free = true` launches a sortie
+/// without price and cooldown, also several in a row; the ordinary call
+/// after them is still ready and costs as before.
+#[test]
+fn free_air_sorties_need_no_price_and_no_cooldown() {
+    let mut sim = start(&format!(
+        r#"{UNITS}
+[[trigger]]
+id = "go"
+when = "time"
+actions = [
+  {{ do = "air", mission = "bomb", at = "range", to = "goal", free = true }},
+  {{ do = "air", mission = "bomb", at = "goal", free = true }},
+  {{ do = "air", mission = "recon_loiter", at = "goal", free = true }},
+]
+
+[[trigger]]
+id = "paid"
+after = ["go"]
+when = "time"
+delay_s = 1
+actions = [{{ do = "air", mission = "bomb", at = "range" }}]
+"#
+    ));
+    let before = sim.account(P0).unwrap();
+    let bomb = |sim: &Sim| {
+        sim.air_options(P0)
+            .into_iter()
+            .find(|o| o.mission == sim::air::AirMission::Bomb)
+            .unwrap()
+    };
+    run(&mut sim, 3, &[]);
+    assert_eq!(sim.snapshot().sorties.len(), 3, "free sorties");
+    assert_eq!(
+        bomb(&sim).cooldown_left,
+        0,
+        "a free sortie starts no cooldown"
+    );
+    assert_eq!(
+        sim.account(P0).unwrap(),
+        before,
+        "a free sortie costs nothing"
+    );
+    run(&mut sim, 25, &[]);
+    assert_eq!(sim.snapshot().sorties.len(), 4, "the paid call after them");
+    assert!(
+        bomb(&sim).cooldown_left > 0,
+        "the paid call starts the cooldown"
+    );
+    assert_ne!(sim.account(P0).unwrap(), before, "the paid call costs");
+}
+
+/// Prompt 249: `order = "queue"` adds a waypoint after the current move.
+#[test]
+fn a_queued_order_follows_the_move() {
+    let mut sim = start(&format!(
+        r#"{UNITS}
+[[spawn]]
+name = "first"
+position_m = [60, 100]
+
+[[spawn]]
+name = "second"
+position_m = [60, 20]
+
+[[trigger]]
+id = "go"
+when = "time"
+actions = [
+  {{ do = "order", group = "tanks", to = "first", order = "move" }},
+  {{ do = "order", group = "tanks", to = "second", order = "queue" }},
+]
+"#
+    ));
+    let tanks = sim.mission_group("tanks");
+    let mut passed_first = false;
+    for _ in 0..1600 {
+        sim.step(&[]);
+        let snap = sim.snapshot();
+        let p = unit(&snap, tanks[0]).position;
+        passed_first |= p.x > Fixed::from_num(45) && p.y > Fixed::from_num(80);
+    }
+    let snap = sim.snapshot();
+    for &id in &tanks {
+        let p = unit(&snap, id).position;
+        let d = (p - Vec2::from_meters(60, 20)).length();
+        assert!(
+            d < Fixed::from_num(20),
+            "{id:?} at {p:?}, not at the second place"
+        );
+    }
+    assert!(passed_first, "drove straight to the second place");
+}
+
 #[test]
 fn units_count_completed_and_eliminated_conditions() {
     let mut sim = start(&format!(

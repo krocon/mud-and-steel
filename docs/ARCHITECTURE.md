@@ -2298,6 +2298,10 @@ pathfinding, separation, production limits, selection and the computer
 player's unit groups never see them. The call is ignored unless the
 player's faction has the aircraft, the mission's cooldown is over and the
 account pays the price (`Economy::pay`; accounts exist in every match).
+A mission script may provide a sortie itself (prompt 249, the `air`
+action with `free = true`, `Sim::order_air_free`): no price, no cooldown
+waited for or started; the faction still needs the aircraft. Demo battles
+send one bomber formation after the other that way (docs/MISSIONS.md).
 
 **Track.** A straight line through the target, in the direction from the
 caller's start (center of their spawns) to the target; the aircraft appear

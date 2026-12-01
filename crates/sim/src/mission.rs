@@ -163,7 +163,9 @@ pub fn take_seats(config: &mut SimConfig, humans: &[PlayerId]) {
         for action in &mut trigger.actions {
             match action {
                 Action::Spawn { owner, .. } => map(owner),
-                Action::Air { player, .. } | Action::Resupply { player, .. } => map(player),
+                Action::Air { player, .. }
+                | Action::FreeAir { player, .. }
+                | Action::Resupply { player, .. } => map(player),
                 _ => {}
             }
         }
@@ -525,6 +527,22 @@ pub enum Action {
     /// boat lies on the beach (or the vehicle stands; prompt 119,
     /// [`crate::Command::Disembark`] of their owner).
     Unload { group: u16 },
+    /// Prompt 249 (`order = "queue"`): the group's living units add
+    /// `target` to their waypoints ([`crate::Command::QueueMove`] of their
+    /// owner): after their current move they drive on there, right-click
+    /// style (vehicles drive on, squads halt for enemies in range). A unit
+    /// without orders starts at once.
+    Queue { group: u16, target: Vec2 },
+    /// Prompt 249 (`air` with `free = true`): a sortie the script provides
+    /// for `player`, like [`Action::Air`] but without price and cooldown
+    /// (it neither waits for the mission's cooldown nor starts it). The
+    /// aircraft are ordinary: flak, bombs and crashes as for any call.
+    FreeAir {
+        player: PlayerId,
+        mission: AirMission,
+        target: Vec2,
+        to: Option<Vec2>,
+    },
 }
 
 /// How spawned units arrive (prompt 108).
@@ -948,6 +966,10 @@ struct ActionFile {
     player: Option<u8>,
     #[serde(default)]
     mission: Option<String>,
+    /// `air`: the script provides the sortie, without price and cooldown
+    /// (prompt 249).
+    #[serde(default)]
+    free: Option<bool>,
     /// `camouflage`: put it up (default) or take it off.
     #[serde(default)]
     on: Option<bool>,
@@ -1441,15 +1463,24 @@ fn parse_mission_raw(
                 "camera" => Action::Camera {
                     at: place(&need(&a.at, "at")?)?,
                 },
-                "order" => Action::Order {
-                    group: group_of(&need(&a.group, "group")?, &mut groups),
-                    target: place(&need(&a.to, "to")?)?,
-                    engage: match a.order.as_deref().unwrap_or("advance") {
-                        "advance" => Engage::All,
-                        "move" => Engage::Never,
-                        _ => return Err(ctx("order must be advance or move")),
-                    },
-                },
+                "order" => {
+                    let group = group_of(&need(&a.group, "group")?, &mut groups);
+                    let target = place(&need(&a.to, "to")?)?;
+                    match a.order.as_deref().unwrap_or("advance") {
+                        "advance" => Action::Order {
+                            group,
+                            target,
+                            engage: Engage::All,
+                        },
+                        "move" => Action::Order {
+                            group,
+                            target,
+                            engage: Engage::Never,
+                        },
+                        "queue" => Action::Queue { group, target },
+                        _ => return Err(ctx("order must be advance, move or queue")),
+                    }
+                }
                 "fire" => Action::FireMode {
                     group: group_of(&need(&a.group, "group")?, &mut groups),
                     mode: if a.hold_fire.unwrap_or(false) {
@@ -1468,14 +1499,27 @@ fn parse_mission_raw(
                 },
                 "air" => {
                     let name = need(&a.mission, "mission")?;
-                    Action::Air {
-                        player: known_player(a.player.unwrap_or(player.0))?,
-                        mission: AirMission::ALL
-                            .into_iter()
-                            .find(|m| m.name() == name)
-                            .ok_or_else(|| ctx(&format!("unknown air mission '{name}'")))?,
-                        target: place(&need(&a.at, "at")?)?,
-                        to: a.to.as_deref().map(&place).transpose()?,
+                    let player = known_player(a.player.unwrap_or(player.0))?;
+                    let mission = AirMission::ALL
+                        .into_iter()
+                        .find(|m| m.name() == name)
+                        .ok_or_else(|| ctx(&format!("unknown air mission '{name}'")))?;
+                    let target = place(&need(&a.at, "at")?)?;
+                    let to = a.to.as_deref().map(&place).transpose()?;
+                    if a.free.unwrap_or(false) {
+                        Action::FreeAir {
+                            player,
+                            mission,
+                            target,
+                            to,
+                        }
+                    } else {
+                        Action::Air {
+                            player,
+                            mission,
+                            target,
+                            to,
+                        }
                     }
                 }
                 "shell" => Action::Shell {

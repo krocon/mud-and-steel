@@ -47,7 +47,8 @@ pub const MAGIC: [u8; 4] = *b"MSRP";
 /// `stance` … `air`, which old files of version 13 never contain); 14
 /// since prompt 182 (`SimConfig::variant`; prompt 189 added mission
 /// `rating`, objective `optional`/`timer`/`progress` and the condition
-/// `reach` in the same release).
+/// `reach` in the same release; prompt 249 appended the mission actions
+/// `Queue` and `FreeAir`, which old files of version 14 never contain).
 pub const FORMAT_VERSION: u16 = 14;
 
 /// Version of the game that writes replays and saved games.

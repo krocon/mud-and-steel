@@ -549,42 +549,75 @@ impl Sim {
         mission: AirMission,
         (from, to): (Vec2, Vec2),
     ) {
+        self.order_air_along(player, mission, (from, to), false);
+    }
+
+    /// [`Self::order_air_line`]; `free`: see [`Self::order_air_free`].
+    fn order_air_along(
+        &mut self,
+        player: PlayerId,
+        mission: AirMission,
+        (from, to): (Vec2, Vec2),
+        free: bool,
+    ) {
         if !within_world(from) || !within_world(to) {
             return;
         }
         let d = to - from;
         let length = d.length();
         if length < Fixed::ONE {
-            self.order_air_on(player, mission, from, None);
+            self.order_air_on(player, mission, from, None, free);
             return;
         }
         let dir = Vec2::new(d.x / length, d.y / length);
         let max = Fixed::from_num(self.air.rules.bombs.carpet_max_m);
         let length = length.min(max);
         let mid = Vec2::new((from.x + to.x) / 2, (from.y + to.y) / 2);
-        self.order_air_on(player, mission, mid, Some((dir, length)));
+        self.order_air_on(player, mission, mid, Some((dir, length)), free);
     }
 
     /// Calls `mission` on `target` for `player` if the player's faction
     /// has the aircraft, the mission is ready and the player can pay.
     pub(super) fn order_air(&mut self, player: PlayerId, mission: AirMission, target: Vec2) {
-        self.order_air_on(player, mission, target, None);
+        self.order_air_on(player, mission, target, None, false);
+    }
+
+    /// A sortie the mission script provides (prompt 249, the `air` action
+    /// with `free = true`): `mission` on `target`, or along `target` → `to`,
+    /// for `player` without price and cooldown. It does not start the
+    /// cooldown either, so the player's own calls are not held up. The
+    /// faction still needs the aircraft and the player a living unit.
+    pub(super) fn order_air_free(
+        &mut self,
+        player: PlayerId,
+        mission: AirMission,
+        target: Vec2,
+        to: Option<Vec2>,
+    ) {
+        match to {
+            Some(to) => self.order_air_along(player, mission, (target, to), true),
+            None => self.order_air_on(player, mission, target, None, true),
+        }
     }
 
     /// [`Self::order_air`], optionally along a line: direction and length
-    /// (prompt 055).
+    /// (prompt 055); `free`: see [`Self::order_air_free`].
     fn order_air_on(
         &mut self,
         player: PlayerId,
         mission: AirMission,
         target: Vec2,
         line: Option<(Vec2, Fixed)>,
+        free: bool,
     ) {
         if !within_world(target) || !self.map.contains(target) {
             self.reject(player, super::RejectReason::OutsideMap, None);
             return;
         }
-        if let Some(block) = self.air_block(player, mission) {
+        if let Some(block) = self
+            .air_block(player, mission)
+            .filter(|b| !free || matches!(b, AirBlock::NoAircraft | AirBlock::Defeated))
+        {
             let reason = match block {
                 AirBlock::NotEnoughResources => Some(super::RejectReason::CannotAfford),
                 AirBlock::NoAircraft | AirBlock::Cooldown => {
@@ -602,11 +635,13 @@ impl Sim {
         else {
             return;
         };
-        let cost = self.air.rules.mission(mission).cost;
-        if !self.economy.pay(player, cost) {
-            return;
+        if !free {
+            let cost = self.air.rules.mission(mission).cost;
+            if !self.economy.pay(player, cost) {
+                return;
+            }
+            self.air.cooldowns[slot][mission.index()] = self.air.cooldown_ticks(mission);
         }
-        self.air.cooldowns[slot][mission.index()] = self.air.cooldown_ticks(mission);
         self.launch(player, slot, mission, kind, target, line);
     }
 

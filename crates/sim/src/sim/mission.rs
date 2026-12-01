@@ -1057,6 +1057,18 @@ impl Sim {
                 };
                 self.apply(&PlayerCommand::new(*player, command));
             }
+            Action::FreeAir {
+                player,
+                mission,
+                target,
+                to,
+            } => self.order_air_free(*player, *mission, *target, *to),
+            Action::Queue { group, target } => {
+                self.group_command(m, *group, |units| Command::QueueMove {
+                    units,
+                    target: *target,
+                });
+            }
             Action::Camouflage { group, on } => {
                 self.group_command(m, *group, |units| Command::SetCamouflage { units, on: *on });
             }
