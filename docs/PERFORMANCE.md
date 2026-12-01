@@ -2109,6 +2109,37 @@ matches with boats). A boat path of 4.3 km along the whole coast (121
 waypoints) takes 0.43–0.44 ms, under the budget of one tick. The landing
 mission (`beach_landing`) plays headless like the other missions.
 
+## Bocage front (prompt 248)
+
+The demo battle `bocage_front/assault` (308 units: 56 German and 50 Soviet
+tanks, 54 and 52 guns, about 650 soldiers in squads plus the gun crews;
+docs/MISSIONS.md "Battles") measured on 01.12.2026 on the **Mac mini (M1)**
+of the session, far slower than the reference machine (M1 Max): so beside
+the comparable battle `valley_fields/all_units` (460 units, fields and a
+town) on the same machine, one run after the other. Nothing was thinned.
+
+| What | Command | bocage_front/assault | valley_fields/all_units |
+|---|---|---|---|
+| Tick, the first 3 minutes (seed 42, release) | `BATTLE=… SECONDS=180 cargo test --release -p ai --test battles battle_tick -- --ignored --nocapture` | sim step mean 2.80 ms, median 3.80, p99 6.64, max 10.20; per 30 s 1.5 / 2.5 / 2.9 / 3.3 / 3.5 / 3.2 ms; AI (passive) 0.04 ms (two runs, the same end hash) | 4.58 ms, median 4.23, p99 8.56, max 30.62; per 30 s 2.1 / 3.7 / 4.2 / 4.6 / 6.2 / 6.7 ms; AI 0.05 ms |
+| Frame rate, high, the battle's first minute | `just battle <battle> --perf-bench --perf-quick --perf-dof=off` (1280 × 720) | standing 40 / 150 / 600 m: 23.4 / 20.1 / 17.4 FPS (347 / 1 175 / 3 587 draw calls) | 21.4 / 23.1 / 19.9 FPS (490 / 1 057 / 4 385) |
+
+The tick stays within the budgets (mean ≤ 5 ms, p99 ≤ 10 ms; the max
+of 10.2 ms within 20 ms) even on the slower machine, in every 30 s window,
+and lies below the comparable battle throughout (whose windows reach
+6.7 ms when its waves reach the town). The frame rate lies within 2–3 FPS
+of the comparable battle: better close up, worse at 150 and 600 m, where
+more of the front's effects are in the picture.
+
+**Pictures on this machine:** the trailer shots in the fighting
+(`bocage_front_barrage`, `_advance`, `_wire`, `_counter`) wrote black
+frames on quality high (Godot: "timeout waiting for fence", Metal), the
+known problem of `battle_river_salvo`; on quality medium they render, the
+shots after a minute of fighting (`_wire` at 70 s, `_counter` at 105 s)
+only on low (on medium they hung).
+An orphaned Godot of an earlier session (a sky shot of prompt 246, hanging
+for 3.5 hours) was stopped during the measurements; the frame rates above
+were taken after that.
+
 ## Stuck audit (prompt 173)
 
 `just stuck-audit` (`cli stuck-audit`, rules in

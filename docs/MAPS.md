@@ -123,6 +123,7 @@ The tags of every map (prompt 247):
 | `autumn_village` | `demo` | video scene of the autumn artillery attack (prompt 226) |
 | `battery_heights` | `multiplayer` | point-symmetric 2 against 2, tournament (prompt 131) |
 | `bocage_test` | `test` | viewing map of the bocage (prompt 147) |
+| `bocage_front` | `demo` | copy of bocage_village with Soviet works; the battle assault, a scripted German attack of more than 300 units (prompt 248) |
 | `bocage_village` | `demo` | video scene of the bocage artillery strike (prompt 221); base of the demo 248 |
 | `brick_quarter` | `multiplayer` | geodata map, 4 starts, tournament (prompt 112) |
 | `canal_test` | `test` | test map of the polder building blocks (prompt 151) |
@@ -543,8 +544,8 @@ crater the crater cover and the mud of a shell crater. `map.toml`:
 
 ```toml
 [[field_work]]                 # neutral, finished, dug before tick 0
-kind = "trench"                # trench | comm_trench | wire | mg_nest | dugout
-points_m = [[-880, -136], [-866, -123], [-846, -123]]   # a line; points for mg_nest / dugout
+kind = "trench"                # trench | comm_trench | wire | mg_nest | dugout | foxhole
+points_m = [[-880, -136], [-866, -123], [-846, -123]]   # a line; points for mg_nest / dugout / foxhole
 
 [[crater]]                     # craters of one caliber
 caliber_mm = 150               # size from data/craters.toml
@@ -2534,6 +2535,7 @@ origin in the map center):
 | `[[village]]` | `count` loose buildings of `kinds` inside a polygon, turned along the nearest way within 40 m, a share `damaged` damaged or ruined, and `walls` short runs of broken mud-brick walls |
 | `[[trench]]` | prompt 124: a trench line, written as prepared field works (see "Prepared ground"). `kind = "fire"`: the line becomes a zigzag trace of teeth `tooth_m` long (stretched to fit the line), each a fire bay pushed `depth_m` towards `facing_m` over the middle of the tooth (out at 20 %, back at 70 % of it); an MG nest in front of every `nest_every`-th bay, a dugout behind every `dugout_every`-th tooth; the simulation adds its own 1.5 m zigzag. `kind = "line"`: a fire trench exactly along the points (hand-drawn large jags, redans, closed cells), with MG nests at `nests_m` and dugouts at `dugouts_m`. `kind = "comm"`: a straight communication trench along the points. Kept free of objects (4.5 m, 3 m) |
 | `[[wire]]` | prompt 124: prepared wire along a line, cut open `gap_m` wide (default 16 m) at the points `gaps_m` and wherever a lane crosses |
+| `[[foxholes]]` | prompt 248: a prepared foxhole at every point of `points_m` (`[[field_work]] kind = "foxhole"`), kept free of objects (2.5 m) |
 | `[[lane]]` | prompt 124: a lane (`width_m`, `points_m`) through a crater field: no craters, wire open, no objects, no painted terrain (firm ground through the mud) |
 | `[[crater_field]]` | prompt 124: about `density_ha` craters per hectare in the polygon (thinning out over `edge_m` towards the outline), calibers drawn from `calibers` (`[mm, weight]`), a share `water` with water in the bowl; none on lanes, ways or water, within 5 m of trenches, 2 m of wire, 25 m of bridges, near starts and supply points; centers at least 0.75 of the two radii apart (own random stream). Written as prepared craters |
 | `[[marsh]]` | prompt 124: `count` puddles of `radius_m` (min, max) in the polygon: a 0.3 m dip of mud with standing water (`[[puddle]]`, presentation); none within 6 m of a way (own random stream) |
@@ -5893,6 +5895,37 @@ No divisional gun reaches an enemy camp from any camp (closest 1 762 m).
 From the bastions guns reach both gates, three of the four main canal
 bridges and the middle villages: whoever holds the fortress covers the
 crossings of the middle front.
+
+#### `bocage_front` ("Bocage-Front", prompt 248)
+
+A demo map (tag `demo`): a copy of the sketch of `bocage_village`
+(`data/map_sketches/bocage_front.toml`; the village map itself stays bit
+for bit the same) with a front running north to south for the battle
+`data/battles/bocage_front/assault.toml` ([MISSIONS.md](MISSIONS.md#battles)).
+Everything of the village map is kept (village, church, fields and
+hedgerows of the centre, the forest wall in the north); added:
+
+- **Hedgerows** west to east across the open land south of the village at
+  y = 160, 260 and 360, each with two gaps of 20 m for vehicles, and six
+  fields in the strips between them (grain, ploughed, green): the German
+  attack runs along the strips.
+- **Soviet works** (prepared field works, dug before the first tick): a
+  fire trench facing west from the forest edge to the south edge
+  (x ≈ 136 in the north, 116–120 in the south; teeth of 40 m, an MG nest
+  in front of every second bay, a dugout behind every third tooth), a
+  second fire trench 110 m behind it (x ≈ 230), three communication
+  trenches between them, 16 **foxholes** at x = 100 in the strips (the
+  new prepared kind `foxhole`, `[[foxholes]]` in the sketch) and wire at
+  x = 86 in front of them, cut open in the middle of every strip.
+- Starts: player 0 (west) at (−330, 160), player 1 (east) at (330, 160).
+  The first trench runs 10 m east of the village's brick farmhouse (closer,
+  its keep-clear strip removed the house).
+
+`just map-check bocage_front`: ok (0 errors, 0 warnings).
+`just map-reach bocage_front`: 75.7 % of the land open to vehicles (the
+village map 76.7 %), 24.2 % to infantry only (the forest), every start and
+supply point in the main part. No balance test and no AI tournament (tag
+`demo`, prompt 247): the battle is one-sided on purpose.
 
 ### Models of prompt 202, group E on the maps
 
