@@ -566,6 +566,12 @@ danach **242** für Skizzenkarte, deterministische Massen-Schlacht und 9:16-Vide
 |-----|--------|------|--------|
 | 247 | [Kartentags: Zweck einer Karte](done/247-kartentags-zweck-einer-karte.md) | Jede Karte nennt ihren Zweck in `tags` (`multiplayer`, `mission`, `demo`, `learning`, `test`); Kartenauswahl filtert danach, `test` nur mit Entwickler-Schalter; `map-check` verlangt Tags; Ausgleich und KI-Turnier nur für `multiplayer` Pflicht | erledigt (`sim::MapTag`, reine Metadaten, Golden Hashes unverändert; alle 71 Karten getaggt: 49 mit `multiplayer`, 15 `test`, 9 `mission`, 6 `demo`, 1 `learning`, manche mehrfach; Filter „Zweck“ in der Kartenauswahl, Schalter „Entwickler: Testkarten zeigen“ bzw. `--dev-maps`, Tags im Speichern-Dialog des Editors; Skizzen, Geodaten-`site.json` und Generatoren schreiben die Tags, Skizzenkarten sonst Bit für Bit gleich; „Zweck“-Zeile in 153–172; Regel für Kartenprompts unten) |
 
+### Außer der Reihe: Demo Bocage-Front (248)
+
+| Nr. | Prompt | Ziel | Status |
+|-----|--------|------|--------|
+| 248 | [Demo „Bocage-Front“: deutscher Großangriff](done/248-demo-bocage-front-grossangriff.md) | Demokarte `bocage_front` als Kopie von `bocage_village`, Front Nord–Süd, Sowjets im Osten eingegraben; Skriptgefecht mit mindestens 200 Soldaten, 50 Panzern, 50 Geschützen je Seite: Werfer- und Mörsersperrfeuer, dann Panzer und Infanterie; Bilder, Bildrate und Tick | erledigt (01.12.2026: Karte `bocage_front` (Tag `demo`, Original unverändert) mit Wallhecken, Feuergräben, MG-Nestern, Unterständen, Draht und neuer vorbereiteter Werkart `foxhole`; Gefecht `bocage_front/assault` (308 Einheiten, erzeugt von `tools/battle_bocage_front.py`, jede Einheit eigene Gruppe): Deutsche 56 Panzer / 54 Geschütze / 336 Soldaten, Sowjets 50 / 52 / 310; `crates/ai/tests/battles.rs` prüft Zahlen und gleichen Ablauf; Tick 2,8 ms Mittel (p99 6,6, unter `valley_fields/all_units`), 23 / 20 / 17 FPS stehend auf dem M1 (Vergleich 21 / 23 / 20); Bilder `build/bocage_front/stage2/`; Golden Hash unverändert; offen: Gefechtsbilder auf dem M1 nur auf `medium`/`low` (Metal-Fence-Timeout), kein Video, Panzer nicht eingegraben) |
+
 ## Festgelegte Grundsätze
 
 - **Kartenprompts (seit 247):** Jeder Kartenprompt und jede Session, die eine Karte
