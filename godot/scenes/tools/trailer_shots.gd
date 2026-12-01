@@ -364,11 +364,13 @@ const SHOTS: Dictionary[String, Dictionary] = {
 	# rockets and mortars on the Soviet trench from 3 s (impacts 15-20 s),
 	# the BM-13 salvo on the German tanks at 30 s, the tanks roll at 28 s and
 	# reach the wire at about 60 s, fire shifts into the depth at 38 s, the
-	# Soviet counterattack at 95 s, German counter-battery fire at 100 s.
+	# Soviet counterattack at 95 s (165 s since prompt 249), German
+	# counter-battery fire at 100 s.
 	# The shots in the fighting run on quality medium, after a minute of it
 	# on low: on the Mac mini (M1) of prompt 248 higher qualities timed out
 	# waiting for the GPU (Metal fence) in the fast run-up and wrote black
-	# frames or hung.
+	# frames or hung. Prompt 249: the barrage on low and at 1280 x 720 too
+	# (with the bigger battle its last still was black on medium).
 	"bocage_front_deploy": {
 		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
 		"start_s": 2.0, "seconds": 1.0, "pre_roll_s": 1.5, "stills": [0.5],
@@ -386,7 +388,7 @@ const SHOTS: Dictionary[String, Dictionary] = {
 	},
 	"bocage_front_barrage": {
 		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
-		"start_s": 15.0, "seconds": 6.0, "pre_roll_s": 4.0, "stills": [1.5, 3.0, 4.5], "quality": "medium",
+		"start_s": 15.0, "seconds": 6.0, "pre_roll_s": 4.0, "stills": [1.5, 3.0, 4.5], "quality": "low", "size": Vector2i(1280, 720),
 		"camera": [
 			{"t": 0.0, "at": Vector2(100, 230), "dist": 230.0, "yaw": 255.0, "pitch": 22.0, "lift": 4.0, "fov": 50.0},
 			{"t": 6.0, "at": Vector2(105, 230), "dist": 200.0, "yaw": 262.0, "pitch": 20.0, "lift": 4.0, "fov": 50.0},
@@ -410,11 +412,125 @@ const SHOTS: Dictionary[String, Dictionary] = {
 	},
 	"bocage_front_counter": {
 		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
-		"start_s": 105.0, "seconds": 6.0, "pre_roll_s": 4.0, "stills": [1.0, 3.0, 5.0], "quality": "low",
+		"start_s": 172.0, "seconds": 6.0, "pre_roll_s": 4.0, "stills": [1.0, 3.0, 5.0], "quality": "low",
 		"camera": [
 			{"t": 0.0, "at": Vector2(170, 150), "dist": 200.0, "yaw": 120.0, "pitch": 26.0, "lift": 3.0, "fov": 50.0},
 			{"t": 6.0, "at": Vector2(160, 160), "dist": 180.0, "yaw": 110.0, "pitch": 24.0, "lift": 3.0, "fov": 50.0},
 		],
+	},
+	# Prompt 249: the breakthrough and the air superiority. The 100 tanks
+	# stand in five files in the south-west; the five bomber formations
+	# lay their carpets at about 114, 126, 137, 149 and 161 s from north to
+	# south along the Soviet tank front (x = 172-272); the first tanks enter
+	# the corridor at about 205 s and leave it at 235 s; the companies
+	# attack north from 261 s. The buildings and trees of the Soviet side
+	# at the start.
+	"bocage_front_assembly": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 2.0, "seconds": 1.0, "pre_roll_s": 1.5, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-300, 428), "dist": 340.0, "yaw": 0.0, "pitch": 88.0, "fov": 50.0}],
+	},
+	"bocage_front_assembly_files": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 2.0, "seconds": 1.0, "pre_roll_s": 1.5, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-230, 428), "dist": 130.0, "yaw": 300.0, "pitch": 20.0, "lift": 2.0, "fov": 52.0}],
+	},
+	"bocage_front_east_top": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 2.0, "seconds": 1.0, "pre_roll_s": 1.5, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(290, 178), "dist": 650.0, "yaw": 0.0, "pitch": 88.0, "fov": 50.0}],
+	},
+	"bocage_front_east_farm": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 2.0, "seconds": 1.0, "pre_roll_s": 1.5, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(380, 468), "dist": 130.0, "yaw": 330.0, "pitch": 26.0, "lift": 3.0, "fov": 52.0}],
+	},
+	"bocage_front_east_hamlet": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 2.0, "seconds": 1.0, "pre_roll_s": 1.5, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(360, -96), "dist": 140.0, "yaw": 10.0, "pitch": 26.0, "lift": 3.0, "fov": 52.0}],
+	},
+	"bocage_front_east_barn": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 2.0, "seconds": 1.0, "pre_roll_s": 1.5, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(360, 80), "dist": 150.0, "yaw": 250.0, "pitch": 26.0, "lift": 3.0, "fov": 52.0}],
+	},
+	"bocage_front_corridor_empty": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 2.0, "seconds": 1.0, "pre_roll_s": 1.5, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(150, 420), "dist": 170.0, "yaw": 285.0, "pitch": 30.0, "lift": 2.0, "fov": 52.0}],
+	},
+	# The carpets from north to south, the whole front from the west. In
+	# short pieces at 1280 x 720: on the Mac mini (M1) of prompt 249 a
+	# recording of 53 s from 111 s on timed out waiting for the GPU after
+	# about 20 s (black frames, then it hung), also on quality low.
+	"bocage_front_bombs_a": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 111.0, "seconds": 17.0, "pre_roll_s": 3.0, "stills": [4.5, 16.5], "quality": "low", "size": Vector2i(1280, 720),
+		"camera": [{"t": 0.0, "at": Vector2(200, 140), "dist": 430.0, "yaw": 262.0, "pitch": 38.0, "fov": 52.0}],
+	},
+	# Each carpet up close as it lands (about 114, 126, 137, 149, 161 s),
+	# and the craters of all five from above.
+	"bocage_front_bombs_1": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 112.5, "seconds": 3.0, "pre_roll_s": 3.0, "stills": [1.0, 2.2], "quality": "low", "size": Vector2i(1280, 720),
+		"camera": [{"t": 0.0, "at": Vector2(222, -53), "dist": 210.0, "yaw": 250.0, "pitch": 30.0, "lift": 4.0, "fov": 52.0}],
+	},
+	"bocage_front_bombs_2": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 124.2, "seconds": 3.0, "pre_roll_s": 3.0, "stills": [1.0, 2.2], "quality": "low", "size": Vector2i(1280, 720),
+		"camera": [{"t": 0.0, "at": Vector2(222, 41), "dist": 210.0, "yaw": 250.0, "pitch": 30.0, "lift": 4.0, "fov": 52.0}],
+	},
+	"bocage_front_bombs_3": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 136.0, "seconds": 3.0, "pre_roll_s": 3.0, "stills": [1.0, 2.2], "quality": "low", "size": Vector2i(1280, 720),
+		"camera": [{"t": 0.0, "at": Vector2(222, 135), "dist": 210.0, "yaw": 250.0, "pitch": 30.0, "lift": 4.0, "fov": 52.0}],
+	},
+	"bocage_front_bombs_4": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 147.7, "seconds": 3.0, "pre_roll_s": 3.0, "stills": [1.0, 2.2], "quality": "low", "size": Vector2i(1280, 720),
+		"camera": [{"t": 0.0, "at": Vector2(222, 229), "dist": 210.0, "yaw": 250.0, "pitch": 30.0, "lift": 4.0, "fov": 52.0}],
+	},
+	"bocage_front_bombs_5": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 159.5, "seconds": 3.0, "pre_roll_s": 3.0, "stills": [1.0, 2.2], "quality": "low", "size": Vector2i(1280, 720),
+		"camera": [{"t": 0.0, "at": Vector2(222, 323), "dist": 210.0, "yaw": 250.0, "pitch": 30.0, "lift": 4.0, "fov": 52.0}],
+	},
+	"bocage_front_bombs_top": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 168.0, "seconds": 2.0, "pre_roll_s": 3.0, "stills": [1.0], "quality": "low", "size": Vector2i(1280, 720),
+		"camera": [{"t": 0.0, "at": Vector2(222, 135), "dist": 560.0, "yaw": 0.0, "pitch": 86.0, "fov": 50.0}],
+	},
+	"bocage_front_bombs_close": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 135.5, "seconds": 4.0, "pre_roll_s": 3.0, "stills": [1.0, 2.0, 3.5], "quality": "low", "size": Vector2i(1280, 720),
+		"camera": [{"t": 0.0, "at": Vector2(222, 135), "dist": 230.0, "yaw": 245.0, "pitch": 24.0, "lift": 4.0, "fov": 52.0}],
+	},
+	"bocage_front_corridor": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 230.0, "seconds": 9.0, "pre_roll_s": 3.0, "stills": [1.0, 8.5], "quality": "low", "size": Vector2i(1280, 720),
+		"camera": [
+			{"t": 0.0, "at": Vector2(140, 420), "dist": 150.0, "yaw": 280.0, "pitch": 28.0, "lift": 2.0, "fov": 52.0},
+			{"t": 9.0, "at": Vector2(165, 420), "dist": 150.0, "yaw": 285.0, "pitch": 28.0, "lift": 2.0, "fov": 52.0},
+		],
+	},
+	"bocage_front_corridor_top": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 255.0, "seconds": 2.0, "pre_roll_s": 3.0, "stills": [1.0], "quality": "low", "size": Vector2i(1280, 720),
+		"camera": [{"t": 0.0, "at": Vector2(150, 420), "dist": 300.0, "yaw": 0.0, "pitch": 86.0, "fov": 50.0}],
+	},
+	# The flank attack early (company 1 attacks north between the trenches
+	# from 261 s): from about 290 s on the run-up timed out waiting for the
+	# GPU on the Mac mini (M1) of prompt 249, also at 1280 x 720 on low.
+	"bocage_front_flank": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 270.0, "seconds": 5.0, "pre_roll_s": 3.0, "stills": [1.0, 4.5], "quality": "low", "size": Vector2i(1280, 720),
+		"camera": [{"t": 0.0, "at": Vector2(210, 330), "dist": 230.0, "yaw": 12.0, "pitch": 30.0, "lift": 3.0, "fov": 52.0}],
+	},
+	"bocage_front_flank_top": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 278.0, "seconds": 2.0, "pre_roll_s": 3.0, "stills": [1.0], "quality": "low", "size": Vector2i(1280, 720),
+		"camera": [{"t": 0.0, "at": Vector2(240, 280), "dist": 480.0, "yaw": 0.0, "pitch": 86.0, "fov": 50.0}],
 	},
 	"survey_bocage_front": {
 		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",

@@ -20,7 +20,7 @@ hedges and bushes.
 | Command | Measures |
 |---|---|
 | `just bench` (`cli bench`) | Simulation: two Hard AIs play the scenario through a lockstep session (as `ai-tournament`); per tick `Sim::step` and each of its phases, the AIs' think, the local player's snapshot. Prints mean / median / p99 / max, the five slowest ticks by phase, ten time windows and the end hash. `--runs 3` takes the minimum per tick over three identical runs; `--ticks`, `--seed`, `--ai`, `--scenario` |
-| `just bench-view` | Frame rate in Godot with the same scenario and a Hard AI as enemy: camera 40 / 150 / 600 m over the own army standing, then the army advances and the same distances in the battle. FPS, frame time (mean, p99, worst), the simulation's part of the frame (`SimHost.process_usec`), render CPU, draw calls, primitives and the script time of the big presentation systems. `--quality=medium`, `--perf-quick` (standing only), `--perf-column` (only 30 tanks driving in a column, prompt 104), `--perf-kills` (40 vehicles destroyed within 2 s, prompt 105). Screenshots in `user://perf-bench/` |
+| `just bench-view` | Frame rate in Godot with the same scenario and a Hard AI as enemy: camera 40 / 150 / 600 m over the own army standing, then the army advances and the same distances in the battle. FPS, frame time (mean, p99, worst), the simulation's part of the frame (`SimHost.process_usec`), render CPU, draw calls, primitives and the script time of the big presentation systems. `--quality=medium`, `--perf-quick` (standing only), `--perf-column` (only 30 tanks driving in a column, prompt 104), `--perf-kills` (40 vehicles destroyed within 2 s, prompt 105), `--perf-at=<game s>` (run the match fast to that time first: a later phase of a scripted battle) and `--perf-focus=<x>,<y>` (the standing views over that map point; both prompt 249, also with `just battle <battle> --perf-bench`). Screenshots in `user://perf-bench/` |
 | `just path-bench`, `vision-bench`, `infantry-bench` | Single systems of the simulation (see ARCHITECTURE.md, INFANTRY.md) |
 | `just stuck-audit` | Stuck units (prompt 173): groups drive across every map, stalls and give-ups per map with cause; see [Stuck audit](#stuck-audit-prompt-173) |
 | `just fire-bench` | Fire on the town map (prompt 041): 40 units per side, 6000 ticks without fire and with a wood, a terrace and the dumps burning; mean and worst tick (ARCHITECTURE.md, "Fire") |
@@ -2139,6 +2139,40 @@ only on low (on medium they hung).
 An orphaned Godot of an earlier session (a sky shot of prompt 246, hanging
 for 3.5 hours) was stopped during the measurements; the frame rates above
 were taken after that.
+
+### Breakthrough and air superiority (prompt 249)
+
+The battle since prompt 249: 413 units (161 German tanks with the 100 of
+the breakthrough, 50 Soviet; 54 and 52 guns; 336 and 310 soldiers), five
+bomber formations and four to six recon aircraft in the air, eight minutes
+long (docs/MISSIONS.md "Battles"). Measured on 01.12.2026 on the same
+**Mac mini (M1)**, one run after the other; relative to 248 and to
+`valley_fields/all_units` on this machine. Nothing was thinned.
+
+| What | Command | bocage_front/assault (249) | 248 | valley_fields/all_units |
+|---|---|---|---|---|
+| Tick, the first 3 minutes (seed 42, release) | `BATTLE=… SECONDS=180 cargo test --release -p ai --test battles battle_tick -- --ignored --nocapture` | sim step mean 3.32 ms, median 3.96, p99 6.42, max 10.47; per 30 s 1.7 / 2.9 / 3.5 / 3.9 / 4.1 / 3.9 ms | 2.80 ms, p99 6.64, max 10.20 | 4.58 ms, median 4.24, p99 8.57, max 30.57; per 30 s 2.1 / 3.7 / 4.2 / 4.6 / 6.2 / 6.7 ms |
+| Tick, the whole battle (8 minutes) | `SECONDS=480` | mean 3.93 ms, median 4.06, p99 8.32, max 11.21 (two runs, the same end hash); per 30 s: bombing (120–150 s) 4.1, breakthrough (180–270 s) 3.8–4.0, flank attack 4.5 / 5.5 / 6.4 / 5.7 ms (270–390 s), then down to 2.1 ms; AI 0.05 ms | – | – |
+| Frame rate, high, the battle's first minute | `just battle <battle> --perf-bench --perf-quick --perf-dof=off` (1280 × 720) | standing 40 / 150 / 600 m: 23.4 / 20.4 / 16.9 FPS (348 / 1 211 / 3 779 draw calls) | 23.4 / 20.1 / 17.4 FPS | 26.5 / 22.4 / 19.9 FPS (489 / 1 059 / 4 390) |
+| Frame rate, low, at 240 s (the breakthrough; bocage over the corridor's exit) | `… --perf-at=240 --perf-focus=180,410 --quality=low` (valley: `--perf-at=240`, over its army) | 22.2 / 22.8 / 17.3 FPS, p99 92–126 ms (659 / 1 117 / 2 694 draw calls; two runs, ±0.2 FPS) | – | 29.5 / 29.1 / 24.8 FPS, p99 64–71 ms (382 / 525 / 3 249; a second run 30.7 / 30.3 / 25.3) |
+
+The tick stays within the budgets over the whole battle (mean ≤ 5 ms, p99
+≤ 10 ms, max within 20 ms); the 30 s windows of the flank attack reach
+5.5–6.4 ms, like those of `valley_fields/all_units` when its waves reach
+the town (6.2–6.7 ms). The first minute renders as in 248 (the 100 tanks
+stand outside the standing views); during the breakthrough the frame rate
+on low lies 25–30 % below the comparable battle at the same game time, with
+p99 spikes of 90–130 ms (the scripts take about as long in both: the
+difference is in rendering). A frame rate on high at 240 s could not be
+measured: the run-up timed out waiting for the GPU.
+
+**Pictures on this machine:** the trailer shots of the battle after a
+minute run on quality low and at 1280 × 720 (`size` of the shot); at
+1920 × 1080 a shot from 111 s (53 s of recording) and later ones timed out
+waiting for the GPU after about 20 s ("timeout waiting for fence", black
+frames, then a hang), and a run-up beyond about 280 s with a close camera
+over the Soviet rear hung even at 960 × 540, so the flank attack is shown
+at 270–278 s. `just bocage-front-shots` lists the shots that worked.
 
 ## Stuck audit (prompt 173)
 

@@ -1199,12 +1199,12 @@ smoke-shots prefix="after": build
     mkdir -p build/smoke-shots/{{ prefix }}
     mv build/trailer/stills/survey_smoke_*.png build/trailer/stills/column_pass_*.png build/trailer/stills/battle_house_center_*.png build/smoke-shots/{{ prefix }}/
 
-# The demo battle of bocage_front in pictures (prompt 248; needs a window): the deployment from above, the German line, the Soviet line at an angle, the barrage, the advance, the wire, the counterattack, as stills into build/bocage_front/<dir>/
+# The demo battle of bocage_front in pictures (prompts 248, 249; needs a window): the deployment from above, the German line, the Soviet line at an angle, the barrage, the advance, the wire, the counterattack; the tanks of the breakthrough in their files, the Soviet side (from above, farmstead, hamlet, barn), the corridor, the bomb carpets from north to south, the breakthrough, the flank attack, as stills into build/bocage_front/<dir>/; `views` picks some
 [group('godot')]
-bocage-front-shots dir="shots": build
+bocage-front-shots dir="shots" views="deploy german_line front_line barrage advance wire counter assembly assembly_files east_top east_farm east_hamlet east_barn corridor_empty bombs_a bombs_1 bombs_2 bombs_3 bombs_4 bombs_5 bombs_top bombs_close corridor corridor_top flank flank_top": build
     #!/usr/bin/env bash
     set -euo pipefail
-    shots=$(printf 'bocage_front_%s,' deploy german_line front_line barrage advance wire counter)
+    shots=$(printf 'bocage_front_%s,' {{ views }})
     bash tools/trailer-shots.sh --stills --only="${shots%,}"
     mkdir -p build/bocage_front/{{ dir }}
     mv build/trailer/stills/bocage_front_*.png build/bocage_front/{{ dir }}/

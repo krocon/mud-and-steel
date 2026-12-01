@@ -33,6 +33,10 @@ extends Node
 ## (`gun_crew_view.gd` off), A/B in one run.
 ## `--perf-dof=<mode>` (prompt 183) measures with that depth of field mode
 ## ("off", "subtle", "miniature") whatever the setting says (not saved).
+## `--perf-at=<game s>` (prompt 249) first runs the match fast to that game
+## time (a scripted battle: its later phases), `--perf-focus=<x>,<y>` puts
+## the standing views over that map point (x east, y south) instead of the
+## own army.
 ## `--camera-perspective=<id>` (prompt 217, read by `Settings`) measures
 ## with that camera perspective. The distances are those of the classic
 ## one; another perspective is measured at the same zoom percent (the wide
@@ -54,6 +58,8 @@ const COLUMN_SIZE := 30
 const COLUMN_DRIVE_M := 600.0
 const COLUMN_SETTLE := 4.0
 const COLUMN_DISTANCES: Array[float] = [60.0, 150.0]
+## Game speed of `--perf-at` (the bridge runs at most 5 ticks per frame).
+const RUN_UP_SPEED := 15.0
 ## Vehicles of `--perf-kills` (prompt 105) and the real seconds over which
 ## their destroyed events are spread.
 const KILLS := 40
@@ -62,6 +68,8 @@ const KILL_SPREAD_S := 2.0
 var main: Node3D
 var forced_draws := 0
 var _shots_seen := 0
+## `--perf-focus`: the map point of the standing views (prompt 249).
+var _focus := Vector3.INF
 ## The driving column of `--perf-column` (followed while measuring).
 var _column_units := PackedInt64Array()
 
@@ -88,6 +96,12 @@ func _run() -> void:
 		sim_host.soldier_units().size(), main.atmosphere.quality])
 	print("perf-bench: depth of field '%s', camera perspective '%s' (distances times %.2f)" % [
 		Settings.get_value("depth_of_field"), main.camera_rig.perspective, main.camera_rig.zoom_scale])
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--perf-focus="):
+			var xy := arg.trim_prefix("--perf-focus=").split(",")
+			_focus = Vector3(float(xy[0]), 0.0, float(xy[1]))
+		if arg.begins_with("--perf-at="):
+			await _run_to(float(arg.trim_prefix("--perf-at=")))
 	if "--perf-column" in OS.get_cmdline_user_args():
 		await _column()
 		get_tree().quit()
@@ -305,6 +319,8 @@ func _measure(phase: String, distance: float, tilt := "") -> void:
 	# The same zoom percent in every camera perspective (prompt 217).
 	distance *= main.camera_rig.zoom_scale
 	var focus := _front() if phase == "battle" else _nearest_own(_center(_own_units()))
+	if phase == "standing" and _focus != Vector3.INF:
+		focus = _focus
 	var yaw := 0.7
 	if phase == "edge":
 		var half: Vector2 = main.sim_host.map_size() * 0.5
@@ -370,6 +386,18 @@ func _measure(phase: String, distance: float, tilt := "") -> void:
 		"", parts[0] / 1000.0 / frames, parts[1] / 1000.0 / frames, parts[2] / 1000.0 / frames,
 		parts[3] / 1000.0 / frames, parts[4] / 1000.0 / frames, parts[5] / 1000.0 / frames,
 		parts[6] / 1000.0 / frames, parts[7] / 1000.0 / frames, parts[8] / 1000.0 / frames])
+
+
+## `--perf-at` (prompt 249): runs the match at RUN_UP_SPEED until game
+## second `seconds`, then at normal speed again.
+func _run_to(seconds: float) -> void:
+	var sim_host: SimHost = main.sim_host
+	var began := Time.get_ticks_msec()
+	sim_host.speed = RUN_UP_SPEED
+	while sim_host.current_tick() < int(seconds * 20.0):
+		await _frame()
+	sim_host.speed = 1.0
+	print("perf-bench: ran to %.0f s of game time in %.0f s" % [seconds, (Time.get_ticks_msec() - began) / 1000.0])
 
 
 func _frames(count: int) -> void:
