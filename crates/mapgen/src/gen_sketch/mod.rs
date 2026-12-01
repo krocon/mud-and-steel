@@ -81,7 +81,7 @@ pub(crate) const FIELD_PLOUGHED: u8 = 11;
 /// Folder of the sketches.
 pub const SKETCH_DIR: &str = "data/map_sketches";
 /// The maps made from sketches (`just gen-sketch` without a name).
-pub const ALL: [&str; 43] = [
+pub const ALL: [&str; 44] = [
     "river_fields",
     "river_fields_winter",
     "river_fork",
@@ -104,6 +104,7 @@ pub const ALL: [&str; 43] = [
     "pit_hill",
     "omega_bend",
     "bocage_village",
+    "bocage_front",
     "autumn_village",
     "city_quarter",
     "iron_tower",
@@ -877,6 +878,7 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
             PreparedWorkKind::CommTrench => 3.0,
             PreparedWorkKind::Wire => 2.0,
             PreparedWorkKind::MgNest | PreparedWorkKind::Dugout => 4.5,
+            PreparedWorkKind::Foxhole => 2.5,
         };
         block_line(&mut objects, &w.points, half_width);
     }

@@ -30,6 +30,9 @@ pub enum PreparedWorkKind {
     MgNest,
     /// Dugout at a trench (one point).
     Dugout,
+    /// Foxhole (one point; prompt 248): the hole engineers dig with
+    /// `Dig` `Foxhole`, for squads in front of or between the trenches.
+    Foxhole,
 }
 
 impl PreparedWorkKind {
@@ -40,12 +43,13 @@ impl PreparedWorkKind {
             Self::Wire => "wire",
             Self::MgNest => "mg_nest",
             Self::Dugout => "dugout",
+            Self::Foxhole => "foxhole",
         }
     }
 
     /// Kinds placed at single points (the others run along lines).
     pub const fn is_point(self) -> bool {
-        matches!(self, Self::MgNest | Self::Dugout)
+        matches!(self, Self::MgNest | Self::Dugout | Self::Foxhole)
     }
 }
 

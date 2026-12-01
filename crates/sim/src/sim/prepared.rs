@@ -30,6 +30,7 @@ const fn work_kind(kind: PreparedWorkKind) -> WorkKind {
         PreparedWorkKind::Wire => WorkKind::Wire,
         PreparedWorkKind::MgNest => WorkKind::MgNest,
         PreparedWorkKind::Dugout => WorkKind::Dugout,
+        PreparedWorkKind::Foxhole => WorkKind::Foxhole,
     }
 }
 

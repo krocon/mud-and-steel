@@ -120,6 +120,9 @@ pub(super) struct Sketch {
     /// Prompt 124: barbed wire along lines, with gaps.
     #[serde(default)]
     pub(super) wire: Vec<WireDef>,
+    /// Prompt 248: foxholes at points (prepared field works of the map).
+    #[serde(default)]
+    pub(super) foxholes: Vec<FoxholesDef>,
     /// Prompt 124: lanes kept free of craters, wire and objects (ways for
     /// vehicles through a crater field).
     #[serde(default)]
@@ -420,6 +423,14 @@ pub(super) struct TrenchDef {
     pub(super) nests_m: Vec<P>,
     #[serde(default)]
     pub(super) dugouts_m: Vec<P>,
+}
+
+/// Foxholes (prompt 248): one prepared foxhole at every point, dug before
+/// the first tick like the hole engineers dig with `Dig` `Foxhole`.
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub(super) struct FoxholesDef {
+    pub(super) points_m: Vec<P>,
 }
 
 /// Barbed wire along a line (prompt 124): prepared wire works of the map,

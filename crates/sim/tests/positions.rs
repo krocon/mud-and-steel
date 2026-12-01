@@ -544,6 +544,7 @@ fn prepared_map() -> Arc<Map> {
             work(K::CommTrench, &[(0, 0), (0, -30)]),
             work(K::MgNest, &[(-20, 3)]),
             work(K::Dugout, &[(8, -3)]),
+            work(K::Foxhole, &[(-30, 15)]),
             work(K::Wire, &[(-40, 30), (40, 30)]),
         ],
         craters: vec![
@@ -579,6 +580,7 @@ fn prepared_ground_is_dug_before_the_first_tick() {
         WorkKind::CommTrench,
         WorkKind::MgNest,
         WorkKind::Dugout,
+        WorkKind::Foxhole,
         WorkKind::Wire,
     ] {
         assert!(

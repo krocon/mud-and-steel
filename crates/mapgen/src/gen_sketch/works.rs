@@ -236,6 +236,12 @@ pub(super) fn field_works(sketch: &Sketch, mirror: Option<Mirror>) -> Result<Vec
             other => return Err(format!("unknown trench kind {other:?} (fire, line, comm)")),
         }
     }
+    for f in &sketch.foxholes {
+        out.extend(f.points_m.iter().map(|p| GenWork {
+            kind: PreparedWorkKind::Foxhole,
+            points: vec![(p[0], p[1])],
+        }));
+    }
     for w in &sketch.wire {
         out.extend(
             wire_runs(w, &sketch.lane)
