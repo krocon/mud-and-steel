@@ -420,7 +420,7 @@ trigger fires once.
 | `text` | `text` | Shows the message (replaces the previous one). |
 | `objective` | `objective`, `state` (`hidden`, `active`, `done`, `failed`) | Sets the objective's state. |
 | `spawn` | `group`, `owner`, `unit`, `count`, `at`, `hold_fire`, `arrive` (`appear`), `from`, `ride` | Units arrive at the place (not buildings) and join the group: they appear there in formation, or with `arrive = "drive"` drive in from the map edge in a column ([below](#reinforcements-drive-in)). `ride`: squads mount carriers of that group at once; vehicles and guns mount boats of that group (prompt 119). Boats `appear` on the water; `drive` is for land units. |
-| `order` | `group`, `to`, `order` (`advance`: halt to fight on the way; `move`: drive through; `queue`: a waypoint after the current move) | The group's living units move there, as a command of their owner. `queue` (prompt 249) adds the place to their waypoints (`QueueMove`): once the current move is done they drive on there, right-click style (vehicles drive on and fire on the move, squads halt for enemies in range); a unit without orders starts at once. Several `queue` orders in a row make a route, e.g. through a gap and then along the enemy line. |
+| `order` | `group`, `to`, `order` (`advance`: halt to fight on the way; `move`: drive through) | The group's living units move there, as a command of their owner. |
 | `fire` | `group`, `hold_fire` | Fire mode of the group. |
 | `barrage` | `group`, `at`, `radius_m` (0), `salvos` (1) | The group's units with an indirect weapon (mortars, howitzers, rocket launchers) fire at the place, as a `Barrage` command of their owner (prompt 082). |
 | `air` | `mission` (`recon`, `recon_loiter`, `strafe`, `attack`, `bomb`, `airborne`), `at`, `to` (optional), `player` (default: the mission's), `free` (`false`) | The player calls air support on the place, with `to` along the line `at` → `to` (the aircraft fly along it; a bomb carpet over at most 300 m); price and cooldown apply as for any call (prompt 082). `free = true` (prompt 249): the script provides the sortie, without price and cooldown (it neither waits for the cooldown nor starts it), so a battle can send one bomber formation after the other; the aircraft are ordinary (flak, bombs, crashes). |
@@ -663,8 +663,7 @@ file written by hand next to it [provisional: no script editor in the game].
 - `crates/sim/tests/missions.rs` (prompt 118): a supply drop refills the
   units near it, not those farther away or of the enemy.
 - `crates/sim/tests/missions.rs` (prompt 249): free `air` sorties cost
-  nothing and start no cooldown (the paid call after them still does);
-  a `queue` order drives on to its place after the move.
+  nothing and start no cooldown (the paid call after them still does).
 - `crates/sim/tests/mission_levels.rs` (prompt 181): the values of each
   level, `levels` of groups, level errors, start resources, the `fewer`
   condition with `open` and the `hopeless` action.

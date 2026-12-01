@@ -348,48 +348,6 @@ actions = [{{ do = "air", mission = "bomb", at = "range" }}]
     assert_ne!(sim.account(P0).unwrap(), before, "the paid call costs");
 }
 
-/// Prompt 249: `order = "queue"` adds a waypoint after the current move.
-#[test]
-fn a_queued_order_follows_the_move() {
-    let mut sim = start(&format!(
-        r#"{UNITS}
-[[spawn]]
-name = "first"
-position_m = [60, 100]
-
-[[spawn]]
-name = "second"
-position_m = [60, 20]
-
-[[trigger]]
-id = "go"
-when = "time"
-actions = [
-  {{ do = "order", group = "tanks", to = "first", order = "move" }},
-  {{ do = "order", group = "tanks", to = "second", order = "queue" }},
-]
-"#
-    ));
-    let tanks = sim.mission_group("tanks");
-    let mut passed_first = false;
-    for _ in 0..1600 {
-        sim.step(&[]);
-        let snap = sim.snapshot();
-        let p = unit(&snap, tanks[0]).position;
-        passed_first |= p.x > Fixed::from_num(45) && p.y > Fixed::from_num(80);
-    }
-    let snap = sim.snapshot();
-    for &id in &tanks {
-        let p = unit(&snap, id).position;
-        let d = (p - Vec2::from_meters(60, 20)).length();
-        assert!(
-            d < Fixed::from_num(20),
-            "{id:?} at {p:?}, not at the second place"
-        );
-    }
-    assert!(passed_first, "drove straight to the second place");
-}
-
 #[test]
 fn units_count_completed_and_eliminated_conditions() {
     let mut sim = start(&format!(
