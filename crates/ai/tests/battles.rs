@@ -1,7 +1,9 @@
 //! The battles of `data/battles/<map>/<name>.toml` (shows of fighting, no
 //! menu missions; docs/MISSIONS.md "Battles"): every file parses against
 //! its map. Prompt 248: a battle plays the same twice (state hash), and the
-//! ignored `battle_tick` measures the simulation of one in full.
+//! ignored `battle_tick` measures the simulation of one in full. Prompt
+//! 249: the bombing and the breakthrough of `bocage_front/assault` happen
+//! (and play the same twice); the ignored `breakthrough_story` tells it.
 //!
 //! `BATTLE=bocage_front/assault SECONDS=180 cargo test --release -p ai --test battles battle_tick -- --ignored --nocapture`
 
@@ -10,7 +12,8 @@
 #![allow(clippy::disallowed_types, clippy::disallowed_methods)]
 
 use ai::{Ai, Difficulty, PlayerView};
-use sim::mission::{POINTS_FILE, parse_mission};
+use sim::air::AirMission;
+use sim::mission::{Action, POINTS_FILE, parse_mission};
 use sim::{Map, PlayerCommand, Sim, SimConfig};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -79,6 +82,16 @@ fn config(battle: &str) -> (Arc<Map>, SimConfig) {
 /// gives no orders (the script gives them). Returns the sim, the time of
 /// every `Sim::step` and of the computers' think in microseconds.
 fn play(map: &Arc<Map>, config: &SimConfig, ticks: u64) -> (Sim, Vec<u128>, Vec<u128>) {
+    play_watching(map, config, ticks, |_| {})
+}
+
+/// [`play`], calling `watch` after every tick.
+fn play_watching(
+    map: &Arc<Map>,
+    config: &SimConfig,
+    ticks: u64,
+    mut watch: impl FnMut(&Sim),
+) -> (Sim, Vec<u128>, Vec<u128>) {
     let mut sim = Sim::new(config, map.clone(), SEED).unwrap();
     let mission = config.mission.clone().unwrap();
     let mut ais: Vec<Ai> = mission
@@ -103,6 +116,7 @@ fn play(map: &Arc<Map>, config: &SimConfig, ticks: u64) -> (Sim, Vec<u128>, Vec<
         let clock = Instant::now();
         sim.step(&commands);
         step_us.push(clock.elapsed().as_micros());
+        watch(&sim);
     }
     (sim, step_us, think_us)
 }
@@ -121,7 +135,10 @@ fn every_battle_parses() {
 fn the_bocage_front_plays_the_same_twice() {
     let (map, config) = config("bocage_front/assault");
     // Prompt 248: at least 200 soldiers, 50 tanks and 50 guns a side.
+    // Prompt 249: the Germans have 100 tanks of the breakthrough and five
+    // StuG III G of the infantry more (56 + 5 + 100).
     let catalog = sim::Catalog::builtin().unwrap();
+    let want_tanks = [161, 50];
     for owner in [0, 1] {
         let (mut men, mut tanks, mut guns) = (0, 0, 0);
         for s in config.spawns.iter().filter(|s| s.owner.0 == owner) {
@@ -140,13 +157,88 @@ fn the_bocage_front_plays_the_same_twice() {
             }
         }
         assert!(
-            men >= 200 && tanks >= 50 && guns >= 50,
+            men >= 200 && tanks >= want_tanks[usize::from(owner)] && guns >= 50,
             "player {owner}: {men} soldiers, {tanks} tanks, {guns} guns"
         );
     }
-    // The first 40 s: the barrage and the start of the advance.
-    let a = play(&map, &config, 800).0;
-    let b = play(&map, &config, 800).0;
+    // Prompt 249: five free bomber sorties of the Germans along the Soviet
+    // tank front, each line from north to south and each further south;
+    // recon aircraft; no aircraft for the Soviets.
+    let actions: Vec<&Action> = config
+        .mission
+        .as_ref()
+        .unwrap()
+        .triggers
+        .iter()
+        .flat_map(|t| &t.actions)
+        .collect();
+    let bombers: Vec<(sim::Vec2, sim::Vec2)> = actions
+        .iter()
+        .filter_map(|a| match a {
+            Action::FreeAir {
+                player: sim::PlayerId(0),
+                mission: AirMission::Bomb,
+                target,
+                to: Some(to),
+            } => Some((*target, *to)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(bombers.len(), 5, "bomber sorties");
+    assert!(
+        bombers.iter().all(|(a, b)| a.y < b.y) && bombers.windows(2).all(|w| w[0].1.y <= w[1].0.y),
+        "the carpets run from north to south: {bombers:?}"
+    );
+    assert!(
+        actions.iter().any(|a| matches!(
+            a,
+            Action::FreeAir {
+                mission: AirMission::ReconLoiter,
+                ..
+            }
+        )),
+        "no recon aircraft"
+    );
+    assert!(
+        !actions.iter().any(|a| matches!(
+            a,
+            Action::Air {
+                player: sim::PlayerId(1),
+                ..
+            } | Action::FreeAir {
+                player: sim::PlayerId(1),
+                ..
+            }
+        )),
+        "Soviet aircraft"
+    );
+    // 250 s: the barrage, the advance, the bombing (5 × 3 He 111 with 8
+    // SC 250 each) and the first tanks of the breakthrough through the
+    // corridor; twice the same.
+    let mut released = 0;
+    let a = play_watching(&map, &config, 250 * 20, |sim| {
+        released += sim
+            .air_events()
+            .iter()
+            .filter(|e| matches!(e, sim::air::AirEvent::Released { .. }))
+            .count();
+    })
+    .0;
+    assert_eq!(released, 5 * 3 * 8, "bombs released");
+    let through = (1..=100)
+        .filter_map(|k| a.mission_group(&format!("de_pz_{k:02}")).first().copied())
+        .filter(|&id| {
+            a.snapshot()
+                .units
+                .iter()
+                .any(|u| u.id == id && u.hp > 0 && u.position.x > sim::Fixed::from_num(262))
+        })
+        .count();
+    assert!(
+        through >= 5,
+        "{through} tanks through the corridor after 250 s"
+    );
+    let b = play(&map, &config, 250 * 20).0;
     assert_eq!(a.state_hash(), b.state_hash());
 }
 
@@ -188,4 +280,146 @@ fn battle_tick() {
         sim.state_hash(),
         total.as_secs_f64()
     );
+}
+
+/// Prompt 249: what the breakthrough of `bocage_front/assault` does, every
+/// 10 s: units alive, aircraft in the air, bombs released, units destroyed
+/// by bombs (per side), and the 100 tanks of the breakthrough (`de_pz_*`):
+/// still west of the corridor, in it, through it, destroyed, and how many
+/// have not moved 2 m in 10 s although they are more than 15 m short of
+/// their last place (halts to fight included); at the end the tanks the
+/// simulation reported stuck (`MoveEvent::Stuck`).
+///
+/// `SECONDS=480 cargo test --release -p ai --test battles breakthrough_story -- --ignored --nocapture`
+#[test]
+#[ignore = "diagnostics: SECONDS=<n>, release build"]
+fn breakthrough_story() {
+    let seconds: u64 = std::env::var("SECONDS").map_or(480, |s| s.parse().unwrap());
+    let (map, config) = config("bocage_front/assault");
+    let mut sim = Sim::new(&config, map.clone(), SEED).unwrap();
+    let mission = config.mission.clone().unwrap();
+    let mut ais: Vec<Ai> = mission
+        .computers
+        .iter()
+        .map(|(p, d)| Ai::new(*p, d.parse::<Difficulty>().unwrap(), &config, &map, SEED))
+        .collect();
+    let pz: Vec<(String, sim::UnitId)> = (1..=100)
+        .filter_map(|k| {
+            let name = format!("de_pz_{k:02}");
+            sim.mission_group(&name).first().map(|&id| (name, id))
+        })
+        .collect();
+    assert_eq!(pz.len(), 100, "the breakthrough has 100 tanks");
+    let mut last: Vec<Option<sim::Vec2>> = vec![None; pz.len()];
+    let (mut released, mut by_air) = (0u32, [0u32; 2]);
+    let mut stuck: Vec<String> = Vec::new();
+    let fixed = |v: i32| sim::Fixed::from_num(v);
+    // STORY_TRACE=<s>: from that second on, every tank near the corridor.
+    let trace_from: u64 = std::env::var("STORY_TRACE").map_or(u64::MAX, |s| s.parse().unwrap());
+    while sim.tick() < seconds * 20 {
+        let mut commands = Vec::new();
+        for ai in &mut ais {
+            let view = PlayerView::new(&sim, ai.player());
+            commands.extend(
+                ai.think(&view)
+                    .into_iter()
+                    .map(|c| PlayerCommand::new(ai.player(), c)),
+            );
+        }
+        commands.sort_by_key(|c| c.player);
+        sim.step(&commands);
+        for e in sim.air_events() {
+            if matches!(e, sim::air::AirEvent::Released { .. }) {
+                released += 1;
+            }
+        }
+        for e in sim.move_events() {
+            let sim::MoveEvent::Stuck { unit, at } = e;
+            if let Some((name, _)) = pz.iter().find(|(_, id)| id == unit) {
+                stuck.push(format!(
+                    "{name}({},{})@{}s",
+                    at.x.to_num::<i32>(),
+                    at.y.to_num::<i32>(),
+                    sim.tick() / 20
+                ));
+            }
+        }
+        let snap = sim.snapshot();
+        for e in sim.events() {
+            if let sim::CombatEvent::Destroyed { unit, by, .. } = e
+                && *by == sim::air::AIR_SHOOTER
+                && let Some(u) = snap.units.iter().find(|u| u.id == *unit)
+            {
+                by_air[usize::from(u.owner.0.min(1))] += 1;
+            }
+        }
+        if !sim.tick().is_multiple_of(200) {
+            continue;
+        }
+        let (mut west, mut inside, mut through, mut dead, mut stalled) = (0, 0, 0, 0, 0);
+        let mut stalled_at = Vec::new();
+        let trace = sim.tick() / 20 >= trace_from;
+        for (k, (name, id)) in pz.iter().enumerate() {
+            let Some(u) = snap.units.iter().find(|u| u.id == *id) else {
+                dead += 1;
+                continue;
+            };
+            if u.hp == 0 {
+                dead += 1;
+                if trace {
+                    println!(
+                        "    {name} destroyed at ({},{})",
+                        u.position.x.to_num::<i32>(),
+                        u.position.y.to_num::<i32>()
+                    );
+                }
+                continue;
+            }
+            let p = u.position;
+            if trace && p.x > fixed(0) && p.x < fixed(330) && p.y > fixed(370) {
+                println!(
+                    "    {name} ({},{}) hp {} -> {:?}",
+                    p.x.to_num::<i32>(),
+                    p.y.to_num::<i32>(),
+                    u.hp,
+                    u.target.map(|t| (t.x.to_num::<i32>(), t.y.to_num::<i32>()))
+                );
+            }
+            if p.x < fixed(64) {
+                west += 1;
+            } else if p.x <= fixed(262) && p.y > fixed(396) && p.y < fixed(444) {
+                inside += 1;
+            } else {
+                through += 1;
+            }
+            let moving = last[k].is_none_or(|q| (p - q).length() >= fixed(2));
+            let far = u.target.is_some_and(|t| (t - p).length() > fixed(15));
+            if !moving && far && sim.tick() > 185 * 20 {
+                stalled += 1;
+                stalled_at.push(format!(
+                    "{name}({},{})",
+                    p.x.to_num::<i32>(),
+                    p.y.to_num::<i32>()
+                ));
+            }
+            last[k] = Some(p);
+        }
+        let alive = |p: u8| sim.alive_units(sim::PlayerId(p));
+        println!(
+            "{:3} s: alive {} / {}, aircraft {}, bombs {released}, killed by bombs de {} su {}; pz west {west} corridor {inside} through {through} lost {dead} stalled {stalled} {}",
+            sim.tick() / 20,
+            alive(0),
+            alive(1),
+            snap.aircraft.len(),
+            by_air[0],
+            by_air[1],
+            stalled_at.join(" ")
+        );
+    }
+    println!(
+        "breakthrough tanks reported stuck (MoveEvent::Stuck): {} {}",
+        stuck.len(),
+        stuck.join(" ")
+    );
+    println!("end hash {:#018x}", sim.state_hash());
 }

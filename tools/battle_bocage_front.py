@@ -9,6 +9,16 @@ advance (the lines keep their shape) and spread the barrages along the
 Soviet works. Places avoid trees, hedges, houses, roads, trenches, wire
 and each other (`free_spot`).
 
+Prompt 249 makes it one-sided on purpose: the German attack of 248 holds
+the north and the middle of the front (y <= 350); 100 more tanks stand in
+the south-west, break through the narrow corridor of the map in the south
+from 180 s (two files, released so that they reach its mouth evenly
+spaced), gather in two staging areas behind its exit and attack north in
+companies of ten on three axes behind the Soviet lines; five more StuG III
+G go with the infantry; bombers lay carpets along the Soviet tank front
+from north to south and recon aircraft circle over the Soviet side (free
+sorties of the script); the Soviet counterattack waits for the bombing.
+
     python3 tools/battle_bocage_front.py [--units=<csv>]
 
 `--units` also writes side, kind, x, y of every unit (for a plan picture).
@@ -28,6 +38,15 @@ OUT = ROOT / "data/battles/bocage_front/assault.toml"
 
 # The front: from the forest edge in the north to the south edge.
 NORTH, SOUTH = -100.0, 440.0
+# Prompt 249: the German attack of 248 holds y <= DE_SOUTH; the strip south
+# of the hedgerow at y = 360 belongs to the breakthrough.
+DE_SOUTH = 350.0
+# The breakthrough corridor (map sketch): open between the hedgerow banks
+# at y = 404 and 436 from the closing bank at x = 64 to x = 250; two files.
+LANES = (414, 426)
+CORRIDOR_IN_X, CORRIDOR_OUT_X = 64, 250
+# Units keep out of the corridor and its mouths.
+KEEP_OUT = (40, 396, 386, 444)  # x0, y0, x1, y1 (to the staging areas)
 
 
 def load_obstacles():
@@ -44,6 +63,12 @@ def load_obstacles():
             r = 6.0  # the crown, not only the trunk
         elif kind.startswith("env_wall"):
             r = 4.0
+        elif kind.startswith("env_fence"):
+            r = 2.0
+        elif kind in ("env_hay_bale", "env_cart_wood"):
+            r = 3.5
+        elif kind == "env_shed_wood":
+            r = 7.0
         else:
             r = 11.0  # houses, church, barn
         out.append((x, y, r))
@@ -89,6 +114,9 @@ def blocked(p, r, kind):
     for x, y, orad in PLACED:
         if math.hypot(p[0] - x, p[1] - y) < r + orad:
             return True
+    x0, y0, x1, y1 = KEEP_OUT
+    if x0 - r < p[0] < x1 + r and y0 - r < p[1] < y1 + r:
+        return True
     return not (-490 < p[0] < 490 and -120 < p[1] < 490)
 
 
@@ -132,48 +160,82 @@ def cycle(ids, n):
 # Line 1 of the tanks 150 m west of the fields, line 2 35 m behind it,
 # staggered; the rifle squads behind the tanks, HMGs and anti-tank teams
 # beside them; anti-tank guns in front; mortars, rocket launchers and
-# howitzers far back.
+# howitzers far back. Prompt 249: all of it north of y = 350; five more
+# StuG III G behind the rifle squads go with the infantry.
+def de_spread(n, north=NORTH):
+    return spread(n, north, DE_SOUTH)
+
+
 line1 = cycle(["de_pz4_h", "de_panther_g", "de_pz4_h", "de_stug3_g", "de_pz4_h", "de_tiger1_e", "de_pz4_h"], 28)
-for y, unit in zip(spread(28), line1):
+for y, unit in zip(de_spread(28), line1):
     add(0, unit, "tank", 5.5, -150, y, "tank1")
 line2 = cycle(["de_stug3_g", "de_jgdpz38t", "de_stug3_g", "de_jgdpz4", "de_pz4_70v", "de_stug3_g", "de_tiger2", "de_jgdpz38t", "de_panther_g"], 28)
-off = (SOUTH - NORTH) / 56
-for y, unit in zip(spread(28), line2):
+off = (DE_SOUTH - NORTH) / 56
+for y, unit in zip(de_spread(28), line2):
     add(0, unit, "tank", 5.5, -190, y + off, "tank2")
-for y in spread(8):
+for y in de_spread(8):
     add(0, "de_pak40", "gun", 4.5, -128, y + off, "pak")
-for y in spread(24):
+for y in de_spread(24):
     add(0, "de_inf_rifle_squad", "inf", 5.0, -222, y, "rifles")
-for y in spread(4, 20, 400):
+for y in spread(4, 20, 330):
     add(0, "de_inf_engineer", "inf", 5.0, -240, y, "engineers")
-for y in spread(6):
+for y in de_spread(6):
     add(0, "de_inf_at", "inf", 3.0, -208, y + off, "panzerschreck")
-for y in spread(6):
+for y in de_spread(6):
     add(0, "de_inf_hmg_team", "inf", 3.5, -165, y + off, "hmg")
-for y in spread(6):
+for y in de_spread(6):
     add(0, "de_inf_mortar_medium", "inf", 3.5, -178, y, "mortars", face=False)
-for y in spread(12):
+for y in spread(5, -40, 330):
+    add(0, "de_stug3_g", "tank", 5.5, -262, y, "stug_inf")
+for y in de_spread(12):
     add(0, "de_grw42", "art", 4.0, -300, y, "grw42", face=False)
-for y in spread(12, -60, 440):
+for y in de_spread(12, -60):
     add(0, "de_pzwerfer42", "art", 4.5, -360, y, "werfer", face=False)
-for y in spread(10, -60, 440):
+for y in de_spread(10, -60):
     add(0, "de_wespe" if len([u for u in UNITS if u["role"] == "sp"]) < 6 else "de_hummel", "art", 5.0, -405, y, "sp", face=False)
-for y in spread(12, -60, 440):
+for y in de_spread(12, -60):
     add(0, "de_lefh18", "art", 5.0, -445, y, "lefh", face=False)
 
+# The breakthrough (prompt 249): 100 tanks in the south-west behind the
+# German line, five files of twenty facing east (15 m apart, the files
+# 17 m apart), heads at x = -160: two files of Panther G in the north, the
+# heavy tanks (Tiger I and II) in the middle on the corridor's axis, two
+# files of Panzer IV H in the south.
+PZ_FILES = [
+    (394, ["de_panther_g"] * 20),
+    (411, ["de_panther_g"] * 20),
+    (428, ["de_tiger1_e"] * 12 + ["de_tiger2"] * 8),
+    (445, ["de_pz4_h"] * 20),
+    (462, ["de_pz4_h"] * 20),
+]
+for y, units in PZ_FILES:
+    for k, unit in enumerate(units):
+        add(0, unit, "tank", 5.5, -160 - 15 * k, y, "pz")
+
 # --- Soviet side (east), dug in --------------------------------------------------
-TRENCH1 = [w for w in WORKS if w[0] == "trench"][0][1]
-TRENCH2 = [w for w in WORKS if w[0] == "trench"][1][1]
+# Prompt 249: both fire trenches are cut open for the corridor, so each is
+# two pieces (north and south of it).
+TRENCH1 = [w[1] for w in WORKS if w[0] == "trench" and w[1][0][0] < 180]
+TRENCH2 = [w[1] for w in WORKS if w[0] == "trench" and w[1][0][0] >= 180]
 
 
-def trench_x(pts, y):
+def trench_x(pieces, y):
     """x of the trench trace at y (the bays included: the westmost)."""
     best = None
-    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-        if min(ay, by) <= y <= max(ay, by) and ay != by:
-            x = ax + (bx - ax) * (y - ay) / (by - ay)
-            best = x if best is None else min(best, x)
+    for pts in pieces:
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            if min(ay, by) <= y <= max(ay, by) and ay != by:
+                x = ax + (bx - ax) * (y - ay) / (by - ay)
+                best = x if best is None else min(best, x)
     return best
+
+
+def off_corridor(y, margin=8):
+    """y moved out of the corridor band (to the nearer side)."""
+    lo, hi = KEEP_OUT[1] - margin, KEEP_OUT[3] + margin
+    if lo < y < hi:
+        return lo if y - lo < hi - y else hi
+    return y
 
 
 nests = [w[1][0] for w in WORKS if w[0] == "mg_nest"]
@@ -182,10 +244,12 @@ foxholes = sorted((w[1][0] for w in WORKS if w[0] == "foxhole"), key=lambda p: p
 # Rifle squads: 18 in the first trench, 6 in the second; each starts 6 m
 # behind its piece of trench and steps into it.
 SU_TRENCH = {}
-for y in spread(18):
+# Prompt 249: 17 squads in the trench north of the corridor, one in the
+# piece south of it.
+for y in spread(17, NORTH, 388) + [468]:
     u = add(1, "su_inf_rifle_squad", "inf", 4.0, trench_x(TRENCH1, y) + 6, y, "rifles1")
     SU_TRENCH[u["name"]] = (trench_x(TRENCH1, y) - 1, y)
-for y in spread(6, -60, 440):
+for y in spread(6, -60, 388):
     u = add(1, "su_inf_rifle_squad", "inf", 4.0, trench_x(TRENCH2, y) + 6, y, "rifles2")
     SU_TRENCH[u["name"]] = (trench_x(TRENCH2, y) - 1, y)
 # Maxim HMGs in the MG nests, DP teams and anti-tank rifles in the foxholes.
@@ -198,28 +262,31 @@ for k, p in enumerate(foxholes[:12]):
     SU_TRENCH[u["name"]] = (p[0], p[1])
 # Anti-tank guns: at the east ends of the hedgerows (flanked by them) and
 # among the village's houses and hedges.
-for y in [150, 170, 250, 270, 350, 370, 430]:
+for y in [150, 170, 250, 270, 350, 370, 466]:
     add(1, "su_zis3", "gun", 4.5, 112, y, "zis3")
 for x, y in [(104, -20), (106, 20), (108, 60), (110, 100), (120, -96), (126, -60), (122, 125), (118, 205), (118, 310)]:
     add(1, "su_zis3", "gun", 4.5, x, y, "zis3")
 # Tanks: the first group between the lines, the second behind the second
 # line, the reserve for the counterattack farther back.
+# Prompt 249: the tanks and mortars between and behind the lines keep out
+# of the corridor (off_corridor), so it stays open.
+su_off = (SOUTH - NORTH) / 56
 for y, unit in zip(spread(20), cycle(["su_t34_76_1943", "su_su76m", "su_t34_76_1943", "su_su85", "su_t34_76_1943"], 20)):
-    add(1, unit, "tank", 5.5, 178, y, "tank1")
+    add(1, unit, "tank", 5.5, 178, off_corridor(y), "tank1")
 for y, unit in zip(spread(18), cycle(["su_t34_85_1944", "su_is2", "su_t34_85_1944", "su_kv1s", "su_t34_85_1944"], 18)):
-    add(1, unit, "tank", 5.5, 265, y + off, "tank2")
+    add(1, unit, "tank", 5.5, 265, off_corridor(y + su_off), "tank2")
 for y, unit in zip(spread(12, -60, 440), cycle(["su_t34_76_1943", "su_t34_85_1944"], 12)):
-    add(1, unit, "tank", 5.5, 320, y, "reserve")
+    add(1, unit, "tank", 5.5, 320, off_corridor(y), "reserve")
 for y in spread(8):
-    add(1, "su_inf_mortar_medium", "inf", 3.5, 190, y + off, "mortars", face=False)
+    add(1, "su_inf_mortar_medium", "inf", 3.5, 190, off_corridor(y + su_off), "mortars", face=False)
 for y in spread(12, -60, 440):
-    add(1, "su_pm38", "art", 4.0, 300, y + off, "pm38", face=False)
+    add(1, "su_pm38", "art", 4.0, 300, off_corridor(y + su_off), "pm38", face=False)
 for y in spread(8, -60, 440):
     add(1, "su_bm13", "art", 5.0, 440, y, "bm13", face=False)
 for y in spread(10, -60, 440):
     add(1, "su_m30", "art", 5.0, 405, y, "m30", face=False)
 for y in spread(6, 0, 400):
-    add(1, "su_ml20", "art", 5.5, 465, y + off, "ml20", face=False)
+    add(1, "su_ml20", "art", 5.5, 465, y + su_off, "ml20", face=False)
 
 # --- The script -------------------------------------------------------------------
 spawns = {}  # name -> (x, y)
@@ -259,10 +326,12 @@ def advance(units, dx, order="advance", to_x=None, tag="a"):
 
 def barrage(units, xs, salvos, tag, radius=12, ys=None):
     """Each unit fires on its own point: x from `xs` (a function of y or a
-    number), y spread along the front in the unit order."""
+    number), y spread along the front in the unit order. Prompt 249: no
+    point within 30 m of the corridor band, so the banks along it stay."""
     out = []
     ys = ys or spread(len(units))
     for u, y in zip(units, ys):
+        y = off_corridor(y, 30)
         x = xs(y) if callable(xs) else xs
         out.append({"do": "barrage", "group": u["name"], "at": place(f"b{tag}_{u['name']}", (x, y)), "radius_m": radius, "salvos": salvos})
     return out
@@ -277,8 +346,108 @@ pm38 = by_role(1, "pm38")
 su_guns = by_role(1, "m30", "ml20")
 bm13 = by_role(1, "bm13")
 fox_x = lambda y: 100  # noqa: E731
-t1 = lambda y: trench_x(TRENCH1, y)  # noqa: E731
-t2 = lambda y: trench_x(TRENCH2, y)  # noqa: E731
+t1 = lambda y: trench_x(TRENCH1, off_corridor(y, 12))  # noqa: E731
+t2 = lambda y: trench_x(TRENCH2, off_corridor(y, 12))  # noqa: E731
+# Soviet fire on the German line stays on it (y <= 350; prompt 249: the
+# tanks of the breakthrough stand south of it).
+de_line = lambda n: spread(n, NORTH, DE_SOUTH)  # noqa: E731
+
+
+# --- Prompt 249: the breakthrough --------------------------------------------
+# The tanks reach the corridor's mouth evenly spaced in two files: Panthers
+# first (the fastest), then the Tigers, then the Panzer IV (the slowest), so
+# no one catches up with a slower one ahead; within a type the nearest
+# first. Ten companies of ten in that order. At its release time a tank
+# gets a move order (drive through, fire on the move) to its own slot in a
+# staging area east of the corridor's exit (two areas, the companies
+# alternate, so a company does not drive into the one before it); once the
+# whole company can be there, it attacks north as a line (`advance`: halt
+# to fight) on one of three axes behind the Soviet lines: between the
+# trenches (trench, guns, the first tank line), behind the second trench
+# (the second tank line, mortars) and deep (the guns and rockets).
+BREAK_S = 180
+GAP_M = 22  # between two tanks of a file at the corridor's mouth
+SPEED = {"de_panther_g": 8.3, "de_tiger1_e": 5.6, "de_tiger2": 4.7, "de_pz4_h": 4.4}
+TYPE_ORDER = ["de_panther_g", "de_tiger1_e", "de_tiger2", "de_pz4_h"]
+STAGING = [
+    [(x, y) for x in (274, 288, 302, 316) for y in (408, 420, 432)],
+    [(x, y) for x in (334, 348, 362, 376) for y in (408, 420, 432)],
+]
+AXES = [(150, 215), (240, 320), (345, 470)]  # x from, to of the line
+AXIS_NAMES = ["between the trenches", "behind the second trench", "deep"]
+ADVANCE_TO_Y = -40
+
+pz = by_role(0, "pz")
+mouth = lambda lane_y: (CORRIDOR_IN_X - 6, lane_y)  # noqa: E731
+order_pz = []
+for unit in TYPE_ORDER:
+    group = [u for u in pz if u["unit"] == unit]
+    group.sort(key=lambda u: math.hypot(u["pos"][0] - mouth(420)[0], u["pos"][1] - 420))
+    order_pz += group
+free_at = {lane: 0.0 for lane in LANES}  # when the lane's mouth is free again
+release = []  # (time s, unit, lane)
+for k, u in enumerate(order_pz):
+    v = SPEED[u["unit"]]
+    lane = min(LANES, key=lambda ly: (free_at[ly], abs(ly - u["pos"][1])))
+    d = math.hypot(u["pos"][0] - mouth(lane)[0], u["pos"][1] - lane)
+    arrive = max(free_at[lane], BREAK_S + d / v)
+    free_at[lane] = arrive + GAP_M / v
+    u["company"] = k // 10
+    u["slot"] = STAGING[u["company"] % 2][k % 10]
+    # At the slot: through the corridor, then on to the slot; 20 % for
+    # the queues and the fighting on the way.
+    rest = (CORRIDOR_OUT_X - mouth(lane)[0]) + math.hypot(u["slot"][0] - CORRIDOR_OUT_X, u["slot"][1] - lane)
+    u["at_slot"] = arrive + 1.2 * rest / v
+    release.append((round(arrive - d / v), u, lane))
+breakthrough = {}  # release second -> actions
+for t, u, lane in release:
+    breakthrough.setdefault(t, []).append(
+        {"do": "order", "group": u["name"], "to": place(f"slot{u['company'] % 2}_{STAGING[u['company'] % 2].index(u['slot'])}", u["slot"]), "order": "move"})
+companies = []
+for c in range(len(order_pz) // 10):
+    members = [u for u in order_pz if u["company"] == c]
+    t = math.ceil(max(u["at_slot"] for u in members) + 6)
+    x0, x1 = AXES[c % 3]
+    actions = []
+    for k, u in enumerate(sorted(members, key=lambda u: u["slot"])):
+        x = round(x0 + (x1 - x0) * (k + 0.5) / len(members))
+        actions.append({"do": "order", "group": u["name"], "to": place(f"n_{u['name']}", (x, ADVANCE_TO_Y)), "order": "advance"})
+    companies.append((f"company{c + 1}", t, f"Panzer company {c + 1}: attack north {AXIS_NAMES[c % 3]}!", actions))
+
+
+def exit_fire():
+    """Howitzers and rockets on both sides of the corridor's exit: points
+    from x = 150 to 340 along y = 362 (north) and from 150 to 270 along 478
+    (south, short of the farmstead), 30 m off the banks, alternating."""
+    out = []
+    for tag, units, radius in (("5h", howitzers, 16), ("5w", werfer, 20)):
+        n = len(units)
+        for k, u in enumerate(units):
+            f = (k // 2) / max(1, (n - 1) // 2)
+            x, y = (150 + 190 * f, 362) if k % 2 == 0 else (150 + 120 * f, 478)
+            out.append({"do": "barrage", "group": u["name"], "at": place(f"b{tag}_{u['name']}", (x, y)), "radius_m": radius, "salvos": 2 if tag == "5h" else 1})
+    return out
+
+
+# Bombers (prompt 249): five formations of three He 111 lay their carpets
+# along the Soviet tank front (x = 230: the first tank line at 178 and the
+# second at 265 under the outer aircraft) from north to south, one segment
+# each, 10 s apart, before the breakthrough; free sorties of the script.
+BOMB_X = 222
+BOMB_SEGMENTS = 5
+BOMB_FROM, BOMB_TO = NORTH, 370  # the south end stays north of the corridor
+seg = (BOMB_TO - BOMB_FROM) / BOMB_SEGMENTS
+bombers = []
+for k in range(BOMB_SEGMENTS):
+    a = (BOMB_X, BOMB_FROM + seg * k)
+    b = (BOMB_X, BOMB_FROM + seg * (k + 1))
+    bombers.append((f"bomb{k + 1}", 100 + 10 * k, "", [{"do": "air", "mission": "bomb", "at": place(f"bomb{k + 1}_n", a), "to": place(f"bomb{k + 1}_s", b), "free": True}]))
+# Recon aircraft circle over the Soviet side (north and south), a new one
+# every 60 s on each circle.
+recon = []
+for t in range(5, 421, 60):
+    recon.append((f"recon_n{t}", t, "", [{"do": "air", "mission": "recon_loiter", "at": place("recon_north", (300, 40)), "free": True}]))
+    recon.append((f"recon_s{t + 30}", t + 30, "", [{"do": "air", "mission": "recon_loiter", "at": place("recon_south", (300, 300)), "free": True}]))
 
 triggers = [
     ("deploy", 0, "The German attack on the Soviet line in the bocage begins.",
@@ -290,17 +459,20 @@ triggers = [
      + barrage(grw, t1, 4, "1", 10)
      + barrage(de_mortars, fox_x, 4, "1", 10)
      + barrage(howitzers, 112, 3, "1", 14)),
-    ("su_reply", 14, "", barrage(bm13, -160, 1, "1", 25) + barrage(su_guns, -215, 3, "1", 20)),
+    ("su_reply", 14, "", barrage(bm13, -160, 1, "1", 25, de_line(len(bm13))) + barrage(su_guns, -215, 3, "1", 20, de_line(len(su_guns)))),
     # The tanks roll, the infantry follows them across the fields.
     ("wave1", 28, "Panzers forward! Infantry follow the tanks!",
      advance(by_role(0, "tank1"), 0, to_x=150)
      # The infantry moves up behind the tanks without stopping (an advance
      # order halts it at the first enemy in sight, 200 m behind them) ...
      + advance(by_role(0, "rifles", "panzerschreck", "engineers"), 0, order="move", to_x=-5)
-     + advance(by_role(0, "hmg"), 0, order="move", to_x=-30)),
+     + advance(by_role(0, "hmg"), 0, order="move", to_x=-30)
+     # ... with the assault guns of prompt 249 right behind it.
+     + advance(by_role(0, "stug_inf"), 0, order="move", to_x=-25)),
     # ... and assaults the trench once it is up with them.
     ("assault", 80, "Infantry: take the trench!",
-     advance(by_role(0, "rifles", "panzerschreck", "engineers"), 0, to_x=118, tag="t")),
+     advance(by_role(0, "rifles", "panzerschreck", "engineers"), 0, to_x=118, tag="t")
+     + advance(by_role(0, "stug_inf"), 0, to_x=90, tag="t")),
     # Fire shifts into the depth: the second line and the tanks behind it.
     ("shift", 38, "Shift fire: the second line!",
      barrage(werfer, t2, 2, "2", 18)
@@ -309,17 +481,26 @@ triggers = [
      + barrage(de_mortars, 178, 4, "2", 12)),
     ("wave2", 42, "Second wave: assault guns and tank destroyers forward!",
      advance(by_role(0, "tank2"), 0, to_x=200)),
-    ("su_approach", 40, "", barrage(pm38, 0, 4, "2", 15) + barrage(su_mortars, 30, 4, "2", 12)),
-    ("su_line", 60, "", barrage(su_guns, -40, 3, "2", 20) + barrage(bm13, -100, 1, "2", 25)),
-    ("su_counter", 95, "Soviet tanks counterattack!",
-     advance(by_role(1, "reserve", "tank2"), 0, to_x=150)
-     + advance(by_role(1, "rifles2"), 0, to_x=150)),
+    ("su_approach", 40, "", barrage(pm38, 0, 4, "2", 15, de_line(len(pm38))) + barrage(su_mortars, 30, 4, "2", 12, de_line(len(su_mortars)))),
+    ("su_line", 60, "", barrage(su_guns, -40, 3, "2", 20, de_line(len(su_guns))) + barrage(bm13, -100, 1, "2", 25, de_line(len(bm13)))),
     ("counter_battery", 100, "Counter-battery fire on the Soviet artillery!",
      barrage(werfer, 420, 2, "3", 30) + barrage(howitzers, 410, 3, "3", 25) + barrage(grw, 300, 4, "3", 20)),
-    ("su_fire3", 110, "", barrage(pm38, 60, 4, "3", 15) + barrage(su_guns, 100, 3, "3", 25) + barrage(bm13, 60, 1, "3", 25)),
+    ("bombers", 100, "Bombers over the Soviet tank front!", []),
+    ("su_fire3", 110, "", barrage(pm38, 60, 4, "3", 15, de_line(len(pm38))) + barrage(su_guns, 100, 3, "3", 25, de_line(len(su_guns))) + barrage(bm13, 60, 1, "3", 25, de_line(len(bm13)))),
     ("fire4", 150, "", barrage(howitzers, 330, 3, "4", 25) + barrage(grw, 236, 4, "4", 15)),
-    ("su_fire4", 160, "", barrage(su_guns, 40, 3, "4", 25) + barrage(pm38, 100, 4, "4", 15)),
-]
+    ("su_fire4", 160, "", barrage(su_guns, 40, 3, "4", 25, de_line(len(su_guns))) + barrage(pm38, 100, 4, "4", 15, de_line(len(pm38)))),
+    # The Soviet reserve counterattacks after the bombing (248: at 95 s).
+    ("su_counter", 165, "Soviet tanks counterattack!",
+     advance(by_role(1, "reserve", "tank2"), 0, to_x=150)
+     + advance(by_role(1, "rifles2"), 0, to_x=150)),
+    ("breakthrough", BREAK_S, "Panzers: break through in the south!",
+     [{"do": "camera", "at": place("cam_corridor", (40, 420))}]),
+    # Just before the breakthrough: the howitzers and rockets on both sides
+    # of the corridor's exit (30 m off its banks).
+    ("fire5", 170, "Fire on the corridor's exit!", exit_fire()),
+] + bombers + recon + [
+    (f"pz_{t}", t, "", actions) for t, actions in sorted(breakthrough.items())
+] + companies
 
 
 def toml_value(v):
@@ -345,7 +526,11 @@ def main():
         "# across the map; the Germans (player 0, you) attack from the west, the",
         "# Soviets (passive computer) hold their trenches, MG nests and foxholes in",
         "# the east, anti-tank guns at the ends of the hedgerows, tanks between and",
-        "# behind the lines, artillery far back.",
+        "# behind the lines, artillery far back. Prompt 249, one-sided on purpose:",
+        "# 100 German tanks break through the corridor in the south from 180 s and",
+        "# attack north in companies behind the Soviet lines; German bombers lay",
+        "# carpets along the Soviet tank front from north to south, recon aircraft",
+        "# circle over the Soviet side (free sorties); five more StuG III G.",
         "#",
         "#   just battle bocage_front/assault",
         "#",
@@ -358,8 +543,14 @@ def main():
         "#",
         "# Times (game seconds):",
     ]
+    pz_times = [t for tid, t, _, _ in triggers if tid.startswith("pz_")]
+    recon_times = [t for tid, t, _, _ in triggers if tid.startswith("recon_")]
     for tid, t, text, _ in triggers:
+        if tid.startswith("pz_") or tid.startswith("recon_"):
+            continue
         lines.append(f"#   {t:4d}  {tid}" + (f": {text}" if text else ""))
+    lines.append(f"#   {min(pz_times):4d}-{max(pz_times)}  pz_<s>: the breakthrough tanks leave one by one for their slots")
+    lines.append(f"#   {min(recon_times):4d}-{max(recon_times)}  recon_<n|s><s>: a recon aircraft circles north or south, every 30 s")
     lines.append("#")
     for owner, side in [(0, "German"), (1, "Soviet")]:
         lines.append(f"# {side} units:")

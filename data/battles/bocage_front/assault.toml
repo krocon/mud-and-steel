@@ -2,7 +2,11 @@
 # across the map; the Germans (player 0, you) attack from the west, the
 # Soviets (passive computer) hold their trenches, MG nests and foxholes in
 # the east, anti-tank guns at the ends of the hedgerows, tanks between and
-# behind the lines, artillery far back.
+# behind the lines, artillery far back. Prompt 249, one-sided on purpose:
+# 100 German tanks break through the corridor in the south from 180 s and
+# attack north in companies behind the Soviet lines; German bombers lay
+# carpets along the Soviet tank front from north to south, recon aircraft
+# circle over the Soviet side (free sorties); five more StuG III G.
 #
 #   just battle bocage_front/assault
 #
@@ -23,11 +27,31 @@
 #     42  wave2: Second wave: assault guns and tank destroyers forward!
 #     60  su_line
 #     80  assault: Infantry: take the trench!
-#     95  su_counter: Soviet tanks counterattack!
 #    100  counter_battery: Counter-battery fire on the Soviet artillery!
+#    100  bombers: Bombers over the Soviet tank front!
+#    100  bomb1
 #    110  su_fire3
+#    110  bomb2
+#    120  bomb3
+#    130  bomb4
+#    140  bomb5
 #    150  fire4
 #    160  su_fire4
+#    165  su_counter: Soviet tanks counterattack!
+#    170  fire5: Fire on the corridor's exit!
+#    180  breakthrough: Panzers: break through in the south!
+#    261  company1: Panzer company 1: attack north between the trenches!
+#    283  company2: Panzer company 2: attack north behind the second trench!
+#    288  company3: Panzer company 3: attack north deep!
+#    310  company4: Panzer company 4: attack north between the trenches!
+#    338  company5: Panzer company 5: attack north behind the second trench!
+#    385  company6: Panzer company 6: attack north deep!
+#    399  company7: Panzer company 7: attack north between the trenches!
+#    440  company8: Panzer company 8: attack north behind the second trench!
+#    449  company9: Panzer company 9: attack north deep!
+#    490  company10: Panzer company 10: attack north between the trenches!
+#    180-282  pz_<s>: the breakthrough tanks leave one by one for their slots
+#      5-395  recon_<n|s><s>: a recon aircraft circles north or south, every 30 s
 #
 # German units:
 #    12 de_grw42
@@ -41,13 +65,13 @@
 #     3 de_jgdpz4
 #    12 de_lefh18
 #     8 de_pak40
-#     7 de_panther_g
+#    47 de_panther_g
 #     3 de_pz4_70v
-#    16 de_pz4_h
+#    56 de_pz4_h
 #    12 de_pzwerfer42
-#    14 de_stug3_g
-#     4 de_tiger1_e
-#     3 de_tiger2
+#    19 de_stug3_g
+#    16 de_tiger1_e
+#    11 de_tiger2
 #     6 de_wespe
 # Soviet units:
 #     8 su_bm13
@@ -80,169 +104,169 @@ difficulty = "passive"
 name = "de_tank1_01"
 owner = 0
 unit = "de_pz4_h"
-position_m = [-151, -92]
+position_m = [-150, -92]
 
 [[group]]
 name = "de_tank1_02"
 owner = 0
 unit = "de_panther_g"
-position_m = [-150, -71]
+position_m = [-148, -73]
 
 [[group]]
 name = "de_tank1_03"
 owner = 0
 unit = "de_pz4_h"
-position_m = [-149, -56]
+position_m = [-150, -60]
 
 [[group]]
 name = "de_tank1_04"
 owner = 0
 unit = "de_stug3_g"
-position_m = [-150, -32]
+position_m = [-142, -42]
 
 [[group]]
 name = "de_tank1_05"
 owner = 0
 unit = "de_pz4_h"
-position_m = [-151, -11]
+position_m = [-150, -28]
 
 [[group]]
 name = "de_tank1_06"
 owner = 0
 unit = "de_tiger1_e"
-position_m = [-151, 2]
+position_m = [-151, -10]
 
 [[group]]
 name = "de_tank1_07"
 owner = 0
 unit = "de_pz4_h"
-position_m = [-144, 25]
+position_m = [-150, 2]
 
 [[group]]
 name = "de_tank1_08"
 owner = 0
 unit = "de_pz4_h"
-position_m = [-157, 47]
+position_m = [-143, 24]
 
 [[group]]
 name = "de_tank1_09"
 owner = 0
 unit = "de_panther_g"
-position_m = [-148, 67]
+position_m = [-141, 37]
 
 [[group]]
 name = "de_tank1_10"
 owner = 0
 unit = "de_pz4_h"
-position_m = [-150, 83]
+position_m = [-157, 50]
 
 [[group]]
 name = "de_tank1_11"
 owner = 0
 unit = "de_stug3_g"
-position_m = [-150, 102]
+position_m = [-150, 69]
 
 [[group]]
 name = "de_tank1_12"
 owner = 0
 unit = "de_pz4_h"
-position_m = [-150, 122]
+position_m = [-150, 85]
 
 [[group]]
 name = "de_tank1_13"
 owner = 0
 unit = "de_tiger1_e"
-position_m = [-150, 141]
+position_m = [-150, 101]
 
 [[group]]
 name = "de_tank1_14"
 owner = 0
 unit = "de_pz4_h"
-position_m = [-150, 160]
+position_m = [-150, 117]
 
 [[group]]
 name = "de_tank1_15"
 owner = 0
 unit = "de_pz4_h"
-position_m = [-158, 175]
+position_m = [-150, 133]
 
 [[group]]
 name = "de_tank1_16"
 owner = 0
 unit = "de_panther_g"
-position_m = [-150, 199]
+position_m = [-150, 149]
 
 [[group]]
 name = "de_tank1_17"
 owner = 0
 unit = "de_pz4_h"
-position_m = [-150, 218]
+position_m = [-150, 165]
 
 [[group]]
 name = "de_tank1_18"
 owner = 0
 unit = "de_stug3_g"
-position_m = [-150, 238]
+position_m = [-140, 184]
 
 [[group]]
 name = "de_tank1_19"
 owner = 0
 unit = "de_pz4_h"
-position_m = [-148, 262]
+position_m = [-150, 197]
 
 [[group]]
 name = "de_tank1_20"
 owner = 0
 unit = "de_tiger1_e"
-position_m = [-143, 274]
+position_m = [-150, 213]
 
 [[group]]
 name = "de_tank1_21"
 owner = 0
 unit = "de_pz4_h"
-position_m = [-149, 297]
+position_m = [-150, 229]
 
 [[group]]
 name = "de_tank1_22"
 owner = 0
 unit = "de_pz4_h"
-position_m = [-150, 314]
+position_m = [-147, 240]
 
 [[group]]
 name = "de_tank1_23"
 owner = 0
 unit = "de_panther_g"
-position_m = [-150, 334]
+position_m = [-148, 262]
 
 [[group]]
 name = "de_tank1_24"
 owner = 0
 unit = "de_pz4_h"
-position_m = [-150, 353]
+position_m = [-143, 274]
 
 [[group]]
 name = "de_tank1_25"
 owner = 0
 unit = "de_stug3_g"
-position_m = [-150, 372]
+position_m = [-149, 297]
 
 [[group]]
 name = "de_tank1_26"
 owner = 0
 unit = "de_pz4_h"
-position_m = [-150, 392]
+position_m = [-150, 310]
 
 [[group]]
 name = "de_tank1_27"
 owner = 0
 unit = "de_tiger1_e"
-position_m = [-150, 411]
+position_m = [-145, 327]
 
 [[group]]
 name = "de_tank1_28"
 owner = 0
 unit = "de_pz4_h"
-position_m = [-150, 430]
+position_m = [-150, 342]
 
 [[group]]
 name = "de_tank2_01"
@@ -254,943 +278,1573 @@ position_m = [-198, -76]
 name = "de_tank2_02"
 owner = 0
 unit = "de_jgdpz38t"
-position_m = [-195, -58]
+position_m = [-196, -64]
 
 [[group]]
 name = "de_tank2_03"
 owner = 0
 unit = "de_stug3_g"
-position_m = [-193, -41]
+position_m = [-194, -51]
 
 [[group]]
 name = "de_tank2_04"
 owner = 0
 unit = "de_jgdpz4"
-position_m = [-191, -12]
+position_m = [-192, -35]
 
 [[group]]
 name = "de_tank2_05"
 owner = 0
 unit = "de_pz4_70v"
-position_m = [-192, -1]
+position_m = [-191, -12]
 
 [[group]]
 name = "de_tank2_06"
 owner = 0
 unit = "de_stug3_g"
-position_m = [-195, 20]
+position_m = [-192, -1]
 
 [[group]]
 name = "de_tank2_07"
 owner = 0
 unit = "de_tiger2"
-position_m = [-197, 35]
+position_m = [-195, 20]
 
 [[group]]
 name = "de_tank2_08"
 owner = 0
 unit = "de_jgdpz38t"
-position_m = [-181, 54]
+position_m = [-197, 31]
 
 [[group]]
 name = "de_tank2_09"
 owner = 0
 unit = "de_panther_g"
-position_m = [-184, 77]
+position_m = [-199, 47]
 
 [[group]]
 name = "de_tank2_10"
 owner = 0
 unit = "de_stug3_g"
-position_m = [-187, 93]
+position_m = [-181, 56]
 
 [[group]]
 name = "de_tank2_11"
 owner = 0
 unit = "de_jgdpz38t"
-position_m = [-189, 112]
+position_m = [-185, 79]
 
 [[group]]
 name = "de_tank2_12"
 owner = 0
 unit = "de_stug3_g"
-position_m = [-190, 131]
+position_m = [-187, 93]
 
 [[group]]
 name = "de_tank2_13"
 owner = 0
 unit = "de_jgdpz4"
-position_m = [-193, 154]
+position_m = [-189, 109]
 
 [[group]]
 name = "de_tank2_14"
 owner = 0
 unit = "de_pz4_70v"
-position_m = [-190, 170]
+position_m = [-190, 125]
 
 [[group]]
 name = "de_tank2_15"
 owner = 0
 unit = "de_stug3_g"
-position_m = [-190, 189]
+position_m = [-192, 138]
 
 [[group]]
 name = "de_tank2_16"
 owner = 0
 unit = "de_tiger2"
-position_m = [-190, 209]
+position_m = [-190, 157]
 
 [[group]]
 name = "de_tank2_17"
 owner = 0
 unit = "de_jgdpz38t"
-position_m = [-196, 226]
+position_m = [-190, 173]
 
 [[group]]
 name = "de_tank2_18"
 owner = 0
 unit = "de_panther_g"
-position_m = [-189, 249]
+position_m = [-190, 189]
 
 [[group]]
 name = "de_tank2_19"
 owner = 0
 unit = "de_stug3_g"
-position_m = [-187, 266]
+position_m = [-190, 205]
 
 [[group]]
 name = "de_tank2_20"
 owner = 0
 unit = "de_jgdpz38t"
-position_m = [-190, 286]
+position_m = [-192, 220]
 
 [[group]]
 name = "de_tank2_21"
 owner = 0
 unit = "de_stug3_g"
-position_m = [-184, 303]
+position_m = [-188, 249]
 
 [[group]]
 name = "de_tank2_22"
 owner = 0
 unit = "de_jgdpz4"
-position_m = [-190, 324]
+position_m = [-190, 260]
 
 [[group]]
 name = "de_tank2_23"
 owner = 0
 unit = "de_pz4_70v"
-position_m = [-190, 344]
+position_m = [-187, 271]
 
 [[group]]
 name = "de_tank2_24"
 owner = 0
 unit = "de_stug3_g"
-position_m = [-190, 363]
+position_m = [-190, 286]
 
 [[group]]
 name = "de_tank2_25"
 owner = 0
 unit = "de_tiger2"
-position_m = [-190, 382]
+position_m = [-184, 302]
 
 [[group]]
 name = "de_tank2_26"
 owner = 0
 unit = "de_jgdpz38t"
-position_m = [-190, 401]
+position_m = [-191, 321]
 
 [[group]]
 name = "de_tank2_27"
 owner = 0
 unit = "de_panther_g"
-position_m = [-190, 421]
+position_m = [-190, 334]
 
 [[group]]
 name = "de_tank2_28"
 owner = 0
 unit = "de_stug3_g"
-position_m = [-190, 440]
+position_m = [-190, 350]
 
 [[group]]
 name = "de_pak_01"
 owner = 0
 unit = "de_pak40"
-position_m = [-128, -57]
+position_m = [-128, -64]
 
 [[group]]
 name = "de_pak_02"
 owner = 0
 unit = "de_pak40"
-position_m = [-128, 11]
+position_m = [-128, -8]
 
 [[group]]
 name = "de_pak_03"
 owner = 0
 unit = "de_pak40"
-position_m = [-128, 78]
+position_m = [-128, 49]
 
 [[group]]
 name = "de_pak_04"
 owner = 0
 unit = "de_pak40"
-position_m = [-133, 145]
+position_m = [-128, 105]
 
 [[group]]
 name = "de_pak_05"
 owner = 0
 unit = "de_pak40"
-position_m = [-128, 213]
+position_m = [-125, 168]
 
 [[group]]
 name = "de_pak_06"
 owner = 0
 unit = "de_pak40"
-position_m = [-128, 281]
+position_m = [-128, 217]
 
 [[group]]
 name = "de_pak_07"
 owner = 0
 unit = "de_pak40"
-position_m = [-128, 348]
+position_m = [-128, 274]
 
 [[group]]
 name = "de_pak_08"
 owner = 0
 unit = "de_pak40"
-position_m = [-128, 416]
+position_m = [-128, 330]
 
 [[group]]
 name = "de_rifles_01"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-221, -80]
+position_m = [-223, -98]
 
 [[group]]
 name = "de_rifles_02"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-222, -66]
+position_m = [-222, -72]
 
 [[group]]
 name = "de_rifles_03"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-222, -44]
+position_m = [-222, -53]
 
 [[group]]
 name = "de_rifles_04"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-223, -23]
+position_m = [-222, -34]
 
 [[group]]
 name = "de_rifles_05"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-222, 1]
+position_m = [-228, -18]
 
 [[group]]
 name = "de_rifles_06"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-220, 26]
+position_m = [-222, 3]
 
 [[group]]
 name = "de_rifles_07"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-222, 46]
+position_m = [-217, 24]
 
 [[group]]
 name = "de_rifles_08"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-222, 69]
+position_m = [-222, 41]
 
 [[group]]
 name = "de_rifles_09"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-224, 99]
+position_m = [-222, 59]
 
 [[group]]
 name = "de_rifles_10"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-217, 114]
+position_m = [-226, 70]
 
 [[group]]
 name = "de_rifles_11"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-222, 135]
+position_m = [-221, 100]
 
 [[group]]
 name = "de_rifles_12"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-222, 159]
+position_m = [-218, 116]
 
 [[group]]
 name = "de_rifles_13"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-229, 180]
+position_m = [-222, 134]
 
 [[group]]
 name = "de_rifles_14"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-219, 204]
+position_m = [-223, 157]
 
 [[group]]
 name = "de_rifles_15"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-222, 226]
+position_m = [-226, 171]
 
 [[group]]
 name = "de_rifles_16"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-222, 249]
+position_m = [-215, 192]
 
 [[group]]
 name = "de_rifles_17"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-225, 265]
+position_m = [-220, 209]
 
 [[group]]
 name = "de_rifles_18"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-221, 294]
+position_m = [-223, 228]
 
 [[group]]
 name = "de_rifles_19"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-226, 321]
+position_m = [-222, 247]
 
 [[group]]
 name = "de_rifles_20"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-222, 339]
+position_m = [-224, 265]
 
 [[group]]
 name = "de_rifles_21"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-222, 361]
+position_m = [-216, 286]
 
 [[group]]
 name = "de_rifles_22"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-222, 384]
+position_m = [-222, 303]
 
 [[group]]
 name = "de_rifles_23"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-222, 406]
+position_m = [-223, 324]
 
 [[group]]
 name = "de_rifles_24"
 owner = 0
 unit = "de_inf_rifle_squad"
-position_m = [-222, 429]
+position_m = [-222, 341]
 
 [[group]]
 name = "de_engineers_01"
 owner = 0
 unit = "de_inf_engineer"
-position_m = [-241, 68]
+position_m = [-245, 55]
 
 [[group]]
 name = "de_engineers_02"
 owner = 0
 unit = "de_inf_engineer"
-position_m = [-239, 162]
+position_m = [-240, 136]
 
 [[group]]
 name = "de_engineers_03"
 owner = 0
 unit = "de_inf_engineer"
-position_m = [-237, 258]
+position_m = [-241, 214]
 
 [[group]]
 name = "de_engineers_04"
 owner = 0
 unit = "de_inf_engineer"
-position_m = [-240, 352]
+position_m = [-242, 291]
 
 [[group]]
 name = "de_panzerschreck_01"
 owner = 0
 unit = "de_inf_at"
-position_m = [-208, -45]
+position_m = [-208, -54]
 
 [[group]]
 name = "de_panzerschreck_02"
 owner = 0
 unit = "de_inf_at"
-position_m = [-208, 45]
+position_m = [-208, 21]
 
 [[group]]
 name = "de_panzerschreck_03"
 owner = 0
 unit = "de_inf_at"
-position_m = [-212, 135]
+position_m = [-208, 96]
 
 [[group]]
 name = "de_panzerschreck_04"
 owner = 0
 unit = "de_inf_at"
-position_m = [-208, 225]
+position_m = [-208, 171]
 
 [[group]]
 name = "de_panzerschreck_05"
 owner = 0
 unit = "de_inf_at"
-position_m = [-209, 320]
+position_m = [-208, 246]
 
 [[group]]
 name = "de_panzerschreck_06"
 owner = 0
 unit = "de_inf_at"
-position_m = [-208, 405]
+position_m = [-208, 321]
 
 [[group]]
 name = "de_hmg_01"
 owner = 0
 unit = "de_inf_hmg_team"
-position_m = [-165, -45]
+position_m = [-165, -54]
 
 [[group]]
 name = "de_hmg_02"
 owner = 0
 unit = "de_inf_hmg_team"
-position_m = [-166, 46]
+position_m = [-165, 21]
 
 [[group]]
 name = "de_hmg_03"
 owner = 0
 unit = "de_inf_hmg_team"
-position_m = [-165, 135]
+position_m = [-165, 96]
 
 [[group]]
 name = "de_hmg_04"
 owner = 0
 unit = "de_inf_hmg_team"
-position_m = [-165, 225]
+position_m = [-165, 171]
 
 [[group]]
 name = "de_hmg_05"
 owner = 0
 unit = "de_inf_hmg_team"
-position_m = [-165, 315]
+position_m = [-165, 246]
 
 [[group]]
 name = "de_hmg_06"
 owner = 0
 unit = "de_inf_hmg_team"
-position_m = [-165, 405]
+position_m = [-166, 321]
 
 [[group]]
 name = "de_mortars_01"
 owner = 0
 unit = "de_inf_mortar_medium"
-position_m = [-178, -55]
+position_m = [-178, -62]
 
 [[group]]
 name = "de_mortars_02"
 owner = 0
 unit = "de_inf_mortar_medium"
-position_m = [-178, 35]
+position_m = [-177, 12]
 
 [[group]]
 name = "de_mortars_03"
 owner = 0
 unit = "de_inf_mortar_medium"
-position_m = [-178, 125]
+position_m = [-178, 88]
 
 [[group]]
 name = "de_mortars_04"
 owner = 0
 unit = "de_inf_mortar_medium"
-position_m = [-181, 208]
+position_m = [-178, 162]
 
 [[group]]
 name = "de_mortars_05"
 owner = 0
 unit = "de_inf_mortar_medium"
-position_m = [-175, 305]
+position_m = [-175, 232]
 
 [[group]]
 name = "de_mortars_06"
 owner = 0
 unit = "de_inf_mortar_medium"
-position_m = [-178, 395]
+position_m = [-175, 307]
+
+[[group]]
+name = "de_stug_inf_01"
+owner = 0
+unit = "de_stug3_g"
+position_m = [-263, 0]
+
+[[group]]
+name = "de_stug_inf_02"
+owner = 0
+unit = "de_stug3_g"
+position_m = [-262, 72]
+
+[[group]]
+name = "de_stug_inf_03"
+owner = 0
+unit = "de_stug3_g"
+position_m = [-263, 149]
+
+[[group]]
+name = "de_stug_inf_04"
+owner = 0
+unit = "de_stug3_g"
+position_m = [-262, 219]
+
+[[group]]
+name = "de_stug_inf_05"
+owner = 0
+unit = "de_stug3_g"
+position_m = [-267, 292]
 
 [[group]]
 name = "de_grw42_01"
 owner = 0
 unit = "de_grw42"
-position_m = [-300, -78]
+position_m = [-300, -81]
 
 [[group]]
 name = "de_grw42_02"
 owner = 0
 unit = "de_grw42"
-position_m = [-300, -32]
+position_m = [-295, -44]
 
 [[group]]
 name = "de_grw42_03"
 owner = 0
 unit = "de_grw42"
-position_m = [-300, 12]
+position_m = [-296, -3]
 
 [[group]]
 name = "de_grw42_04"
 owner = 0
 unit = "de_grw42"
-position_m = [-300, 57]
+position_m = [-300, 31]
 
 [[group]]
 name = "de_grw42_05"
 owner = 0
 unit = "de_grw42"
-position_m = [-299, 102]
+position_m = [-293, 75]
 
 [[group]]
 name = "de_grw42_06"
 owner = 0
 unit = "de_grw42"
-position_m = [-300, 148]
+position_m = [-298, 106]
 
 [[group]]
 name = "de_grw42_07"
 owner = 0
 unit = "de_grw42"
-position_m = [-300, 192]
+position_m = [-300, 144]
 
 [[group]]
 name = "de_grw42_08"
 owner = 0
 unit = "de_grw42"
-position_m = [-300, 238]
+position_m = [-300, 181]
 
 [[group]]
 name = "de_grw42_09"
 owner = 0
 unit = "de_grw42"
-position_m = [-300, 282]
+position_m = [-300, 219]
 
 [[group]]
 name = "de_grw42_10"
 owner = 0
 unit = "de_grw42"
-position_m = [-300, 328]
+position_m = [-300, 256]
 
 [[group]]
 name = "de_grw42_11"
 owner = 0
 unit = "de_grw42"
-position_m = [-300, 372]
+position_m = [-300, 294]
 
 [[group]]
 name = "de_grw42_12"
 owner = 0
 unit = "de_grw42"
-position_m = [-300, 418]
+position_m = [-300, 331]
 
 [[group]]
 name = "de_werfer_01"
 owner = 0
 unit = "de_pzwerfer42"
-position_m = [-362, -43]
+position_m = [-360, -44]
 
 [[group]]
 name = "de_werfer_02"
 owner = 0
 unit = "de_pzwerfer42"
-position_m = [-360, 2]
+position_m = [-360, -9]
 
 [[group]]
 name = "de_werfer_03"
 owner = 0
 unit = "de_pzwerfer42"
-position_m = [-361, 44]
+position_m = [-361, 18]
 
 [[group]]
 name = "de_werfer_04"
 owner = 0
 unit = "de_pzwerfer42"
-position_m = [-360, 86]
+position_m = [-359, 63]
 
 [[group]]
 name = "de_werfer_05"
 owner = 0
 unit = "de_pzwerfer42"
-position_m = [-360, 128]
+position_m = [-360, 94]
 
 [[group]]
 name = "de_werfer_06"
 owner = 0
 unit = "de_pzwerfer42"
-position_m = [-360, 169]
+position_m = [-360, 128]
 
 [[group]]
 name = "de_werfer_07"
 owner = 0
 unit = "de_pzwerfer42"
-position_m = [-360, 211]
+position_m = [-360, 162]
 
 [[group]]
 name = "de_werfer_08"
 owner = 0
 unit = "de_pzwerfer42"
-position_m = [-360, 253]
+position_m = [-360, 196]
 
 [[group]]
 name = "de_werfer_09"
 owner = 0
 unit = "de_pzwerfer42"
-position_m = [-354, 294]
+position_m = [-360, 230]
 
 [[group]]
 name = "de_werfer_10"
 owner = 0
 unit = "de_pzwerfer42"
-position_m = [-360, 336]
+position_m = [-360, 265]
 
 [[group]]
 name = "de_werfer_11"
 owner = 0
 unit = "de_pzwerfer42"
-position_m = [-360, 378]
+position_m = [-358, 300]
 
 [[group]]
 name = "de_werfer_12"
 owner = 0
 unit = "de_pzwerfer42"
-position_m = [-360, 419]
+position_m = [-360, 333]
 
 [[group]]
 name = "de_sp_01"
 owner = 0
 unit = "de_wespe"
-position_m = [-405, -35]
+position_m = [-404, -40]
 
 [[group]]
 name = "de_sp_02"
 owner = 0
 unit = "de_wespe"
-position_m = [-405, 15]
+position_m = [-405, 2]
 
 [[group]]
 name = "de_sp_03"
 owner = 0
 unit = "de_wespe"
-position_m = [-405, 65]
+position_m = [-404, 43]
 
 [[group]]
 name = "de_sp_04"
 owner = 0
 unit = "de_wespe"
-position_m = [-405, 115]
+position_m = [-405, 84]
 
 [[group]]
 name = "de_sp_05"
 owner = 0
 unit = "de_wespe"
-position_m = [-405, 165]
+position_m = [-405, 124]
 
 [[group]]
 name = "de_sp_06"
 owner = 0
 unit = "de_wespe"
-position_m = [-405, 215]
+position_m = [-405, 166]
 
 [[group]]
 name = "de_sp_07"
 owner = 0
 unit = "de_hummel"
-position_m = [-411, 259]
+position_m = [-405, 206]
 
 [[group]]
 name = "de_sp_08"
 owner = 0
 unit = "de_hummel"
-position_m = [-405, 315]
+position_m = [-405, 248]
 
 [[group]]
 name = "de_sp_09"
 owner = 0
 unit = "de_hummel"
-position_m = [-405, 365]
+position_m = [-411, 294]
 
 [[group]]
 name = "de_sp_10"
 owner = 0
 unit = "de_hummel"
-position_m = [-405, 415]
+position_m = [-400, 336]
 
 [[group]]
 name = "de_lefh_01"
 owner = 0
 unit = "de_lefh18"
-position_m = [-453, -40]
+position_m = [-448, -47]
 
 [[group]]
 name = "de_lefh_02"
 owner = 0
 unit = "de_lefh18"
-position_m = [-445, 4]
+position_m = [-439, -5]
 
 [[group]]
 name = "de_lefh_03"
 owner = 0
 unit = "de_lefh18"
-position_m = [-442, 53]
+position_m = [-445, 25]
 
 [[group]]
 name = "de_lefh_04"
 owner = 0
 unit = "de_lefh18"
-position_m = [-445, 86]
+position_m = [-445, 60]
 
 [[group]]
 name = "de_lefh_05"
 owner = 0
 unit = "de_lefh18"
-position_m = [-445, 128]
+position_m = [-445, 94]
 
 [[group]]
 name = "de_lefh_06"
 owner = 0
 unit = "de_lefh18"
-position_m = [-445, 169]
+position_m = [-445, 128]
 
 [[group]]
 name = "de_lefh_07"
 owner = 0
 unit = "de_lefh18"
-position_m = [-445, 211]
+position_m = [-445, 162]
 
 [[group]]
 name = "de_lefh_08"
 owner = 0
 unit = "de_lefh18"
-position_m = [-445, 252]
+position_m = [-445, 196]
 
 [[group]]
 name = "de_lefh_09"
 owner = 0
 unit = "de_lefh18"
-position_m = [-448, 297]
+position_m = [-445, 230]
 
 [[group]]
 name = "de_lefh_10"
 owner = 0
 unit = "de_lefh18"
-position_m = [-445, 336]
+position_m = [-445, 265]
 
 [[group]]
 name = "de_lefh_11"
 owner = 0
 unit = "de_lefh18"
-position_m = [-445, 378]
+position_m = [-447, 300]
 
 [[group]]
 name = "de_lefh_12"
 owner = 0
 unit = "de_lefh18"
-position_m = [-445, 419]
+position_m = [-445, 333]
+
+[[group]]
+name = "de_pz_01"
+owner = 0
+unit = "de_panther_g"
+position_m = [-160, 394]
+
+[[group]]
+name = "de_pz_02"
+owner = 0
+unit = "de_panther_g"
+position_m = [-175, 394]
+
+[[group]]
+name = "de_pz_03"
+owner = 0
+unit = "de_panther_g"
+position_m = [-190, 394]
+
+[[group]]
+name = "de_pz_04"
+owner = 0
+unit = "de_panther_g"
+position_m = [-205, 394]
+
+[[group]]
+name = "de_pz_05"
+owner = 0
+unit = "de_panther_g"
+position_m = [-220, 394]
+
+[[group]]
+name = "de_pz_06"
+owner = 0
+unit = "de_panther_g"
+position_m = [-235, 394]
+
+[[group]]
+name = "de_pz_07"
+owner = 0
+unit = "de_panther_g"
+position_m = [-250, 394]
+
+[[group]]
+name = "de_pz_08"
+owner = 0
+unit = "de_panther_g"
+position_m = [-265, 394]
+
+[[group]]
+name = "de_pz_09"
+owner = 0
+unit = "de_panther_g"
+position_m = [-280, 394]
+
+[[group]]
+name = "de_pz_10"
+owner = 0
+unit = "de_panther_g"
+position_m = [-295, 394]
+
+[[group]]
+name = "de_pz_11"
+owner = 0
+unit = "de_panther_g"
+position_m = [-310, 394]
+
+[[group]]
+name = "de_pz_12"
+owner = 0
+unit = "de_panther_g"
+position_m = [-325, 394]
+
+[[group]]
+name = "de_pz_13"
+owner = 0
+unit = "de_panther_g"
+position_m = [-340, 394]
+
+[[group]]
+name = "de_pz_14"
+owner = 0
+unit = "de_panther_g"
+position_m = [-355, 394]
+
+[[group]]
+name = "de_pz_15"
+owner = 0
+unit = "de_panther_g"
+position_m = [-370, 394]
+
+[[group]]
+name = "de_pz_16"
+owner = 0
+unit = "de_panther_g"
+position_m = [-385, 394]
+
+[[group]]
+name = "de_pz_17"
+owner = 0
+unit = "de_panther_g"
+position_m = [-400, 394]
+
+[[group]]
+name = "de_pz_18"
+owner = 0
+unit = "de_panther_g"
+position_m = [-415, 394]
+
+[[group]]
+name = "de_pz_19"
+owner = 0
+unit = "de_panther_g"
+position_m = [-430, 394]
+
+[[group]]
+name = "de_pz_20"
+owner = 0
+unit = "de_panther_g"
+position_m = [-445, 394]
+
+[[group]]
+name = "de_pz_21"
+owner = 0
+unit = "de_panther_g"
+position_m = [-160, 411]
+
+[[group]]
+name = "de_pz_22"
+owner = 0
+unit = "de_panther_g"
+position_m = [-175, 411]
+
+[[group]]
+name = "de_pz_23"
+owner = 0
+unit = "de_panther_g"
+position_m = [-190, 411]
+
+[[group]]
+name = "de_pz_24"
+owner = 0
+unit = "de_panther_g"
+position_m = [-205, 411]
+
+[[group]]
+name = "de_pz_25"
+owner = 0
+unit = "de_panther_g"
+position_m = [-220, 411]
+
+[[group]]
+name = "de_pz_26"
+owner = 0
+unit = "de_panther_g"
+position_m = [-235, 411]
+
+[[group]]
+name = "de_pz_27"
+owner = 0
+unit = "de_panther_g"
+position_m = [-250, 411]
+
+[[group]]
+name = "de_pz_28"
+owner = 0
+unit = "de_panther_g"
+position_m = [-265, 411]
+
+[[group]]
+name = "de_pz_29"
+owner = 0
+unit = "de_panther_g"
+position_m = [-280, 411]
+
+[[group]]
+name = "de_pz_30"
+owner = 0
+unit = "de_panther_g"
+position_m = [-295, 411]
+
+[[group]]
+name = "de_pz_31"
+owner = 0
+unit = "de_panther_g"
+position_m = [-310, 411]
+
+[[group]]
+name = "de_pz_32"
+owner = 0
+unit = "de_panther_g"
+position_m = [-325, 411]
+
+[[group]]
+name = "de_pz_33"
+owner = 0
+unit = "de_panther_g"
+position_m = [-340, 411]
+
+[[group]]
+name = "de_pz_34"
+owner = 0
+unit = "de_panther_g"
+position_m = [-355, 411]
+
+[[group]]
+name = "de_pz_35"
+owner = 0
+unit = "de_panther_g"
+position_m = [-370, 411]
+
+[[group]]
+name = "de_pz_36"
+owner = 0
+unit = "de_panther_g"
+position_m = [-385, 411]
+
+[[group]]
+name = "de_pz_37"
+owner = 0
+unit = "de_panther_g"
+position_m = [-400, 411]
+
+[[group]]
+name = "de_pz_38"
+owner = 0
+unit = "de_panther_g"
+position_m = [-415, 411]
+
+[[group]]
+name = "de_pz_39"
+owner = 0
+unit = "de_panther_g"
+position_m = [-430, 411]
+
+[[group]]
+name = "de_pz_40"
+owner = 0
+unit = "de_panther_g"
+position_m = [-445, 411]
+
+[[group]]
+name = "de_pz_41"
+owner = 0
+unit = "de_tiger1_e"
+position_m = [-160, 428]
+
+[[group]]
+name = "de_pz_42"
+owner = 0
+unit = "de_tiger1_e"
+position_m = [-175, 428]
+
+[[group]]
+name = "de_pz_43"
+owner = 0
+unit = "de_tiger1_e"
+position_m = [-190, 428]
+
+[[group]]
+name = "de_pz_44"
+owner = 0
+unit = "de_tiger1_e"
+position_m = [-205, 428]
+
+[[group]]
+name = "de_pz_45"
+owner = 0
+unit = "de_tiger1_e"
+position_m = [-220, 428]
+
+[[group]]
+name = "de_pz_46"
+owner = 0
+unit = "de_tiger1_e"
+position_m = [-235, 428]
+
+[[group]]
+name = "de_pz_47"
+owner = 0
+unit = "de_tiger1_e"
+position_m = [-250, 428]
+
+[[group]]
+name = "de_pz_48"
+owner = 0
+unit = "de_tiger1_e"
+position_m = [-265, 428]
+
+[[group]]
+name = "de_pz_49"
+owner = 0
+unit = "de_tiger1_e"
+position_m = [-280, 428]
+
+[[group]]
+name = "de_pz_50"
+owner = 0
+unit = "de_tiger1_e"
+position_m = [-295, 428]
+
+[[group]]
+name = "de_pz_51"
+owner = 0
+unit = "de_tiger1_e"
+position_m = [-310, 428]
+
+[[group]]
+name = "de_pz_52"
+owner = 0
+unit = "de_tiger1_e"
+position_m = [-325, 428]
+
+[[group]]
+name = "de_pz_53"
+owner = 0
+unit = "de_tiger2"
+position_m = [-340, 428]
+
+[[group]]
+name = "de_pz_54"
+owner = 0
+unit = "de_tiger2"
+position_m = [-355, 428]
+
+[[group]]
+name = "de_pz_55"
+owner = 0
+unit = "de_tiger2"
+position_m = [-370, 428]
+
+[[group]]
+name = "de_pz_56"
+owner = 0
+unit = "de_tiger2"
+position_m = [-385, 428]
+
+[[group]]
+name = "de_pz_57"
+owner = 0
+unit = "de_tiger2"
+position_m = [-400, 428]
+
+[[group]]
+name = "de_pz_58"
+owner = 0
+unit = "de_tiger2"
+position_m = [-415, 428]
+
+[[group]]
+name = "de_pz_59"
+owner = 0
+unit = "de_tiger2"
+position_m = [-430, 428]
+
+[[group]]
+name = "de_pz_60"
+owner = 0
+unit = "de_tiger2"
+position_m = [-445, 428]
+
+[[group]]
+name = "de_pz_61"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-160, 445]
+
+[[group]]
+name = "de_pz_62"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-175, 445]
+
+[[group]]
+name = "de_pz_63"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-190, 445]
+
+[[group]]
+name = "de_pz_64"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-205, 445]
+
+[[group]]
+name = "de_pz_65"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-220, 445]
+
+[[group]]
+name = "de_pz_66"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-235, 445]
+
+[[group]]
+name = "de_pz_67"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-250, 445]
+
+[[group]]
+name = "de_pz_68"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-265, 445]
+
+[[group]]
+name = "de_pz_69"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-280, 445]
+
+[[group]]
+name = "de_pz_70"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-295, 445]
+
+[[group]]
+name = "de_pz_71"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-310, 445]
+
+[[group]]
+name = "de_pz_72"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-325, 445]
+
+[[group]]
+name = "de_pz_73"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-340, 445]
+
+[[group]]
+name = "de_pz_74"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-355, 445]
+
+[[group]]
+name = "de_pz_75"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-370, 445]
+
+[[group]]
+name = "de_pz_76"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-385, 445]
+
+[[group]]
+name = "de_pz_77"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-400, 445]
+
+[[group]]
+name = "de_pz_78"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-415, 445]
+
+[[group]]
+name = "de_pz_79"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-430, 445]
+
+[[group]]
+name = "de_pz_80"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-445, 445]
+
+[[group]]
+name = "de_pz_81"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-160, 462]
+
+[[group]]
+name = "de_pz_82"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-175, 462]
+
+[[group]]
+name = "de_pz_83"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-190, 462]
+
+[[group]]
+name = "de_pz_84"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-205, 462]
+
+[[group]]
+name = "de_pz_85"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-220, 462]
+
+[[group]]
+name = "de_pz_86"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-235, 462]
+
+[[group]]
+name = "de_pz_87"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-250, 462]
+
+[[group]]
+name = "de_pz_88"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-265, 462]
+
+[[group]]
+name = "de_pz_89"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-280, 462]
+
+[[group]]
+name = "de_pz_90"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-295, 462]
+
+[[group]]
+name = "de_pz_91"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-310, 462]
+
+[[group]]
+name = "de_pz_92"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-325, 462]
+
+[[group]]
+name = "de_pz_93"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-340, 462]
+
+[[group]]
+name = "de_pz_94"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-355, 462]
+
+[[group]]
+name = "de_pz_95"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-370, 462]
+
+[[group]]
+name = "de_pz_96"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-385, 462]
+
+[[group]]
+name = "de_pz_97"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-400, 462]
+
+[[group]]
+name = "de_pz_98"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-415, 462]
+
+[[group]]
+name = "de_pz_99"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-430, 462]
+
+[[group]]
+name = "de_pz_100"
+owner = 0
+unit = "de_pz4_h"
+position_m = [-445, 462]
 
 [[group]]
 name = "su_rifles1_01"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [144, -85]
+position_m = [144, -86]
 
 [[group]]
 name = "su_rifles1_02"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [135, -52]
+position_m = [135, -53]
 
 [[group]]
 name = "su_rifles1_03"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [144, -25]
+position_m = [145, -28]
 
 [[group]]
 name = "su_rifles1_04"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [144, 5]
+position_m = [143, 0]
 
 [[group]]
 name = "su_rifles1_05"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [135, 35]
+position_m = [135, 29]
 
 [[group]]
 name = "su_rifles1_06"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [136, 65]
+position_m = [140, 58]
 
 [[group]]
 name = "su_rifles1_07"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [136, 95]
+position_m = [134, 94]
 
 [[group]]
 name = "su_rifles1_08"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [125, 125]
+position_m = [126, 115]
 
 [[group]]
 name = "su_rifles1_09"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [119, 155]
+position_m = [124, 144]
 
 [[group]]
 name = "su_rifles1_10"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [124, 185]
+position_m = [126, 173]
 
 [[group]]
 name = "su_rifles1_11"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [122, 215]
+position_m = [117, 201]
 
 [[group]]
 name = "su_rifles1_12"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [116, 245]
+position_m = [118, 230]
 
 [[group]]
 name = "su_rifles1_13"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [121, 275]
+position_m = [123, 259]
 
 [[group]]
 name = "su_rifles1_14"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [122, 305]
+position_m = [115, 288]
 
 [[group]]
 name = "su_rifles1_15"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [115, 335]
+position_m = [114, 316]
 
 [[group]]
 name = "su_rifles1_16"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [119, 365]
+position_m = [123, 345]
 
 [[group]]
 name = "su_rifles1_17"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [124, 395]
+position_m = [118, 374]
 
 [[group]]
 name = "su_rifles1_18"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [118, 425]
+position_m = [117, 468]
 
 [[group]]
 name = "su_rifles2_01"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [240, -18]
+position_m = [240, -23]
 
 [[group]]
 name = "su_rifles2_02"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [233, 65]
+position_m = [233, 52]
 
 [[group]]
 name = "su_rifles2_03"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [235, 148]
+position_m = [241, 127]
 
 [[group]]
 name = "su_rifles2_04"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [236, 232]
+position_m = [230, 201]
 
 [[group]]
 name = "su_rifles2_05"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [227, 315]
+position_m = [233, 276]
 
 [[group]]
 name = "su_rifles2_06"
 owner = 1
 unit = "su_inf_rifle_squad"
-position_m = [234, 398]
+position_m = [229, 351]
 
 [[group]]
 name = "su_hmg_01"
 owner = 1
 unit = "su_inf_hmg_team"
-position_m = [129, -56]
+position_m = [129, -57]
 
 [[group]]
 name = "su_hmg_02"
 owner = 1
 unit = "su_inf_hmg_team"
-position_m = [129, 31]
+position_m = [128, 30]
 
 [[group]]
 name = "su_hmg_03"
 owner = 1
 unit = "su_inf_hmg_team"
-position_m = [121, 117]
+position_m = [119, 114]
 
 [[group]]
 name = "su_hmg_04"
 owner = 1
 unit = "su_inf_hmg_team"
-position_m = [113, 202]
+position_m = [112, 196]
 
 [[group]]
 name = "su_hmg_05"
 owner = 1
 unit = "su_inf_hmg_team"
-position_m = [110, 288]
+position_m = [111, 280]
 
 [[group]]
 name = "su_hmg_06"
 owner = 1
 unit = "su_inf_hmg_team"
-position_m = [112, 374]
+position_m = [111, 365]
 
 [[group]]
 name = "su_dp_01"
@@ -1268,43 +1922,43 @@ position_m = [104, 345]
 name = "su_zis3_01"
 owner = 1
 unit = "su_zis3"
-position_m = [111, 143]
+position_m = [122, 153]
 
 [[group]]
 name = "su_zis3_02"
 owner = 1
 unit = "su_zis3"
-position_m = [107, 174]
+position_m = [111, 172]
 
 [[group]]
 name = "su_zis3_03"
 owner = 1
 unit = "su_zis3"
-position_m = [124, 242]
+position_m = [119, 242]
 
 [[group]]
 name = "su_zis3_04"
 owner = 1
 unit = "su_zis3"
-position_m = [108, 270]
+position_m = [121, 275]
 
 [[group]]
 name = "su_zis3_05"
 owner = 1
 unit = "su_zis3"
-position_m = [108, 351]
+position_m = [124, 355]
 
 [[group]]
 name = "su_zis3_06"
 owner = 1
 unit = "su_zis3"
-position_m = [120, 374]
+position_m = [119, 364]
 
 [[group]]
 name = "su_zis3_07"
 owner = 1
 unit = "su_zis3"
-position_m = [110, 435]
+position_m = [120, 460]
 
 [[group]]
 name = "su_zis3_08"
@@ -1340,25 +1994,25 @@ position_m = [120, -97]
 name = "su_zis3_13"
 owner = 1
 unit = "su_zis3"
-position_m = [124, -63]
+position_m = [123, -63]
 
 [[group]]
 name = "su_zis3_14"
 owner = 1
 unit = "su_zis3"
-position_m = [115, 133]
+position_m = [115, 129]
 
 [[group]]
 name = "su_zis3_15"
 owner = 1
 unit = "su_zis3"
-position_m = [120, 205]
+position_m = [126, 200]
 
 [[group]]
 name = "su_zis3_16"
 owner = 1
 unit = "su_zis3"
-position_m = [125, 313]
+position_m = [124, 311]
 
 [[group]]
 name = "su_tank1_01"
@@ -1466,19 +2120,19 @@ position_m = [178, 346]
 name = "su_tank1_18"
 owner = 1
 unit = "su_t34_76_1943"
-position_m = [178, 372]
+position_m = [182, 382]
 
 [[group]]
 name = "su_tank1_19"
 owner = 1
 unit = "su_su85"
-position_m = [178, 410]
+position_m = [172, 387]
 
 [[group]]
 name = "su_tank1_20"
 owner = 1
 unit = "su_t34_76_1943"
-position_m = [178, 426]
+position_m = [176, 455]
 
 [[group]]
 name = "su_tank2_01"
@@ -1580,25 +2234,25 @@ position_m = [265, 375]
 name = "su_tank2_17"
 owner = 1
 unit = "su_is2"
-position_m = [265, 405]
+position_m = [265, 388]
 
 [[group]]
 name = "su_tank2_18"
 owner = 1
 unit = "su_t34_85_1944"
-position_m = [265, 435]
+position_m = [265, 452]
 
 [[group]]
 name = "su_reserve_01"
 owner = 1
 unit = "su_t34_76_1943"
-position_m = [320, -39]
+position_m = [328, -37]
 
 [[group]]
 name = "su_reserve_02"
 owner = 1
 unit = "su_t34_85_1944"
-position_m = [320, 0]
+position_m = [322, 1]
 
 [[group]]
 name = "su_reserve_03"
@@ -1640,7 +2294,7 @@ position_m = [325, 260]
 name = "su_reserve_09"
 owner = 1
 unit = "su_t34_76_1943"
-position_m = [319, 296]
+position_m = [313, 293]
 
 [[group]]
 name = "su_reserve_10"
@@ -1658,7 +2312,7 @@ position_m = [320, 378]
 name = "su_reserve_12"
 owner = 1
 unit = "su_t34_85_1944"
-position_m = [320, 419]
+position_m = [320, 389]
 
 [[group]]
 name = "su_mortars_01"
@@ -1706,7 +2360,7 @@ position_m = [190, 348]
 name = "su_mortars_08"
 owner = 1
 unit = "su_inf_mortar_medium"
-position_m = [190, 416]
+position_m = [190, 388]
 
 [[group]]
 name = "su_pm38_01"
@@ -1724,7 +2378,7 @@ position_m = [308, 13]
 name = "su_pm38_03"
 owner = 1
 unit = "su_pm38"
-position_m = [300, 54]
+position_m = [302, 55]
 
 [[group]]
 name = "su_pm38_04"
@@ -1754,7 +2408,7 @@ position_m = [300, 220]
 name = "su_pm38_08"
 owner = 1
 unit = "su_pm38"
-position_m = [300, 262]
+position_m = [300, 263]
 
 [[group]]
 name = "su_pm38_09"
@@ -1778,13 +2432,13 @@ position_m = [300, 387]
 name = "su_pm38_12"
 owner = 1
 unit = "su_pm38"
-position_m = [300, 429]
+position_m = [302, 458]
 
 [[group]]
 name = "su_bm13_01"
 owner = 1
 unit = "su_bm13"
-position_m = [440, -29]
+position_m = [439, -32]
 
 [[group]]
 name = "su_bm13_02"
@@ -1796,7 +2450,7 @@ position_m = [444, 40]
 name = "su_bm13_03"
 owner = 1
 unit = "su_bm13"
-position_m = [440, 96]
+position_m = [438, 91]
 
 [[group]]
 name = "su_bm13_04"
@@ -1814,7 +2468,7 @@ position_m = [440, 221]
 name = "su_bm13_06"
 owner = 1
 unit = "su_bm13"
-position_m = [438, 281]
+position_m = [441, 280]
 
 [[group]]
 name = "su_bm13_07"
@@ -1832,7 +2486,7 @@ position_m = [440, 409]
 name = "su_m30_01"
 owner = 1
 unit = "su_m30"
-position_m = [406, -33]
+position_m = [397, -33]
 
 [[group]]
 name = "su_m30_02"
@@ -1892,7 +2546,7 @@ position_m = [405, 415]
 name = "su_ml20_01"
 owner = 1
 unit = "su_ml20"
-position_m = [465, 43]
+position_m = [467, 48]
 
 [[group]]
 name = "su_ml20_02"
@@ -1904,7 +2558,7 @@ position_m = [465, 110]
 name = "su_ml20_03"
 owner = 1
 unit = "su_ml20"
-position_m = [465, 176]
+position_m = [455, 173]
 
 [[group]]
 name = "su_ml20_04"
@@ -1916,13 +2570,541 @@ position_m = [465, 243]
 name = "su_ml20_05"
 owner = 1
 unit = "su_ml20"
-position_m = [465, 310]
+position_m = [462, 304]
 
 [[group]]
 name = "su_ml20_06"
 owner = 1
 unit = "su_ml20"
-position_m = [465, 376]
+position_m = [468, 373]
+
+[[spawn]]
+name = "slot0_0"
+position_m = [274, 408]
+
+[[spawn]]
+name = "slot0_1"
+position_m = [274, 420]
+
+[[spawn]]
+name = "slot0_2"
+position_m = [274, 432]
+
+[[spawn]]
+name = "slot0_3"
+position_m = [288, 408]
+
+[[spawn]]
+name = "slot0_4"
+position_m = [288, 420]
+
+[[spawn]]
+name = "slot0_5"
+position_m = [288, 432]
+
+[[spawn]]
+name = "slot0_6"
+position_m = [302, 408]
+
+[[spawn]]
+name = "slot0_7"
+position_m = [302, 420]
+
+[[spawn]]
+name = "slot0_8"
+position_m = [302, 432]
+
+[[spawn]]
+name = "slot0_9"
+position_m = [316, 408]
+
+[[spawn]]
+name = "slot1_0"
+position_m = [334, 408]
+
+[[spawn]]
+name = "slot1_1"
+position_m = [334, 420]
+
+[[spawn]]
+name = "slot1_2"
+position_m = [334, 432]
+
+[[spawn]]
+name = "slot1_3"
+position_m = [348, 408]
+
+[[spawn]]
+name = "slot1_4"
+position_m = [348, 420]
+
+[[spawn]]
+name = "slot1_5"
+position_m = [348, 432]
+
+[[spawn]]
+name = "slot1_6"
+position_m = [362, 408]
+
+[[spawn]]
+name = "slot1_7"
+position_m = [362, 420]
+
+[[spawn]]
+name = "slot1_8"
+position_m = [362, 432]
+
+[[spawn]]
+name = "slot1_9"
+position_m = [376, 408]
+
+[[spawn]]
+name = "n_de_pz_21"
+position_m = [153, -40]
+
+[[spawn]]
+name = "n_de_pz_01"
+position_m = [160, -40]
+
+[[spawn]]
+name = "n_de_pz_22"
+position_m = [166, -40]
+
+[[spawn]]
+name = "n_de_pz_02"
+position_m = [173, -40]
+
+[[spawn]]
+name = "n_de_pz_23"
+position_m = [179, -40]
+
+[[spawn]]
+name = "n_de_pz_03"
+position_m = [186, -40]
+
+[[spawn]]
+name = "n_de_pz_24"
+position_m = [192, -40]
+
+[[spawn]]
+name = "n_de_pz_04"
+position_m = [199, -40]
+
+[[spawn]]
+name = "n_de_pz_25"
+position_m = [205, -40]
+
+[[spawn]]
+name = "n_de_pz_05"
+position_m = [212, -40]
+
+[[spawn]]
+name = "n_de_pz_26"
+position_m = [244, -40]
+
+[[spawn]]
+name = "n_de_pz_06"
+position_m = [252, -40]
+
+[[spawn]]
+name = "n_de_pz_27"
+position_m = [260, -40]
+
+[[spawn]]
+name = "n_de_pz_07"
+position_m = [268, -40]
+
+[[spawn]]
+name = "n_de_pz_28"
+position_m = [276, -40]
+
+[[spawn]]
+name = "n_de_pz_08"
+position_m = [284, -40]
+
+[[spawn]]
+name = "n_de_pz_29"
+position_m = [292, -40]
+
+[[spawn]]
+name = "n_de_pz_09"
+position_m = [300, -40]
+
+[[spawn]]
+name = "n_de_pz_30"
+position_m = [308, -40]
+
+[[spawn]]
+name = "n_de_pz_10"
+position_m = [316, -40]
+
+[[spawn]]
+name = "n_de_pz_31"
+position_m = [351, -40]
+
+[[spawn]]
+name = "n_de_pz_11"
+position_m = [364, -40]
+
+[[spawn]]
+name = "n_de_pz_32"
+position_m = [376, -40]
+
+[[spawn]]
+name = "n_de_pz_12"
+position_m = [389, -40]
+
+[[spawn]]
+name = "n_de_pz_33"
+position_m = [401, -40]
+
+[[spawn]]
+name = "n_de_pz_13"
+position_m = [414, -40]
+
+[[spawn]]
+name = "n_de_pz_34"
+position_m = [426, -40]
+
+[[spawn]]
+name = "n_de_pz_14"
+position_m = [439, -40]
+
+[[spawn]]
+name = "n_de_pz_35"
+position_m = [451, -40]
+
+[[spawn]]
+name = "n_de_pz_15"
+position_m = [464, -40]
+
+[[spawn]]
+name = "n_de_pz_36"
+position_m = [153, -40]
+
+[[spawn]]
+name = "n_de_pz_16"
+position_m = [160, -40]
+
+[[spawn]]
+name = "n_de_pz_37"
+position_m = [166, -40]
+
+[[spawn]]
+name = "n_de_pz_17"
+position_m = [173, -40]
+
+[[spawn]]
+name = "n_de_pz_38"
+position_m = [179, -40]
+
+[[spawn]]
+name = "n_de_pz_18"
+position_m = [186, -40]
+
+[[spawn]]
+name = "n_de_pz_39"
+position_m = [192, -40]
+
+[[spawn]]
+name = "n_de_pz_19"
+position_m = [199, -40]
+
+[[spawn]]
+name = "n_de_pz_40"
+position_m = [205, -40]
+
+[[spawn]]
+name = "n_de_pz_20"
+position_m = [212, -40]
+
+[[spawn]]
+name = "n_de_pz_41"
+position_m = [244, -40]
+
+[[spawn]]
+name = "n_de_pz_42"
+position_m = [252, -40]
+
+[[spawn]]
+name = "n_de_pz_43"
+position_m = [260, -40]
+
+[[spawn]]
+name = "n_de_pz_44"
+position_m = [268, -40]
+
+[[spawn]]
+name = "n_de_pz_45"
+position_m = [276, -40]
+
+[[spawn]]
+name = "n_de_pz_46"
+position_m = [284, -40]
+
+[[spawn]]
+name = "n_de_pz_47"
+position_m = [292, -40]
+
+[[spawn]]
+name = "n_de_pz_48"
+position_m = [300, -40]
+
+[[spawn]]
+name = "n_de_pz_49"
+position_m = [308, -40]
+
+[[spawn]]
+name = "n_de_pz_50"
+position_m = [316, -40]
+
+[[spawn]]
+name = "n_de_pz_51"
+position_m = [351, -40]
+
+[[spawn]]
+name = "n_de_pz_52"
+position_m = [364, -40]
+
+[[spawn]]
+name = "n_de_pz_53"
+position_m = [376, -40]
+
+[[spawn]]
+name = "n_de_pz_54"
+position_m = [389, -40]
+
+[[spawn]]
+name = "n_de_pz_55"
+position_m = [401, -40]
+
+[[spawn]]
+name = "n_de_pz_56"
+position_m = [414, -40]
+
+[[spawn]]
+name = "n_de_pz_57"
+position_m = [426, -40]
+
+[[spawn]]
+name = "n_de_pz_58"
+position_m = [439, -40]
+
+[[spawn]]
+name = "n_de_pz_59"
+position_m = [451, -40]
+
+[[spawn]]
+name = "n_de_pz_60"
+position_m = [464, -40]
+
+[[spawn]]
+name = "n_de_pz_61"
+position_m = [153, -40]
+
+[[spawn]]
+name = "n_de_pz_81"
+position_m = [160, -40]
+
+[[spawn]]
+name = "n_de_pz_62"
+position_m = [166, -40]
+
+[[spawn]]
+name = "n_de_pz_82"
+position_m = [173, -40]
+
+[[spawn]]
+name = "n_de_pz_63"
+position_m = [179, -40]
+
+[[spawn]]
+name = "n_de_pz_83"
+position_m = [186, -40]
+
+[[spawn]]
+name = "n_de_pz_64"
+position_m = [192, -40]
+
+[[spawn]]
+name = "n_de_pz_84"
+position_m = [199, -40]
+
+[[spawn]]
+name = "n_de_pz_65"
+position_m = [205, -40]
+
+[[spawn]]
+name = "n_de_pz_85"
+position_m = [212, -40]
+
+[[spawn]]
+name = "n_de_pz_66"
+position_m = [244, -40]
+
+[[spawn]]
+name = "n_de_pz_86"
+position_m = [252, -40]
+
+[[spawn]]
+name = "n_de_pz_67"
+position_m = [260, -40]
+
+[[spawn]]
+name = "n_de_pz_87"
+position_m = [268, -40]
+
+[[spawn]]
+name = "n_de_pz_68"
+position_m = [276, -40]
+
+[[spawn]]
+name = "n_de_pz_88"
+position_m = [284, -40]
+
+[[spawn]]
+name = "n_de_pz_69"
+position_m = [292, -40]
+
+[[spawn]]
+name = "n_de_pz_89"
+position_m = [300, -40]
+
+[[spawn]]
+name = "n_de_pz_70"
+position_m = [308, -40]
+
+[[spawn]]
+name = "n_de_pz_90"
+position_m = [316, -40]
+
+[[spawn]]
+name = "n_de_pz_71"
+position_m = [351, -40]
+
+[[spawn]]
+name = "n_de_pz_91"
+position_m = [364, -40]
+
+[[spawn]]
+name = "n_de_pz_72"
+position_m = [376, -40]
+
+[[spawn]]
+name = "n_de_pz_92"
+position_m = [389, -40]
+
+[[spawn]]
+name = "n_de_pz_73"
+position_m = [401, -40]
+
+[[spawn]]
+name = "n_de_pz_93"
+position_m = [414, -40]
+
+[[spawn]]
+name = "n_de_pz_74"
+position_m = [426, -40]
+
+[[spawn]]
+name = "n_de_pz_94"
+position_m = [439, -40]
+
+[[spawn]]
+name = "n_de_pz_75"
+position_m = [451, -40]
+
+[[spawn]]
+name = "n_de_pz_95"
+position_m = [464, -40]
+
+[[spawn]]
+name = "n_de_pz_76"
+position_m = [153, -40]
+
+[[spawn]]
+name = "n_de_pz_96"
+position_m = [160, -40]
+
+[[spawn]]
+name = "n_de_pz_77"
+position_m = [166, -40]
+
+[[spawn]]
+name = "n_de_pz_97"
+position_m = [173, -40]
+
+[[spawn]]
+name = "n_de_pz_78"
+position_m = [179, -40]
+
+[[spawn]]
+name = "n_de_pz_98"
+position_m = [186, -40]
+
+[[spawn]]
+name = "n_de_pz_79"
+position_m = [192, -40]
+
+[[spawn]]
+name = "n_de_pz_99"
+position_m = [199, -40]
+
+[[spawn]]
+name = "n_de_pz_80"
+position_m = [205, -40]
+
+[[spawn]]
+name = "n_de_pz_100"
+position_m = [212, -40]
+
+[[spawn]]
+name = "bomb1_n"
+position_m = [222, -100]
+
+[[spawn]]
+name = "bomb1_s"
+position_m = [222, -6]
+
+[[spawn]]
+name = "bomb2_n"
+position_m = [222, -6]
+
+[[spawn]]
+name = "bomb2_s"
+position_m = [222, 88]
+
+[[spawn]]
+name = "bomb3_n"
+position_m = [222, 88]
+
+[[spawn]]
+name = "bomb3_s"
+position_m = [222, 182]
+
+[[spawn]]
+name = "bomb4_n"
+position_m = [222, 182]
+
+[[spawn]]
+name = "bomb4_s"
+position_m = [222, 276]
+
+[[spawn]]
+name = "bomb5_n"
+position_m = [222, 276]
+
+[[spawn]]
+name = "bomb5_s"
+position_m = [222, 370]
+
+[[spawn]]
+name = "recon_north"
+position_m = [300, 40]
+
+[[spawn]]
+name = "recon_south"
+position_m = [300, 300]
 
 [[spawn]]
 name = "cam_front"
@@ -1930,115 +3112,115 @@ position_m = [-40, 170]
 
 [[spawn]]
 name = "f_de_tank1_01"
-position_m = [-147, -92]
+position_m = [-146, -92]
 
 [[spawn]]
 name = "f_de_tank1_02"
-position_m = [-146, -71]
+position_m = [-144, -73]
 
 [[spawn]]
 name = "f_de_tank1_03"
-position_m = [-145, -56]
+position_m = [-146, -60]
 
 [[spawn]]
 name = "f_de_tank1_04"
-position_m = [-146, -32]
+position_m = [-138, -42]
 
 [[spawn]]
 name = "f_de_tank1_05"
-position_m = [-147, -11]
+position_m = [-146, -28]
 
 [[spawn]]
 name = "f_de_tank1_06"
-position_m = [-147, 2]
+position_m = [-147, -10]
 
 [[spawn]]
 name = "f_de_tank1_07"
-position_m = [-140, 25]
+position_m = [-146, 2]
 
 [[spawn]]
 name = "f_de_tank1_08"
-position_m = [-153, 47]
+position_m = [-139, 24]
 
 [[spawn]]
 name = "f_de_tank1_09"
-position_m = [-144, 67]
+position_m = [-137, 37]
 
 [[spawn]]
 name = "f_de_tank1_10"
-position_m = [-146, 83]
+position_m = [-153, 50]
 
 [[spawn]]
 name = "f_de_tank1_11"
-position_m = [-146, 102]
+position_m = [-146, 69]
 
 [[spawn]]
 name = "f_de_tank1_12"
-position_m = [-146, 122]
+position_m = [-146, 85]
 
 [[spawn]]
 name = "f_de_tank1_13"
-position_m = [-146, 141]
+position_m = [-146, 101]
 
 [[spawn]]
 name = "f_de_tank1_14"
-position_m = [-146, 160]
+position_m = [-146, 117]
 
 [[spawn]]
 name = "f_de_tank1_15"
-position_m = [-154, 175]
+position_m = [-146, 133]
 
 [[spawn]]
 name = "f_de_tank1_16"
-position_m = [-146, 199]
+position_m = [-146, 149]
 
 [[spawn]]
 name = "f_de_tank1_17"
-position_m = [-146, 218]
+position_m = [-146, 165]
 
 [[spawn]]
 name = "f_de_tank1_18"
-position_m = [-146, 238]
+position_m = [-136, 184]
 
 [[spawn]]
 name = "f_de_tank1_19"
-position_m = [-144, 262]
+position_m = [-146, 197]
 
 [[spawn]]
 name = "f_de_tank1_20"
-position_m = [-139, 274]
+position_m = [-146, 213]
 
 [[spawn]]
 name = "f_de_tank1_21"
-position_m = [-145, 297]
+position_m = [-146, 229]
 
 [[spawn]]
 name = "f_de_tank1_22"
-position_m = [-146, 314]
+position_m = [-143, 240]
 
 [[spawn]]
 name = "f_de_tank1_23"
-position_m = [-146, 334]
+position_m = [-144, 262]
 
 [[spawn]]
 name = "f_de_tank1_24"
-position_m = [-146, 353]
+position_m = [-139, 274]
 
 [[spawn]]
 name = "f_de_tank1_25"
-position_m = [-146, 372]
+position_m = [-145, 297]
 
 [[spawn]]
 name = "f_de_tank1_26"
-position_m = [-146, 392]
+position_m = [-146, 310]
 
 [[spawn]]
 name = "f_de_tank1_27"
-position_m = [-146, 411]
+position_m = [-141, 327]
 
 [[spawn]]
 name = "f_de_tank1_28"
-position_m = [-146, 430]
+position_m = [-146, 342]
 
 [[spawn]]
 name = "f_de_tank2_01"
@@ -2046,423 +3228,843 @@ position_m = [-194, -76]
 
 [[spawn]]
 name = "f_de_tank2_02"
-position_m = [-191, -58]
+position_m = [-192, -64]
 
 [[spawn]]
 name = "f_de_tank2_03"
-position_m = [-189, -41]
+position_m = [-190, -51]
 
 [[spawn]]
 name = "f_de_tank2_04"
-position_m = [-187, -12]
+position_m = [-188, -35]
 
 [[spawn]]
 name = "f_de_tank2_05"
-position_m = [-188, -1]
+position_m = [-187, -12]
 
 [[spawn]]
 name = "f_de_tank2_06"
-position_m = [-191, 20]
+position_m = [-188, -1]
 
 [[spawn]]
 name = "f_de_tank2_07"
-position_m = [-193, 35]
+position_m = [-191, 20]
 
 [[spawn]]
 name = "f_de_tank2_08"
-position_m = [-177, 54]
+position_m = [-193, 31]
 
 [[spawn]]
 name = "f_de_tank2_09"
-position_m = [-180, 77]
+position_m = [-195, 47]
 
 [[spawn]]
 name = "f_de_tank2_10"
-position_m = [-183, 93]
+position_m = [-177, 56]
 
 [[spawn]]
 name = "f_de_tank2_11"
-position_m = [-185, 112]
+position_m = [-181, 79]
 
 [[spawn]]
 name = "f_de_tank2_12"
-position_m = [-186, 131]
+position_m = [-183, 93]
 
 [[spawn]]
 name = "f_de_tank2_13"
-position_m = [-189, 154]
+position_m = [-185, 109]
 
 [[spawn]]
 name = "f_de_tank2_14"
-position_m = [-186, 170]
+position_m = [-186, 125]
 
 [[spawn]]
 name = "f_de_tank2_15"
-position_m = [-186, 189]
+position_m = [-188, 138]
 
 [[spawn]]
 name = "f_de_tank2_16"
-position_m = [-186, 209]
+position_m = [-186, 157]
 
 [[spawn]]
 name = "f_de_tank2_17"
-position_m = [-192, 226]
+position_m = [-186, 173]
 
 [[spawn]]
 name = "f_de_tank2_18"
-position_m = [-185, 249]
+position_m = [-186, 189]
 
 [[spawn]]
 name = "f_de_tank2_19"
-position_m = [-183, 266]
+position_m = [-186, 205]
 
 [[spawn]]
 name = "f_de_tank2_20"
-position_m = [-186, 286]
+position_m = [-188, 220]
 
 [[spawn]]
 name = "f_de_tank2_21"
-position_m = [-180, 303]
+position_m = [-184, 249]
 
 [[spawn]]
 name = "f_de_tank2_22"
-position_m = [-186, 324]
+position_m = [-186, 260]
 
 [[spawn]]
 name = "f_de_tank2_23"
-position_m = [-186, 344]
+position_m = [-183, 271]
 
 [[spawn]]
 name = "f_de_tank2_24"
-position_m = [-186, 363]
+position_m = [-186, 286]
 
 [[spawn]]
 name = "f_de_tank2_25"
-position_m = [-186, 382]
+position_m = [-180, 302]
 
 [[spawn]]
 name = "f_de_tank2_26"
-position_m = [-186, 401]
+position_m = [-187, 321]
 
 [[spawn]]
 name = "f_de_tank2_27"
-position_m = [-186, 421]
+position_m = [-186, 334]
 
 [[spawn]]
 name = "f_de_tank2_28"
-position_m = [-186, 440]
+position_m = [-186, 350]
 
 [[spawn]]
 name = "f_de_pak_01"
-position_m = [-124, -57]
+position_m = [-124, -64]
 
 [[spawn]]
 name = "f_de_pak_02"
-position_m = [-124, 11]
+position_m = [-124, -8]
 
 [[spawn]]
 name = "f_de_pak_03"
-position_m = [-124, 78]
+position_m = [-124, 49]
 
 [[spawn]]
 name = "f_de_pak_04"
-position_m = [-129, 145]
+position_m = [-124, 105]
 
 [[spawn]]
 name = "f_de_pak_05"
-position_m = [-124, 213]
+position_m = [-121, 168]
 
 [[spawn]]
 name = "f_de_pak_06"
-position_m = [-124, 281]
+position_m = [-124, 217]
 
 [[spawn]]
 name = "f_de_pak_07"
-position_m = [-124, 348]
+position_m = [-124, 274]
 
 [[spawn]]
 name = "f_de_pak_08"
-position_m = [-124, 416]
+position_m = [-124, 330]
 
 [[spawn]]
 name = "f_de_rifles_01"
-position_m = [-217, -80]
+position_m = [-219, -98]
 
 [[spawn]]
 name = "f_de_rifles_02"
-position_m = [-218, -66]
+position_m = [-218, -72]
 
 [[spawn]]
 name = "f_de_rifles_03"
-position_m = [-218, -44]
+position_m = [-218, -53]
 
 [[spawn]]
 name = "f_de_rifles_04"
-position_m = [-219, -23]
+position_m = [-218, -34]
 
 [[spawn]]
 name = "f_de_rifles_05"
-position_m = [-218, 1]
+position_m = [-224, -18]
 
 [[spawn]]
 name = "f_de_rifles_06"
-position_m = [-216, 26]
+position_m = [-218, 3]
 
 [[spawn]]
 name = "f_de_rifles_07"
-position_m = [-218, 46]
+position_m = [-213, 24]
 
 [[spawn]]
 name = "f_de_rifles_08"
-position_m = [-218, 69]
+position_m = [-218, 41]
 
 [[spawn]]
 name = "f_de_rifles_09"
-position_m = [-220, 99]
+position_m = [-218, 59]
 
 [[spawn]]
 name = "f_de_rifles_10"
-position_m = [-213, 114]
+position_m = [-222, 70]
 
 [[spawn]]
 name = "f_de_rifles_11"
-position_m = [-218, 135]
+position_m = [-217, 100]
 
 [[spawn]]
 name = "f_de_rifles_12"
-position_m = [-218, 159]
+position_m = [-214, 116]
 
 [[spawn]]
 name = "f_de_rifles_13"
-position_m = [-225, 180]
+position_m = [-218, 134]
 
 [[spawn]]
 name = "f_de_rifles_14"
-position_m = [-215, 204]
+position_m = [-219, 157]
 
 [[spawn]]
 name = "f_de_rifles_15"
-position_m = [-218, 226]
+position_m = [-222, 171]
 
 [[spawn]]
 name = "f_de_rifles_16"
-position_m = [-218, 249]
+position_m = [-211, 192]
 
 [[spawn]]
 name = "f_de_rifles_17"
-position_m = [-221, 265]
+position_m = [-216, 209]
 
 [[spawn]]
 name = "f_de_rifles_18"
-position_m = [-217, 294]
+position_m = [-219, 228]
 
 [[spawn]]
 name = "f_de_rifles_19"
-position_m = [-222, 321]
+position_m = [-218, 247]
 
 [[spawn]]
 name = "f_de_rifles_20"
-position_m = [-218, 339]
+position_m = [-220, 265]
 
 [[spawn]]
 name = "f_de_rifles_21"
-position_m = [-218, 361]
+position_m = [-212, 286]
 
 [[spawn]]
 name = "f_de_rifles_22"
-position_m = [-218, 384]
+position_m = [-218, 303]
 
 [[spawn]]
 name = "f_de_rifles_23"
-position_m = [-218, 406]
+position_m = [-219, 324]
 
 [[spawn]]
 name = "f_de_rifles_24"
-position_m = [-218, 429]
+position_m = [-218, 341]
 
 [[spawn]]
 name = "f_de_engineers_01"
-position_m = [-237, 68]
+position_m = [-241, 55]
 
 [[spawn]]
 name = "f_de_engineers_02"
-position_m = [-235, 162]
+position_m = [-236, 136]
 
 [[spawn]]
 name = "f_de_engineers_03"
-position_m = [-233, 258]
+position_m = [-237, 214]
 
 [[spawn]]
 name = "f_de_engineers_04"
-position_m = [-236, 352]
+position_m = [-238, 291]
 
 [[spawn]]
 name = "f_de_panzerschreck_01"
-position_m = [-204, -45]
+position_m = [-204, -54]
 
 [[spawn]]
 name = "f_de_panzerschreck_02"
-position_m = [-204, 45]
+position_m = [-204, 21]
 
 [[spawn]]
 name = "f_de_panzerschreck_03"
-position_m = [-208, 135]
+position_m = [-204, 96]
 
 [[spawn]]
 name = "f_de_panzerschreck_04"
-position_m = [-204, 225]
+position_m = [-204, 171]
 
 [[spawn]]
 name = "f_de_panzerschreck_05"
-position_m = [-205, 320]
+position_m = [-204, 246]
 
 [[spawn]]
 name = "f_de_panzerschreck_06"
-position_m = [-204, 405]
+position_m = [-204, 321]
 
 [[spawn]]
 name = "f_de_hmg_01"
-position_m = [-161, -45]
+position_m = [-161, -54]
 
 [[spawn]]
 name = "f_de_hmg_02"
-position_m = [-162, 46]
+position_m = [-161, 21]
 
 [[spawn]]
 name = "f_de_hmg_03"
-position_m = [-161, 135]
+position_m = [-161, 96]
 
 [[spawn]]
 name = "f_de_hmg_04"
-position_m = [-161, 225]
+position_m = [-161, 171]
 
 [[spawn]]
 name = "f_de_hmg_05"
-position_m = [-161, 315]
+position_m = [-161, 246]
 
 [[spawn]]
 name = "f_de_hmg_06"
-position_m = [-161, 405]
+position_m = [-162, 321]
+
+[[spawn]]
+name = "f_de_stug_inf_01"
+position_m = [-259, 0]
+
+[[spawn]]
+name = "f_de_stug_inf_02"
+position_m = [-258, 72]
+
+[[spawn]]
+name = "f_de_stug_inf_03"
+position_m = [-259, 149]
+
+[[spawn]]
+name = "f_de_stug_inf_04"
+position_m = [-258, 219]
+
+[[spawn]]
+name = "f_de_stug_inf_05"
+position_m = [-263, 292]
+
+[[spawn]]
+name = "f_de_pz_01"
+position_m = [-156, 394]
+
+[[spawn]]
+name = "f_de_pz_02"
+position_m = [-171, 394]
+
+[[spawn]]
+name = "f_de_pz_03"
+position_m = [-186, 394]
+
+[[spawn]]
+name = "f_de_pz_04"
+position_m = [-201, 394]
+
+[[spawn]]
+name = "f_de_pz_05"
+position_m = [-216, 394]
+
+[[spawn]]
+name = "f_de_pz_06"
+position_m = [-231, 394]
+
+[[spawn]]
+name = "f_de_pz_07"
+position_m = [-246, 394]
+
+[[spawn]]
+name = "f_de_pz_08"
+position_m = [-261, 394]
+
+[[spawn]]
+name = "f_de_pz_09"
+position_m = [-276, 394]
+
+[[spawn]]
+name = "f_de_pz_10"
+position_m = [-291, 394]
+
+[[spawn]]
+name = "f_de_pz_11"
+position_m = [-306, 394]
+
+[[spawn]]
+name = "f_de_pz_12"
+position_m = [-321, 394]
+
+[[spawn]]
+name = "f_de_pz_13"
+position_m = [-336, 394]
+
+[[spawn]]
+name = "f_de_pz_14"
+position_m = [-351, 394]
+
+[[spawn]]
+name = "f_de_pz_15"
+position_m = [-366, 394]
+
+[[spawn]]
+name = "f_de_pz_16"
+position_m = [-381, 394]
+
+[[spawn]]
+name = "f_de_pz_17"
+position_m = [-396, 394]
+
+[[spawn]]
+name = "f_de_pz_18"
+position_m = [-411, 394]
+
+[[spawn]]
+name = "f_de_pz_19"
+position_m = [-426, 394]
+
+[[spawn]]
+name = "f_de_pz_20"
+position_m = [-441, 394]
+
+[[spawn]]
+name = "f_de_pz_21"
+position_m = [-156, 411]
+
+[[spawn]]
+name = "f_de_pz_22"
+position_m = [-171, 411]
+
+[[spawn]]
+name = "f_de_pz_23"
+position_m = [-186, 411]
+
+[[spawn]]
+name = "f_de_pz_24"
+position_m = [-201, 411]
+
+[[spawn]]
+name = "f_de_pz_25"
+position_m = [-216, 411]
+
+[[spawn]]
+name = "f_de_pz_26"
+position_m = [-231, 411]
+
+[[spawn]]
+name = "f_de_pz_27"
+position_m = [-246, 411]
+
+[[spawn]]
+name = "f_de_pz_28"
+position_m = [-261, 411]
+
+[[spawn]]
+name = "f_de_pz_29"
+position_m = [-276, 411]
+
+[[spawn]]
+name = "f_de_pz_30"
+position_m = [-291, 411]
+
+[[spawn]]
+name = "f_de_pz_31"
+position_m = [-306, 411]
+
+[[spawn]]
+name = "f_de_pz_32"
+position_m = [-321, 411]
+
+[[spawn]]
+name = "f_de_pz_33"
+position_m = [-336, 411]
+
+[[spawn]]
+name = "f_de_pz_34"
+position_m = [-351, 411]
+
+[[spawn]]
+name = "f_de_pz_35"
+position_m = [-366, 411]
+
+[[spawn]]
+name = "f_de_pz_36"
+position_m = [-381, 411]
+
+[[spawn]]
+name = "f_de_pz_37"
+position_m = [-396, 411]
+
+[[spawn]]
+name = "f_de_pz_38"
+position_m = [-411, 411]
+
+[[spawn]]
+name = "f_de_pz_39"
+position_m = [-426, 411]
+
+[[spawn]]
+name = "f_de_pz_40"
+position_m = [-441, 411]
+
+[[spawn]]
+name = "f_de_pz_41"
+position_m = [-156, 428]
+
+[[spawn]]
+name = "f_de_pz_42"
+position_m = [-171, 428]
+
+[[spawn]]
+name = "f_de_pz_43"
+position_m = [-186, 428]
+
+[[spawn]]
+name = "f_de_pz_44"
+position_m = [-201, 428]
+
+[[spawn]]
+name = "f_de_pz_45"
+position_m = [-216, 428]
+
+[[spawn]]
+name = "f_de_pz_46"
+position_m = [-231, 428]
+
+[[spawn]]
+name = "f_de_pz_47"
+position_m = [-246, 428]
+
+[[spawn]]
+name = "f_de_pz_48"
+position_m = [-261, 428]
+
+[[spawn]]
+name = "f_de_pz_49"
+position_m = [-276, 428]
+
+[[spawn]]
+name = "f_de_pz_50"
+position_m = [-291, 428]
+
+[[spawn]]
+name = "f_de_pz_51"
+position_m = [-306, 428]
+
+[[spawn]]
+name = "f_de_pz_52"
+position_m = [-321, 428]
+
+[[spawn]]
+name = "f_de_pz_53"
+position_m = [-336, 428]
+
+[[spawn]]
+name = "f_de_pz_54"
+position_m = [-351, 428]
+
+[[spawn]]
+name = "f_de_pz_55"
+position_m = [-366, 428]
+
+[[spawn]]
+name = "f_de_pz_56"
+position_m = [-381, 428]
+
+[[spawn]]
+name = "f_de_pz_57"
+position_m = [-396, 428]
+
+[[spawn]]
+name = "f_de_pz_58"
+position_m = [-411, 428]
+
+[[spawn]]
+name = "f_de_pz_59"
+position_m = [-426, 428]
+
+[[spawn]]
+name = "f_de_pz_60"
+position_m = [-441, 428]
+
+[[spawn]]
+name = "f_de_pz_61"
+position_m = [-156, 445]
+
+[[spawn]]
+name = "f_de_pz_62"
+position_m = [-171, 445]
+
+[[spawn]]
+name = "f_de_pz_63"
+position_m = [-186, 445]
+
+[[spawn]]
+name = "f_de_pz_64"
+position_m = [-201, 445]
+
+[[spawn]]
+name = "f_de_pz_65"
+position_m = [-216, 445]
+
+[[spawn]]
+name = "f_de_pz_66"
+position_m = [-231, 445]
+
+[[spawn]]
+name = "f_de_pz_67"
+position_m = [-246, 445]
+
+[[spawn]]
+name = "f_de_pz_68"
+position_m = [-261, 445]
+
+[[spawn]]
+name = "f_de_pz_69"
+position_m = [-276, 445]
+
+[[spawn]]
+name = "f_de_pz_70"
+position_m = [-291, 445]
+
+[[spawn]]
+name = "f_de_pz_71"
+position_m = [-306, 445]
+
+[[spawn]]
+name = "f_de_pz_72"
+position_m = [-321, 445]
+
+[[spawn]]
+name = "f_de_pz_73"
+position_m = [-336, 445]
+
+[[spawn]]
+name = "f_de_pz_74"
+position_m = [-351, 445]
+
+[[spawn]]
+name = "f_de_pz_75"
+position_m = [-366, 445]
+
+[[spawn]]
+name = "f_de_pz_76"
+position_m = [-381, 445]
+
+[[spawn]]
+name = "f_de_pz_77"
+position_m = [-396, 445]
+
+[[spawn]]
+name = "f_de_pz_78"
+position_m = [-411, 445]
+
+[[spawn]]
+name = "f_de_pz_79"
+position_m = [-426, 445]
+
+[[spawn]]
+name = "f_de_pz_80"
+position_m = [-441, 445]
+
+[[spawn]]
+name = "f_de_pz_81"
+position_m = [-156, 462]
+
+[[spawn]]
+name = "f_de_pz_82"
+position_m = [-171, 462]
+
+[[spawn]]
+name = "f_de_pz_83"
+position_m = [-186, 462]
+
+[[spawn]]
+name = "f_de_pz_84"
+position_m = [-201, 462]
+
+[[spawn]]
+name = "f_de_pz_85"
+position_m = [-216, 462]
+
+[[spawn]]
+name = "f_de_pz_86"
+position_m = [-231, 462]
+
+[[spawn]]
+name = "f_de_pz_87"
+position_m = [-246, 462]
+
+[[spawn]]
+name = "f_de_pz_88"
+position_m = [-261, 462]
+
+[[spawn]]
+name = "f_de_pz_89"
+position_m = [-276, 462]
+
+[[spawn]]
+name = "f_de_pz_90"
+position_m = [-291, 462]
+
+[[spawn]]
+name = "f_de_pz_91"
+position_m = [-306, 462]
+
+[[spawn]]
+name = "f_de_pz_92"
+position_m = [-321, 462]
+
+[[spawn]]
+name = "f_de_pz_93"
+position_m = [-336, 462]
+
+[[spawn]]
+name = "f_de_pz_94"
+position_m = [-351, 462]
+
+[[spawn]]
+name = "f_de_pz_95"
+position_m = [-366, 462]
+
+[[spawn]]
+name = "f_de_pz_96"
+position_m = [-381, 462]
+
+[[spawn]]
+name = "f_de_pz_97"
+position_m = [-396, 462]
+
+[[spawn]]
+name = "f_de_pz_98"
+position_m = [-411, 462]
+
+[[spawn]]
+name = "f_de_pz_99"
+position_m = [-426, 462]
+
+[[spawn]]
+name = "f_de_pz_100"
+position_m = [-441, 462]
 
 [[spawn]]
 name = "f_su_rifles1_01"
-position_m = [137, -85]
+position_m = [137, -86]
 
 [[spawn]]
 name = "f_su_rifles1_02"
-position_m = [131, -55]
+position_m = [131, -57]
 
 [[spawn]]
 name = "f_su_rifles1_03"
-position_m = [137, -25]
+position_m = [138, -28]
 
 [[spawn]]
 name = "f_su_rifles1_04"
-position_m = [137, 5]
+position_m = [136, 0]
 
 [[spawn]]
 name = "f_su_rifles1_05"
-position_m = [128, 35]
+position_m = [128, 29]
 
 [[spawn]]
 name = "f_su_rifles1_06"
-position_m = [129, 65]
+position_m = [133, 58]
 
 [[spawn]]
 name = "f_su_rifles1_07"
-position_m = [129, 95]
+position_m = [131, 87]
 
 [[spawn]]
 name = "f_su_rifles1_08"
-position_m = [119, 125]
+position_m = [119, 115]
 
 [[spawn]]
 name = "f_su_rifles1_09"
-position_m = [112, 155]
+position_m = [118, 144]
 
 [[spawn]]
 name = "f_su_rifles1_10"
-position_m = [118, 185]
+position_m = [119, 173]
 
 [[spawn]]
 name = "f_su_rifles1_11"
-position_m = [115, 215]
+position_m = [110, 201]
 
 [[spawn]]
 name = "f_su_rifles1_12"
-position_m = [109, 245]
+position_m = [111, 230]
 
 [[spawn]]
 name = "f_su_rifles1_13"
-position_m = [114, 275]
+position_m = [116, 259]
 
 [[spawn]]
 name = "f_su_rifles1_14"
-position_m = [115, 305]
+position_m = [108, 288]
 
 [[spawn]]
 name = "f_su_rifles1_15"
-position_m = [108, 335]
+position_m = [107, 316]
 
 [[spawn]]
 name = "f_su_rifles1_16"
-position_m = [112, 365]
+position_m = [116, 345]
 
 [[spawn]]
 name = "f_su_rifles1_17"
-position_m = [117, 395]
+position_m = [111, 374]
 
 [[spawn]]
 name = "f_su_rifles1_18"
-position_m = [111, 425]
+position_m = [110, 468]
 
 [[spawn]]
 name = "f_su_rifles2_01"
-position_m = [233, -18]
+position_m = [233, -23]
 
 [[spawn]]
 name = "f_su_rifles2_02"
-position_m = [226, 65]
+position_m = [226, 52]
 
 [[spawn]]
 name = "f_su_rifles2_03"
-position_m = [228, 148]
+position_m = [234, 127]
 
 [[spawn]]
 name = "f_su_rifles2_04"
-position_m = [229, 232]
+position_m = [223, 201]
 
 [[spawn]]
 name = "f_su_rifles2_05"
-position_m = [220, 315]
+position_m = [226, 276]
 
 [[spawn]]
 name = "f_su_rifles2_06"
-position_m = [227, 398]
+position_m = [222, 351]
 
 [[spawn]]
 name = "f_su_hmg_01"
-position_m = [129, -54]
+position_m = [129, -55]
 
 [[spawn]]
 name = "f_su_hmg_02"
-position_m = [126, 32]
+position_m = [126, 29]
 
 [[spawn]]
 name = "f_su_hmg_03"
-position_m = [116, 117]
+position_m = [117, 113]
 
 [[spawn]]
 name = "f_su_hmg_04"
-position_m = [108, 202]
+position_m = [108, 196]
 
 [[spawn]]
 name = "f_su_hmg_05"
-position_m = [105, 288]
+position_m = [106, 280]
 
 [[spawn]]
 name = "f_su_hmg_06"
-position_m = [107, 374]
+position_m = [106, 365]
 
 [[spawn]]
 name = "f_su_dp_01"
@@ -2514,31 +4116,31 @@ position_m = [100, 345]
 
 [[spawn]]
 name = "f_su_zis3_01"
-position_m = [107, 143]
+position_m = [118, 153]
 
 [[spawn]]
 name = "f_su_zis3_02"
-position_m = [103, 174]
+position_m = [107, 172]
 
 [[spawn]]
 name = "f_su_zis3_03"
-position_m = [120, 242]
+position_m = [115, 242]
 
 [[spawn]]
 name = "f_su_zis3_04"
-position_m = [104, 270]
+position_m = [117, 275]
 
 [[spawn]]
 name = "f_su_zis3_05"
-position_m = [104, 351]
+position_m = [120, 355]
 
 [[spawn]]
 name = "f_su_zis3_06"
-position_m = [116, 374]
+position_m = [115, 364]
 
 [[spawn]]
 name = "f_su_zis3_07"
-position_m = [106, 435]
+position_m = [116, 460]
 
 [[spawn]]
 name = "f_su_zis3_08"
@@ -2562,19 +4164,19 @@ position_m = [116, -97]
 
 [[spawn]]
 name = "f_su_zis3_13"
-position_m = [120, -63]
+position_m = [119, -63]
 
 [[spawn]]
 name = "f_su_zis3_14"
-position_m = [111, 133]
+position_m = [111, 129]
 
 [[spawn]]
 name = "f_su_zis3_15"
-position_m = [116, 205]
+position_m = [122, 200]
 
 [[spawn]]
 name = "f_su_zis3_16"
-position_m = [121, 313]
+position_m = [120, 311]
 
 [[spawn]]
 name = "f_su_tank1_01"
@@ -2646,15 +4248,15 @@ position_m = [174, 346]
 
 [[spawn]]
 name = "f_su_tank1_18"
-position_m = [174, 372]
+position_m = [178, 382]
 
 [[spawn]]
 name = "f_su_tank1_19"
-position_m = [174, 410]
+position_m = [168, 387]
 
 [[spawn]]
 name = "f_su_tank1_20"
-position_m = [174, 426]
+position_m = [172, 455]
 
 [[spawn]]
 name = "f_su_tank2_01"
@@ -2722,19 +4324,19 @@ position_m = [261, 375]
 
 [[spawn]]
 name = "f_su_tank2_17"
-position_m = [261, 405]
+position_m = [261, 388]
 
 [[spawn]]
 name = "f_su_tank2_18"
-position_m = [261, 435]
+position_m = [261, 452]
 
 [[spawn]]
 name = "f_su_reserve_01"
-position_m = [316, -39]
+position_m = [324, -37]
 
 [[spawn]]
 name = "f_su_reserve_02"
-position_m = [316, 0]
+position_m = [318, 1]
 
 [[spawn]]
 name = "f_su_reserve_03"
@@ -2762,7 +4364,7 @@ position_m = [321, 260]
 
 [[spawn]]
 name = "f_su_reserve_09"
-position_m = [315, 296]
+position_m = [309, 293]
 
 [[spawn]]
 name = "f_su_reserve_10"
@@ -2774,7 +4376,7 @@ position_m = [316, 378]
 
 [[spawn]]
 name = "f_su_reserve_12"
-position_m = [316, 419]
+position_m = [316, 389]
 
 [[spawn]]
 name = "b1_de_werfer_01"
@@ -2790,39 +4392,39 @@ position_m = [138, 12]
 
 [[spawn]]
 name = "b1_de_werfer_04"
-position_m = [136, 58]
+position_m = [134, 58]
 
 [[spawn]]
 name = "b1_de_werfer_05"
-position_m = [128, 102]
+position_m = [125, 102]
 
 [[spawn]]
 name = "b1_de_werfer_06"
-position_m = [119, 148]
+position_m = [115, 148]
 
 [[spawn]]
 name = "b1_de_werfer_07"
-position_m = [114, 192]
+position_m = [111, 192]
 
 [[spawn]]
 name = "b1_de_werfer_08"
-position_m = [111, 238]
+position_m = [110, 238]
 
 [[spawn]]
 name = "b1_de_werfer_09"
-position_m = [109, 282]
+position_m = [108, 282]
 
 [[spawn]]
 name = "b1_de_werfer_10"
-position_m = [109, 328]
+position_m = [108, 328]
 
 [[spawn]]
 name = "b1_de_werfer_11"
-position_m = [110, 372]
+position_m = [109, 366]
 
 [[spawn]]
 name = "b1_de_werfer_12"
-position_m = [111, 418]
+position_m = [109, 366]
 
 [[spawn]]
 name = "b1_de_grw42_01"
@@ -2838,39 +4440,39 @@ position_m = [138, 12]
 
 [[spawn]]
 name = "b1_de_grw42_04"
-position_m = [136, 58]
+position_m = [134, 58]
 
 [[spawn]]
 name = "b1_de_grw42_05"
-position_m = [128, 102]
+position_m = [125, 102]
 
 [[spawn]]
 name = "b1_de_grw42_06"
-position_m = [119, 148]
+position_m = [115, 148]
 
 [[spawn]]
 name = "b1_de_grw42_07"
-position_m = [114, 192]
+position_m = [111, 192]
 
 [[spawn]]
 name = "b1_de_grw42_08"
-position_m = [111, 238]
+position_m = [110, 238]
 
 [[spawn]]
 name = "b1_de_grw42_09"
-position_m = [109, 282]
+position_m = [108, 282]
 
 [[spawn]]
 name = "b1_de_grw42_10"
-position_m = [109, 328]
+position_m = [108, 328]
 
 [[spawn]]
 name = "b1_de_grw42_11"
-position_m = [110, 372]
+position_m = [109, 366]
 
 [[spawn]]
 name = "b1_de_grw42_12"
-position_m = [111, 418]
+position_m = [109, 366]
 
 [[spawn]]
 name = "b1_de_mortars_01"
@@ -2894,7 +4496,7 @@ position_m = [100, 305]
 
 [[spawn]]
 name = "b1_de_mortars_06"
-position_m = [100, 395]
+position_m = [100, 366]
 
 [[spawn]]
 name = "b1_de_sp_01"
@@ -2974,111 +4576,111 @@ position_m = [112, 354]
 
 [[spawn]]
 name = "b1_de_lefh_10"
-position_m = [112, 379]
+position_m = [112, 366]
 
 [[spawn]]
 name = "b1_de_lefh_11"
-position_m = [112, 403]
+position_m = [112, 366]
 
 [[spawn]]
 name = "b1_de_lefh_12"
-position_m = [112, 428]
+position_m = [112, 474]
 
 [[spawn]]
 name = "b1_su_bm13_01"
-position_m = [-160, -66]
+position_m = [-160, -72]
 
 [[spawn]]
 name = "b1_su_bm13_02"
-position_m = [-160, 1]
+position_m = [-160, -16]
 
 [[spawn]]
 name = "b1_su_bm13_03"
-position_m = [-160, 69]
+position_m = [-160, 41]
 
 [[spawn]]
 name = "b1_su_bm13_04"
-position_m = [-160, 136]
+position_m = [-160, 97]
 
 [[spawn]]
 name = "b1_su_bm13_05"
-position_m = [-160, 204]
+position_m = [-160, 153]
 
 [[spawn]]
 name = "b1_su_bm13_06"
-position_m = [-160, 271]
+position_m = [-160, 209]
 
 [[spawn]]
 name = "b1_su_bm13_07"
-position_m = [-160, 339]
+position_m = [-160, 266]
 
 [[spawn]]
 name = "b1_su_bm13_08"
-position_m = [-160, 406]
+position_m = [-160, 322]
 
 [[spawn]]
 name = "b1_su_m30_01"
-position_m = [-215, -83]
+position_m = [-215, -86]
 
 [[spawn]]
 name = "b1_su_m30_02"
-position_m = [-215, -49]
+position_m = [-215, -58]
 
 [[spawn]]
 name = "b1_su_m30_03"
-position_m = [-215, -16]
+position_m = [-215, -30]
 
 [[spawn]]
 name = "b1_su_m30_04"
-position_m = [-215, 18]
+position_m = [-215, -2]
 
 [[spawn]]
 name = "b1_su_m30_05"
-position_m = [-215, 52]
+position_m = [-215, 27]
 
 [[spawn]]
 name = "b1_su_m30_06"
-position_m = [-215, 86]
+position_m = [-215, 55]
 
 [[spawn]]
 name = "b1_su_m30_07"
-position_m = [-215, 119]
+position_m = [-215, 83]
 
 [[spawn]]
 name = "b1_su_m30_08"
-position_m = [-215, 153]
+position_m = [-215, 111]
 
 [[spawn]]
 name = "b1_su_m30_09"
-position_m = [-215, 187]
+position_m = [-215, 139]
 
 [[spawn]]
 name = "b1_su_m30_10"
-position_m = [-215, 221]
+position_m = [-215, 167]
 
 [[spawn]]
 name = "b1_su_ml20_01"
-position_m = [-215, 254]
+position_m = [-215, 195]
 
 [[spawn]]
 name = "b1_su_ml20_02"
-position_m = [-215, 288]
+position_m = [-215, 223]
 
 [[spawn]]
 name = "b1_su_ml20_03"
-position_m = [-215, 322]
+position_m = [-215, 252]
 
 [[spawn]]
 name = "b1_su_ml20_04"
-position_m = [-215, 356]
+position_m = [-215, 280]
 
 [[spawn]]
 name = "b1_su_ml20_05"
-position_m = [-215, 389]
+position_m = [-215, 308]
 
 [[spawn]]
 name = "b1_su_ml20_06"
-position_m = [-215, 423]
+position_m = [-215, 336]
 
 [[spawn]]
 name = "a_de_tank1_01"
@@ -3086,407 +4688,447 @@ position_m = [150, -92]
 
 [[spawn]]
 name = "a_de_tank1_02"
-position_m = [150, -71]
+position_m = [150, -73]
 
 [[spawn]]
 name = "a_de_tank1_03"
-position_m = [150, -56]
+position_m = [150, -60]
 
 [[spawn]]
 name = "a_de_tank1_04"
-position_m = [150, -32]
+position_m = [150, -42]
 
 [[spawn]]
 name = "a_de_tank1_05"
-position_m = [150, -11]
+position_m = [150, -28]
 
 [[spawn]]
 name = "a_de_tank1_06"
-position_m = [150, 2]
+position_m = [150, -10]
 
 [[spawn]]
 name = "a_de_tank1_07"
-position_m = [150, 25]
+position_m = [150, 2]
 
 [[spawn]]
 name = "a_de_tank1_08"
-position_m = [150, 47]
+position_m = [150, 24]
 
 [[spawn]]
 name = "a_de_tank1_09"
-position_m = [150, 67]
+position_m = [150, 37]
 
 [[spawn]]
 name = "a_de_tank1_10"
-position_m = [150, 83]
+position_m = [150, 50]
 
 [[spawn]]
 name = "a_de_tank1_11"
-position_m = [150, 102]
+position_m = [150, 69]
 
 [[spawn]]
 name = "a_de_tank1_12"
-position_m = [150, 122]
+position_m = [150, 85]
 
 [[spawn]]
 name = "a_de_tank1_13"
-position_m = [150, 141]
+position_m = [150, 101]
 
 [[spawn]]
 name = "a_de_tank1_14"
-position_m = [150, 160]
+position_m = [150, 117]
 
 [[spawn]]
 name = "a_de_tank1_15"
-position_m = [150, 175]
+position_m = [150, 133]
 
 [[spawn]]
 name = "a_de_tank1_16"
-position_m = [150, 199]
+position_m = [150, 149]
 
 [[spawn]]
 name = "a_de_tank1_17"
-position_m = [150, 218]
+position_m = [150, 165]
 
 [[spawn]]
 name = "a_de_tank1_18"
-position_m = [150, 238]
+position_m = [150, 184]
 
 [[spawn]]
 name = "a_de_tank1_19"
-position_m = [150, 262]
+position_m = [150, 197]
 
 [[spawn]]
 name = "a_de_tank1_20"
-position_m = [150, 274]
+position_m = [150, 213]
 
 [[spawn]]
 name = "a_de_tank1_21"
-position_m = [150, 297]
+position_m = [150, 229]
 
 [[spawn]]
 name = "a_de_tank1_22"
-position_m = [150, 314]
+position_m = [150, 240]
 
 [[spawn]]
 name = "a_de_tank1_23"
-position_m = [150, 334]
+position_m = [150, 262]
 
 [[spawn]]
 name = "a_de_tank1_24"
-position_m = [150, 353]
+position_m = [150, 274]
 
 [[spawn]]
 name = "a_de_tank1_25"
-position_m = [150, 372]
+position_m = [150, 297]
 
 [[spawn]]
 name = "a_de_tank1_26"
-position_m = [150, 392]
+position_m = [150, 310]
 
 [[spawn]]
 name = "a_de_tank1_27"
-position_m = [150, 411]
+position_m = [150, 327]
 
 [[spawn]]
 name = "a_de_tank1_28"
-position_m = [150, 430]
+position_m = [150, 342]
 
 [[spawn]]
 name = "a_de_rifles_01"
-position_m = [-5, -80]
+position_m = [-5, -98]
 
 [[spawn]]
 name = "a_de_rifles_02"
-position_m = [-5, -66]
+position_m = [-5, -72]
 
 [[spawn]]
 name = "a_de_rifles_03"
-position_m = [-5, -44]
+position_m = [-5, -53]
 
 [[spawn]]
 name = "a_de_rifles_04"
-position_m = [-5, -23]
+position_m = [-5, -34]
 
 [[spawn]]
 name = "a_de_rifles_05"
-position_m = [-5, 1]
+position_m = [-5, -18]
 
 [[spawn]]
 name = "a_de_rifles_06"
-position_m = [-5, 26]
+position_m = [-5, 3]
 
 [[spawn]]
 name = "a_de_rifles_07"
-position_m = [-5, 46]
+position_m = [-5, 24]
 
 [[spawn]]
 name = "a_de_rifles_08"
-position_m = [-5, 69]
+position_m = [-5, 41]
 
 [[spawn]]
 name = "a_de_rifles_09"
-position_m = [-5, 99]
+position_m = [-5, 59]
 
 [[spawn]]
 name = "a_de_rifles_10"
-position_m = [-5, 114]
+position_m = [-5, 70]
 
 [[spawn]]
 name = "a_de_rifles_11"
-position_m = [-5, 135]
+position_m = [-5, 100]
 
 [[spawn]]
 name = "a_de_rifles_12"
-position_m = [-5, 159]
+position_m = [-5, 116]
 
 [[spawn]]
 name = "a_de_rifles_13"
-position_m = [-5, 180]
+position_m = [-5, 134]
 
 [[spawn]]
 name = "a_de_rifles_14"
-position_m = [-5, 204]
+position_m = [-5, 157]
 
 [[spawn]]
 name = "a_de_rifles_15"
-position_m = [-5, 226]
+position_m = [-5, 171]
 
 [[spawn]]
 name = "a_de_rifles_16"
-position_m = [-5, 249]
+position_m = [-5, 192]
 
 [[spawn]]
 name = "a_de_rifles_17"
-position_m = [-5, 265]
+position_m = [-5, 209]
 
 [[spawn]]
 name = "a_de_rifles_18"
-position_m = [-5, 294]
+position_m = [-5, 228]
 
 [[spawn]]
 name = "a_de_rifles_19"
-position_m = [-5, 321]
+position_m = [-5, 247]
 
 [[spawn]]
 name = "a_de_rifles_20"
-position_m = [-5, 339]
+position_m = [-5, 265]
 
 [[spawn]]
 name = "a_de_rifles_21"
-position_m = [-5, 361]
+position_m = [-5, 286]
 
 [[spawn]]
 name = "a_de_rifles_22"
-position_m = [-5, 384]
+position_m = [-5, 303]
 
 [[spawn]]
 name = "a_de_rifles_23"
-position_m = [-5, 406]
+position_m = [-5, 324]
 
 [[spawn]]
 name = "a_de_rifles_24"
-position_m = [-5, 429]
+position_m = [-5, 341]
 
 [[spawn]]
 name = "a_de_engineers_01"
-position_m = [-5, 68]
+position_m = [-5, 55]
 
 [[spawn]]
 name = "a_de_engineers_02"
-position_m = [-5, 162]
+position_m = [-5, 136]
 
 [[spawn]]
 name = "a_de_engineers_03"
-position_m = [-5, 258]
+position_m = [-5, 214]
 
 [[spawn]]
 name = "a_de_engineers_04"
-position_m = [-5, 352]
+position_m = [-5, 291]
 
 [[spawn]]
 name = "a_de_panzerschreck_01"
-position_m = [-5, -45]
+position_m = [-5, -54]
 
 [[spawn]]
 name = "a_de_panzerschreck_02"
-position_m = [-5, 45]
+position_m = [-5, 21]
 
 [[spawn]]
 name = "a_de_panzerschreck_03"
-position_m = [-5, 135]
+position_m = [-5, 96]
 
 [[spawn]]
 name = "a_de_panzerschreck_04"
-position_m = [-5, 225]
+position_m = [-5, 171]
 
 [[spawn]]
 name = "a_de_panzerschreck_05"
-position_m = [-5, 320]
+position_m = [-5, 246]
 
 [[spawn]]
 name = "a_de_panzerschreck_06"
-position_m = [-5, 405]
+position_m = [-5, 321]
 
 [[spawn]]
 name = "a_de_hmg_01"
-position_m = [-30, -45]
+position_m = [-30, -54]
 
 [[spawn]]
 name = "a_de_hmg_02"
-position_m = [-30, 46]
+position_m = [-30, 21]
 
 [[spawn]]
 name = "a_de_hmg_03"
-position_m = [-30, 135]
+position_m = [-30, 96]
 
 [[spawn]]
 name = "a_de_hmg_04"
-position_m = [-30, 225]
+position_m = [-30, 171]
 
 [[spawn]]
 name = "a_de_hmg_05"
-position_m = [-30, 315]
+position_m = [-30, 246]
 
 [[spawn]]
 name = "a_de_hmg_06"
-position_m = [-30, 405]
+position_m = [-30, 321]
+
+[[spawn]]
+name = "a_de_stug_inf_01"
+position_m = [-25, 0]
+
+[[spawn]]
+name = "a_de_stug_inf_02"
+position_m = [-25, 72]
+
+[[spawn]]
+name = "a_de_stug_inf_03"
+position_m = [-25, 149]
+
+[[spawn]]
+name = "a_de_stug_inf_04"
+position_m = [-25, 219]
+
+[[spawn]]
+name = "a_de_stug_inf_05"
+position_m = [-25, 292]
 
 [[spawn]]
 name = "t_de_rifles_01"
-position_m = [118, -80]
+position_m = [118, -98]
 
 [[spawn]]
 name = "t_de_rifles_02"
-position_m = [118, -66]
+position_m = [118, -72]
 
 [[spawn]]
 name = "t_de_rifles_03"
-position_m = [118, -44]
+position_m = [118, -53]
 
 [[spawn]]
 name = "t_de_rifles_04"
-position_m = [118, -23]
+position_m = [118, -34]
 
 [[spawn]]
 name = "t_de_rifles_05"
-position_m = [118, 1]
+position_m = [118, -18]
 
 [[spawn]]
 name = "t_de_rifles_06"
-position_m = [118, 26]
+position_m = [118, 3]
 
 [[spawn]]
 name = "t_de_rifles_07"
-position_m = [118, 46]
+position_m = [118, 24]
 
 [[spawn]]
 name = "t_de_rifles_08"
-position_m = [118, 69]
+position_m = [118, 41]
 
 [[spawn]]
 name = "t_de_rifles_09"
-position_m = [118, 99]
+position_m = [118, 59]
 
 [[spawn]]
 name = "t_de_rifles_10"
-position_m = [118, 114]
+position_m = [118, 70]
 
 [[spawn]]
 name = "t_de_rifles_11"
-position_m = [118, 135]
+position_m = [118, 100]
 
 [[spawn]]
 name = "t_de_rifles_12"
-position_m = [118, 159]
+position_m = [118, 116]
 
 [[spawn]]
 name = "t_de_rifles_13"
-position_m = [118, 180]
+position_m = [118, 134]
 
 [[spawn]]
 name = "t_de_rifles_14"
-position_m = [118, 204]
+position_m = [118, 157]
 
 [[spawn]]
 name = "t_de_rifles_15"
-position_m = [118, 226]
+position_m = [118, 171]
 
 [[spawn]]
 name = "t_de_rifles_16"
-position_m = [118, 249]
+position_m = [118, 192]
 
 [[spawn]]
 name = "t_de_rifles_17"
-position_m = [118, 265]
+position_m = [118, 209]
 
 [[spawn]]
 name = "t_de_rifles_18"
-position_m = [118, 294]
+position_m = [118, 228]
 
 [[spawn]]
 name = "t_de_rifles_19"
-position_m = [118, 321]
+position_m = [118, 247]
 
 [[spawn]]
 name = "t_de_rifles_20"
-position_m = [118, 339]
+position_m = [118, 265]
 
 [[spawn]]
 name = "t_de_rifles_21"
-position_m = [118, 361]
+position_m = [118, 286]
 
 [[spawn]]
 name = "t_de_rifles_22"
-position_m = [118, 384]
+position_m = [118, 303]
 
 [[spawn]]
 name = "t_de_rifles_23"
-position_m = [118, 406]
+position_m = [118, 324]
 
 [[spawn]]
 name = "t_de_rifles_24"
-position_m = [118, 429]
+position_m = [118, 341]
 
 [[spawn]]
 name = "t_de_engineers_01"
-position_m = [118, 68]
+position_m = [118, 55]
 
 [[spawn]]
 name = "t_de_engineers_02"
-position_m = [118, 162]
+position_m = [118, 136]
 
 [[spawn]]
 name = "t_de_engineers_03"
-position_m = [118, 258]
+position_m = [118, 214]
 
 [[spawn]]
 name = "t_de_engineers_04"
-position_m = [118, 352]
+position_m = [118, 291]
 
 [[spawn]]
 name = "t_de_panzerschreck_01"
-position_m = [118, -45]
+position_m = [118, -54]
 
 [[spawn]]
 name = "t_de_panzerschreck_02"
-position_m = [118, 45]
+position_m = [118, 21]
 
 [[spawn]]
 name = "t_de_panzerschreck_03"
-position_m = [118, 135]
+position_m = [118, 96]
 
 [[spawn]]
 name = "t_de_panzerschreck_04"
-position_m = [118, 225]
+position_m = [118, 171]
 
 [[spawn]]
 name = "t_de_panzerschreck_05"
-position_m = [118, 320]
+position_m = [118, 246]
 
 [[spawn]]
 name = "t_de_panzerschreck_06"
-position_m = [118, 405]
+position_m = [118, 321]
+
+[[spawn]]
+name = "t_de_stug_inf_01"
+position_m = [90, 0]
+
+[[spawn]]
+name = "t_de_stug_inf_02"
+position_m = [90, 72]
+
+[[spawn]]
+name = "t_de_stug_inf_03"
+position_m = [90, 149]
+
+[[spawn]]
+name = "t_de_stug_inf_04"
+position_m = [90, 219]
+
+[[spawn]]
+name = "t_de_stug_inf_05"
+position_m = [90, 292]
 
 [[spawn]]
 name = "b2_de_werfer_01"
@@ -3510,7 +5152,7 @@ position_m = [228, 102]
 
 [[spawn]]
 name = "b2_de_werfer_06"
-position_m = [230, 148]
+position_m = [229, 148]
 
 [[spawn]]
 name = "b2_de_werfer_07"
@@ -3526,15 +5168,15 @@ position_m = [228, 282]
 
 [[spawn]]
 name = "b2_de_werfer_10"
-position_m = [228, 328]
+position_m = [230, 328]
 
 [[spawn]]
 name = "b2_de_werfer_11"
-position_m = [224, 372]
+position_m = [222, 366]
 
 [[spawn]]
 name = "b2_de_werfer_12"
-position_m = [223, 418]
+position_m = [222, 366]
 
 [[spawn]]
 name = "b2_de_grw42_01"
@@ -3558,7 +5200,7 @@ position_m = [228, 102]
 
 [[spawn]]
 name = "b2_de_grw42_06"
-position_m = [230, 148]
+position_m = [229, 148]
 
 [[spawn]]
 name = "b2_de_grw42_07"
@@ -3574,15 +5216,15 @@ position_m = [228, 282]
 
 [[spawn]]
 name = "b2_de_grw42_10"
-position_m = [228, 328]
+position_m = [230, 328]
 
 [[spawn]]
 name = "b2_de_grw42_11"
-position_m = [224, 372]
+position_m = [222, 366]
 
 [[spawn]]
 name = "b2_de_grw42_12"
-position_m = [223, 418]
+position_m = [222, 366]
 
 [[spawn]]
 name = "b2_de_sp_01"
@@ -3662,15 +5304,15 @@ position_m = [265, 354]
 
 [[spawn]]
 name = "b2_de_lefh_10"
-position_m = [265, 379]
+position_m = [265, 366]
 
 [[spawn]]
 name = "b2_de_lefh_11"
-position_m = [265, 403]
+position_m = [265, 366]
 
 [[spawn]]
 name = "b2_de_lefh_12"
-position_m = [265, 428]
+position_m = [265, 474]
 
 [[spawn]]
 name = "b2_de_mortars_01"
@@ -3694,7 +5336,7 @@ position_m = [178, 305]
 
 [[spawn]]
 name = "b2_de_mortars_06"
-position_m = [178, 395]
+position_m = [178, 366]
 
 [[spawn]]
 name = "a_de_tank2_01"
@@ -3702,431 +5344,287 @@ position_m = [200, -76]
 
 [[spawn]]
 name = "a_de_tank2_02"
-position_m = [200, -58]
+position_m = [200, -64]
 
 [[spawn]]
 name = "a_de_tank2_03"
-position_m = [200, -41]
+position_m = [200, -51]
 
 [[spawn]]
 name = "a_de_tank2_04"
-position_m = [200, -12]
+position_m = [200, -35]
 
 [[spawn]]
 name = "a_de_tank2_05"
-position_m = [200, -1]
+position_m = [200, -12]
 
 [[spawn]]
 name = "a_de_tank2_06"
-position_m = [200, 20]
+position_m = [200, -1]
 
 [[spawn]]
 name = "a_de_tank2_07"
-position_m = [200, 35]
+position_m = [200, 20]
 
 [[spawn]]
 name = "a_de_tank2_08"
-position_m = [200, 54]
+position_m = [200, 31]
 
 [[spawn]]
 name = "a_de_tank2_09"
-position_m = [200, 77]
+position_m = [200, 47]
 
 [[spawn]]
 name = "a_de_tank2_10"
-position_m = [200, 93]
+position_m = [200, 56]
 
 [[spawn]]
 name = "a_de_tank2_11"
-position_m = [200, 112]
+position_m = [200, 79]
 
 [[spawn]]
 name = "a_de_tank2_12"
-position_m = [200, 131]
+position_m = [200, 93]
 
 [[spawn]]
 name = "a_de_tank2_13"
-position_m = [200, 154]
+position_m = [200, 109]
 
 [[spawn]]
 name = "a_de_tank2_14"
-position_m = [200, 170]
+position_m = [200, 125]
 
 [[spawn]]
 name = "a_de_tank2_15"
-position_m = [200, 189]
+position_m = [200, 138]
 
 [[spawn]]
 name = "a_de_tank2_16"
-position_m = [200, 209]
+position_m = [200, 157]
 
 [[spawn]]
 name = "a_de_tank2_17"
-position_m = [200, 226]
+position_m = [200, 173]
 
 [[spawn]]
 name = "a_de_tank2_18"
-position_m = [200, 249]
+position_m = [200, 189]
 
 [[spawn]]
 name = "a_de_tank2_19"
-position_m = [200, 266]
+position_m = [200, 205]
 
 [[spawn]]
 name = "a_de_tank2_20"
-position_m = [200, 286]
+position_m = [200, 220]
 
 [[spawn]]
 name = "a_de_tank2_21"
-position_m = [200, 303]
+position_m = [200, 249]
 
 [[spawn]]
 name = "a_de_tank2_22"
-position_m = [200, 324]
+position_m = [200, 260]
 
 [[spawn]]
 name = "a_de_tank2_23"
-position_m = [200, 344]
+position_m = [200, 271]
 
 [[spawn]]
 name = "a_de_tank2_24"
-position_m = [200, 363]
+position_m = [200, 286]
 
 [[spawn]]
 name = "a_de_tank2_25"
-position_m = [200, 382]
+position_m = [200, 302]
 
 [[spawn]]
 name = "a_de_tank2_26"
-position_m = [200, 401]
+position_m = [200, 321]
 
 [[spawn]]
 name = "a_de_tank2_27"
-position_m = [200, 421]
+position_m = [200, 334]
 
 [[spawn]]
 name = "a_de_tank2_28"
-position_m = [200, 440]
+position_m = [200, 350]
 
 [[spawn]]
 name = "b2_su_pm38_01"
-position_m = [0, -78]
+position_m = [0, -81]
 
 [[spawn]]
 name = "b2_su_pm38_02"
-position_m = [0, -32]
+position_m = [0, -44]
 
 [[spawn]]
 name = "b2_su_pm38_03"
-position_m = [0, 12]
+position_m = [0, -6]
 
 [[spawn]]
 name = "b2_su_pm38_04"
-position_m = [0, 58]
+position_m = [0, 31]
 
 [[spawn]]
 name = "b2_su_pm38_05"
-position_m = [0, 102]
+position_m = [0, 69]
 
 [[spawn]]
 name = "b2_su_pm38_06"
-position_m = [0, 148]
+position_m = [0, 106]
 
 [[spawn]]
 name = "b2_su_pm38_07"
-position_m = [0, 192]
+position_m = [0, 144]
 
 [[spawn]]
 name = "b2_su_pm38_08"
-position_m = [0, 238]
+position_m = [0, 181]
 
 [[spawn]]
 name = "b2_su_pm38_09"
-position_m = [0, 282]
+position_m = [0, 219]
 
 [[spawn]]
 name = "b2_su_pm38_10"
-position_m = [0, 328]
+position_m = [0, 256]
 
 [[spawn]]
 name = "b2_su_pm38_11"
-position_m = [0, 372]
+position_m = [0, 294]
 
 [[spawn]]
 name = "b2_su_pm38_12"
-position_m = [0, 418]
+position_m = [0, 331]
 
 [[spawn]]
 name = "b2_su_mortars_01"
-position_m = [30, -66]
+position_m = [30, -72]
 
 [[spawn]]
 name = "b2_su_mortars_02"
-position_m = [30, 1]
+position_m = [30, -16]
 
 [[spawn]]
 name = "b2_su_mortars_03"
-position_m = [30, 69]
+position_m = [30, 41]
 
 [[spawn]]
 name = "b2_su_mortars_04"
-position_m = [30, 136]
+position_m = [30, 97]
 
 [[spawn]]
 name = "b2_su_mortars_05"
-position_m = [30, 204]
+position_m = [30, 153]
 
 [[spawn]]
 name = "b2_su_mortars_06"
-position_m = [30, 271]
+position_m = [30, 209]
 
 [[spawn]]
 name = "b2_su_mortars_07"
-position_m = [30, 339]
+position_m = [30, 266]
 
 [[spawn]]
 name = "b2_su_mortars_08"
-position_m = [30, 406]
+position_m = [30, 322]
 
 [[spawn]]
 name = "b2_su_m30_01"
-position_m = [-40, -83]
+position_m = [-40, -86]
 
 [[spawn]]
 name = "b2_su_m30_02"
-position_m = [-40, -49]
+position_m = [-40, -58]
 
 [[spawn]]
 name = "b2_su_m30_03"
-position_m = [-40, -16]
+position_m = [-40, -30]
 
 [[spawn]]
 name = "b2_su_m30_04"
-position_m = [-40, 18]
+position_m = [-40, -2]
 
 [[spawn]]
 name = "b2_su_m30_05"
-position_m = [-40, 52]
+position_m = [-40, 27]
 
 [[spawn]]
 name = "b2_su_m30_06"
-position_m = [-40, 86]
+position_m = [-40, 55]
 
 [[spawn]]
 name = "b2_su_m30_07"
-position_m = [-40, 119]
+position_m = [-40, 83]
 
 [[spawn]]
 name = "b2_su_m30_08"
-position_m = [-40, 153]
+position_m = [-40, 111]
 
 [[spawn]]
 name = "b2_su_m30_09"
-position_m = [-40, 187]
+position_m = [-40, 139]
 
 [[spawn]]
 name = "b2_su_m30_10"
-position_m = [-40, 221]
+position_m = [-40, 167]
 
 [[spawn]]
 name = "b2_su_ml20_01"
-position_m = [-40, 254]
+position_m = [-40, 195]
 
 [[spawn]]
 name = "b2_su_ml20_02"
-position_m = [-40, 288]
+position_m = [-40, 223]
 
 [[spawn]]
 name = "b2_su_ml20_03"
-position_m = [-40, 322]
+position_m = [-40, 252]
 
 [[spawn]]
 name = "b2_su_ml20_04"
-position_m = [-40, 356]
+position_m = [-40, 280]
 
 [[spawn]]
 name = "b2_su_ml20_05"
-position_m = [-40, 389]
+position_m = [-40, 308]
 
 [[spawn]]
 name = "b2_su_ml20_06"
-position_m = [-40, 423]
+position_m = [-40, 336]
 
 [[spawn]]
 name = "b2_su_bm13_01"
-position_m = [-100, -66]
+position_m = [-100, -72]
 
 [[spawn]]
 name = "b2_su_bm13_02"
-position_m = [-100, 1]
+position_m = [-100, -16]
 
 [[spawn]]
 name = "b2_su_bm13_03"
-position_m = [-100, 69]
+position_m = [-100, 41]
 
 [[spawn]]
 name = "b2_su_bm13_04"
-position_m = [-100, 136]
+position_m = [-100, 97]
 
 [[spawn]]
 name = "b2_su_bm13_05"
-position_m = [-100, 204]
+position_m = [-100, 153]
 
 [[spawn]]
 name = "b2_su_bm13_06"
-position_m = [-100, 271]
+position_m = [-100, 209]
 
 [[spawn]]
 name = "b2_su_bm13_07"
-position_m = [-100, 339]
+position_m = [-100, 266]
 
 [[spawn]]
 name = "b2_su_bm13_08"
-position_m = [-100, 406]
-
-[[spawn]]
-name = "a_su_tank2_01"
-position_m = [150, -75]
-
-[[spawn]]
-name = "a_su_tank2_02"
-position_m = [150, -45]
-
-[[spawn]]
-name = "a_su_tank2_03"
-position_m = [150, -21]
-
-[[spawn]]
-name = "a_su_tank2_04"
-position_m = [150, 15]
-
-[[spawn]]
-name = "a_su_tank2_05"
-position_m = [150, 45]
-
-[[spawn]]
-name = "a_su_tank2_06"
-position_m = [150, 75]
-
-[[spawn]]
-name = "a_su_tank2_07"
-position_m = [150, 105]
-
-[[spawn]]
-name = "a_su_tank2_08"
-position_m = [150, 137]
-
-[[spawn]]
-name = "a_su_tank2_09"
-position_m = [150, 165]
-
-[[spawn]]
-name = "a_su_tank2_10"
-position_m = [150, 195]
-
-[[spawn]]
-name = "a_su_tank2_11"
-position_m = [150, 225]
-
-[[spawn]]
-name = "a_su_tank2_12"
-position_m = [150, 255]
-
-[[spawn]]
-name = "a_su_tank2_13"
-position_m = [150, 285]
-
-[[spawn]]
-name = "a_su_tank2_14"
-position_m = [150, 315]
-
-[[spawn]]
-name = "a_su_tank2_15"
-position_m = [150, 345]
-
-[[spawn]]
-name = "a_su_tank2_16"
-position_m = [150, 375]
-
-[[spawn]]
-name = "a_su_tank2_17"
-position_m = [150, 405]
-
-[[spawn]]
-name = "a_su_tank2_18"
-position_m = [150, 435]
-
-[[spawn]]
-name = "a_su_reserve_01"
-position_m = [150, -39]
-
-[[spawn]]
-name = "a_su_reserve_02"
-position_m = [150, 0]
-
-[[spawn]]
-name = "a_su_reserve_03"
-position_m = [150, 46]
-
-[[spawn]]
-name = "a_su_reserve_04"
-position_m = [150, 86]
-
-[[spawn]]
-name = "a_su_reserve_05"
-position_m = [150, 128]
-
-[[spawn]]
-name = "a_su_reserve_06"
-position_m = [150, 169]
-
-[[spawn]]
-name = "a_su_reserve_07"
-position_m = [150, 211]
-
-[[spawn]]
-name = "a_su_reserve_08"
-position_m = [150, 260]
-
-[[spawn]]
-name = "a_su_reserve_09"
-position_m = [150, 296]
-
-[[spawn]]
-name = "a_su_reserve_10"
-position_m = [150, 336]
-
-[[spawn]]
-name = "a_su_reserve_11"
-position_m = [150, 378]
-
-[[spawn]]
-name = "a_su_reserve_12"
-position_m = [150, 419]
-
-[[spawn]]
-name = "a_su_rifles2_01"
-position_m = [150, -18]
-
-[[spawn]]
-name = "a_su_rifles2_02"
-position_m = [150, 65]
-
-[[spawn]]
-name = "a_su_rifles2_03"
-position_m = [150, 148]
-
-[[spawn]]
-name = "a_su_rifles2_04"
-position_m = [150, 232]
-
-[[spawn]]
-name = "a_su_rifles2_05"
-position_m = [150, 315]
-
-[[spawn]]
-name = "a_su_rifles2_06"
-position_m = [150, 398]
+position_m = [-100, 322]
 
 [[spawn]]
 name = "b3_de_werfer_01"
@@ -4170,11 +5668,11 @@ position_m = [420, 328]
 
 [[spawn]]
 name = "b3_de_werfer_11"
-position_m = [420, 372]
+position_m = [420, 366]
 
 [[spawn]]
 name = "b3_de_werfer_12"
-position_m = [420, 418]
+position_m = [420, 366]
 
 [[spawn]]
 name = "b3_de_sp_01"
@@ -4254,15 +5752,15 @@ position_m = [410, 354]
 
 [[spawn]]
 name = "b3_de_lefh_10"
-position_m = [410, 379]
+position_m = [410, 366]
 
 [[spawn]]
 name = "b3_de_lefh_11"
-position_m = [410, 403]
+position_m = [410, 366]
 
 [[spawn]]
 name = "b3_de_lefh_12"
-position_m = [410, 428]
+position_m = [410, 474]
 
 [[spawn]]
 name = "b3_de_grw42_01"
@@ -4306,155 +5804,155 @@ position_m = [300, 328]
 
 [[spawn]]
 name = "b3_de_grw42_11"
-position_m = [300, 372]
+position_m = [300, 366]
 
 [[spawn]]
 name = "b3_de_grw42_12"
-position_m = [300, 418]
+position_m = [300, 366]
 
 [[spawn]]
 name = "b3_su_pm38_01"
-position_m = [60, -78]
+position_m = [60, -81]
 
 [[spawn]]
 name = "b3_su_pm38_02"
-position_m = [60, -32]
+position_m = [60, -44]
 
 [[spawn]]
 name = "b3_su_pm38_03"
-position_m = [60, 12]
+position_m = [60, -6]
 
 [[spawn]]
 name = "b3_su_pm38_04"
-position_m = [60, 58]
+position_m = [60, 31]
 
 [[spawn]]
 name = "b3_su_pm38_05"
-position_m = [60, 102]
-
-[[spawn]]
-name = "b3_su_pm38_06"
-position_m = [60, 148]
-
-[[spawn]]
-name = "b3_su_pm38_07"
-position_m = [60, 192]
-
-[[spawn]]
-name = "b3_su_pm38_08"
-position_m = [60, 238]
-
-[[spawn]]
-name = "b3_su_pm38_09"
-position_m = [60, 282]
-
-[[spawn]]
-name = "b3_su_pm38_10"
-position_m = [60, 328]
-
-[[spawn]]
-name = "b3_su_pm38_11"
-position_m = [60, 372]
-
-[[spawn]]
-name = "b3_su_pm38_12"
-position_m = [60, 418]
-
-[[spawn]]
-name = "b3_su_m30_01"
-position_m = [100, -83]
-
-[[spawn]]
-name = "b3_su_m30_02"
-position_m = [100, -49]
-
-[[spawn]]
-name = "b3_su_m30_03"
-position_m = [100, -16]
-
-[[spawn]]
-name = "b3_su_m30_04"
-position_m = [100, 18]
-
-[[spawn]]
-name = "b3_su_m30_05"
-position_m = [100, 52]
-
-[[spawn]]
-name = "b3_su_m30_06"
-position_m = [100, 86]
-
-[[spawn]]
-name = "b3_su_m30_07"
-position_m = [100, 119]
-
-[[spawn]]
-name = "b3_su_m30_08"
-position_m = [100, 153]
-
-[[spawn]]
-name = "b3_su_m30_09"
-position_m = [100, 187]
-
-[[spawn]]
-name = "b3_su_m30_10"
-position_m = [100, 221]
-
-[[spawn]]
-name = "b3_su_ml20_01"
-position_m = [100, 254]
-
-[[spawn]]
-name = "b3_su_ml20_02"
-position_m = [100, 288]
-
-[[spawn]]
-name = "b3_su_ml20_03"
-position_m = [100, 322]
-
-[[spawn]]
-name = "b3_su_ml20_04"
-position_m = [100, 356]
-
-[[spawn]]
-name = "b3_su_ml20_05"
-position_m = [100, 389]
-
-[[spawn]]
-name = "b3_su_ml20_06"
-position_m = [100, 423]
-
-[[spawn]]
-name = "b3_su_bm13_01"
-position_m = [60, -66]
-
-[[spawn]]
-name = "b3_su_bm13_02"
-position_m = [60, 1]
-
-[[spawn]]
-name = "b3_su_bm13_03"
 position_m = [60, 69]
 
 [[spawn]]
+name = "b3_su_pm38_06"
+position_m = [60, 106]
+
+[[spawn]]
+name = "b3_su_pm38_07"
+position_m = [60, 144]
+
+[[spawn]]
+name = "b3_su_pm38_08"
+position_m = [60, 181]
+
+[[spawn]]
+name = "b3_su_pm38_09"
+position_m = [60, 219]
+
+[[spawn]]
+name = "b3_su_pm38_10"
+position_m = [60, 256]
+
+[[spawn]]
+name = "b3_su_pm38_11"
+position_m = [60, 294]
+
+[[spawn]]
+name = "b3_su_pm38_12"
+position_m = [60, 331]
+
+[[spawn]]
+name = "b3_su_m30_01"
+position_m = [100, -86]
+
+[[spawn]]
+name = "b3_su_m30_02"
+position_m = [100, -58]
+
+[[spawn]]
+name = "b3_su_m30_03"
+position_m = [100, -30]
+
+[[spawn]]
+name = "b3_su_m30_04"
+position_m = [100, -2]
+
+[[spawn]]
+name = "b3_su_m30_05"
+position_m = [100, 27]
+
+[[spawn]]
+name = "b3_su_m30_06"
+position_m = [100, 55]
+
+[[spawn]]
+name = "b3_su_m30_07"
+position_m = [100, 83]
+
+[[spawn]]
+name = "b3_su_m30_08"
+position_m = [100, 111]
+
+[[spawn]]
+name = "b3_su_m30_09"
+position_m = [100, 139]
+
+[[spawn]]
+name = "b3_su_m30_10"
+position_m = [100, 167]
+
+[[spawn]]
+name = "b3_su_ml20_01"
+position_m = [100, 195]
+
+[[spawn]]
+name = "b3_su_ml20_02"
+position_m = [100, 223]
+
+[[spawn]]
+name = "b3_su_ml20_03"
+position_m = [100, 252]
+
+[[spawn]]
+name = "b3_su_ml20_04"
+position_m = [100, 280]
+
+[[spawn]]
+name = "b3_su_ml20_05"
+position_m = [100, 308]
+
+[[spawn]]
+name = "b3_su_ml20_06"
+position_m = [100, 336]
+
+[[spawn]]
+name = "b3_su_bm13_01"
+position_m = [60, -72]
+
+[[spawn]]
+name = "b3_su_bm13_02"
+position_m = [60, -16]
+
+[[spawn]]
+name = "b3_su_bm13_03"
+position_m = [60, 41]
+
+[[spawn]]
 name = "b3_su_bm13_04"
-position_m = [60, 136]
+position_m = [60, 97]
 
 [[spawn]]
 name = "b3_su_bm13_05"
-position_m = [60, 204]
+position_m = [60, 153]
 
 [[spawn]]
 name = "b3_su_bm13_06"
-position_m = [60, 271]
+position_m = [60, 209]
 
 [[spawn]]
 name = "b3_su_bm13_07"
-position_m = [60, 339]
+position_m = [60, 266]
 
 [[spawn]]
 name = "b3_su_bm13_08"
-position_m = [60, 406]
+position_m = [60, 322]
 
 [[spawn]]
 name = "b4_de_sp_01"
@@ -4534,15 +6032,15 @@ position_m = [330, 354]
 
 [[spawn]]
 name = "b4_de_lefh_10"
-position_m = [330, 379]
+position_m = [330, 366]
 
 [[spawn]]
 name = "b4_de_lefh_11"
-position_m = [330, 403]
+position_m = [330, 366]
 
 [[spawn]]
 name = "b4_de_lefh_12"
-position_m = [330, 428]
+position_m = [330, 474]
 
 [[spawn]]
 name = "b4_de_grw42_01"
@@ -4586,123 +6084,407 @@ position_m = [236, 328]
 
 [[spawn]]
 name = "b4_de_grw42_11"
-position_m = [236, 372]
+position_m = [236, 366]
 
 [[spawn]]
 name = "b4_de_grw42_12"
-position_m = [236, 418]
+position_m = [236, 366]
 
 [[spawn]]
 name = "b4_su_m30_01"
-position_m = [40, -83]
+position_m = [40, -86]
 
 [[spawn]]
 name = "b4_su_m30_02"
-position_m = [40, -49]
+position_m = [40, -58]
 
 [[spawn]]
 name = "b4_su_m30_03"
-position_m = [40, -16]
+position_m = [40, -30]
 
 [[spawn]]
 name = "b4_su_m30_04"
-position_m = [40, 18]
+position_m = [40, -2]
 
 [[spawn]]
 name = "b4_su_m30_05"
-position_m = [40, 52]
+position_m = [40, 27]
 
 [[spawn]]
 name = "b4_su_m30_06"
-position_m = [40, 86]
+position_m = [40, 55]
 
 [[spawn]]
 name = "b4_su_m30_07"
-position_m = [40, 119]
+position_m = [40, 83]
 
 [[spawn]]
 name = "b4_su_m30_08"
-position_m = [40, 153]
+position_m = [40, 111]
 
 [[spawn]]
 name = "b4_su_m30_09"
-position_m = [40, 187]
+position_m = [40, 139]
 
 [[spawn]]
 name = "b4_su_m30_10"
-position_m = [40, 221]
+position_m = [40, 167]
 
 [[spawn]]
 name = "b4_su_ml20_01"
-position_m = [40, 254]
+position_m = [40, 195]
 
 [[spawn]]
 name = "b4_su_ml20_02"
-position_m = [40, 288]
+position_m = [40, 223]
 
 [[spawn]]
 name = "b4_su_ml20_03"
-position_m = [40, 322]
+position_m = [40, 252]
 
 [[spawn]]
 name = "b4_su_ml20_04"
-position_m = [40, 356]
+position_m = [40, 280]
 
 [[spawn]]
 name = "b4_su_ml20_05"
-position_m = [40, 389]
+position_m = [40, 308]
 
 [[spawn]]
 name = "b4_su_ml20_06"
-position_m = [40, 423]
+position_m = [40, 336]
 
 [[spawn]]
 name = "b4_su_pm38_01"
-position_m = [100, -78]
+position_m = [100, -81]
 
 [[spawn]]
 name = "b4_su_pm38_02"
-position_m = [100, -32]
+position_m = [100, -44]
 
 [[spawn]]
 name = "b4_su_pm38_03"
-position_m = [100, 12]
+position_m = [100, -6]
 
 [[spawn]]
 name = "b4_su_pm38_04"
-position_m = [100, 58]
+position_m = [100, 31]
 
 [[spawn]]
 name = "b4_su_pm38_05"
-position_m = [100, 102]
+position_m = [100, 69]
 
 [[spawn]]
 name = "b4_su_pm38_06"
-position_m = [100, 148]
+position_m = [100, 106]
 
 [[spawn]]
 name = "b4_su_pm38_07"
-position_m = [100, 192]
+position_m = [100, 144]
 
 [[spawn]]
 name = "b4_su_pm38_08"
-position_m = [100, 238]
+position_m = [100, 181]
 
 [[spawn]]
 name = "b4_su_pm38_09"
-position_m = [100, 282]
+position_m = [100, 219]
 
 [[spawn]]
 name = "b4_su_pm38_10"
-position_m = [100, 328]
+position_m = [100, 256]
 
 [[spawn]]
 name = "b4_su_pm38_11"
-position_m = [100, 372]
+position_m = [100, 294]
 
 [[spawn]]
 name = "b4_su_pm38_12"
-position_m = [100, 418]
+position_m = [100, 331]
+
+[[spawn]]
+name = "a_su_tank2_01"
+position_m = [150, -75]
+
+[[spawn]]
+name = "a_su_tank2_02"
+position_m = [150, -45]
+
+[[spawn]]
+name = "a_su_tank2_03"
+position_m = [150, -21]
+
+[[spawn]]
+name = "a_su_tank2_04"
+position_m = [150, 15]
+
+[[spawn]]
+name = "a_su_tank2_05"
+position_m = [150, 45]
+
+[[spawn]]
+name = "a_su_tank2_06"
+position_m = [150, 75]
+
+[[spawn]]
+name = "a_su_tank2_07"
+position_m = [150, 105]
+
+[[spawn]]
+name = "a_su_tank2_08"
+position_m = [150, 137]
+
+[[spawn]]
+name = "a_su_tank2_09"
+position_m = [150, 165]
+
+[[spawn]]
+name = "a_su_tank2_10"
+position_m = [150, 195]
+
+[[spawn]]
+name = "a_su_tank2_11"
+position_m = [150, 225]
+
+[[spawn]]
+name = "a_su_tank2_12"
+position_m = [150, 255]
+
+[[spawn]]
+name = "a_su_tank2_13"
+position_m = [150, 285]
+
+[[spawn]]
+name = "a_su_tank2_14"
+position_m = [150, 315]
+
+[[spawn]]
+name = "a_su_tank2_15"
+position_m = [150, 345]
+
+[[spawn]]
+name = "a_su_tank2_16"
+position_m = [150, 375]
+
+[[spawn]]
+name = "a_su_tank2_17"
+position_m = [150, 388]
+
+[[spawn]]
+name = "a_su_tank2_18"
+position_m = [150, 452]
+
+[[spawn]]
+name = "a_su_reserve_01"
+position_m = [150, -37]
+
+[[spawn]]
+name = "a_su_reserve_02"
+position_m = [150, 1]
+
+[[spawn]]
+name = "a_su_reserve_03"
+position_m = [150, 46]
+
+[[spawn]]
+name = "a_su_reserve_04"
+position_m = [150, 86]
+
+[[spawn]]
+name = "a_su_reserve_05"
+position_m = [150, 128]
+
+[[spawn]]
+name = "a_su_reserve_06"
+position_m = [150, 169]
+
+[[spawn]]
+name = "a_su_reserve_07"
+position_m = [150, 211]
+
+[[spawn]]
+name = "a_su_reserve_08"
+position_m = [150, 260]
+
+[[spawn]]
+name = "a_su_reserve_09"
+position_m = [150, 293]
+
+[[spawn]]
+name = "a_su_reserve_10"
+position_m = [150, 336]
+
+[[spawn]]
+name = "a_su_reserve_11"
+position_m = [150, 378]
+
+[[spawn]]
+name = "a_su_reserve_12"
+position_m = [150, 389]
+
+[[spawn]]
+name = "a_su_rifles2_01"
+position_m = [150, -23]
+
+[[spawn]]
+name = "a_su_rifles2_02"
+position_m = [150, 52]
+
+[[spawn]]
+name = "a_su_rifles2_03"
+position_m = [150, 127]
+
+[[spawn]]
+name = "a_su_rifles2_04"
+position_m = [150, 201]
+
+[[spawn]]
+name = "a_su_rifles2_05"
+position_m = [150, 276]
+
+[[spawn]]
+name = "a_su_rifles2_06"
+position_m = [150, 351]
+
+[[spawn]]
+name = "cam_corridor"
+position_m = [40, 420]
+
+[[spawn]]
+name = "b5h_de_sp_01"
+position_m = [150, 362]
+
+[[spawn]]
+name = "b5h_de_sp_02"
+position_m = [150, 478]
+
+[[spawn]]
+name = "b5h_de_sp_03"
+position_m = [169, 362]
+
+[[spawn]]
+name = "b5h_de_sp_04"
+position_m = [162, 478]
+
+[[spawn]]
+name = "b5h_de_sp_05"
+position_m = [188, 362]
+
+[[spawn]]
+name = "b5h_de_sp_06"
+position_m = [174, 478]
+
+[[spawn]]
+name = "b5h_de_sp_07"
+position_m = [207, 362]
+
+[[spawn]]
+name = "b5h_de_sp_08"
+position_m = [186, 478]
+
+[[spawn]]
+name = "b5h_de_sp_09"
+position_m = [226, 362]
+
+[[spawn]]
+name = "b5h_de_sp_10"
+position_m = [198, 478]
+
+[[spawn]]
+name = "b5h_de_lefh_01"
+position_m = [245, 362]
+
+[[spawn]]
+name = "b5h_de_lefh_02"
+position_m = [210, 478]
+
+[[spawn]]
+name = "b5h_de_lefh_03"
+position_m = [264, 362]
+
+[[spawn]]
+name = "b5h_de_lefh_04"
+position_m = [222, 478]
+
+[[spawn]]
+name = "b5h_de_lefh_05"
+position_m = [283, 362]
+
+[[spawn]]
+name = "b5h_de_lefh_06"
+position_m = [234, 478]
+
+[[spawn]]
+name = "b5h_de_lefh_07"
+position_m = [302, 362]
+
+[[spawn]]
+name = "b5h_de_lefh_08"
+position_m = [246, 478]
+
+[[spawn]]
+name = "b5h_de_lefh_09"
+position_m = [321, 362]
+
+[[spawn]]
+name = "b5h_de_lefh_10"
+position_m = [258, 478]
+
+[[spawn]]
+name = "b5h_de_lefh_11"
+position_m = [340, 362]
+
+[[spawn]]
+name = "b5h_de_lefh_12"
+position_m = [270, 478]
+
+[[spawn]]
+name = "b5w_de_werfer_01"
+position_m = [150, 362]
+
+[[spawn]]
+name = "b5w_de_werfer_02"
+position_m = [150, 478]
+
+[[spawn]]
+name = "b5w_de_werfer_03"
+position_m = [188, 362]
+
+[[spawn]]
+name = "b5w_de_werfer_04"
+position_m = [174, 478]
+
+[[spawn]]
+name = "b5w_de_werfer_05"
+position_m = [226, 362]
+
+[[spawn]]
+name = "b5w_de_werfer_06"
+position_m = [198, 478]
+
+[[spawn]]
+name = "b5w_de_werfer_07"
+position_m = [264, 362]
+
+[[spawn]]
+name = "b5w_de_werfer_08"
+position_m = [222, 478]
+
+[[spawn]]
+name = "b5w_de_werfer_09"
+position_m = [302, 362]
+
+[[spawn]]
+name = "b5w_de_werfer_10"
+position_m = [246, 478]
+
+[[spawn]]
+name = "b5w_de_werfer_11"
+position_m = [340, 362]
+
+[[spawn]]
+name = "b5w_de_werfer_12"
+position_m = [270, 478]
 
 [[trigger]]
 id = "deploy"
@@ -4815,6 +6597,111 @@ actions = [
   { do = "order", group = "de_hmg_04", to = "f_de_hmg_04", order = "move" },
   { do = "order", group = "de_hmg_05", to = "f_de_hmg_05", order = "move" },
   { do = "order", group = "de_hmg_06", to = "f_de_hmg_06", order = "move" },
+  { do = "order", group = "de_stug_inf_01", to = "f_de_stug_inf_01", order = "move" },
+  { do = "order", group = "de_stug_inf_02", to = "f_de_stug_inf_02", order = "move" },
+  { do = "order", group = "de_stug_inf_03", to = "f_de_stug_inf_03", order = "move" },
+  { do = "order", group = "de_stug_inf_04", to = "f_de_stug_inf_04", order = "move" },
+  { do = "order", group = "de_stug_inf_05", to = "f_de_stug_inf_05", order = "move" },
+  { do = "order", group = "de_pz_01", to = "f_de_pz_01", order = "move" },
+  { do = "order", group = "de_pz_02", to = "f_de_pz_02", order = "move" },
+  { do = "order", group = "de_pz_03", to = "f_de_pz_03", order = "move" },
+  { do = "order", group = "de_pz_04", to = "f_de_pz_04", order = "move" },
+  { do = "order", group = "de_pz_05", to = "f_de_pz_05", order = "move" },
+  { do = "order", group = "de_pz_06", to = "f_de_pz_06", order = "move" },
+  { do = "order", group = "de_pz_07", to = "f_de_pz_07", order = "move" },
+  { do = "order", group = "de_pz_08", to = "f_de_pz_08", order = "move" },
+  { do = "order", group = "de_pz_09", to = "f_de_pz_09", order = "move" },
+  { do = "order", group = "de_pz_10", to = "f_de_pz_10", order = "move" },
+  { do = "order", group = "de_pz_11", to = "f_de_pz_11", order = "move" },
+  { do = "order", group = "de_pz_12", to = "f_de_pz_12", order = "move" },
+  { do = "order", group = "de_pz_13", to = "f_de_pz_13", order = "move" },
+  { do = "order", group = "de_pz_14", to = "f_de_pz_14", order = "move" },
+  { do = "order", group = "de_pz_15", to = "f_de_pz_15", order = "move" },
+  { do = "order", group = "de_pz_16", to = "f_de_pz_16", order = "move" },
+  { do = "order", group = "de_pz_17", to = "f_de_pz_17", order = "move" },
+  { do = "order", group = "de_pz_18", to = "f_de_pz_18", order = "move" },
+  { do = "order", group = "de_pz_19", to = "f_de_pz_19", order = "move" },
+  { do = "order", group = "de_pz_20", to = "f_de_pz_20", order = "move" },
+  { do = "order", group = "de_pz_21", to = "f_de_pz_21", order = "move" },
+  { do = "order", group = "de_pz_22", to = "f_de_pz_22", order = "move" },
+  { do = "order", group = "de_pz_23", to = "f_de_pz_23", order = "move" },
+  { do = "order", group = "de_pz_24", to = "f_de_pz_24", order = "move" },
+  { do = "order", group = "de_pz_25", to = "f_de_pz_25", order = "move" },
+  { do = "order", group = "de_pz_26", to = "f_de_pz_26", order = "move" },
+  { do = "order", group = "de_pz_27", to = "f_de_pz_27", order = "move" },
+  { do = "order", group = "de_pz_28", to = "f_de_pz_28", order = "move" },
+  { do = "order", group = "de_pz_29", to = "f_de_pz_29", order = "move" },
+  { do = "order", group = "de_pz_30", to = "f_de_pz_30", order = "move" },
+  { do = "order", group = "de_pz_31", to = "f_de_pz_31", order = "move" },
+  { do = "order", group = "de_pz_32", to = "f_de_pz_32", order = "move" },
+  { do = "order", group = "de_pz_33", to = "f_de_pz_33", order = "move" },
+  { do = "order", group = "de_pz_34", to = "f_de_pz_34", order = "move" },
+  { do = "order", group = "de_pz_35", to = "f_de_pz_35", order = "move" },
+  { do = "order", group = "de_pz_36", to = "f_de_pz_36", order = "move" },
+  { do = "order", group = "de_pz_37", to = "f_de_pz_37", order = "move" },
+  { do = "order", group = "de_pz_38", to = "f_de_pz_38", order = "move" },
+  { do = "order", group = "de_pz_39", to = "f_de_pz_39", order = "move" },
+  { do = "order", group = "de_pz_40", to = "f_de_pz_40", order = "move" },
+  { do = "order", group = "de_pz_41", to = "f_de_pz_41", order = "move" },
+  { do = "order", group = "de_pz_42", to = "f_de_pz_42", order = "move" },
+  { do = "order", group = "de_pz_43", to = "f_de_pz_43", order = "move" },
+  { do = "order", group = "de_pz_44", to = "f_de_pz_44", order = "move" },
+  { do = "order", group = "de_pz_45", to = "f_de_pz_45", order = "move" },
+  { do = "order", group = "de_pz_46", to = "f_de_pz_46", order = "move" },
+  { do = "order", group = "de_pz_47", to = "f_de_pz_47", order = "move" },
+  { do = "order", group = "de_pz_48", to = "f_de_pz_48", order = "move" },
+  { do = "order", group = "de_pz_49", to = "f_de_pz_49", order = "move" },
+  { do = "order", group = "de_pz_50", to = "f_de_pz_50", order = "move" },
+  { do = "order", group = "de_pz_51", to = "f_de_pz_51", order = "move" },
+  { do = "order", group = "de_pz_52", to = "f_de_pz_52", order = "move" },
+  { do = "order", group = "de_pz_53", to = "f_de_pz_53", order = "move" },
+  { do = "order", group = "de_pz_54", to = "f_de_pz_54", order = "move" },
+  { do = "order", group = "de_pz_55", to = "f_de_pz_55", order = "move" },
+  { do = "order", group = "de_pz_56", to = "f_de_pz_56", order = "move" },
+  { do = "order", group = "de_pz_57", to = "f_de_pz_57", order = "move" },
+  { do = "order", group = "de_pz_58", to = "f_de_pz_58", order = "move" },
+  { do = "order", group = "de_pz_59", to = "f_de_pz_59", order = "move" },
+  { do = "order", group = "de_pz_60", to = "f_de_pz_60", order = "move" },
+  { do = "order", group = "de_pz_61", to = "f_de_pz_61", order = "move" },
+  { do = "order", group = "de_pz_62", to = "f_de_pz_62", order = "move" },
+  { do = "order", group = "de_pz_63", to = "f_de_pz_63", order = "move" },
+  { do = "order", group = "de_pz_64", to = "f_de_pz_64", order = "move" },
+  { do = "order", group = "de_pz_65", to = "f_de_pz_65", order = "move" },
+  { do = "order", group = "de_pz_66", to = "f_de_pz_66", order = "move" },
+  { do = "order", group = "de_pz_67", to = "f_de_pz_67", order = "move" },
+  { do = "order", group = "de_pz_68", to = "f_de_pz_68", order = "move" },
+  { do = "order", group = "de_pz_69", to = "f_de_pz_69", order = "move" },
+  { do = "order", group = "de_pz_70", to = "f_de_pz_70", order = "move" },
+  { do = "order", group = "de_pz_71", to = "f_de_pz_71", order = "move" },
+  { do = "order", group = "de_pz_72", to = "f_de_pz_72", order = "move" },
+  { do = "order", group = "de_pz_73", to = "f_de_pz_73", order = "move" },
+  { do = "order", group = "de_pz_74", to = "f_de_pz_74", order = "move" },
+  { do = "order", group = "de_pz_75", to = "f_de_pz_75", order = "move" },
+  { do = "order", group = "de_pz_76", to = "f_de_pz_76", order = "move" },
+  { do = "order", group = "de_pz_77", to = "f_de_pz_77", order = "move" },
+  { do = "order", group = "de_pz_78", to = "f_de_pz_78", order = "move" },
+  { do = "order", group = "de_pz_79", to = "f_de_pz_79", order = "move" },
+  { do = "order", group = "de_pz_80", to = "f_de_pz_80", order = "move" },
+  { do = "order", group = "de_pz_81", to = "f_de_pz_81", order = "move" },
+  { do = "order", group = "de_pz_82", to = "f_de_pz_82", order = "move" },
+  { do = "order", group = "de_pz_83", to = "f_de_pz_83", order = "move" },
+  { do = "order", group = "de_pz_84", to = "f_de_pz_84", order = "move" },
+  { do = "order", group = "de_pz_85", to = "f_de_pz_85", order = "move" },
+  { do = "order", group = "de_pz_86", to = "f_de_pz_86", order = "move" },
+  { do = "order", group = "de_pz_87", to = "f_de_pz_87", order = "move" },
+  { do = "order", group = "de_pz_88", to = "f_de_pz_88", order = "move" },
+  { do = "order", group = "de_pz_89", to = "f_de_pz_89", order = "move" },
+  { do = "order", group = "de_pz_90", to = "f_de_pz_90", order = "move" },
+  { do = "order", group = "de_pz_91", to = "f_de_pz_91", order = "move" },
+  { do = "order", group = "de_pz_92", to = "f_de_pz_92", order = "move" },
+  { do = "order", group = "de_pz_93", to = "f_de_pz_93", order = "move" },
+  { do = "order", group = "de_pz_94", to = "f_de_pz_94", order = "move" },
+  { do = "order", group = "de_pz_95", to = "f_de_pz_95", order = "move" },
+  { do = "order", group = "de_pz_96", to = "f_de_pz_96", order = "move" },
+  { do = "order", group = "de_pz_97", to = "f_de_pz_97", order = "move" },
+  { do = "order", group = "de_pz_98", to = "f_de_pz_98", order = "move" },
+  { do = "order", group = "de_pz_99", to = "f_de_pz_99", order = "move" },
+  { do = "order", group = "de_pz_100", to = "f_de_pz_100", order = "move" },
   { do = "order", group = "su_rifles1_01", to = "f_su_rifles1_01", order = "move" },
   { do = "order", group = "su_rifles1_02", to = "f_su_rifles1_02", order = "move" },
   { do = "order", group = "su_rifles1_03", to = "f_su_rifles1_03", order = "move" },
@@ -4986,6 +6873,14 @@ actions = [
 ]
 
 [[trigger]]
+id = "recon_n5"
+when = "time"
+delay_s = 5
+actions = [
+  { do = "air", mission = "recon_loiter", at = "recon_north", free = true },
+]
+
+[[trigger]]
 id = "su_reply"
 when = "time"
 delay_s = 14
@@ -5090,6 +6985,19 @@ actions = [
   { do = "order", group = "de_hmg_04", to = "a_de_hmg_04", order = "move" },
   { do = "order", group = "de_hmg_05", to = "a_de_hmg_05", order = "move" },
   { do = "order", group = "de_hmg_06", to = "a_de_hmg_06", order = "move" },
+  { do = "order", group = "de_stug_inf_01", to = "a_de_stug_inf_01", order = "move" },
+  { do = "order", group = "de_stug_inf_02", to = "a_de_stug_inf_02", order = "move" },
+  { do = "order", group = "de_stug_inf_03", to = "a_de_stug_inf_03", order = "move" },
+  { do = "order", group = "de_stug_inf_04", to = "a_de_stug_inf_04", order = "move" },
+  { do = "order", group = "de_stug_inf_05", to = "a_de_stug_inf_05", order = "move" },
+]
+
+[[trigger]]
+id = "recon_s35"
+when = "time"
+delay_s = 35
+actions = [
+  { do = "air", mission = "recon_loiter", at = "recon_south", free = true },
 ]
 
 [[trigger]]
@@ -5247,6 +7155,14 @@ actions = [
 ]
 
 [[trigger]]
+id = "recon_n65"
+when = "time"
+delay_s = 65
+actions = [
+  { do = "air", mission = "recon_loiter", at = "recon_north", free = true },
+]
+
+[[trigger]]
 id = "assault"
 when = "time"
 delay_s = 80
@@ -5286,50 +7202,19 @@ actions = [
   { do = "order", group = "de_panzerschreck_04", to = "t_de_panzerschreck_04", order = "advance" },
   { do = "order", group = "de_panzerschreck_05", to = "t_de_panzerschreck_05", order = "advance" },
   { do = "order", group = "de_panzerschreck_06", to = "t_de_panzerschreck_06", order = "advance" },
+  { do = "order", group = "de_stug_inf_01", to = "t_de_stug_inf_01", order = "advance" },
+  { do = "order", group = "de_stug_inf_02", to = "t_de_stug_inf_02", order = "advance" },
+  { do = "order", group = "de_stug_inf_03", to = "t_de_stug_inf_03", order = "advance" },
+  { do = "order", group = "de_stug_inf_04", to = "t_de_stug_inf_04", order = "advance" },
+  { do = "order", group = "de_stug_inf_05", to = "t_de_stug_inf_05", order = "advance" },
 ]
 
 [[trigger]]
-id = "su_counter"
+id = "recon_s95"
 when = "time"
 delay_s = 95
 actions = [
-  { do = "text", text = "Soviet tanks counterattack!" },
-  { do = "order", group = "su_tank2_01", to = "a_su_tank2_01", order = "advance" },
-  { do = "order", group = "su_tank2_02", to = "a_su_tank2_02", order = "advance" },
-  { do = "order", group = "su_tank2_03", to = "a_su_tank2_03", order = "advance" },
-  { do = "order", group = "su_tank2_04", to = "a_su_tank2_04", order = "advance" },
-  { do = "order", group = "su_tank2_05", to = "a_su_tank2_05", order = "advance" },
-  { do = "order", group = "su_tank2_06", to = "a_su_tank2_06", order = "advance" },
-  { do = "order", group = "su_tank2_07", to = "a_su_tank2_07", order = "advance" },
-  { do = "order", group = "su_tank2_08", to = "a_su_tank2_08", order = "advance" },
-  { do = "order", group = "su_tank2_09", to = "a_su_tank2_09", order = "advance" },
-  { do = "order", group = "su_tank2_10", to = "a_su_tank2_10", order = "advance" },
-  { do = "order", group = "su_tank2_11", to = "a_su_tank2_11", order = "advance" },
-  { do = "order", group = "su_tank2_12", to = "a_su_tank2_12", order = "advance" },
-  { do = "order", group = "su_tank2_13", to = "a_su_tank2_13", order = "advance" },
-  { do = "order", group = "su_tank2_14", to = "a_su_tank2_14", order = "advance" },
-  { do = "order", group = "su_tank2_15", to = "a_su_tank2_15", order = "advance" },
-  { do = "order", group = "su_tank2_16", to = "a_su_tank2_16", order = "advance" },
-  { do = "order", group = "su_tank2_17", to = "a_su_tank2_17", order = "advance" },
-  { do = "order", group = "su_tank2_18", to = "a_su_tank2_18", order = "advance" },
-  { do = "order", group = "su_reserve_01", to = "a_su_reserve_01", order = "advance" },
-  { do = "order", group = "su_reserve_02", to = "a_su_reserve_02", order = "advance" },
-  { do = "order", group = "su_reserve_03", to = "a_su_reserve_03", order = "advance" },
-  { do = "order", group = "su_reserve_04", to = "a_su_reserve_04", order = "advance" },
-  { do = "order", group = "su_reserve_05", to = "a_su_reserve_05", order = "advance" },
-  { do = "order", group = "su_reserve_06", to = "a_su_reserve_06", order = "advance" },
-  { do = "order", group = "su_reserve_07", to = "a_su_reserve_07", order = "advance" },
-  { do = "order", group = "su_reserve_08", to = "a_su_reserve_08", order = "advance" },
-  { do = "order", group = "su_reserve_09", to = "a_su_reserve_09", order = "advance" },
-  { do = "order", group = "su_reserve_10", to = "a_su_reserve_10", order = "advance" },
-  { do = "order", group = "su_reserve_11", to = "a_su_reserve_11", order = "advance" },
-  { do = "order", group = "su_reserve_12", to = "a_su_reserve_12", order = "advance" },
-  { do = "order", group = "su_rifles2_01", to = "a_su_rifles2_01", order = "advance" },
-  { do = "order", group = "su_rifles2_02", to = "a_su_rifles2_02", order = "advance" },
-  { do = "order", group = "su_rifles2_03", to = "a_su_rifles2_03", order = "advance" },
-  { do = "order", group = "su_rifles2_04", to = "a_su_rifles2_04", order = "advance" },
-  { do = "order", group = "su_rifles2_05", to = "a_su_rifles2_05", order = "advance" },
-  { do = "order", group = "su_rifles2_06", to = "a_su_rifles2_06", order = "advance" },
+  { do = "air", mission = "recon_loiter", at = "recon_south", free = true },
 ]
 
 [[trigger]]
@@ -5387,6 +7272,22 @@ actions = [
 ]
 
 [[trigger]]
+id = "bombers"
+when = "time"
+delay_s = 100
+actions = [
+  { do = "text", text = "Bombers over the Soviet tank front!" },
+]
+
+[[trigger]]
+id = "bomb1"
+when = "time"
+delay_s = 100
+actions = [
+  { do = "air", mission = "bomb", at = "bomb1_n", to = "bomb1_s", free = true },
+]
+
+[[trigger]]
 id = "su_fire3"
 when = "time"
 delay_s = 110
@@ -5427,6 +7328,46 @@ actions = [
   { do = "barrage", group = "su_bm13_06", at = "b3_su_bm13_06", radius_m = 25, salvos = 1 },
   { do = "barrage", group = "su_bm13_07", at = "b3_su_bm13_07", radius_m = 25, salvos = 1 },
   { do = "barrage", group = "su_bm13_08", at = "b3_su_bm13_08", radius_m = 25, salvos = 1 },
+]
+
+[[trigger]]
+id = "bomb2"
+when = "time"
+delay_s = 110
+actions = [
+  { do = "air", mission = "bomb", at = "bomb2_n", to = "bomb2_s", free = true },
+]
+
+[[trigger]]
+id = "bomb3"
+when = "time"
+delay_s = 120
+actions = [
+  { do = "air", mission = "bomb", at = "bomb3_n", to = "bomb3_s", free = true },
+]
+
+[[trigger]]
+id = "recon_n125"
+when = "time"
+delay_s = 125
+actions = [
+  { do = "air", mission = "recon_loiter", at = "recon_north", free = true },
+]
+
+[[trigger]]
+id = "bomb4"
+when = "time"
+delay_s = 130
+actions = [
+  { do = "air", mission = "bomb", at = "bomb4_n", to = "bomb4_s", free = true },
+]
+
+[[trigger]]
+id = "bomb5"
+when = "time"
+delay_s = 140
+actions = [
+  { do = "air", mission = "bomb", at = "bomb5_n", to = "bomb5_s", free = true },
 ]
 
 [[trigger]]
@@ -5471,6 +7412,14 @@ actions = [
 ]
 
 [[trigger]]
+id = "recon_s155"
+when = "time"
+delay_s = 155
+actions = [
+  { do = "air", mission = "recon_loiter", at = "recon_south", free = true },
+]
+
+[[trigger]]
 id = "su_fire4"
 when = "time"
 delay_s = 160
@@ -5503,4 +7452,807 @@ actions = [
   { do = "barrage", group = "su_pm38_10", at = "b4_su_pm38_10", radius_m = 15, salvos = 4 },
   { do = "barrage", group = "su_pm38_11", at = "b4_su_pm38_11", radius_m = 15, salvos = 4 },
   { do = "barrage", group = "su_pm38_12", at = "b4_su_pm38_12", radius_m = 15, salvos = 4 },
+]
+
+[[trigger]]
+id = "su_counter"
+when = "time"
+delay_s = 165
+actions = [
+  { do = "text", text = "Soviet tanks counterattack!" },
+  { do = "order", group = "su_tank2_01", to = "a_su_tank2_01", order = "advance" },
+  { do = "order", group = "su_tank2_02", to = "a_su_tank2_02", order = "advance" },
+  { do = "order", group = "su_tank2_03", to = "a_su_tank2_03", order = "advance" },
+  { do = "order", group = "su_tank2_04", to = "a_su_tank2_04", order = "advance" },
+  { do = "order", group = "su_tank2_05", to = "a_su_tank2_05", order = "advance" },
+  { do = "order", group = "su_tank2_06", to = "a_su_tank2_06", order = "advance" },
+  { do = "order", group = "su_tank2_07", to = "a_su_tank2_07", order = "advance" },
+  { do = "order", group = "su_tank2_08", to = "a_su_tank2_08", order = "advance" },
+  { do = "order", group = "su_tank2_09", to = "a_su_tank2_09", order = "advance" },
+  { do = "order", group = "su_tank2_10", to = "a_su_tank2_10", order = "advance" },
+  { do = "order", group = "su_tank2_11", to = "a_su_tank2_11", order = "advance" },
+  { do = "order", group = "su_tank2_12", to = "a_su_tank2_12", order = "advance" },
+  { do = "order", group = "su_tank2_13", to = "a_su_tank2_13", order = "advance" },
+  { do = "order", group = "su_tank2_14", to = "a_su_tank2_14", order = "advance" },
+  { do = "order", group = "su_tank2_15", to = "a_su_tank2_15", order = "advance" },
+  { do = "order", group = "su_tank2_16", to = "a_su_tank2_16", order = "advance" },
+  { do = "order", group = "su_tank2_17", to = "a_su_tank2_17", order = "advance" },
+  { do = "order", group = "su_tank2_18", to = "a_su_tank2_18", order = "advance" },
+  { do = "order", group = "su_reserve_01", to = "a_su_reserve_01", order = "advance" },
+  { do = "order", group = "su_reserve_02", to = "a_su_reserve_02", order = "advance" },
+  { do = "order", group = "su_reserve_03", to = "a_su_reserve_03", order = "advance" },
+  { do = "order", group = "su_reserve_04", to = "a_su_reserve_04", order = "advance" },
+  { do = "order", group = "su_reserve_05", to = "a_su_reserve_05", order = "advance" },
+  { do = "order", group = "su_reserve_06", to = "a_su_reserve_06", order = "advance" },
+  { do = "order", group = "su_reserve_07", to = "a_su_reserve_07", order = "advance" },
+  { do = "order", group = "su_reserve_08", to = "a_su_reserve_08", order = "advance" },
+  { do = "order", group = "su_reserve_09", to = "a_su_reserve_09", order = "advance" },
+  { do = "order", group = "su_reserve_10", to = "a_su_reserve_10", order = "advance" },
+  { do = "order", group = "su_reserve_11", to = "a_su_reserve_11", order = "advance" },
+  { do = "order", group = "su_reserve_12", to = "a_su_reserve_12", order = "advance" },
+  { do = "order", group = "su_rifles2_01", to = "a_su_rifles2_01", order = "advance" },
+  { do = "order", group = "su_rifles2_02", to = "a_su_rifles2_02", order = "advance" },
+  { do = "order", group = "su_rifles2_03", to = "a_su_rifles2_03", order = "advance" },
+  { do = "order", group = "su_rifles2_04", to = "a_su_rifles2_04", order = "advance" },
+  { do = "order", group = "su_rifles2_05", to = "a_su_rifles2_05", order = "advance" },
+  { do = "order", group = "su_rifles2_06", to = "a_su_rifles2_06", order = "advance" },
+]
+
+[[trigger]]
+id = "fire5"
+when = "time"
+delay_s = 170
+actions = [
+  { do = "text", text = "Fire on the corridor's exit!" },
+  { do = "barrage", group = "de_sp_01", at = "b5h_de_sp_01", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_sp_02", at = "b5h_de_sp_02", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_sp_03", at = "b5h_de_sp_03", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_sp_04", at = "b5h_de_sp_04", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_sp_05", at = "b5h_de_sp_05", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_sp_06", at = "b5h_de_sp_06", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_sp_07", at = "b5h_de_sp_07", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_sp_08", at = "b5h_de_sp_08", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_sp_09", at = "b5h_de_sp_09", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_sp_10", at = "b5h_de_sp_10", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_lefh_01", at = "b5h_de_lefh_01", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_lefh_02", at = "b5h_de_lefh_02", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_lefh_03", at = "b5h_de_lefh_03", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_lefh_04", at = "b5h_de_lefh_04", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_lefh_05", at = "b5h_de_lefh_05", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_lefh_06", at = "b5h_de_lefh_06", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_lefh_07", at = "b5h_de_lefh_07", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_lefh_08", at = "b5h_de_lefh_08", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_lefh_09", at = "b5h_de_lefh_09", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_lefh_10", at = "b5h_de_lefh_10", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_lefh_11", at = "b5h_de_lefh_11", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_lefh_12", at = "b5h_de_lefh_12", radius_m = 16, salvos = 2 },
+  { do = "barrage", group = "de_werfer_01", at = "b5w_de_werfer_01", radius_m = 20, salvos = 1 },
+  { do = "barrage", group = "de_werfer_02", at = "b5w_de_werfer_02", radius_m = 20, salvos = 1 },
+  { do = "barrage", group = "de_werfer_03", at = "b5w_de_werfer_03", radius_m = 20, salvos = 1 },
+  { do = "barrage", group = "de_werfer_04", at = "b5w_de_werfer_04", radius_m = 20, salvos = 1 },
+  { do = "barrage", group = "de_werfer_05", at = "b5w_de_werfer_05", radius_m = 20, salvos = 1 },
+  { do = "barrage", group = "de_werfer_06", at = "b5w_de_werfer_06", radius_m = 20, salvos = 1 },
+  { do = "barrage", group = "de_werfer_07", at = "b5w_de_werfer_07", radius_m = 20, salvos = 1 },
+  { do = "barrage", group = "de_werfer_08", at = "b5w_de_werfer_08", radius_m = 20, salvos = 1 },
+  { do = "barrage", group = "de_werfer_09", at = "b5w_de_werfer_09", radius_m = 20, salvos = 1 },
+  { do = "barrage", group = "de_werfer_10", at = "b5w_de_werfer_10", radius_m = 20, salvos = 1 },
+  { do = "barrage", group = "de_werfer_11", at = "b5w_de_werfer_11", radius_m = 20, salvos = 1 },
+  { do = "barrage", group = "de_werfer_12", at = "b5w_de_werfer_12", radius_m = 20, salvos = 1 },
+]
+
+[[trigger]]
+id = "breakthrough"
+when = "time"
+delay_s = 180
+actions = [
+  { do = "text", text = "Panzers: break through in the south!" },
+  { do = "camera", at = "cam_corridor" },
+]
+
+[[trigger]]
+id = "pz_180"
+when = "time"
+delay_s = 180
+actions = [
+  { do = "order", group = "de_pz_21", to = "slot0_0", order = "move" },
+  { do = "order", group = "de_pz_01", to = "slot0_1", order = "move" },
+]
+
+[[trigger]]
+id = "pz_181"
+when = "time"
+delay_s = 181
+actions = [
+  { do = "order", group = "de_pz_22", to = "slot0_2", order = "move" },
+  { do = "order", group = "de_pz_02", to = "slot0_3", order = "move" },
+]
+
+[[trigger]]
+id = "pz_182"
+when = "time"
+delay_s = 182
+actions = [
+  { do = "order", group = "de_pz_23", to = "slot0_4", order = "move" },
+  { do = "order", group = "de_pz_03", to = "slot0_5", order = "move" },
+]
+
+[[trigger]]
+id = "pz_183"
+when = "time"
+delay_s = 183
+actions = [
+  { do = "order", group = "de_pz_24", to = "slot0_6", order = "move" },
+  { do = "order", group = "de_pz_04", to = "slot0_7", order = "move" },
+  { do = "order", group = "de_pz_25", to = "slot0_8", order = "move" },
+  { do = "order", group = "de_pz_05", to = "slot0_9", order = "move" },
+]
+
+[[trigger]]
+id = "pz_184"
+when = "time"
+delay_s = 184
+actions = [
+  { do = "order", group = "de_pz_26", to = "slot1_0", order = "move" },
+  { do = "order", group = "de_pz_06", to = "slot1_1", order = "move" },
+]
+
+[[trigger]]
+id = "recon_n185"
+when = "time"
+delay_s = 185
+actions = [
+  { do = "air", mission = "recon_loiter", at = "recon_north", free = true },
+]
+
+[[trigger]]
+id = "pz_185"
+when = "time"
+delay_s = 185
+actions = [
+  { do = "order", group = "de_pz_27", to = "slot1_2", order = "move" },
+  { do = "order", group = "de_pz_07", to = "slot1_3", order = "move" },
+]
+
+[[trigger]]
+id = "pz_186"
+when = "time"
+delay_s = 186
+actions = [
+  { do = "order", group = "de_pz_28", to = "slot1_4", order = "move" },
+  { do = "order", group = "de_pz_08", to = "slot1_5", order = "move" },
+]
+
+[[trigger]]
+id = "pz_187"
+when = "time"
+delay_s = 187
+actions = [
+  { do = "order", group = "de_pz_29", to = "slot1_6", order = "move" },
+  { do = "order", group = "de_pz_09", to = "slot1_7", order = "move" },
+]
+
+[[trigger]]
+id = "pz_188"
+when = "time"
+delay_s = 188
+actions = [
+  { do = "order", group = "de_pz_30", to = "slot1_8", order = "move" },
+  { do = "order", group = "de_pz_10", to = "slot1_9", order = "move" },
+  { do = "order", group = "de_pz_31", to = "slot0_0", order = "move" },
+]
+
+[[trigger]]
+id = "pz_189"
+when = "time"
+delay_s = 189
+actions = [
+  { do = "order", group = "de_pz_11", to = "slot0_1", order = "move" },
+  { do = "order", group = "de_pz_32", to = "slot0_2", order = "move" },
+  { do = "order", group = "de_pz_12", to = "slot0_3", order = "move" },
+]
+
+[[trigger]]
+id = "pz_190"
+when = "time"
+delay_s = 190
+actions = [
+  { do = "order", group = "de_pz_33", to = "slot0_4", order = "move" },
+  { do = "order", group = "de_pz_13", to = "slot0_5", order = "move" },
+  { do = "order", group = "de_pz_60", to = "slot1_9", order = "move" },
+]
+
+[[trigger]]
+id = "pz_191"
+when = "time"
+delay_s = 191
+actions = [
+  { do = "order", group = "de_pz_34", to = "slot0_6", order = "move" },
+  { do = "order", group = "de_pz_14", to = "slot0_7", order = "move" },
+]
+
+[[trigger]]
+id = "pz_192"
+when = "time"
+delay_s = 192
+actions = [
+  { do = "order", group = "de_pz_35", to = "slot0_8", order = "move" },
+  { do = "order", group = "de_pz_15", to = "slot0_9", order = "move" },
+  { do = "order", group = "de_pz_58", to = "slot1_7", order = "move" },
+]
+
+[[trigger]]
+id = "pz_193"
+when = "time"
+delay_s = 193
+actions = [
+  { do = "order", group = "de_pz_36", to = "slot1_0", order = "move" },
+  { do = "order", group = "de_pz_16", to = "slot1_1", order = "move" },
+  { do = "order", group = "de_pz_37", to = "slot1_2", order = "move" },
+  { do = "order", group = "de_pz_59", to = "slot1_8", order = "move" },
+]
+
+[[trigger]]
+id = "pz_194"
+when = "time"
+delay_s = 194
+actions = [
+  { do = "order", group = "de_pz_17", to = "slot1_3", order = "move" },
+  { do = "order", group = "de_pz_38", to = "slot1_4", order = "move" },
+  { do = "order", group = "de_pz_18", to = "slot1_5", order = "move" },
+  { do = "order", group = "de_pz_56", to = "slot1_5", order = "move" },
+]
+
+[[trigger]]
+id = "pz_195"
+when = "time"
+delay_s = 195
+actions = [
+  { do = "order", group = "de_pz_39", to = "slot1_6", order = "move" },
+  { do = "order", group = "de_pz_19", to = "slot1_7", order = "move" },
+  { do = "order", group = "de_pz_54", to = "slot1_3", order = "move" },
+  { do = "order", group = "de_pz_57", to = "slot1_6", order = "move" },
+]
+
+[[trigger]]
+id = "pz_196"
+when = "time"
+delay_s = 196
+actions = [
+  { do = "order", group = "de_pz_40", to = "slot1_8", order = "move" },
+  { do = "order", group = "de_pz_20", to = "slot1_9", order = "move" },
+  { do = "order", group = "de_pz_55", to = "slot1_4", order = "move" },
+]
+
+[[trigger]]
+id = "pz_198"
+when = "time"
+delay_s = 198
+actions = [
+  { do = "order", group = "de_pz_53", to = "slot1_2", order = "move" },
+]
+
+[[trigger]]
+id = "pz_211"
+when = "time"
+delay_s = 211
+actions = [
+  { do = "order", group = "de_pz_52", to = "slot1_1", order = "move" },
+]
+
+[[trigger]]
+id = "pz_212"
+when = "time"
+delay_s = 212
+actions = [
+  { do = "order", group = "de_pz_50", to = "slot0_9", order = "move" },
+]
+
+[[trigger]]
+id = "pz_213"
+when = "time"
+delay_s = 213
+actions = [
+  { do = "order", group = "de_pz_51", to = "slot1_0", order = "move" },
+]
+
+[[trigger]]
+id = "pz_214"
+when = "time"
+delay_s = 214
+actions = [
+  { do = "order", group = "de_pz_48", to = "slot0_7", order = "move" },
+]
+
+[[trigger]]
+id = "recon_s215"
+when = "time"
+delay_s = 215
+actions = [
+  { do = "air", mission = "recon_loiter", at = "recon_south", free = true },
+]
+
+[[trigger]]
+id = "pz_215"
+when = "time"
+delay_s = 215
+actions = [
+  { do = "order", group = "de_pz_46", to = "slot0_5", order = "move" },
+  { do = "order", group = "de_pz_49", to = "slot0_8", order = "move" },
+]
+
+[[trigger]]
+id = "pz_216"
+when = "time"
+delay_s = 216
+actions = [
+  { do = "order", group = "de_pz_47", to = "slot0_6", order = "move" },
+]
+
+[[trigger]]
+id = "pz_217"
+when = "time"
+delay_s = 217
+actions = [
+  { do = "order", group = "de_pz_44", to = "slot0_3", order = "move" },
+  { do = "order", group = "de_pz_45", to = "slot0_4", order = "move" },
+]
+
+[[trigger]]
+id = "pz_218"
+when = "time"
+delay_s = 218
+actions = [
+  { do = "order", group = "de_pz_42", to = "slot0_1", order = "move" },
+]
+
+[[trigger]]
+id = "pz_219"
+when = "time"
+delay_s = 219
+actions = [
+  { do = "order", group = "de_pz_43", to = "slot0_2", order = "move" },
+]
+
+[[trigger]]
+id = "pz_220"
+when = "time"
+delay_s = 220
+actions = [
+  { do = "order", group = "de_pz_41", to = "slot0_0", order = "move" },
+]
+
+[[trigger]]
+id = "recon_n245"
+when = "time"
+delay_s = 245
+actions = [
+  { do = "air", mission = "recon_loiter", at = "recon_north", free = true },
+]
+
+[[trigger]]
+id = "pz_252"
+when = "time"
+delay_s = 252
+actions = [
+  { do = "order", group = "de_pz_61", to = "slot0_0", order = "move" },
+  { do = "order", group = "de_pz_81", to = "slot0_1", order = "move" },
+]
+
+[[trigger]]
+id = "pz_253"
+when = "time"
+delay_s = 253
+actions = [
+  { do = "order", group = "de_pz_62", to = "slot0_2", order = "move" },
+  { do = "order", group = "de_pz_82", to = "slot0_3", order = "move" },
+]
+
+[[trigger]]
+id = "pz_255"
+when = "time"
+delay_s = 255
+actions = [
+  { do = "order", group = "de_pz_63", to = "slot0_4", order = "move" },
+  { do = "order", group = "de_pz_83", to = "slot0_5", order = "move" },
+]
+
+[[trigger]]
+id = "pz_256"
+when = "time"
+delay_s = 256
+actions = [
+  { do = "order", group = "de_pz_64", to = "slot0_6", order = "move" },
+]
+
+[[trigger]]
+id = "pz_257"
+when = "time"
+delay_s = 257
+actions = [
+  { do = "order", group = "de_pz_84", to = "slot0_7", order = "move" },
+]
+
+[[trigger]]
+id = "pz_258"
+when = "time"
+delay_s = 258
+actions = [
+  { do = "order", group = "de_pz_65", to = "slot0_8", order = "move" },
+  { do = "order", group = "de_pz_85", to = "slot0_9", order = "move" },
+]
+
+[[trigger]]
+id = "pz_260"
+when = "time"
+delay_s = 260
+actions = [
+  { do = "order", group = "de_pz_66", to = "slot1_0", order = "move" },
+  { do = "order", group = "de_pz_86", to = "slot1_1", order = "move" },
+]
+
+[[trigger]]
+id = "pz_261"
+when = "time"
+delay_s = 261
+actions = [
+  { do = "order", group = "de_pz_67", to = "slot1_2", order = "move" },
+  { do = "order", group = "de_pz_87", to = "slot1_3", order = "move" },
+]
+
+[[trigger]]
+id = "company1"
+when = "time"
+delay_s = 261
+actions = [
+  { do = "text", text = "Panzer company 1: attack north between the trenches!" },
+  { do = "order", group = "de_pz_21", to = "n_de_pz_21", order = "advance" },
+  { do = "order", group = "de_pz_01", to = "n_de_pz_01", order = "advance" },
+  { do = "order", group = "de_pz_22", to = "n_de_pz_22", order = "advance" },
+  { do = "order", group = "de_pz_02", to = "n_de_pz_02", order = "advance" },
+  { do = "order", group = "de_pz_23", to = "n_de_pz_23", order = "advance" },
+  { do = "order", group = "de_pz_03", to = "n_de_pz_03", order = "advance" },
+  { do = "order", group = "de_pz_24", to = "n_de_pz_24", order = "advance" },
+  { do = "order", group = "de_pz_04", to = "n_de_pz_04", order = "advance" },
+  { do = "order", group = "de_pz_25", to = "n_de_pz_25", order = "advance" },
+  { do = "order", group = "de_pz_05", to = "n_de_pz_05", order = "advance" },
+]
+
+[[trigger]]
+id = "pz_263"
+when = "time"
+delay_s = 263
+actions = [
+  { do = "order", group = "de_pz_68", to = "slot1_4", order = "move" },
+  { do = "order", group = "de_pz_88", to = "slot1_5", order = "move" },
+]
+
+[[trigger]]
+id = "pz_264"
+when = "time"
+delay_s = 264
+actions = [
+  { do = "order", group = "de_pz_69", to = "slot1_6", order = "move" },
+]
+
+[[trigger]]
+id = "pz_265"
+when = "time"
+delay_s = 265
+actions = [
+  { do = "order", group = "de_pz_89", to = "slot1_7", order = "move" },
+]
+
+[[trigger]]
+id = "pz_266"
+when = "time"
+delay_s = 266
+actions = [
+  { do = "order", group = "de_pz_70", to = "slot1_8", order = "move" },
+  { do = "order", group = "de_pz_90", to = "slot1_9", order = "move" },
+]
+
+[[trigger]]
+id = "pz_268"
+when = "time"
+delay_s = 268
+actions = [
+  { do = "order", group = "de_pz_71", to = "slot0_0", order = "move" },
+  { do = "order", group = "de_pz_91", to = "slot0_1", order = "move" },
+]
+
+[[trigger]]
+id = "pz_269"
+when = "time"
+delay_s = 269
+actions = [
+  { do = "order", group = "de_pz_72", to = "slot0_2", order = "move" },
+  { do = "order", group = "de_pz_92", to = "slot0_3", order = "move" },
+]
+
+[[trigger]]
+id = "pz_271"
+when = "time"
+delay_s = 271
+actions = [
+  { do = "order", group = "de_pz_73", to = "slot0_4", order = "move" },
+  { do = "order", group = "de_pz_93", to = "slot0_5", order = "move" },
+]
+
+[[trigger]]
+id = "pz_272"
+when = "time"
+delay_s = 272
+actions = [
+  { do = "order", group = "de_pz_74", to = "slot0_6", order = "move" },
+]
+
+[[trigger]]
+id = "pz_273"
+when = "time"
+delay_s = 273
+actions = [
+  { do = "order", group = "de_pz_94", to = "slot0_7", order = "move" },
+]
+
+[[trigger]]
+id = "pz_274"
+when = "time"
+delay_s = 274
+actions = [
+  { do = "order", group = "de_pz_75", to = "slot0_8", order = "move" },
+  { do = "order", group = "de_pz_95", to = "slot0_9", order = "move" },
+]
+
+[[trigger]]
+id = "recon_s275"
+when = "time"
+delay_s = 275
+actions = [
+  { do = "air", mission = "recon_loiter", at = "recon_south", free = true },
+]
+
+[[trigger]]
+id = "pz_276"
+when = "time"
+delay_s = 276
+actions = [
+  { do = "order", group = "de_pz_76", to = "slot1_0", order = "move" },
+  { do = "order", group = "de_pz_96", to = "slot1_1", order = "move" },
+]
+
+[[trigger]]
+id = "pz_277"
+when = "time"
+delay_s = 277
+actions = [
+  { do = "order", group = "de_pz_77", to = "slot1_2", order = "move" },
+  { do = "order", group = "de_pz_97", to = "slot1_3", order = "move" },
+]
+
+[[trigger]]
+id = "pz_279"
+when = "time"
+delay_s = 279
+actions = [
+  { do = "order", group = "de_pz_78", to = "slot1_4", order = "move" },
+  { do = "order", group = "de_pz_98", to = "slot1_5", order = "move" },
+]
+
+[[trigger]]
+id = "pz_280"
+when = "time"
+delay_s = 280
+actions = [
+  { do = "order", group = "de_pz_79", to = "slot1_6", order = "move" },
+]
+
+[[trigger]]
+id = "pz_281"
+when = "time"
+delay_s = 281
+actions = [
+  { do = "order", group = "de_pz_99", to = "slot1_7", order = "move" },
+]
+
+[[trigger]]
+id = "pz_282"
+when = "time"
+delay_s = 282
+actions = [
+  { do = "order", group = "de_pz_80", to = "slot1_8", order = "move" },
+  { do = "order", group = "de_pz_100", to = "slot1_9", order = "move" },
+]
+
+[[trigger]]
+id = "company2"
+when = "time"
+delay_s = 283
+actions = [
+  { do = "text", text = "Panzer company 2: attack north behind the second trench!" },
+  { do = "order", group = "de_pz_26", to = "n_de_pz_26", order = "advance" },
+  { do = "order", group = "de_pz_06", to = "n_de_pz_06", order = "advance" },
+  { do = "order", group = "de_pz_27", to = "n_de_pz_27", order = "advance" },
+  { do = "order", group = "de_pz_07", to = "n_de_pz_07", order = "advance" },
+  { do = "order", group = "de_pz_28", to = "n_de_pz_28", order = "advance" },
+  { do = "order", group = "de_pz_08", to = "n_de_pz_08", order = "advance" },
+  { do = "order", group = "de_pz_29", to = "n_de_pz_29", order = "advance" },
+  { do = "order", group = "de_pz_09", to = "n_de_pz_09", order = "advance" },
+  { do = "order", group = "de_pz_30", to = "n_de_pz_30", order = "advance" },
+  { do = "order", group = "de_pz_10", to = "n_de_pz_10", order = "advance" },
+]
+
+[[trigger]]
+id = "company3"
+when = "time"
+delay_s = 288
+actions = [
+  { do = "text", text = "Panzer company 3: attack north deep!" },
+  { do = "order", group = "de_pz_31", to = "n_de_pz_31", order = "advance" },
+  { do = "order", group = "de_pz_11", to = "n_de_pz_11", order = "advance" },
+  { do = "order", group = "de_pz_32", to = "n_de_pz_32", order = "advance" },
+  { do = "order", group = "de_pz_12", to = "n_de_pz_12", order = "advance" },
+  { do = "order", group = "de_pz_33", to = "n_de_pz_33", order = "advance" },
+  { do = "order", group = "de_pz_13", to = "n_de_pz_13", order = "advance" },
+  { do = "order", group = "de_pz_34", to = "n_de_pz_34", order = "advance" },
+  { do = "order", group = "de_pz_14", to = "n_de_pz_14", order = "advance" },
+  { do = "order", group = "de_pz_35", to = "n_de_pz_35", order = "advance" },
+  { do = "order", group = "de_pz_15", to = "n_de_pz_15", order = "advance" },
+]
+
+[[trigger]]
+id = "recon_n305"
+when = "time"
+delay_s = 305
+actions = [
+  { do = "air", mission = "recon_loiter", at = "recon_north", free = true },
+]
+
+[[trigger]]
+id = "company4"
+when = "time"
+delay_s = 310
+actions = [
+  { do = "text", text = "Panzer company 4: attack north between the trenches!" },
+  { do = "order", group = "de_pz_36", to = "n_de_pz_36", order = "advance" },
+  { do = "order", group = "de_pz_16", to = "n_de_pz_16", order = "advance" },
+  { do = "order", group = "de_pz_37", to = "n_de_pz_37", order = "advance" },
+  { do = "order", group = "de_pz_17", to = "n_de_pz_17", order = "advance" },
+  { do = "order", group = "de_pz_38", to = "n_de_pz_38", order = "advance" },
+  { do = "order", group = "de_pz_18", to = "n_de_pz_18", order = "advance" },
+  { do = "order", group = "de_pz_39", to = "n_de_pz_39", order = "advance" },
+  { do = "order", group = "de_pz_19", to = "n_de_pz_19", order = "advance" },
+  { do = "order", group = "de_pz_40", to = "n_de_pz_40", order = "advance" },
+  { do = "order", group = "de_pz_20", to = "n_de_pz_20", order = "advance" },
+]
+
+[[trigger]]
+id = "recon_s335"
+when = "time"
+delay_s = 335
+actions = [
+  { do = "air", mission = "recon_loiter", at = "recon_south", free = true },
+]
+
+[[trigger]]
+id = "company5"
+when = "time"
+delay_s = 338
+actions = [
+  { do = "text", text = "Panzer company 5: attack north behind the second trench!" },
+  { do = "order", group = "de_pz_41", to = "n_de_pz_41", order = "advance" },
+  { do = "order", group = "de_pz_42", to = "n_de_pz_42", order = "advance" },
+  { do = "order", group = "de_pz_43", to = "n_de_pz_43", order = "advance" },
+  { do = "order", group = "de_pz_44", to = "n_de_pz_44", order = "advance" },
+  { do = "order", group = "de_pz_45", to = "n_de_pz_45", order = "advance" },
+  { do = "order", group = "de_pz_46", to = "n_de_pz_46", order = "advance" },
+  { do = "order", group = "de_pz_47", to = "n_de_pz_47", order = "advance" },
+  { do = "order", group = "de_pz_48", to = "n_de_pz_48", order = "advance" },
+  { do = "order", group = "de_pz_49", to = "n_de_pz_49", order = "advance" },
+  { do = "order", group = "de_pz_50", to = "n_de_pz_50", order = "advance" },
+]
+
+[[trigger]]
+id = "recon_n365"
+when = "time"
+delay_s = 365
+actions = [
+  { do = "air", mission = "recon_loiter", at = "recon_north", free = true },
+]
+
+[[trigger]]
+id = "company6"
+when = "time"
+delay_s = 385
+actions = [
+  { do = "text", text = "Panzer company 6: attack north deep!" },
+  { do = "order", group = "de_pz_51", to = "n_de_pz_51", order = "advance" },
+  { do = "order", group = "de_pz_52", to = "n_de_pz_52", order = "advance" },
+  { do = "order", group = "de_pz_53", to = "n_de_pz_53", order = "advance" },
+  { do = "order", group = "de_pz_54", to = "n_de_pz_54", order = "advance" },
+  { do = "order", group = "de_pz_55", to = "n_de_pz_55", order = "advance" },
+  { do = "order", group = "de_pz_56", to = "n_de_pz_56", order = "advance" },
+  { do = "order", group = "de_pz_57", to = "n_de_pz_57", order = "advance" },
+  { do = "order", group = "de_pz_58", to = "n_de_pz_58", order = "advance" },
+  { do = "order", group = "de_pz_59", to = "n_de_pz_59", order = "advance" },
+  { do = "order", group = "de_pz_60", to = "n_de_pz_60", order = "advance" },
+]
+
+[[trigger]]
+id = "recon_s395"
+when = "time"
+delay_s = 395
+actions = [
+  { do = "air", mission = "recon_loiter", at = "recon_south", free = true },
+]
+
+[[trigger]]
+id = "company7"
+when = "time"
+delay_s = 399
+actions = [
+  { do = "text", text = "Panzer company 7: attack north between the trenches!" },
+  { do = "order", group = "de_pz_61", to = "n_de_pz_61", order = "advance" },
+  { do = "order", group = "de_pz_81", to = "n_de_pz_81", order = "advance" },
+  { do = "order", group = "de_pz_62", to = "n_de_pz_62", order = "advance" },
+  { do = "order", group = "de_pz_82", to = "n_de_pz_82", order = "advance" },
+  { do = "order", group = "de_pz_63", to = "n_de_pz_63", order = "advance" },
+  { do = "order", group = "de_pz_83", to = "n_de_pz_83", order = "advance" },
+  { do = "order", group = "de_pz_64", to = "n_de_pz_64", order = "advance" },
+  { do = "order", group = "de_pz_84", to = "n_de_pz_84", order = "advance" },
+  { do = "order", group = "de_pz_65", to = "n_de_pz_65", order = "advance" },
+  { do = "order", group = "de_pz_85", to = "n_de_pz_85", order = "advance" },
+]
+
+[[trigger]]
+id = "company8"
+when = "time"
+delay_s = 440
+actions = [
+  { do = "text", text = "Panzer company 8: attack north behind the second trench!" },
+  { do = "order", group = "de_pz_66", to = "n_de_pz_66", order = "advance" },
+  { do = "order", group = "de_pz_86", to = "n_de_pz_86", order = "advance" },
+  { do = "order", group = "de_pz_67", to = "n_de_pz_67", order = "advance" },
+  { do = "order", group = "de_pz_87", to = "n_de_pz_87", order = "advance" },
+  { do = "order", group = "de_pz_68", to = "n_de_pz_68", order = "advance" },
+  { do = "order", group = "de_pz_88", to = "n_de_pz_88", order = "advance" },
+  { do = "order", group = "de_pz_69", to = "n_de_pz_69", order = "advance" },
+  { do = "order", group = "de_pz_89", to = "n_de_pz_89", order = "advance" },
+  { do = "order", group = "de_pz_70", to = "n_de_pz_70", order = "advance" },
+  { do = "order", group = "de_pz_90", to = "n_de_pz_90", order = "advance" },
+]
+
+[[trigger]]
+id = "company9"
+when = "time"
+delay_s = 449
+actions = [
+  { do = "text", text = "Panzer company 9: attack north deep!" },
+  { do = "order", group = "de_pz_71", to = "n_de_pz_71", order = "advance" },
+  { do = "order", group = "de_pz_91", to = "n_de_pz_91", order = "advance" },
+  { do = "order", group = "de_pz_72", to = "n_de_pz_72", order = "advance" },
+  { do = "order", group = "de_pz_92", to = "n_de_pz_92", order = "advance" },
+  { do = "order", group = "de_pz_73", to = "n_de_pz_73", order = "advance" },
+  { do = "order", group = "de_pz_93", to = "n_de_pz_93", order = "advance" },
+  { do = "order", group = "de_pz_74", to = "n_de_pz_74", order = "advance" },
+  { do = "order", group = "de_pz_94", to = "n_de_pz_94", order = "advance" },
+  { do = "order", group = "de_pz_75", to = "n_de_pz_75", order = "advance" },
+  { do = "order", group = "de_pz_95", to = "n_de_pz_95", order = "advance" },
+]
+
+[[trigger]]
+id = "company10"
+when = "time"
+delay_s = 490
+actions = [
+  { do = "text", text = "Panzer company 10: attack north between the trenches!" },
+  { do = "order", group = "de_pz_76", to = "n_de_pz_76", order = "advance" },
+  { do = "order", group = "de_pz_96", to = "n_de_pz_96", order = "advance" },
+  { do = "order", group = "de_pz_77", to = "n_de_pz_77", order = "advance" },
+  { do = "order", group = "de_pz_97", to = "n_de_pz_97", order = "advance" },
+  { do = "order", group = "de_pz_78", to = "n_de_pz_78", order = "advance" },
+  { do = "order", group = "de_pz_98", to = "n_de_pz_98", order = "advance" },
+  { do = "order", group = "de_pz_79", to = "n_de_pz_79", order = "advance" },
+  { do = "order", group = "de_pz_99", to = "n_de_pz_99", order = "advance" },
+  { do = "order", group = "de_pz_80", to = "n_de_pz_80", order = "advance" },
+  { do = "order", group = "de_pz_100", to = "n_de_pz_100", order = "advance" },
 ]
