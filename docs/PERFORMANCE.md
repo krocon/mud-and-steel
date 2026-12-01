@@ -2178,14 +2178,13 @@ at 270–278 s. `just bocage-front-shots` lists the shots that worked.
 
 A first start without a settings file on a weak graphics card (built into
 the processor and not an Apple Pro, Max or Ultra chip: `Settings.weak_gpu`
-in `menu/settings.gd`) begins with quality medium and render scale 50 %
+in `menu/settings.gd`) begins with quality low and render scale 50 %
 (upscaler FSR 1) instead of high and 100 %. The player changes both in the
 settings; self-tests, benchmarks and picture tools keep the plain defaults
 on every machine.
 
-Why: on the Mac mini (M1) the simulation and the scripts take about 5 ms
-of a frame, the rest is the graphics card, and quality high ends in
-"timeout waiting for fence" (Metal) in a big battle.
+Why, frame rate: on the Mac mini (M1) the simulation and the scripts take
+about 5 ms of a frame, the rest is the graphics card.
 `just battle bocage_front/assault --perf-bench --perf-quick --perf-dof=off`
 (the battle's first minute, 1280 × 720, standing 40 / 150 / 600 m,
 01.12.2026, one run each; the render scale by a settings file):
@@ -2195,9 +2194,29 @@ of a frame, the rest is the graphics card, and quality high ends in
 | high, 100 % (the table above) | 23.4 / 20.4 / 16.9 |
 | low, 100 % | 35.4 / 35.1 / 29.1 |
 | medium, 67 %, FSR 1 | 35.1 / 30.7 / 25.8 |
-| medium, 50 %, FSR 1 (the first start) | 40.3 / 33.4 / 28.2 |
+| medium, 50 %, FSR 1 | 40.3 / 33.4 / 28.2 |
 | medium, 50 %, bilinear | 46.1 / 36.8 / 27.3 |
 | low, 50 %, bilinear | 53.3 / 49.8 / 37.6 |
+
+Why low and not medium, the frozen picture: on medium and high the picture
+of a big battle can freeze for good on this machine. Godot then prints
+"timeout waiting for fence" (Metal) once a second: no command buffer
+completes any more, every frame waits two seconds, and only ending the
+game helps. Reproduced with `… --perf-bench --perf-quick --perf-dof=off
+--perf-at=40` at render scale 50 % (01.12.2026): the freeze begins when
+the camera goes to 600 m, about 55 s into the battle, the time a played
+match on medium froze too.
+
+| Quality | Runs that froze |
+|---|---|
+| medium | 3 of 10 |
+| medium without the land around the map (`surround`) | 1 of 9 |
+| low | 0 of 10 |
+
+A played battle on low ran its eight minutes without it. Open: the cause
+(not in the system log; the driver has no switch for it) and which
+setting of medium triggers it; the freezes of the trailer shots above are
+the same message.
 
 ## Stuck audit (prompt 173)
 

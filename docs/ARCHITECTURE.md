@@ -3714,7 +3714,7 @@ shows in English. Details in [MISSIONS.md](MISSIONS.md).
 | `vsync`, `fps_limit` | on/off; 0 (none), 30, 60, 120, 144, 240 | VSync mode, `Engine.max_fps` |
 | `render_scale`, `upscaler` | 0.5–1.0; `bilinear`, `fsr1`, `fsr2` | `scaling_3d_scale`/`scaling_3d_mode` of the root viewport; the interface stays sharp |
 
-Without a settings file a weak graphics card starts with quality medium
+Without a settings file a weak graphics card starts with quality low
 and render scale 0.5 (`Settings.start_values`; not in self-tests, benchmarks
 and picture tools; [PERFORMANCE.md](PERFORMANCE.md#weak-graphics-cards)).
 

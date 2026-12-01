@@ -308,9 +308,11 @@ static func path() -> String:
 
 ## Graphics of a first start on a weak graphics card (`weak_gpu`): at the
 ## defaults (quality high, full render scale) such a machine draws a big
-## battle at about 20 frames per second and the driver times out (measured
-## on an Apple M1, docs/PERFORMANCE.md "Weak graphics cards").
-const WEAK_GPU_VALUES := {"quality": "medium", "render_scale": 0.5}
+## battle at about 20 frames per second. Quality low and not medium: on
+## medium and high the picture can freeze for good in a big battle ("timeout
+## waiting for fence", Metal; measured on an Apple M1, docs/PERFORMANCE.md
+## "Weak graphics cards").
+const WEAK_GPU_VALUES := {"quality": "low", "render_scale": 0.5}
 
 ## Whether the graphics card is a weak one: built into the processor, and
 ## not one of Apple's large chips (Pro, Max, Ultra), which report the same
