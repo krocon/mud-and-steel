@@ -3100,11 +3100,11 @@ position_m = [222, 370]
 
 [[spawn]]
 name = "recon_north"
-position_m = [300, 40]
+position_m = [425, 60]
 
 [[spawn]]
 name = "recon_south"
-position_m = [300, 300]
+position_m = [425, 300]
 
 [[spawn]]
 name = "cam_front"

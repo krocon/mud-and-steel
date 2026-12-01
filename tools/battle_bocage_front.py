@@ -443,11 +443,14 @@ for k in range(BOMB_SEGMENTS):
     b = (BOMB_X, BOMB_FROM + seg * (k + 1))
     bombers.append((f"bomb{k + 1}", 100 + 10 * k, "", [{"do": "air", "mission": "bomb", "at": place(f"bomb{k + 1}_n", a), "to": place(f"bomb{k + 1}_s", b), "free": True}]))
 # Recon aircraft circle over the Soviet side (north and south), a new one
-# every 60 s on each circle.
+# every 60 s on each circle. Their circles (200 m) stay east of x = 225,
+# out of reach of the roof DShK of the IS-2 (250 m, the circles 250 m up;
+# the IS-2 stand at x = 265 and counterattack westwards): with circles
+# round x = 300 one IS-2 shot a Storch down.
 recon = []
 for t in range(5, 421, 60):
-    recon.append((f"recon_n{t}", t, "", [{"do": "air", "mission": "recon_loiter", "at": place("recon_north", (300, 40)), "free": True}]))
-    recon.append((f"recon_s{t + 30}", t + 30, "", [{"do": "air", "mission": "recon_loiter", "at": place("recon_south", (300, 300)), "free": True}]))
+    recon.append((f"recon_n{t}", t, "", [{"do": "air", "mission": "recon_loiter", "at": place("recon_north", (425, 60)), "free": True}]))
+    recon.append((f"recon_s{t + 30}", t + 30, "", [{"do": "air", "mission": "recon_loiter", "at": place("recon_south", (425, 300)), "free": True}]))
 
 triggers = [
     ("deploy", 0, "The German attack on the Soviet line in the bocage begins.",

@@ -287,8 +287,9 @@ fn battle_tick() {
 /// by bombs (per side), and the 100 tanks of the breakthrough (`de_pz_*`):
 /// still west of the corridor, in it, through it, destroyed, and how many
 /// have not moved 2 m in 10 s although they are more than 15 m short of
-/// their last place (halts to fight included); at the end the tanks the
-/// simulation reported stuck (`MoveEvent::Stuck`).
+/// their last place (halts to fight included); at the end the flak fired
+/// at the aircraft, the aircraft shot down and the tanks the simulation
+/// reported stuck (`MoveEvent::Stuck`).
 ///
 /// `SECONDS=480 cargo test --release -p ai --test battles breakthrough_story -- --ignored --nocapture`
 #[test]
@@ -313,8 +314,9 @@ fn breakthrough_story() {
     let mut last: Vec<Option<sim::Vec2>> = vec![None; pz.len()];
     let (mut released, mut by_air) = (0u32, [0u32; 2]);
     let mut stuck: Vec<String> = Vec::new();
+    let (mut flak, mut shot_down) = (0u32, 0u32);
     let fixed = |v: i32| sim::Fixed::from_num(v);
-    // STORY_TRACE=<s>: from that second on, every tank near the corridor.
+    // STORY_TRACE=<s>: from that second on, every tank east of x = 0.
     let trace_from: u64 = std::env::var("STORY_TRACE").map_or(u64::MAX, |s| s.parse().unwrap());
     while sim.tick() < seconds * 20 {
         let mut commands = Vec::new();
@@ -329,8 +331,26 @@ fn breakthrough_story() {
         commands.sort_by_key(|c| c.player);
         sim.step(&commands);
         for e in sim.air_events() {
-            if matches!(e, sim::air::AirEvent::Released { .. }) {
-                released += 1;
+            match e {
+                sim::air::AirEvent::Released { .. } => released += 1,
+                sim::air::AirEvent::Flak { .. } => flak += 1,
+                sim::air::AirEvent::ShotDown { by, at, .. } => {
+                    shot_down += 1;
+                    let shooter = sim
+                        .snapshot()
+                        .units
+                        .iter()
+                        .find(|u| u.id == *by)
+                        .map(|u| config.unit_types[u.unit_type as usize].name.clone());
+                    println!(
+                        "    {} s: an aircraft shot down by {shooter:?} at ({}, {}) {} m up",
+                        sim.tick() / 20,
+                        at.x.to_num::<i32>(),
+                        at.y.to_num::<i32>(),
+                        at.z.to_num::<i32>()
+                    );
+                }
+                _ => {}
             }
         }
         for e in sim.move_events() {
@@ -376,7 +396,7 @@ fn breakthrough_story() {
                 continue;
             }
             let p = u.position;
-            if trace && p.x > fixed(0) && p.x < fixed(330) && p.y > fixed(370) {
+            if trace && p.x > fixed(0) {
                 println!(
                     "    {name} ({},{}) hp {} -> {:?}",
                     p.x.to_num::<i32>(),
@@ -416,6 +436,9 @@ fn breakthrough_story() {
             stalled_at.join(" ")
         );
     }
+    println!(
+        "anti-aircraft rounds fired at German aircraft: {flak}, aircraft shot down: {shot_down}"
+    );
     println!(
         "breakthrough tanks reported stuck (MoveEvent::Stuck): {} {}",
         stuck.len(),
