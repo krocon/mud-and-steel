@@ -598,6 +598,8 @@ fn boundary_line(objects: &mut Objects, style: &str, line: &[V], ways: &[Way]) {
             &HedgeDef {
                 points_m,
                 variant: Some("Segment".into()),
+                bank: false,
+                trees_every: 0,
             },
             ways,
         ),

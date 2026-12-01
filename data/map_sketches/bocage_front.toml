@@ -6,9 +6,11 @@
 # open land south of the village (the attack runs along the fields between
 # them), their fields, and the Soviet works (a fire trench with MG nests and
 # dugouts just in front of the village's east edge, a second line, three
-# communication trenches, foxholes and wire in front). `bocage_village`
-# itself is unchanged. Generated with `just gen-sketch bocage_front`
-# (docs/MAPS.md). [provisional]
+# communication trenches, foxholes and wire in front). Prompt 249 (last
+# section): a narrow corridor between hedgerow banks through the Soviet
+# front in the south for a tank breakthrough, buildings and trees on the
+# Soviet side. `bocage_village` itself is unchanged. Generated with
+# `just gen-sketch bocage_front` (docs/MAPS.md). [provisional]
 name = "bocage_front"
 tags = ["demo"]
 size_m = [1000, 1000]
@@ -425,28 +427,45 @@ polygon_m = [[-120, 445], [0, 445], [0, 368], [-120, 368]]
 
 [[field]]
 kind = "green"
-polygon_m = [[10, 445], [98, 445], [98, 368], [10, 368]]
+polygon_m = [[10, 445], [54, 445], [54, 368], [10, 368]]
 
 # Soviet first line: a fire trench facing west from the forest edge down to
 # the south edge, just east of the village; MG nests in every second bay,
-# dugouts behind every third tooth.
+# dugouts behind every third tooth. Prompt 249: cut open between y = 392
+# and 448 for the breakthrough corridor (below), a short piece south of it
+# down to the map edge.
 [[trench]]
 kind = "fire"
-points_m = [[142, -112], [136, 60], [120, 160], [116, 300], [120, 445]]
+points_m = [[142, -112], [136, 60], [120, 160], [116, 300], [117, 392]]
 tooth_m = 40
 depth_m = 8
 facing_m = [-1, 0]
 nest_every = 2
 dugout_every = 3
 
-# Second line, 110 m behind it.
 [[trench]]
 kind = "fire"
-points_m = [[232, -108], [236, 100], [228, 260], [232, 445]]
+points_m = [[118, 448], [120, 494]]
+tooth_m = 40
+depth_m = 8
+facing_m = [-1, 0]
+nest_every = 2
+
+# Second line, 110 m behind it (cut open for the corridor as well).
+[[trench]]
+kind = "fire"
+points_m = [[232, -108], [236, 100], [228, 260], [231, 392]]
 tooth_m = 50
 depth_m = 8
 facing_m = [-1, 0]
 dugout_every = 2
+
+[[trench]]
+kind = "fire"
+points_m = [[231, 448], [232, 494]]
+tooth_m = 46
+depth_m = 8
+facing_m = [-1, 0]
 
 # Communication trenches between the lines.
 [[trench]]
@@ -459,12 +478,12 @@ points_m = [[128, 210], [222, 210]]
 
 [[trench]]
 kind = "comm"
-points_m = [[130, 400], [226, 400]]
+points_m = [[126, 372], [226, 372]]
 
 # Foxholes of the outposts in front of the first line, in the strips
 # between the hedgerows.
 [[foxholes]]
-points_m = [[100, 75], [100, 100], [100, 125], [100, 145], [100, 180], [100, 200], [100, 225], [100, 245], [100, 280], [100, 300], [100, 325], [100, 345], [100, 380], [100, 400], [100, 425], [100, 440]]
+points_m = [[100, 75], [100, 100], [100, 125], [100, 145], [100, 180], [100, 200], [100, 225], [100, 245], [100, 280], [100, 300], [100, 325], [100, 345], [100, 380], [100, 460], [100, 476]]
 
 # Wire in front of the foxholes, cut open in the middle of every strip.
 [[wire]]
@@ -477,5 +496,260 @@ gaps_m = [[86, 210]]
 points_m = [[86, 268], [86, 352]]
 gaps_m = [[86, 310]]
 [[wire]]
-points_m = [[86, 368], [86, 448]]
-gaps_m = [[86, 408]]
+points_m = [[86, 368], [86, 396]]
+[[wire]]
+points_m = [[86, 444], [86, 494]]
+
+# --- Prompt 249: the breakthrough corridor and the Soviet hinterland --------
+# A narrow corridor through the Soviet front in the south: a hedgerow bank
+# (`bank = true`: earth bank with a hedge, no vehicle breaks through and
+# tank fire does not wear it down) on the Soviet side closes the strip
+# south of the y = 360 hedgerow down to the map edge, open only at
+# y = 404-436, where a lane of 32 m between two banks runs east through the
+# gaps in the wire and in both trenches (cut open above) and opens behind
+# the second line. The German tanks of the battle drive through it in
+# files and swing north. Every fifth piece carries an oak.
+
+[[hedge]]
+points_m = [[64, 362], [64, 404]]
+bank = true
+trees_every = 5
+[[hedge]]
+points_m = [[64, 436], [64, 496]]
+bank = true
+trees_every = 5
+
+[[hedge]]
+points_m = [[64, 404], [250, 404]]
+bank = true
+trees_every = 5
+[[hedge]]
+points_m = [[64, 436], [250, 436]]
+bank = true
+trees_every = 5
+
+# Hedgerow oaks outside the corridor and behind the closing hedgerow.
+[[building]]
+kind = "env_tree_deciduous"
+variant = "Oak"
+position_m = [150, 397]
+heading_deg = 30
+[[building]]
+kind = "env_tree_deciduous"
+variant = "Beech"
+position_m = [178, 398]
+heading_deg = 200
+[[building]]
+kind = "env_tree_deciduous"
+variant = "Oak"
+position_m = [206, 397]
+heading_deg = 110
+[[building]]
+kind = "env_tree_deciduous"
+variant = "OakYoung"
+position_m = [150, 443]
+heading_deg = 250
+[[building]]
+kind = "env_tree_deciduous"
+variant = "Oak"
+position_m = [180, 444]
+heading_deg = 70
+[[building]]
+kind = "env_tree_deciduous"
+variant = "Beech"
+position_m = [207, 443]
+heading_deg = 320
+[[building]]
+kind = "env_tree_deciduous"
+variant = "Oak"
+position_m = [71, 376]
+heading_deg = 15
+[[building]]
+kind = "env_tree_deciduous"
+variant = "OakYoung"
+position_m = [71, 470]
+heading_deg = 140
+[[building]]
+kind = "env_tree_deciduous"
+variant = "Beech"
+position_m = [71, 488]
+heading_deg = 260
+
+# A hamlet on the road behind the Soviet lines (north of the road, before
+# the forest).
+[[building]]
+kind = "env_house_farm"
+variant = "Intact"
+position_m = [300, -92]
+heading_deg = 182
+[[building]]
+kind = "env_barn"
+variant = "Intact"
+position_m = [338, -102]
+heading_deg = 176
+[[building]]
+kind = "env_house_stone"
+variant = "Intact"
+position_m = [374, -86]
+heading_deg = 184
+[[building]]
+kind = "env_shed_wood"
+variant = "Intact"
+position_m = [356, -116]
+heading_deg = 90
+[[building]]
+kind = "env_house_thatch"
+variant = "Intact"
+position_m = [412, -80]
+heading_deg = 178
+[[building]]
+kind = "env_tree_deciduous"
+variant = "Oak"
+position_m = [282, -112]
+heading_deg = 40
+[[building]]
+kind = "env_tree_deciduous"
+variant = "Beech"
+position_m = [318, -116]
+heading_deg = 160
+[[building]]
+kind = "env_tree_deciduous"
+variant = "OakYoung"
+position_m = [394, -108]
+heading_deg = 280
+[[building]]
+kind = "env_tree_deciduous"
+variant = "Oak"
+position_m = [434, -104]
+heading_deg = 90
+
+# A field barn and a shed with tree groups between the reserve and the
+# guns (x 335-395), and two more tree groups (the start of player 1 at
+# (330, 160) keeps 60 m free).
+[[building]]
+kind = "env_barn"
+variant = "Intact"
+position_m = [366, 70]
+heading_deg = 92
+[[building]]
+kind = "env_tree_deciduous"
+variant = "Oak"
+position_m = [352, 50]
+heading_deg = 10
+[[building]]
+kind = "env_tree_deciduous"
+variant = "Beech"
+position_m = [382, 92]
+heading_deg = 190
+[[building]]
+kind = "env_tree_deciduous"
+variant = "OakYoung"
+position_m = [350, 90]
+heading_deg = 300
+[[building]]
+kind = "env_shed_wood"
+variant = "Intact"
+position_m = [366, 300]
+heading_deg = 0
+[[building]]
+kind = "env_tree_deciduous"
+variant = "Oak"
+position_m = [352, 286]
+heading_deg = 60
+[[building]]
+kind = "env_tree_deciduous"
+variant = "Beech"
+position_m = [380, 314]
+heading_deg = 230
+[[building]]
+kind = "env_tree_deciduous"
+variant = "OakYoung"
+position_m = [358, 328]
+heading_deg = 120
+[[building]]
+kind = "env_tree_deciduous"
+variant = "Oak"
+position_m = [354, -14]
+heading_deg = 200
+[[building]]
+kind = "env_tree_deciduous"
+variant = "Beech"
+position_m = [368, -4]
+heading_deg = 20
+[[building]]
+kind = "env_tree_deciduous"
+variant = "OakYoung"
+position_m = [358, 8]
+heading_deg = 260
+[[building]]
+kind = "env_tree_deciduous"
+variant = "Oak"
+position_m = [372, 210]
+heading_deg = 140
+[[building]]
+kind = "env_tree_deciduous"
+variant = "OakYoung"
+position_m = [358, 220]
+heading_deg = 330
+
+# A farmstead in the south-east behind the second line: a thatched house,
+# a barn, a stone house, a shed, hay and a cart, a fence along the north
+# with a gate.
+[[building]]
+kind = "env_house_thatch"
+variant = "Intact"
+position_m = [328, 468]
+heading_deg = 2
+[[building]]
+kind = "env_barn"
+variant = "Intact"
+position_m = [372, 470]
+heading_deg = 90
+[[building]]
+kind = "env_house_stone"
+variant = "Intact"
+position_m = [318, 488]
+heading_deg = 92
+[[building]]
+kind = "env_shed_wood"
+variant = "Intact"
+position_m = [398, 488]
+heading_deg = 0
+[[building]]
+kind = "env_hay_bale"
+variant = "Rick"
+position_m = [348, 488]
+heading_deg = 90
+[[building]]
+kind = "env_hay_bale"
+variant = "Round"
+position_m = [356, 489]
+heading_deg = 90
+[[building]]
+kind = "env_cart_wood"
+variant = "Cart"
+position_m = [347, 458]
+heading_deg = 30
+
+[[fence]]
+points_m = [[298, 452], [338, 452]]
+[[fence]]
+points_m = [[354, 452], [416, 452]]
+
+# Copses in the south-east and north-east corners behind the Soviet guns,
+# and more single trees and clumps in the Soviet rear (x 290-470). Added
+# after the older scatters so their trees stay where they were.
+[[scatter]]
+kind = "deciduous"
+spacing_m = 7
+polygon_m = [[428, 450], [492, 450], [492, 494], [428, 494]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 7
+polygon_m = [[452, -124], [492, -124], [492, -76], [452, -76]]
+
+[[scatter]]
+kind = "deciduous"
+spacing_m = 30
+polygon_m = [[290, -50], [470, -50], [470, 440], [290, 440]]

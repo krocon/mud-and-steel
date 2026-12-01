@@ -601,8 +601,13 @@ pub(super) fn wadi_stoppers(objects: &mut Objects, wadis: &[WadiDef], bridges: &
 
 /// A hedgerow polyline (prompt 221): `env_hedge` pieces (`Bocage` by default,
 /// 3.2 m long) placed every 2.7 m so the organic lobes merge seamlessly, left
-/// out where a road or track crosses. No random numbers.
+/// out where a road or track crosses. No random numbers. Prompt 249:
+/// `bank = true` lays hedgerow banks instead ([`bank_line`]).
 pub(super) fn hedge_line(objects: &mut Objects, h: &HedgeDef, ways: &[Way]) {
+    if h.bank {
+        bank_line(objects, h, ways);
+        return;
+    }
     let variant = h.variant.as_deref().unwrap_or("Bocage");
     let step_m = if variant == "Bocage" { 2.7 } else { 3.5 };
     for w in h.points_m.windows(2) {
@@ -626,6 +631,77 @@ pub(super) fn hedge_line(objects: &mut Objects, h: &HedgeDef, ways: &[Way]) {
             }
             // Overlap consecutive Bocage lobes intentionally so hedges form a continuous wall.
             objects.place("env_hedge", variant, p, heading, -1.25);
+        }
+    }
+}
+
+/// Length of a hedgerow bank piece and of the short piece (m), and the
+/// largest step between the middles of overlapping pieces (as the bocage
+/// areas of prompt 147).
+const BANK_PIECE_M: f64 = 8.0;
+const BANK_SHORT_M: f64 = 4.0;
+const BANK_STEP_M: f64 = 7.6;
+
+/// Prompt 249: a hedgerow bank along a polyline (`[[hedge]] bank = true`):
+/// `env_hedge_bank` pieces of 8 m (prompt 147: no vehicle breaks through,
+/// tank fire does not wear it down) overlapping end to end, each leg filled
+/// evenly (middles at most 7.6 m apart), a leg shorter than 8 m with one or
+/// two `Short` pieces of 4 m; every `trees_every`-th piece of the line is
+/// the `Tree` variant (an oak on the bank). Left out where a way crosses;
+/// later objects keep off the bank. No random numbers.
+fn bank_line(objects: &mut Objects, h: &HedgeDef, ways: &[Way]) {
+    let mut count = 0u32;
+    for w in h.points_m.windows(2) {
+        let (a, b) = ((w[0][0], w[0][1]), (w[1][0], w[1][1]));
+        let len = dist(a, b);
+        if len < 1.5 {
+            continue;
+        }
+        let (dx, dy) = ((b.0 - a.0) / len, (b.1 - a.1) / len);
+        let heading = heading_of(dx, dy);
+        let pieces: Vec<(f64, f64)> = if len < BANK_SHORT_M {
+            vec![(len / 2.0, BANK_SHORT_M)]
+        } else if len < BANK_PIECE_M {
+            vec![
+                (BANK_SHORT_M / 2.0, BANK_SHORT_M),
+                (len - BANK_SHORT_M / 2.0, BANK_SHORT_M),
+            ]
+        } else {
+            let inner = len - BANK_PIECE_M;
+            let n = (inner / BANK_STEP_M).ceil() as usize + 1;
+            let step = if n > 1 { inner / (n - 1) as f64 } else { 0.0 };
+            (0..n)
+                .map(|k| (BANK_PIECE_M / 2.0 + step * k as f64, BANK_PIECE_M))
+                .collect()
+        };
+        for (t, piece) in pieces {
+            let p = (a.0 + dx * t, a.1 + dy * t);
+            if ways
+                .iter()
+                .any(|way| way.distance(p.0, p.1) < way.half + piece / 2.0 + 1.0)
+            {
+                continue;
+            }
+            count += 1;
+            let variant = if piece < BANK_PIECE_M {
+                "Short"
+            } else if h.trees_every > 0 && count.is_multiple_of(h.trees_every) {
+                "Tree"
+            } else {
+                "Segment"
+            };
+            objects.place_row("env_hedge_bank", variant, p, heading);
+            let n = (piece / 2.0).ceil() as usize;
+            for k in 0..=n {
+                let s = -piece / 2.0 + piece * k as f64 / n as f64;
+                let c = (p.0 + dx * s, p.1 + dy * s);
+                objects.block(crate::gen_land::Rect {
+                    x0: c.0 - 1.4,
+                    y0: c.1 - 1.4,
+                    x1: c.0 + 1.4,
+                    y1: c.1 + 1.4,
+                });
+            }
         }
     }
 }

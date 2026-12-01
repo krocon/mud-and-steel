@@ -534,12 +534,18 @@ pub(super) struct PlankDef {
 
 /// A hedgerow polyline (prompt 221): `env_hedge` segments (default `Bocage`)
 /// placed end to end with gentle overlap; automatically omitted on ways.
+/// Prompt 249: `bank = true` lays hedgerow banks (`env_hedge_bank`) along
+/// it instead, every `trees_every`-th piece with an oak (0: none).
 #[derive(Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub(super) struct HedgeDef {
     pub(super) points_m: Vec<P>,
     #[serde(default)]
     pub(super) variant: Option<String>,
+    #[serde(default)]
+    pub(super) bank: bool,
+    #[serde(default)]
+    pub(super) trees_every: u32,
 }
 
 /// A wooden fence or pasture-post polyline (prompts 226, 241): `env_fence_wood`

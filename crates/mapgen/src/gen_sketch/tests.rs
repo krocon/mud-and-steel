@@ -5727,3 +5727,82 @@ fn polder_medium_is_mirror_symmetric() {
 fn polder_large_is_mirror_symmetric() {
     check_symmetry("polder_large", Sym::West, &polder_small_image);
 }
+
+/// Prompt 249: in the south of `bocage_front` (south of the hedgerow at
+/// y = 360) tanks get from the German side into the Soviet rear only
+/// through the corridor between the hedgerow banks at y = 404 and 436, and
+/// the corridor is narrow (at most 32 m of open path cells across it).
+#[test]
+fn bocage_front_south_opens_to_tanks_only_through_the_corridor() {
+    use sim::path::{PathGrid, SizeClass};
+    use sim::{Catalog, Fixed, Scale, TerrainRules, Vec2};
+    let map = load_map("bocage_front");
+    let catalog = Catalog::builtin().unwrap();
+    let scale = Scale::builtin().unwrap();
+    let types =
+        sim::unit_types_from_catalog(&catalog, &scale, &["de_tiger2", "de_panther_g"]).unwrap();
+    let grid = PathGrid::new(&map, &TerrainRules::builtin().unwrap(), &types);
+    let (w, h) = (map.samples().0 / 2, map.samples().1 / 2);
+    let m = |v: i32| Fixed::from_num(v);
+    let in_corridor = |p: Vec2| p.x > m(58) && p.x < m(240) && p.y > m(396) && p.y < m(444);
+    // Cells reached from the tanks' assembly area in the south-west,
+    // staying south of y = 366; `closed`: the corridor counts as blocked.
+    let reached = |closed: bool| {
+        let mut seen = vec![false; (w * h) as usize];
+        let (x0, y0) = grid.cell_of(Vec2::from_meters(-300, 430));
+        let mut stack = vec![(x0, y0)];
+        seen[(y0 * w + x0) as usize] = true;
+        while let Some((x, y)) = stack.pop() {
+            for (dx, dy) in [(1i32, 0i32), (-1, 0), (0, 1), (0, -1)] {
+                let (nx, ny) = (x as i32 + dx, y as i32 + dy);
+                if nx < 0 || ny < 0 || nx >= w as i32 || ny >= h as i32 {
+                    continue;
+                }
+                let (nx, ny) = (nx as u32, ny as u32);
+                let k = (ny * w + nx) as usize;
+                let c = grid.center(nx, ny);
+                if seen[k]
+                    || c.y < m(366)
+                    || !grid.passable(SizeClass::Large, nx, ny)
+                    || (closed && in_corridor(c))
+                {
+                    continue;
+                }
+                seen[k] = true;
+                stack.push((nx, ny));
+            }
+        }
+        seen
+    };
+    let at = |seen: &[bool], p: Vec2| {
+        let (x, y) = grid.cell_of(p);
+        seen[(y * w + x) as usize]
+    };
+    let rear = Vec2::from_meters(300, 420);
+    assert!(
+        at(&reached(false), rear),
+        "the corridor leads into the rear"
+    );
+    let closed = reached(true);
+    assert!(!at(&closed, rear), "a way around the corridor");
+    for x in 70..500 {
+        for y in 366..498 {
+            let p = Vec2::from_meters(x, y);
+            assert!(
+                in_corridor(p) || !at(&closed, p),
+                "tanks get east of the closing bank at {p:?} without the corridor"
+            );
+        }
+    }
+    // Narrow: across the corridor the banks are closed and at most 32 m
+    // lie open between them (path cells of 4 m).
+    for x in [90, 150, 220] {
+        let open = |y: i32| grid.passable_at(SizeClass::Large, Vec2::from_meters(x, y));
+        assert!(!open(404) && !open(436), "a bank open at x = {x}");
+        let across = (406..436).step_by(4).filter(|&y| open(y)).count();
+        assert!(
+            (4..=8).contains(&across),
+            "{across} open cells of 4 m across the corridor at x = {x}"
+        );
+    }
+}

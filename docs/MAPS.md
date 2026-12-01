@@ -123,7 +123,7 @@ The tags of every map (prompt 247):
 | `autumn_village` | `demo` | video scene of the autumn artillery attack (prompt 226) |
 | `battery_heights` | `multiplayer` | point-symmetric 2 against 2, tournament (prompt 131) |
 | `bocage_test` | `test` | viewing map of the bocage (prompt 147) |
-| `bocage_front` | `demo` | copy of bocage_village with Soviet works; the battle assault, a scripted German attack of more than 300 units (prompt 248) |
+| `bocage_front` | `demo` | copy of bocage_village with Soviet works; the battle assault, a scripted German attack of more than 400 units with a tank breakthrough through a corridor in the south and German air superiority (prompts 248, 249) |
 | `bocage_village` | `demo` | video scene of the bocage artillery strike (prompt 221); base of the demo 248 |
 | `brick_quarter` | `multiplayer` | geodata map, 4 starts, tournament (prompt 112) |
 | `canal_test` | `test` | test map of the polder building blocks (prompt 151) |
@@ -2536,6 +2536,7 @@ origin in the map center):
 | `[[trench]]` | prompt 124: a trench line, written as prepared field works (see "Prepared ground"). `kind = "fire"`: the line becomes a zigzag trace of teeth `tooth_m` long (stretched to fit the line), each a fire bay pushed `depth_m` towards `facing_m` over the middle of the tooth (out at 20 %, back at 70 % of it); an MG nest in front of every `nest_every`-th bay, a dugout behind every `dugout_every`-th tooth; the simulation adds its own 1.5 m zigzag. `kind = "line"`: a fire trench exactly along the points (hand-drawn large jags, redans, closed cells), with MG nests at `nests_m` and dugouts at `dugouts_m`. `kind = "comm"`: a straight communication trench along the points. Kept free of objects (4.5 m, 3 m) |
 | `[[wire]]` | prompt 124: prepared wire along a line, cut open `gap_m` wide (default 16 m) at the points `gaps_m` and wherever a lane crosses |
 | `[[foxholes]]` | prompt 248: a prepared foxhole at every point of `points_m` (`[[field_work]] kind = "foxhole"`), kept free of objects (2.5 m) |
+| `[[hedge]]` | prompt 221: a hedge along `points_m`: `env_hedge` pieces (`variant`, default `Bocage`) every 2.7 m, left out on ways. Prompt 249: `bank = true` lays hedgerow banks instead (`env_hedge_bank` of prompt 147: no vehicle breaks through, tank fire does not wear them down): 8 m pieces overlapping end to end (middles at most 7.6 m apart), `Short` pieces on legs under 8 m, every `trees_every`-th piece the `Tree` variant (0: none); no random numbers, later objects keep off |
 | `[[lane]]` | prompt 124: a lane (`width_m`, `points_m`) through a crater field: no craters, wire open, no objects, no painted terrain (firm ground through the mud) |
 | `[[crater_field]]` | prompt 124: about `density_ha` craters per hectare in the polygon (thinning out over `edge_m` towards the outline), calibers drawn from `calibers` (`[mm, weight]`), a share `water` with water in the bowl; none on lanes, ways or water, within 5 m of trenches, 2 m of wire, 25 m of bridges, near starts and supply points; centers at least 0.75 of the two radii apart (own random stream). Written as prepared craters |
 | `[[marsh]]` | prompt 124: `count` puddles of `radius_m` (min, max) in the polygon: a 0.3 m dip of mud with standing water (`[[puddle]]`, presentation); none within 6 m of a way (own random stream) |
@@ -5896,7 +5897,7 @@ From the bastions guns reach both gates, three of the four main canal
 bridges and the middle villages: whoever holds the fortress covers the
 crossings of the middle front.
 
-#### `bocage_front` ("Bocage-Front", prompt 248)
+#### `bocage_front` ("Bocage-Front", prompts 248, 249)
 
 A demo map (tag `demo`): a copy of the sketch of `bocage_village`
 (`data/map_sketches/bocage_front.toml`; the village map itself stays bit
@@ -5921,11 +5922,42 @@ hedgerows of the centre, the forest wall in the north); added:
   The first trench runs 10 m east of the village's brick farmhouse (closer,
   its keep-clear strip removed the house).
 
+Prompt 249 (the breakthrough and the German air superiority of the battle,
+[MISSIONS.md](MISSIONS.md#battles)) added in the south and on the Soviet
+side; the sketch's older objects keep their places (the new trees come
+from scatters added after the old ones, the rest has no random numbers;
+west of x = 0 nothing changed):
+
+- **The breakthrough corridor:** a hedgerow bank (`[[hedge]] bank = true`,
+  `env_hedge_bank`: no tank breaks through it, tank fire does not wear it
+  down) closes the strip south of the hedgerow at y = 360 on the Soviet
+  side at x = 64 down to the map edge, open only between y = 404 and 436;
+  there a lane of 32 m between two banks (every fifth piece with an oak)
+  runs east to x = 250, through gaps in the wire (x = 86, open from 396 to
+  444) and in both fire trenches (each cut into a piece north of y = 392
+  and one south of 448 to the map edge); the communication trench of the
+  south moved from y = 400 to 372, the foxholes of the corridor to
+  y = 460 and 476. In the south tanks get from the German side into the
+  Soviet rear only through the corridor (test
+  `bocage_front_south_opens_to_tanks_only_through_the_corridor`).
+- **Soviet hinterland:** a hamlet on the road behind the lines (farmhouse,
+  barn, stone house, thatched cottage, shed, trees, x 300–412,
+  y −116 to −80), a field barn and a shed with tree groups between the
+  reserve and the guns (x ≈ 365, y 70 and 300) and two more tree groups,
+  a farmstead in the south-east (thatched house, barn, stone house, shed,
+  hay, a cart, a fence with a gate; x 318–398, y 452–490), copses in the
+  south-east and north-east corners and more single trees and clumps in
+  the rear (x 290–470): 128 trees more on the Soviet side. Nothing stands
+  on the trenches, the ways or in the corridor; player 1's start keeps its
+  60 m free.
+
 `just map-check bocage_front`: ok (0 errors, 0 warnings).
-`just map-reach bocage_front`: 75.7 % of the land open to vehicles (the
-village map 76.7 %), 24.2 % to infantry only (the forest), every start and
-supply point in the main part. No balance test and no AI tournament (tag
-`demo`, prompt 247): the battle is one-sided on purpose.
+`just map-reach bocage_front`: 74.7 % of the land open to vehicles (75.7 %
+before prompt 249, the village map 76.7 %), 24.9 % to infantry only (the
+forest), every start and supply point in the main part.
+`just stuck-audit --map=bocage_front --no-ai`: 25 orders, 80 units, all
+arrived. No balance test and no AI tournament (tag `demo`, prompt 247): the
+battle is one-sided on purpose.
 
 ### Models of prompt 202, group E on the maps
 
