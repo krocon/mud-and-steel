@@ -223,6 +223,7 @@ func _draw() -> void:
 	var me := sim_host.local_player()
 	var bar_half := HudTheme.px(32.0) * 0.5
 	var shield_size := HudTheme.px(12.0)
+	var on_screen := get_viewport_rect().grow(HudTheme.px(96.0))
 	var font := get_theme_default_font()
 	var pin_font_sz := int(round(HudTheme.px(10.5)))
 	var pin_text := tr("HUD_PINNED_BADGE")
@@ -244,6 +245,11 @@ func _draw() -> void:
 		if camera.is_position_behind(world) or view.main.camera_rig.beyond_marks(world):
 			continue
 		var screen := camera.unproject_position(world)
+		# Nothing for units outside the picture: saves the drawing, and a unit
+		# close to the camera plane projects so far out that the shield's
+		# points coincide ("Invalid polygon data, triangulation failed").
+		if not on_screen.has_point(screen):
+			continue
 		# Prompt 233: compact cover shield beside the left end of the health bar
 		# (independent of the 2-slot warning row above the bar).
 		if cover_grade > 0:
