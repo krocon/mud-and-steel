@@ -306,6 +306,42 @@ static func path() -> String:
 	return SELF_TEST_PATH if "--self-test" in OS.get_cmdline_user_args() else PATH
 
 
+## Graphics of a first start on a weak graphics card (`weak_gpu`): at the
+## defaults (quality high, full render scale) such a machine draws a big
+## battle at about 20 frames per second and the driver times out (measured
+## on an Apple M1, docs/PERFORMANCE.md "Weak graphics cards").
+const WEAK_GPU_VALUES := {"quality": "medium", "render_scale": 0.5}
+
+## Whether the graphics card is a weak one: built into the processor, and
+## not one of Apple's large chips (Pro, Max, Ultra), which report the same
+## type.
+static func weak_gpu() -> bool:
+	if RenderingServer.get_video_adapter_type() != RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU:
+		return false
+	var name := RenderingServer.get_video_adapter_name()
+	for strong: String in [" Pro", " Max", " Ultra"]:
+		if name.contains(strong):
+			return false
+	return true
+
+
+## The values before the file is read: DEFAULTS, on a weak graphics card
+## with WEAK_GPU_VALUES. Only for the player's own file and a plain start:
+## self-tests, benchmarks and picture tools (`--…-test`, `--…-bench`,
+## `--…-shots`, `--settings=`, `--quality=`) keep the same values on every
+## machine.
+static func start_values() -> Dictionary:
+	var start := DEFAULTS.duplicate()
+	if path() != PATH or not weak_gpu():
+		return start
+	for arg in OS.get_cmdline_user_args():
+		for tool: String in ["-test", "-bench", "-shot", "-fight", "-series", "-craters", "--quality="]:
+			if arg.contains(tool):
+				return start
+	start.merge(WEAK_GPU_VALUES, true)
+	return start
+
+
 ## Loads the file once per run and applies bindings and volume.
 static func ensure_loaded() -> void:
 	if not _loaded:
@@ -321,7 +357,7 @@ static func load_file() -> void:
 	if _default_bindings.is_empty():
 		for action in BINDABLE:
 			_default_bindings[action] = _first_key(action)
-	values = DEFAULTS.duplicate()
+	values = start_values()
 	bindings = _default_bindings.duplicate()
 	var file := ConfigFile.new()
 	if file.load(path()) == OK:
@@ -370,7 +406,7 @@ static func save_file() -> bool:
 
 ## Back to the defaults (not saved).
 static func reset() -> void:
-	values = DEFAULTS.duplicate()
+	values = start_values()
 	bindings = _default_bindings.duplicate()
 	apply()
 

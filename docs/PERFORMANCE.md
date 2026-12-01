@@ -2174,6 +2174,31 @@ frames, then a hang), and a run-up beyond about 280 s with a close camera
 over the Soviet rear hung even at 960 × 540, so the flank attack is shown
 at 270–278 s. `just bocage-front-shots` lists the shots that worked.
 
+## Weak graphics cards
+
+A first start without a settings file on a weak graphics card (built into
+the processor and not an Apple Pro, Max or Ultra chip: `Settings.weak_gpu`
+in `menu/settings.gd`) begins with quality medium and render scale 50 %
+(upscaler FSR 1) instead of high and 100 %. The player changes both in the
+settings; self-tests, benchmarks and picture tools keep the plain defaults
+on every machine.
+
+Why: on the Mac mini (M1) the simulation and the scripts take about 5 ms
+of a frame, the rest is the graphics card, and quality high ends in
+"timeout waiting for fence" (Metal) in a big battle.
+`just battle bocage_front/assault --perf-bench --perf-quick --perf-dof=off`
+(the battle's first minute, 1280 × 720, standing 40 / 150 / 600 m,
+01.12.2026, one run each; the render scale by a settings file):
+
+| Quality, render scale | FPS |
+|---|---|
+| high, 100 % (the table above) | 23.4 / 20.4 / 16.9 |
+| low, 100 % | 35.4 / 35.1 / 29.1 |
+| medium, 67 %, FSR 1 | 35.1 / 30.7 / 25.8 |
+| medium, 50 %, FSR 1 (the first start) | 40.3 / 33.4 / 28.2 |
+| medium, 50 %, bilinear | 46.1 / 36.8 / 27.3 |
+| low, 50 %, bilinear | 53.3 / 49.8 / 37.6 |
+
 ## Stuck audit (prompt 173)
 
 `just stuck-audit` (`cli stuck-audit`, rules in
