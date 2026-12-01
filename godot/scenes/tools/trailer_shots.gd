@@ -359,6 +359,68 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.0, "seconds": 300.0,
 		"camera": [{"t": 0.0, "at": Vector2(-500, -150), "dist": 300.0, "yaw": 90.0, "pitch": 40.0}],
 	},
+	# Prompt 248: the demo battle of bocage_front (`just bocage-front-shots`),
+	# scouted with `just trailer-scout survey_bocage_front 200`: the German
+	# rockets and mortars on the Soviet trench from 3 s (impacts 15-20 s),
+	# the BM-13 salvo on the German tanks at 30 s, the tanks roll at 28 s and
+	# reach the wire at about 60 s, fire shifts into the depth at 38 s, the
+	# Soviet counterattack at 95 s, German counter-battery fire at 100 s.
+	# The shots in the fighting run on quality medium, after a minute of it
+	# on low: on the Mac mini (M1) of prompt 248 higher qualities timed out
+	# waiting for the GPU (Metal fence) in the fast run-up and wrote black
+	# frames or hung.
+	"bocage_front_deploy": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 2.0, "seconds": 1.0, "pre_roll_s": 1.5, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-20, 170), "dist": 620.0, "yaw": 0.0, "pitch": 88.0, "fov": 50.0}],
+	},
+	"bocage_front_german_line": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 2.0, "seconds": 1.0, "pre_roll_s": 1.5, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-190, 300), "dist": 150.0, "yaw": 0.0, "pitch": 80.0}],
+	},
+	"bocage_front_front_line": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 4.0, "seconds": 1.0, "pre_roll_s": 1.5, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(110, 260), "dist": 120.0, "yaw": 200.0, "pitch": 24.0, "lift": 2.0, "fov": 52.0}],
+	},
+	"bocage_front_barrage": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 15.0, "seconds": 6.0, "pre_roll_s": 4.0, "stills": [1.5, 3.0, 4.5], "quality": "medium",
+		"camera": [
+			{"t": 0.0, "at": Vector2(100, 230), "dist": 230.0, "yaw": 255.0, "pitch": 22.0, "lift": 4.0, "fov": 50.0},
+			{"t": 6.0, "at": Vector2(105, 230), "dist": 200.0, "yaw": 262.0, "pitch": 20.0, "lift": 4.0, "fov": 50.0},
+		],
+	},
+	"bocage_front_advance": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 40.0, "seconds": 6.0, "pre_roll_s": 4.0, "stills": [1.0, 3.0, 5.0], "quality": "medium",
+		"camera": [
+			{"t": 0.0, "at": Vector2(-60, 300), "dist": 170.0, "yaw": 235.0, "pitch": 24.0, "lift": 3.0, "fov": 50.0},
+			{"t": 6.0, "at": Vector2(-40, 300), "dist": 160.0, "yaw": 245.0, "pitch": 22.0, "lift": 3.0, "fov": 50.0},
+		],
+	},
+	"bocage_front_wire": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 70.0, "seconds": 6.0, "pre_roll_s": 4.0, "stills": [1.0, 3.0, 5.0], "quality": "low",
+		"camera": [
+			{"t": 0.0, "at": Vector2(60, 220), "dist": 110.0, "yaw": 300.0, "pitch": 22.0, "lift": 2.0, "fov": 50.0},
+			{"t": 6.0, "at": Vector2(65, 225), "dist": 100.0, "yaw": 290.0, "pitch": 20.0, "lift": 2.0, "fov": 50.0},
+		],
+	},
+	"bocage_front_counter": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 105.0, "seconds": 6.0, "pre_roll_s": 4.0, "stills": [1.0, 3.0, 5.0], "quality": "low",
+		"camera": [
+			{"t": 0.0, "at": Vector2(170, 150), "dist": 200.0, "yaw": 120.0, "pitch": 26.0, "lift": 3.0, "fov": 50.0},
+			{"t": 6.0, "at": Vector2(160, 160), "dist": 180.0, "yaw": 110.0, "pitch": 24.0, "lift": 3.0, "fov": 50.0},
+		],
+	},
+	"survey_bocage_front": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42, "dof": "off",
+		"start_s": 0.0, "seconds": 200.0,
+		"camera": [{"t": 0.0, "at": Vector2(0, 170), "dist": 400.0, "yaw": 90.0, "pitch": 50.0}],
+	},
 	# Camera perspectives (prompt 217, `just perspective-shots`): the tank
 	# column on the road across the fields of `farms` as the player sees it
 	# at the same zoom percent, classic and wide, and the wide view with a

@@ -1199,6 +1199,16 @@ smoke-shots prefix="after": build
     mkdir -p build/smoke-shots/{{ prefix }}
     mv build/trailer/stills/survey_smoke_*.png build/trailer/stills/column_pass_*.png build/trailer/stills/battle_house_center_*.png build/smoke-shots/{{ prefix }}/
 
+# The demo battle of bocage_front in pictures (prompt 248; needs a window): the deployment from above, the German line, the Soviet line at an angle, the barrage, the advance, the wire, the counterattack, as stills into build/bocage_front/<dir>/
+[group('godot')]
+bocage-front-shots dir="shots": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shots=$(printf 'bocage_front_%s,' deploy german_line front_line barrage advance wire counter)
+    bash tools/trailer-shots.sh --stills --only="${shots%,}"
+    mkdir -p build/bocage_front/{{ dir }}
+    mv build/trailer/stills/bocage_front_*.png build/bocage_front/{{ dir }}/
+
 # Water colors in pictures (prompt 091; needs a window): a bank on river_city, desert_lagoon, island_chain and winter_town by day, river_city by night and in rain, as stills into build/water-color/<prefix>/
 [group('godot')]
 water-shots prefix="after": build
