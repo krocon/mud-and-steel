@@ -88,30 +88,48 @@ render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform float sky_lift = 0.22;
 uniform float alpha_scale = 0.86;
+uniform float sim_time = 0.0;
+uniform vec2 puff_wind = vec2(0.0);
 varying float v_warm;
 varying vec2 v_uv;
+varying vec4 v_color;
 
 void vertex() {
-	vec3 origin = MODEL_MATRIX[3].xyz;
-	float size = length(MODEL_MATRIX[0].xyz);
-	float a = INSTANCE_CUSTOM.x;
-	float ca = cos(a);
-	float sa = sin(a);
-	vec2 q = vec2(VERTEX.x * ca - VERTEX.y * sa, VERTEX.x * sa + VERTEX.y * ca) * size;
-	vec3 world = origin + INV_VIEW_MATRIX[0].xyz * q.x + INV_VIEW_MATRIX[1].xyz * q.y;
-	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world, 1.0);
-	v_warm = INSTANCE_CUSTOM.y;
-	v_uv = UV;
+	float born = INSTANCE_CUSTOM.z;
+	float life = INSTANCE_CUSTOM.w;
+	float age = sim_time - born;
+	if (life <= 0.0 || age >= life || age < -0.1) {
+		POSITION = vec4(0.0);
+		v_warm = 0.0;
+		v_uv = UV;
+		v_color = vec4(0.0);
+	} else {
+		float t = clamp(age / life, 0.0, 1.0);
+		float alpha = smoothstep(0.0, 0.08, t) * pow(1.0 - t, 1.35);
+		float size = length(MODEL_MATRIX[0].xyz) * mix(0.85, 1.45, t);
+		float warm = INSTANCE_CUSTOM.y * (1.0 - t);
+		vec3 tint = mix(vec3(0.95, 0.94, 0.91), vec3(1.0, 0.84, 0.62), warm * 0.6);
+		vec3 origin = MODEL_MATRIX[3].xyz + vec3(puff_wind.x * age, 0.25 * age, puff_wind.y * age);
+		float a = INSTANCE_CUSTOM.x;
+		float ca = cos(a);
+		float sa = sin(a);
+		vec2 q = vec2(VERTEX.x * ca - VERTEX.y * sa, VERTEX.x * sa + VERTEX.y * ca) * size;
+		vec3 world = origin + INV_VIEW_MATRIX[0].xyz * q.x + INV_VIEW_MATRIX[1].xyz * q.y;
+		POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world, 1.0);
+		v_warm = warm;
+		v_uv = UV;
+		v_color = vec4(tint, alpha);
+	}
 }
 
 void fragment() {
 	vec4 t = texture(tex, v_uv);
 	vec2 p = v_uv * 2.0 - 1.0;
 	NORMAL = normalize(vec3(p.x * 0.45, -p.y * 0.45 + 0.35, 0.9));
-	vec3 col = t.rgb * COLOR.rgb;
+	vec3 col = t.rgb * v_color.rgb;
 	ALBEDO = col;
 	EMISSION = col * sky_lift + vec3(1.0, 0.56, 0.20) * v_warm;
-	ALPHA = clamp(t.a * COLOR.a * alpha_scale, 0.0, 1.0);
+	ALPHA = clamp(t.a * v_color.a * alpha_scale, 0.0, 1.0);
 }
 """
 ## Impact markers (prompt 084): a thin, faint ring where one of the local
@@ -203,9 +221,11 @@ var _whistled: Dictionary[int, bool] = {}
 var _incoming_puffs: MultiMeshInstance3D
 var _incoming_puff_shader: Shader
 var _incoming_puff_material: ShaderMaterial
-## Shell id -> {next_flown, puffs ([{pos, born, life, size, angle, warm}]), owner}.
+## Shell id -> {next_flown, seq}.
 var _puff_trails: Dictionary[int, Dictionary] = {}
 var _sim_time := 0.0
+var _puff_next := 0
+var _puff_used := 0
 var _puff_count := 0
 
 
@@ -278,7 +298,7 @@ func _setup_incoming_puffs() -> void:
 	quad.material = _incoming_puff_material
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
+	mm.use_colors = false
 	mm.use_custom_data = true
 	mm.mesh = quad
 	mm.instance_count = PUFF_MAX_INSTANCES
@@ -379,6 +399,9 @@ func _update_look() -> void:
 	_trails_on = bool(settings.get("fx_shell_trails", true))
 	if not _trails_on and _incoming_puffs != null:
 		_puff_trails.clear()
+		_puff_next = 0
+		_puff_used = 0
+		_puff_count = 0
 		_incoming_puffs.multimesh.visible_instance_count = 0
 	var clouds := bool(settings.get("fx_clouds", true))
 	if clouds != _clouds_on:
@@ -467,6 +490,9 @@ func _draw_shells(delta: float) -> void:
 	for id in _first_left.keys():
 		if not live.has(id):
 			_first_left.erase(id)
+	for id in _puff_trails.keys():
+		if not live.has(id):
+			_puff_trails.erase(id)
 	if rockets != null:
 		rockets.end_frame()
 	if _trails_on:
@@ -484,14 +510,13 @@ static func _puff_hash(id: int, index: int) -> float:
 ## Records world-space smoke puffs behind an indirect shell/rocket (prompt 220
 ## final descent, prompt 225 full arc from launch for heavy shells >= 100 mm).
 func _update_shell_puffs(id: int, at: Vector3, velocity: Vector3, caliber: float, flown: float,
-		left_now: float, owner: int, full_arc: bool) -> void:
+		left_now: float, _owner: int, full_arc: bool) -> void:
 	var speed := maxf(velocity.length(), 1.0)
 	var spacing := PUFF_ARC_SPACING_M if full_arc else PUFF_SPACING_M
 	var step_s := clampf(spacing / speed, PUFF_STEP_MIN_S, PUFF_STEP_MAX_S)
 	var life_s := clampf(step_s * 36.0, PUFF_ARC_LIFE_MIN_S, PUFF_ARC_LIFE_MAX_S) if full_arc else step_s * PUFF_CHAIN_COUNT
 	var cal_scale := clampf(caliber / 105.0, 0.85, 1.38)
 	if not _puff_trails.has(id):
-		var puffs: Array[Dictionary] = []
 		var phase := _puff_hash(id, 0) * step_s
 		var back_limit := minf(flown, life_s * 0.9) if full_arc else minf(maxf(flown, 0.45), life_s * 0.85)
 		var k := int(floor(back_limit / step_s))
@@ -507,15 +532,13 @@ func _update_shell_puffs(id: int, at: Vector3, velocity: Vector3, caliber: float
 			var launch_k := clampf(1.0 - flown_then / 0.65, 0.0, 1.0) if full_arc else 0.0
 			var descent_t := clampf(1.0 - left_then / PUFF_WINDOW_S, 0.0, 1.0)
 			var base_size := lerpf(1.65, 2.35, maxf(descent_t, launch_k * 0.8)) if full_arc else lerpf(1.05, 1.75, descent_t)
-			puffs.append({
-				"pos": p, "born": _sim_time - back_t, "life": life_s * lerpf(1.0, 1.18, launch_k),
-				"size": base_size * cal_scale,
-				"angle": _puff_hash(id, j + 17) * TAU,
-				"warm": maxf(clampf(1.0 - left_then / 0.45, 0.0, 1.0) * 0.55, launch_k * 0.25),
-			})
-		_puff_trails[id] = {"next_flown": flown, "puffs": puffs, "seq": k + 1, "owner": owner}
+			_emit_incoming_puff(
+				p, _sim_time - back_t, life_s * lerpf(1.0, 1.18, launch_k),
+				base_size * cal_scale, _puff_hash(id, j + 17) * TAU,
+				maxf(clampf(1.0 - left_then / 0.45, 0.0, 1.0) * 0.55, launch_k * 0.25),
+			)
+		_puff_trails[id] = {"next_flown": flown, "seq": k + 1}
 	var trail: Dictionary = _puff_trails[id]
-	var puffs: Array[Dictionary] = trail.puffs
 	var spawned := 0
 	while flown >= float(trail.next_flown) and spawned < 10:
 		var lag := clampf(flown - float(trail.next_flown), 0.0, life_s)
@@ -527,12 +550,11 @@ func _update_shell_puffs(id: int, at: Vector3, velocity: Vector3, caliber: float
 		var base_size := lerpf(1.65, 2.35, maxf(descent_t, launch_k * 0.8)) if full_arc else lerpf(1.05, 1.75, descent_t)
 		var seq := int(trail.seq)
 		trail.seq = seq + 1
-		puffs.append({
-			"pos": p, "born": _sim_time - lag, "life": life_s * lerpf(1.0, 1.18, launch_k),
-			"size": base_size * cal_scale,
-			"angle": _puff_hash(id, seq) * TAU,
-			"warm": maxf(clampf(1.0 - left_then / 0.45, 0.0, 1.0) * 0.55, launch_k * 0.25),
-		})
+		_emit_incoming_puff(
+			p, _sim_time - lag, life_s * lerpf(1.0, 1.18, launch_k),
+			base_size * cal_scale, _puff_hash(id, seq) * TAU,
+			maxf(clampf(1.0 - left_then / 0.45, 0.0, 1.0) * 0.55, launch_k * 0.25),
+		)
 		# Slightly denser bead spacing right out of the barrel (launch zone).
 		var eff_step := step_s * lerpf(1.0, 0.65, launch_k)
 		trail.next_flown = float(trail.next_flown) + eff_step
@@ -541,43 +563,26 @@ func _update_shell_puffs(id: int, at: Vector3, velocity: Vector3, caliber: float
 		trail.next_flown = flown + step_s
 
 
-## Uploads all living incoming smoke puffs to the shared MultiMesh (1 draw call).
-func _render_incoming_puffs(effects: Effects, me: int) -> void:
+func _emit_incoming_puff(pos: Vector3, born: float, life: float, size: float, angle: float, warm: float) -> void:
 	if _incoming_puffs == null:
 		return
 	var mm := _incoming_puffs.multimesh
+	mm.set_instance_transform(_puff_next, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * size), pos))
+	mm.set_instance_custom_data(_puff_next, Color(angle, warm, born, life))
+	_puff_next = (_puff_next + 1) % PUFF_MAX_INSTANCES
+	if _puff_used < PUFF_MAX_INSTANCES:
+		_puff_used += 1
+		mm.visible_instance_count = _puff_used
+	_puff_count = _puff_used
+
+
+## Updates the shared MultiMesh shader uniforms (1 draw call, GPU-animated).
+func _render_incoming_puffs(effects: Effects, _me: int) -> void:
+	if _incoming_puff_material == null or _puff_used == 0:
+		return
 	var wind: Vector2 = effects._wind() * 0.35 if effects != null else Vector2.ZERO
-	var count := 0
-	for id: int in _puff_trails.keys():
-		var trail: Dictionary = _puff_trails[id]
-		var puffs: Array[Dictionary] = trail.puffs
-		var enemy: bool = int(trail.owner) != me
-		for j in range(puffs.size() - 1, -1, -1):
-			var puff: Dictionary = puffs[j]
-			var age := _sim_time - float(puff.born)
-			var life := float(puff.life)
-			if age >= life or age < -0.1:
-				puffs.remove_at(j)
-				continue
-			if count >= PUFF_MAX_INSTANCES:
-				continue
-			var pos: Vector3 = puff.pos + Vector3(wind.x * age, 0.25 * age, wind.y * age)
-			if enemy and effects != null and not effects.visible_at.call(pos):
-				continue
-			var t := clampf(age / life, 0.0, 1.0)
-			# Crisp fade-in right behind the shell, gentle dissolve as it lingers.
-			var alpha := smoothstep(0.0, 0.08, t) * pow(1.0 - t, 1.35)
-			var size := float(puff.size) * lerpf(0.85, 1.45, t)
-			var warm := float(puff.warm) * (1.0 - t)
-			var tint := PUFF_COLOR.lerp(Color(1.0, 0.84, 0.62), warm * 0.6)
-			mm.set_instance_transform(count, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * size), pos))
-			mm.set_instance_color(count, Color(tint.r, tint.g, tint.b, alpha))
-			mm.set_instance_custom_data(count, Color(float(puff.angle), warm, 0.0, 0.0))
-			count += 1
-		if puffs.is_empty():
-			_puff_trails.erase(id)
-	mm.visible_instance_count = count
-	_puff_count = count
+	_incoming_puff_material.set_shader_parameter("sim_time", _sim_time)
+	_incoming_puff_material.set_shader_parameter("puff_wind", wind)
 
 
 ## Opacity factor of the marker of a shell landing in `seconds_left`: 0

@@ -60,6 +60,7 @@ const ABOVE_BAR := 7.0
 ## fuel last rose (real seconds; resupply ticks once per game second).
 const SERVICE_SECONDS := 2.5
 const SCAN_SECONDS := 0.25
+const FIRE_CELL_M := 32.0
 
 var view: Node3D
 ## Marks drawn in the last frame, and per kind; kinds drawn over enemies
@@ -80,6 +81,7 @@ var pinned_capsules_drawn := 0
 var _serviced: Dictionary[int, float] = {}
 var _stock: Dictionary[int, Vector3] = {}
 var _scan_left := 0.0
+var _last_scan_tick := -1
 var _time := 0.0
 var _draw_key := []
 
@@ -92,13 +94,16 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	_scan_left -= delta
+	if view == null or view.main == null or view.sim_host == null:
+		return
 	var rescanned := false
 	if _scan_left <= 0.0:
 		_scan_left = SCAN_SECONDS
-		scan()
-		rescanned = true
-	if view == null or view.main == null or view.sim_host == null:
-		return
+		var tick: int = view.sim_host.current_tick()
+		if tick != _last_scan_tick:
+			_last_scan_tick = tick
+			scan()
+			rescanned = true
 	var mode: String = Settings.get_value("state_marks")
 	var active := mode != "never" and (not states.is_empty() or not cover_grades.is_empty())
 	var key := [
@@ -146,6 +151,7 @@ func scan() -> void:
 	for id in sim_host.stuck_units():
 		stuck[id] = true
 	var fires := sim_host.fires()
+	var fire_cells := _index_fires(fires)
 	var cover := sim_host.unit_cover_grades()
 	states.clear()
 	cover_grades.clear()
@@ -163,7 +169,7 @@ func scan() -> void:
 			_serviced[id] = _time + SERVICE_SECONDS
 		_stock[id] = stock
 		var kinds: Array[String] = []
-		if _in_fire(positions[i], footprints[i] * 0.5, fires):
+		if not fire_cells.is_empty() and _in_fire_indexed(positions[i], footprints[i] * 0.5, fire_cells):
 			kinds.append("burning")
 		if immobile.size() > i and immobile[i] != 0:
 			kinds.append("immobile")
@@ -194,12 +200,46 @@ func scan() -> void:
 			_serviced.erase(id)
 
 
+## Buckets fires into 32 m grid cells so `scan()` is O(units + fires) instead
+## of O(units * fires) when hundreds of trees and wrecks burn at once.
+static func _index_fires(fires: PackedVector4Array) -> Dictionary:
+	var cells: Dictionary = {}
+	for f in fires:
+		var cx := floori(f.x / FIRE_CELL_M)
+		var cz := floori(f.z / FIRE_CELL_M)
+		var key := Vector2i(cx, cz)
+		if not cells.has(key):
+			cells[key] = [f]
+		else:
+			(cells[key] as Array).append(f)
+	return cells
+
+
+static func _in_fire_indexed(at: Vector3, radius: float, cells: Dictionary) -> bool:
+	var cx := floori(at.x / FIRE_CELL_M)
+	var cz := floori(at.z / FIRE_CELL_M)
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			var bucket: Variant = cells.get(Vector2i(cx + dx, cz + dz))
+			if bucket == null:
+				continue
+			for f: Vector4 in bucket as Array:
+				var ddx := f.x - at.x
+				var ddz := f.z - at.z
+				var reach := f.w + radius
+				if ddx * ddx + ddz * ddz < reach * reach:
+					return true
+	return false
+
+
 ## Whether a unit of radius `radius` at `at` stands in the flames of a fire
 ## (`SimHost.fires`: x, ground height, z, flame radius).
 static func _in_fire(at: Vector3, radius: float, fires: PackedVector4Array) -> bool:
 	for f in fires:
+		var ddx := f.x - at.x
+		var ddz := f.z - at.z
 		var reach := f.w + radius
-		if Vector2(f.x - at.x, f.z - at.z).length_squared() < reach * reach:
+		if ddx * ddx + ddz * ddz < reach * reach:
 			return true
 	return false
 

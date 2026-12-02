@@ -195,18 +195,22 @@ func _work_node(w: Dictionary) -> Node3D:
 		match kind:
 			"wire":
 				var n := maxi(1, int(round(length / WIRE_MODEL_M)))
+				var transforms: Array[Transform3D] = []
+				var basis := Basis(Vector3.UP, yaw)
 				for k in n:
 					var t := (float(k) + 0.5) / float(n)
-					var p := from.lerp(to, t)
-					_add_model(node, "fort_barbed_wire", "Segment", p, yaw)
+					transforms.append(Transform3D(basis, from.lerp(to, t)))
+				_add_model_batch(node, "fort_barbed_wire", "Segment", transforms)
 			"sandbags":
 				var n := maxi(1, int(round(length / SANDBAG_MODEL_M)))
+				var transforms: Array[Transform3D] = []
+				# fort_sandbag_position has its 3 m frontage along local X,
+				# so +PI/2 aligns the breastwork cleanly along the segment.
+				var basis := Basis(Vector3.UP, yaw + PI * 0.5)
 				for k in n:
 					var t := (float(k) + 0.5) / float(n)
-					var p := from.lerp(to, t)
-					# fort_sandbag_position has its 3 m frontage along local X,
-					# so +PI/2 aligns the breastwork cleanly along the segment.
-					_add_model(node, "fort_sandbag_position", "Position", p, yaw + PI * 0.5)
+					transforms.append(Transform3D(basis, from.lerp(to, t)))
+				_add_model_batch(node, "fort_sandbag_position", "Position", transforms)
 			"hedgehogs":
 				_add_model(node, "fort_hedgehog", "Hedgehog", from, yaw)
 			"teeth":
@@ -252,6 +256,42 @@ func _add_model(parent: Node3D, id: String, variant: String, at: Vector3, yaw: f
 	var model: Node3D = objects._variant_node(id, variant, Transform3D(Basis(Vector3.UP, yaw), at))
 	if model != null:
 		parent.add_child(model)
+
+
+## Batches repeated segments of a linear work (wire, sandbags) into one
+## MultiMeshInstance3D per mesh part instead of one node per 3 m segment.
+func _add_model_batch(parent: Node3D, id: String, variant: String, transforms: Array[Transform3D]) -> void:
+	if transforms.size() <= 1:
+		for t in transforms:
+			_add_model(parent, id, variant, t.origin, t.basis.get_euler().y)
+		return
+	var objects: Node = main.get("map_objects")
+	if objects == null or not objects.has_method("_parts"):
+		return
+	var cls: Dictionary = objects._class_of(id)
+	for part: Dictionary in objects._parts(id, variant):
+		if part.lod == "far" or part.lod == "shadow":
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = part.mesh
+		mm.instance_count = transforms.size()
+		var local: Transform3D = part.transform
+		for i in transforms.size():
+			mm.set_instance_transform(i, transforms[i] * local)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = str(part.name)
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cls.shadow \
+			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if float(cls.range) > 0.0:
+			mmi.visibility_range_end = float(cls.range)
+			mmi.visibility_range_end_margin = float(cls.range) * 0.1
+			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		objects._apply_look(mmi)
+		objects._apply_surface(mmi, id)
+		EnvLook.apply_bend(mmi, id)
+		parent.add_child(mmi)
 
 
 ## A flat box from `from` to `to`, `width` across (outlines, parapets).

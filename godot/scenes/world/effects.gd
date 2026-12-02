@@ -302,6 +302,8 @@ var _last_quality := ""
 var _last_biome := ""
 var _pools: Dictionary[String, Array] = {}
 var _pool_next: Dictionary[String, int] = {}
+## Pooled burst emitters currently visible -> `_time` when they finish.
+var _active_bursts: Dictionary[GPUParticles3D, float] = {}
 var _lights: Array[Dictionary] = []
 var _decals: Array[Decal] = []
 var _decal_next := 0
@@ -385,6 +387,7 @@ func _process_effects(delta: float) -> void:
 	_tree_effects_left = TREE_EFFECTS_PER_FRAME
 	_configure()
 	_start_pending()
+	_hide_finished_bursts()
 	_update_kills()
 	_update_lights(delta)
 	_update_wrecks(delta)
@@ -1110,7 +1113,24 @@ func _burst(kind: String, at: Vector3, basis: Basis, s: float, tint := Color.WHI
 	# The cloud the puffs belong to (prompt 200): lit as one body.
 	p.set_instance_shader_parameter(&"cloud_center", Vector4(at.x, at.y, at.z, CLOUD_RADIUS_M * s))
 	p.restart()
+	_active_bursts[p] = _time + p.lifetime * 1.25 + 0.1
 	counts[kind] = counts.get(kind, 0) + 1
+
+
+## Hides one-shot pooled bursts once their particles have died so Metal/Forward+
+## does not keep hundreds of finished GPUParticles3D nodes active in the scene.
+func _hide_finished_bursts() -> void:
+	if _active_bursts.is_empty():
+		return
+	var done: Array[GPUParticles3D] = []
+	for p: GPUParticles3D in _active_bursts:
+		if not is_instance_valid(p):
+			done.append(p)
+		elif _time >= _active_bursts[p]:
+			p.visible = false
+			done.append(p)
+	for p in done:
+		_active_bursts.erase(p)
 
 
 ## Share of particles for an effect of `size_m` at `at`: 0 = skip (too small
@@ -1385,10 +1405,15 @@ func _update_wrecks(delta: float) -> void:
 				var light: OmniLight3D = wreck.light
 				light.light_energy = 2.2 * (0.75 + 0.25 * sin(_time * 13.0 + i) * sin(_time * 7.3 + i * 2.0))
 		elif age < BURN_SECONDS + SMOLDER_SECONDS:
-			for fire: GPUParticles3D in wreck.fires:
-				fire.emitting = false
+			if not (wreck.fires as Array).is_empty():
+				for fire: GPUParticles3D in wreck.fires:
+					fire.emitting = false
+					fire.queue_free()
+				(wreck.fires as Array).clear()
 			if wreck.collar != null:
 				(wreck.collar as GPUParticles3D).emitting = false
+				(wreck.collar as Node).queue_free()
+				wreck.collar = null
 			if wreck.light != null:
 				(wreck.light as Node).queue_free()
 				wreck.light = null
@@ -1420,6 +1445,7 @@ func _update_vehicles(delta: float) -> void:
 	var alive := sim_host.unit_alive()
 	var camera_position: Vector3 = main.camera.global_position
 	var reach: float = _settings.fx_vehicle_m
+	var exhaust_reach := minf(reach, 160.0)
 	var wet := wet()
 	var ground_fx: bool = _settings.get("fx_ground_fx", true)
 	# Unit types never change: which ids are infantry is read once per unit
@@ -1439,14 +1465,17 @@ func _update_vehicles(delta: float) -> void:
 		if node == null:
 			continue
 		var position := node.global_position
-		var near: bool = camera_position.distance_to(position) < reach and visible_at.call(position)
-		if not near and not _vehicles.has(id):
+		var dist := camera_position.distance_to(position)
+		var vis: bool = dist < reach and visible_at.call(position)
+		var near_exhaust: bool = vis and dist < exhaust_reach
+		var driving_hint: bool = vis and moving[i] != 0
+		if not near_exhaust and not driving_hint and not _vehicles.has(id):
 			continue
 		var fx := _vehicle(id, node, i)
 		var speed := position.distance_to(fx.last) / maxf(delta, 0.001)
 		fx.last = position
 		fx.frame += 1
-		if fx.frame % 8 == 1:
+		if vis and fx.frame % 8 == 1:
 			var terrain := sim_host.terrain_at(position.x, position.z)
 			fx.kind = _ground_kind(terrain)
 			fx.strength = _trail_strength(terrain)
@@ -1456,22 +1485,54 @@ func _update_vehicles(delta: float) -> void:
 			(fx.dust as GPUParticles3D).set_instance_shader_parameter(&"tint", GROUND_COLORS[fx.kind])
 			if GROUND_EFFECTS.has(fx.effect):
 				_place_ground(fx, node, position)
-		var driving: bool = near and moving[i] != 0 and speed > 0.5
+		var driving: bool = vis and moving[i] != 0 and speed > 0.5
 		var dust: GPUParticles3D = fx.dust
-		dust.emitting = driving and fx.effect == "dust" and fx.strength > 0.0
-		# Prompt 104: the vehicles drive slowly (prompt 097); the dust shows
-		# from walking pace on.
-		dust.amount_ratio = clampf(fx.strength * (0.3 + speed / 4.0), 0.15, 1.0)
+		var dust_on: bool = driving and fx.effect == "dust" and fx.strength > 0.0
+		_set_emitter_active(dust, dust_on, fx.until)
+		if dust_on:
+			# Prompt 104: the vehicles drive slowly (prompt 097); the dust shows
+			# from walking pace on.
+			dust.amount_ratio = clampf(fx.strength * (0.3 + speed / 4.0), 0.15, 1.0)
 		for effect: String in GROUND_EFFECTS:
 			var on: bool = driving and fx.effect == effect
 			if not on and not (fx.ground as Dictionary).has(effect):
 				continue
 			for emitter: GPUParticles3D in _ground_emitters(fx, node, effect):
-				emitter.emitting = on
-				emitter.amount_ratio = clampf(0.35 + speed / 4.0, 0.35, 1.0)
+				_set_emitter_active(emitter, on, fx.until)
+				if on:
+					emitter.amount_ratio = clampf(0.35 + speed / 4.0, 0.35, 1.0)
 		for exhaust: GPUParticles3D in fx.exhausts:
-			exhaust.emitting = near
-			exhaust.amount_ratio = 1.0 if driving else 0.3
+			_set_emitter_active(exhaust, near_exhaust, fx.until)
+			if near_exhaust:
+				exhaust.amount_ratio = 1.0 if driving else 0.3
+		if dist > reach + 60.0 and not dust.visible and _all_hidden(fx):
+			_remove_vehicle(id)
+
+
+func _set_emitter_active(emitter: GPUParticles3D, active: bool, until: Dictionary) -> void:
+	if active:
+		if not emitter.visible:
+			emitter.visible = true
+		if not emitter.emitting:
+			emitter.emitting = true
+		until[emitter] = _time + emitter.lifetime + 0.2
+	else:
+		if emitter.emitting:
+			emitter.emitting = false
+			until[emitter] = _time + emitter.lifetime + 0.2
+		elif emitter.visible and _time >= float(until.get(emitter, 0.0)):
+			emitter.visible = false
+
+
+static func _all_hidden(fx: Dictionary) -> bool:
+	for exhaust: GPUParticles3D in fx.exhausts:
+		if exhaust.visible:
+			return false
+	for emitters: Array in (fx.ground as Dictionary).values():
+		for emitter: GPUParticles3D in emitters:
+			if emitter.visible:
+				return false
+	return true
 
 
 func _vehicle(id: int, node: Node3D, index: int) -> Dictionary:
@@ -1479,6 +1540,7 @@ func _vehicle(id: int, node: Node3D, index: int) -> Dictionary:
 		return _vehicles[id]
 	var wind := _wind()
 	var dust := EffectLibrary.build("dust_trail", _settings.fx_particles, _settings.fx_soft, wind)
+	dust.visible = false
 	node.add_child(dust)
 	# Models face -Z: the dust rises behind the tracks.
 	var length := sim_host.unit_footprints()[index]
@@ -1487,11 +1549,12 @@ func _vehicle(id: int, node: Node3D, index: int) -> Dictionary:
 	for socket: Node3D in _sockets_of(id).exhausts:
 		# On the unit node (the socket may be turned): smoke rises straight up.
 		var exhaust := EffectLibrary.build("exhaust", _settings.fx_particles, false, wind)
+		exhaust.visible = false
 		node.add_child(exhaust)
 		exhaust.position = node.to_local(socket.global_position)
 		exhausts.append(exhaust)
-	var fx := {"dust": dust, "exhausts": exhausts, "ground": {}, "kind": "earth", "strength": 0.0, "effect": "dust",
-		"length": length, "last": node.global_position, "frame": 0}
+	var fx := {"dust": dust, "exhausts": exhausts, "ground": {}, "until": {}, "kind": "earth", "strength": 0.0,
+		"effect": "dust", "length": length, "last": node.global_position, "frame": 0}
 	_vehicles[id] = fx
 	return fx
 
@@ -1647,6 +1710,7 @@ func _configure() -> void:
 		for p: Node in pool:
 			p.queue_free()
 	_pools.clear()
+	_active_bursts.clear()
 	var wind := _wind()
 	for kind: String in POOL_SIZES:
 		var pool: Array = []

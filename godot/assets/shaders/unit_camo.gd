@@ -113,6 +113,9 @@ static func add_markings(model: Node, faction: String, number: int) -> int:
 		decal.upper_fade = 0.05
 		decal.lower_fade = 0.05
 		decal.normal_fade = 0.5
+		decal.distance_fade_enabled = true
+		decal.distance_fade_begin = 110.0
+		decal.distance_fade_length = 30.0
 		n.add_child(decal)
 		count += 1
 	return count

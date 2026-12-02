@@ -36,6 +36,8 @@ const RING_COLOR := Color(0.95, 0.8, 0.3)
 const CHAPTER_DURATION_S := 4.0
 
 var _mission_path := ""
+var _mission_path_id := ""
+var _last_refresh_tick := -1
 var main: Node3D
 var sim_host: SimHost
 var title: Label
@@ -431,7 +433,10 @@ func _process(delta: float) -> void:
 	_frame += 1
 	# Messages and signals every few frames: the state changes per tick.
 	if _frame % 3 == 0:
-		refresh()
+		var tick := sim_host.current_tick() if sim_host != null else -1
+		if tick != _last_refresh_tick or not (info.get("wanted", []) as Array).is_empty():
+			_last_refresh_tick = tick
+			refresh()
 	if _frame % 30 == 0:
 		_record_victory()
 
@@ -551,8 +556,10 @@ func _report_arrivals(arrivals: Array) -> void:
 
 ## Path of the running mission's file, for its translations (prompt 043).
 func _path() -> String:
-	if _mission_path.is_empty():
-		_mission_path = Missions.path_of(str(info.get("id", "")))
+	var id := str(info.get("id", ""))
+	if id != _mission_path_id:
+		_mission_path_id = id
+		_mission_path = Missions.path_of(id) if not id.is_empty() else ""
 	return _mission_path
 
 
