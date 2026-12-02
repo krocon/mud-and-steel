@@ -537,6 +537,96 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"start_s": 0.0, "seconds": 200.0,
 		"camera": [{"t": 0.0, "at": Vector2(0, 170), "dist": 400.0, "yaw": 90.0, "pitch": 50.0}],
 	},
+	# --- Cinematic short film of `bocage_front/assault` (8 cuts, 44.0 s, 16:9) ---
+	# Cut 1: Hero low glide past the 5 files of 100 breakthrough Panzers in golden morning light.
+	"bf_cine_01_assembly": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42,
+		"daytime": "morning", "perspective": "wide", "dof": "off",
+		"start_s": 1.5, "seconds": 4.5, "pre_roll_s": 1.5,
+		"stills": [0.5, 2.2, 4.0],
+		"camera": [
+			{"t": 0.0, "at": Vector2(-185, 428), "dist": 52.0, "yaw": 116.0, "pitch": 12.0, "lift": 1.8, "fov": 48.0},
+			{"t": 4.5, "at": Vector2(-215, 428), "dist": 38.0, "yaw": 88.0, "pitch": 9.0, "lift": 1.8, "fov": 46.0},
+		],
+	},
+	# Cut 2: Panzerwerfer 42 rocket battery unleashing the opening salvo into the morning sky.
+	"bf_cine_02_werfer": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42,
+		"daytime": "morning", "perspective": "wide", "dof": "off",
+		"start_s": 3.2, "seconds": 4.2, "pre_roll_s": 2.0,
+		"stills": [0.6, 1.8, 3.4],
+		"camera": [
+			{"t": 0.0, "at": Vector2(-360, 160), "dist": 32.0, "yaw": 318.0, "pitch": 10.0, "lift": 2.0, "fov": 48.0},
+			{"t": 4.2, "at": Vector2(-358, 128), "dist": 46.0, "yaw": 292.0, "pitch": 15.0, "lift": 2.5, "fov": 50.0},
+		],
+	},
+	# Cut 3: German rocket and mortar barrage slamming into the Soviet trenches and barbed wire.
+	"bf_cine_03_barrage": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42,
+		"daytime": "morning", "perspective": "wide", "dof": "off",
+		"start_s": 15.5, "seconds": 5.5, "pre_roll_s": 5.0,
+		"stills": [1.0, 2.8, 4.6],
+		"camera": [
+			{"t": 0.0, "at": Vector2(130, 195), "dist": 122.0, "yaw": 244.0, "pitch": 16.0, "lift": 2.5, "fov": 48.0},
+			{"t": 5.5, "at": Vector2(138, 240), "dist": 98.0, "yaw": 266.0, "pitch": 13.0, "lift": 2.5, "fov": 46.0},
+		],
+	},
+	# Cut 4: German armor wave and infantry rolling forward through the bocage under Soviet artillery.
+	"bf_cine_04_advance": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42,
+		"daytime": "morning", "perspective": "wide", "dof": "off",
+		"start_s": 34.5, "seconds": 5.5, "pre_roll_s": 5.0,
+		"stills": [1.0, 2.8, 4.6],
+		"camera": [
+			{"t": 0.0, "at": Vector2(-108, 205), "dist": 56.0, "yaw": 118.0, "pitch": 9.5, "lift": 1.8, "fov": 46.0},
+			{"t": 5.5, "at": Vector2(-68, 218), "dist": 44.0, "yaw": 98.0, "pitch": 8.0, "lift": 1.8, "fov": 44.0},
+		],
+	},
+	# Cut 5: Reverse-angle combat shot from behind the Soviet trench & T-34s looking into the German assault.
+	"bf_cine_05_trench_clash": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42,
+		"daytime": "morning", "perspective": "wide", "dof": "off",
+		"start_s": 71.0, "seconds": 5.0, "pre_roll_s": 5.0,
+		"stills": [0.8, 2.5, 4.2],
+		"camera": [
+			{"t": 0.0, "at": Vector2(125, 255), "dist": 76.0, "yaw": 62.0, "pitch": 17.0, "lift": 2.0, "fov": 48.0},
+			{"t": 5.0, "at": Vector2(105, 238), "dist": 60.0, "yaw": 86.0, "pitch": 13.0, "lift": 2.0, "fov": 46.0},
+		],
+	},
+	# Cut 6: German bomber carpet rolling across the Soviet armored front.
+	"bf_cine_06_bombers": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42,
+		"daytime": "morning", "perspective": "wide", "dof": "off",
+		"start_s": 134.5, "seconds": 6.0, "pre_roll_s": 5.0,
+		"stills": [1.0, 2.8, 4.8],
+		"camera": [
+			{"t": 0.0, "at": Vector2(222, 115), "dist": 175.0, "yaw": 238.0, "pitch": 24.0, "lift": 4.0, "fov": 52.0},
+			{"t": 6.0, "at": Vector2(222, 165), "dist": 145.0, "yaw": 262.0, "pitch": 20.0, "lift": 4.0, "fov": 50.0},
+		],
+	},
+	# Cut 7: Double column of Panthers, Tigers and Panzer IVs roaring out of the southern corridor.
+	"bf_cine_07_corridor": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42,
+		"daytime": "morning", "perspective": "wide", "dof": "off",
+		"start_s": 230.0, "seconds": 6.0, "pre_roll_s": 5.0,
+		"stills": [1.0, 3.0, 5.0],
+		"camera": [
+			{"t": 0.0, "at": Vector2(185, 420), "dist": 84.0, "yaw": 106.0, "pitch": 14.0, "lift": 2.0, "fov": 48.0},
+			{"t": 6.0, "at": Vector2(215, 420), "dist": 64.0, "yaw": 84.0, "pitch": 11.0, "lift": 2.0, "fov": 46.0},
+		],
+	},
+	# Cut 8: Panzer Company 1 charging north behind Soviet lines + grand cinematic crane-out finale.
+	"bf_cine_08_finale": {
+		"map": "bocage_front", "battle": "bocage_front/assault", "seed": 42,
+		"daytime": "morning", "perspective": "wide", "dof": "off",
+		"start_s": 268.0, "seconds": 7.5, "pre_roll_s": 5.0,
+		"stills": [1.0, 4.0, 7.0],
+		"camera": [
+			{"t": 0.0, "at": Vector2(215, 345), "dist": 95.0, "yaw": 18.0, "pitch": 18.0, "lift": 2.5, "fov": 50.0},
+			{"t": 3.5, "at": Vector2(195, 290), "dist": 195.0, "yaw": 30.0, "pitch": 32.0, "lift": 1.0, "fov": 52.0},
+			{"t": 7.5, "at": Vector2(160, 220), "dist": 360.0, "yaw": 42.0, "pitch": 46.0, "lift": 0.0, "fov": 54.0},
+		],
+	},
 	# Camera perspectives (prompt 217, `just perspective-shots`): the tank
 	# column on the road across the fields of `farms` as the player sees it
 	# at the same zoom percent, classic and wide, and the wide view with a

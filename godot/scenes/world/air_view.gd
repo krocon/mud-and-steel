@@ -491,6 +491,8 @@ func _draw_sorties() -> void:
 	for id: int in _sortie_seen.keys():
 		if not sorties.any(func(s: Dictionary) -> bool: return s.get("id", -1) == id):
 			_sortie_seen.erase(id)
+	if not marks_enabled:
+		return
 	var lines := false
 	for s: Dictionary in sorties:
 		var target: Vector3 = s.target

@@ -64,8 +64,8 @@ const TRAIL_POINTS := 96
 ## opacity, colour; rise (m/s) and share of the biome's wind it drifts with.
 ## Judged from the reference: about a launcher wide after two seconds.
 const TRAIL_WIDTH_M := 0.6
-const TRAIL_GROWTH_M := 1.0
-const TRAIL_ALPHA := 0.6
+const TRAIL_GROWTH_M := 0.55
+const TRAIL_ALPHA := 0.55
 const TRAIL_COLOR := Color(0.93, 0.92, 0.9)
 const TRAIL_RISE := 0.25
 const TRAIL_WIND := 0.7
@@ -154,8 +154,8 @@ uniform vec3 color : source_color = vec3(0.88, 0.86, 0.82);
 uniform vec3 heat_color : source_color = vec3(1.0, 0.62, 0.3);
 uniform float alpha = 0.6;
 uniform float width = 0.6;
-uniform float growth = 1.0;
-uniform float life = 9.0;
+uniform float growth = 0.55;
+uniform float life = 3.5;
 uniform float heat_m = 22.0;
 uniform vec3 drift = vec3(0.0, 0.25, 0.0);
 // Seconds since the trail's start, its length (m) and how much its head
@@ -206,7 +206,7 @@ void fragment() {
 	float across = 1.0 - abs(v_side);
 	float n = noise(vec2(v_dist * 0.12 + seed, v_side * 1.3 + v_age * 0.25)) * 0.6
 		+ noise(vec2(v_dist * 0.35 - seed, v_side * 2.7 - v_age * 0.4)) * 0.4;
-	float fade = 1.0 - smoothstep(life * 0.35, life, v_age);
+	float fade = 1.0 - smoothstep(life * 0.2, life, v_age);
 	// Soft, ragged edges: the noise eats into the rim.
 	float a = alpha * smoothstep(0.0, 1.0, across * (0.55 + 0.9 * n)) * mix(0.5, 1.0, n) * fade;
 	// Fresh smoke just behind the flame is denser.
@@ -631,7 +631,7 @@ func _build_trail(trail: Dictionary) -> void:
 
 ## Ages every trail; trails older than their life are hidden for reuse.
 func _update_trails() -> void:
-	var life := float(effects._settings.get("fx_trail_life", 9.0))
+	var life := float(effects._settings.get("fx_trail_life", 3.5))
 	var wind: Vector2 = effects._wind() * TRAIL_WIND
 	_trail_material.set_shader_parameter("life", life)
 	_trail_material.set_shader_parameter("width", TRAIL_WIDTH_M * float(effects._settings.get("fx_trail_width", 1.0)))
