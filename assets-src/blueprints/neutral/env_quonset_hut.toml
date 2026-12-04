@@ -1,0 +1,30 @@
+# 1940s corrugated steel semicircular Nissen / Quonset camp hut (prompt 268).
+unit = "env_quonset_hut"
+assembly = "env"
+
+[surface]
+stone = "grey"
+
+[[variant]]
+name = "Intact"
+part = "quonset_hut"
+role = "intact"
+seed = 2685
+
+[[variant]]
+name = "Damaged"
+part = "quonset_hut"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 2685
+
+[[variant]]
+name = "Ruin"
+part = "quonset_hut"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 2685

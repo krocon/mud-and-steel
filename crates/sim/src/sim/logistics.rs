@@ -180,6 +180,15 @@ impl Sim {
                 <= u64::from(max) * u64::from(self.logistics.rules.damage.immobile_pct)
     }
 
+    /// Whether vehicle `i` cannot drive or turn its hull (out of fuel,
+    /// immobilized by damage, or thrown track).
+    pub(super) fn vehicle_stranded(&self, i: usize) -> bool {
+        let u = &self.units[i];
+        let t = self.log_type(i);
+        let dry = t.fuel_m > 0 && u.stock.fuel == 0;
+        dry || self.immobile(i) || self.has_track_off(u.id)
+    }
+
     /// Before the movement: vehicles without fuel or too damaged to move
     /// stand (their route is dropped).
     pub(super) fn halt_stranded(&mut self) {
@@ -194,6 +203,8 @@ impl Sim {
                 // Queued waypoints and patrols end too (no new path every
                 // tick).
                 stop(&mut self.units[i]);
+                self.units[i].motion.halt();
+                self.units[i].motion.cancel_reverse();
                 self.units[i].orders.clear();
             }
         }

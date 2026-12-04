@@ -1,0 +1,32 @@
+# Prompt 162. Romanesque-Gothic minster church with west tower and octagonal crossing tower; occupiable.
+unit = "env_minster"
+assembly = "env"
+
+[surface]
+stone = "sand"
+roof = "clay"
+copper = true
+
+[[variant]]
+name = "Intact"
+part = "minster"
+role = "intact"
+seed = 15830
+
+[[variant]]
+name = "Damaged"
+part = "minster"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 15830
+
+[[variant]]
+name = "Ruin"
+part = "minster"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 15830

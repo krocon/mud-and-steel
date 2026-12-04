@@ -1,0 +1,44 @@
+# Cylindrical steel industrial oil/fuel storage tank with bund ring (prompt 155/156).
+unit = "env_tank_storage"
+assembly = "env"
+
+[surface]
+stone = "grey"
+
+[[variant]]
+name = "Intact"
+part = "tank_storage"
+role = "intact"
+seed = 1569
+
+[[variant]]
+name = "Small"
+part = "tank_storage"
+role = "intact"
+dims_m = [12.0, 12.0, 10.5]
+seed = 2661
+
+[[variant]]
+name = "Tall"
+part = "tank_storage"
+role = "intact"
+dims_m = [18.0, 18.0, 16.5]
+seed = 2662
+
+[[variant]]
+name = "Damaged"
+part = "tank_storage"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1569
+
+[[variant]]
+name = "Ruin"
+part = "tank_storage"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1569

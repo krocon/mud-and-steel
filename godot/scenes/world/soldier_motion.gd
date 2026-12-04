@@ -314,14 +314,16 @@ func standing_clip(s: Object, stance: int, phase: int, cover: int, default: Stri
 
 
 ## Head-first turning: near soldiers get a TurnLead modifier whose target
-## is the angle between where they want to face and where the body faces.
-func lead(s: Object, want_yaw: float, near: bool) -> void:
+## is the angle between where they want to face and where the body faces,
+## plus any subtle idle head-scan glance (`extra_glance`).
+func lead(s: Object, want_yaw: float, near: bool, extra_glance := 0.0) -> void:
 	var lagging := wrapf(want_yaw - s.yaw, -PI, PI)
 	var still: bool = s.dead or s.hold_yaw
 	s.turning = 0.0 if still else lagging
+	var combined := wrapf(lagging + extra_glance, -PI, PI)
 	var modifier: SkeletonModifier3D = s.lead
 	if modifier == null:
-		if not near or still or absf(lagging) < LEAD_FROM:
+		if not near or still or absf(combined) < LEAD_FROM:
 			return
 		var skeleton: Skeleton3D = s.skeleton
 		if skeleton == null:
@@ -333,9 +335,8 @@ func lead(s: Object, want_yaw: float, near: bool) -> void:
 		modifier.name = "TurnLead"
 		skeleton.add_child(modifier)
 		s.lead = modifier
-	# Only real turns: small aim corrections need no lead (and no script
-	# work per soldier and frame).
-	var target := lagging if near and not still and absf(lagging) >= LEAD_FROM else 0.0
+	# Only real turns or calm idle glances: small aim corrections need no lead.
+	var target := combined if near and not still and absf(combined) >= LEAD_FROM else 0.0
 	if modifier.target != target:
 		modifier.target = target
 	var active := absf(target) > 0.0 or absf(modifier.lead) > 0.01

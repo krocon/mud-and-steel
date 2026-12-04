@@ -149,6 +149,9 @@ const SKY_CLOUD_OPACITY := Vector2(0.85, 0.97)
 ## the view (`rts_camera.gd` `land_end`).
 const HORIZON_HAZE := 1.0
 const HORIZON_HAZE_END := 0.8
+## Minimum zoom percentage at which water surfaces animate; below 50 % zoom
+## `water_time` stays frozen at its current phase to avoid distant shimmer.
+const WATER_MOTION_MIN_ZOOM_PCT := 50
 
 var preset: BiomePreset
 ## Shadow blur of the sun (prompt 057: 2 for softer edges, was 1).
@@ -194,6 +197,9 @@ var sky_cloud_offset := Vector4.ZERO
 ## Radius of the dissolved leaves around the camera last set (prompt 246).
 var _foliage_fade := 0.0
 var cloud_shape := Vector4.ZERO
+## Accumulated water animation time in seconds (global shader uniform `water_time`);
+## frozen when zoomed out below `WATER_MOTION_MIN_ZOOM_PCT`.
+var water_time := 0.0
 ## Noise levels (sorted samples of the texture) to turn a cover share into
 ## a threshold.
 static var _cloud_levels := PackedFloat32Array()
@@ -205,6 +211,8 @@ static var _no_clouds_arg := "--no-cloud-shadows" in OS.get_cmdline_user_args()
 func setup(world_env: WorldEnvironment, sun: DirectionalLight3D, camera_rig: Node3D, terrain: Node) -> void:
 	# No cloud shadows until a match sets them (a previous match may have).
 	RenderingServer.global_shader_parameter_set(&"cloud_shadow_shape", Vector4(0.0, 0.0, 0.6, 0.08))
+	water_time = 0.0
+	RenderingServer.global_shader_parameter_set(&"water_time", 0.0)
 	_world_env = world_env
 	_sun = sun
 	_rig = camera_rig
@@ -424,9 +432,29 @@ func _apply_viewport(q: Dictionary) -> void:
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if bool(q.fxaa) else Viewport.SCREEN_SPACE_AA_DISABLED
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_follow_camera()
 	_update_clouds()
+	_update_water_time(delta)
+
+
+## Advances the global `water_time` shader clock while zoomed in to at least
+## `WATER_MOTION_MIN_ZOOM_PCT` (50 %); below 50 % zoom water freezes at its
+## current phase without snapping.
+func _update_water_time(delta: float) -> void:
+	if not _water_moves():
+		return
+	water_time += delta
+	RenderingServer.global_shader_parameter_set(&"water_time", water_time)
+
+
+func _water_moves() -> bool:
+	if _rig == null:
+		return true
+	if "start_distance" in _rig and "distance" in _rig:
+		var pct := roundi(float(_rig.start_distance) / maxf(float(_rig.distance), 0.001) * 100.0)
+		return pct >= WATER_MOTION_MIN_ZOOM_PCT
+	return true
 
 
 ## The sky (prompt 246): the gradient of the procedural sky it replaces,

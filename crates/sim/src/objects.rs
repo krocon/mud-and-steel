@@ -319,6 +319,8 @@ struct Override {
     radius_mm: Option<u32>,
     length_mm: Option<u32>,
     width_mm: Option<u32>,
+    /// Roadway deck width of this variant instead of the base `deck.width_mm`.
+    deck_width_mm: Option<u32>,
     /// Height of this variant instead of the catalog height (prompt 074:
     /// rock groups of different sizes block sight and projectiles up to
     /// their own height).
@@ -437,9 +439,15 @@ impl ObjectRules {
                     }
                 };
                 let deck = match (entry.deck, shape) {
-                    (None, _) => None,
+                    (None, _) => {
+                        if o.and_then(|o| o.deck_width_mm).is_some() {
+                            return Err(err("deck_width_mm needs a deck".into()));
+                        }
+                        None
+                    }
                     (Some(d), Shape::Box { half_width, .. }) => {
-                        let half = mm(d.width_mm, MAX_SIZE_MM).map_err(&err)? / 2;
+                        let width_mm = o.and_then(|o| o.deck_width_mm).unwrap_or(d.width_mm);
+                        let half = mm(width_mm, MAX_SIZE_MM).map_err(&err)? / 2;
                         if half > half_width {
                             return Err(err("deck wider than the object".into()));
                         }

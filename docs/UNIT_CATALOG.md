@@ -2142,6 +2142,58 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 | env_lock | Schleuse / Canal lock | 1 | 20.00? × 50.00? × 4.30? | Prompt 151 |
 | env_weir | Wehr / Weir | 1 | 28.00? × 5.40? × 5.50? | Prompt 151 |
 | env_pump_house | Schöpfwerk / Pumping station | 1 | 18.00? × 10.00? × 20.00? | Prompt 151 |
+| env_roundhouse | Ringlokschuppen / Locomotive roundhouse | 1 | 60.00? × 96.00? × 12.50? | Prompt 156 |
+| env_station_vault | Bahnhofshalle (Gewölbe) / Vaulted station hall | 1 | 148.00? × 62.00? × 36.00? | Prompt 156/260 |
+| env_works_tower | Werksturm / Industrial works tower | 1 | 26.00? × 26.00? × 48.00? | Prompt 155/156 |
+| env_factory_hall | Fabrikhalle / Factory hall | 1 | 48.00? × 22.00? × 16.00? | Prompt 155/156 |
+| env_chimney_brick | Fabrikschornstein / Brick factory chimney | 1 | 6.50? × 6.50? × 52.00? | Prompt 155/156 |
+| env_city_hall_tower | Stadtkirche mit Uhrturm / City church & hall with clock tower | 1 | 58.00? × 26.00? × 64.00? | Prompt 155/156/262 |
+| env_crane_harbor | Hafenkran / Harbor portal crane | 1 | 18.00? × 10.00? × 28.00? | Prompt 155/156 |
+| env_freighter | Frachter / Cargo freighter | 1 | 108.00? × 16.50? × 22.00? | Prompt 155/156 |
+| env_silo | Silobatterie / Silo battery | 1 | 32.00? × 22.00? × 28.00? | Prompt 155/156 |
+| env_tank_storage | Großtank / Storage tank | 1 | 18.00? × 18.00? × 11.50? | Prompt 155/156 |
+| env_wagon_box | Güterwagen (gedeckt) / Railway boxcar | 1 | 11.50? × 3.00? × 4.00? | Prompt 155/156 |
+| env_wagon_hopper | Kohlenwagen / Coal hopper wagon | 1 | 10.50? × 3.00? × 3.30? | Prompt 155/156 |
+| env_wagon_flat | Flachwagen / Railway flatcar | 1 | 12.00? × 3.00? × 2.60? | Prompt 155/156 |
+| env_rail_track | Gleisstück / Railway track | 1 | 10.00? × 2.80? × 0.24? | Prompt 156/253 |
+| env_quay_wall | Steinkaimauer / Stone quay wall | 1 | 12.00? × 5.60? × 0.72? | Prompt 252 |
+| env_wagon_tank | Kesselwagen / Railway tank car | 1 | 10.50? × 3.00? × 4.00? | Prompt 253 |
+| env_locomotive | Dampflokomotive / Steam locomotive | 1 | 16.50? × 3.10? × 4.30? | Prompt 253 |
+| env_bridge_stone_wide | Breite Steinbogenbrücke / Wide stone arch bridge | 1 | 56.00? × 12.00? × 6.80? | Prompt 255 |
+| env_bridge_harbor_pier | Hafen-Pfeilerbrücke / Harbor pier bridge | 1 | 96.00? × 13.50? × 7.60? | Prompt 256 |
+| env_bridge_steel_girder | Stahlträgerbrücke / Steel arch-girder bridge | 1 | 52.00? × 11.50? × 5.80? | Prompt 256 |
+| env_bridge_dock | Stichkanal-Betriebsbrücke / Dock service bridge | 1 | 32.00? × 10.50? × 4.20? | Prompt 256 |
+| env_tree_urban | Stadtbaum / Urban broadleaf tree | 1 | 10.50? × 10.50? × 14.00? | Prompt 257 |
+| env_bush_urban | Stadt- und Ruinenbusch / Urban rubble shrub | 1 | 2.60? × 2.40? × 2.20? | Prompt 257 |
+| env_pipe_bridge | Industrie-Rohrbrücke / Factory pipe bridge | 1 | 28.00? × 4.20? × 9.50? | Prompt 258 |
+| env_factory_boiler | Kesselhaus-Fabrik / Boiler house factory | 1 | 38.00? × 24.00? × 28.00? | Prompt 259 |
+| env_industrial_tower | Industrie- und Förderturm / Industrial hoist tower | 1 | 9.00? × 9.00? × 26.00? | Prompt 259 |
+| env_harbor_shed | Hafen-Kailagerhalle / Harbor quay warehouse | 1 | 46.00? × 22.00? × 11.50? | Prompt 263 |
+| env_freight_shed | Bahn-Güterschuppen / Rail freight shed | 1 | 44.00? × 18.00? × 11.00? | Prompt 263 |
+| env_ruin_industrial_a | Industrie-Stadthaus (Backstein) / Industrial city townhouse (brick) | 1 | 22.00? × 14.00? × 18.60? | Prompt 267 |
+| env_ruin_industrial_b | Industrie-Stadthaus (Ockerputz) / Industrial city townhouse (ochre plaster) | 1 | 22.00? × 14.00? × 21.40? | Prompt 267 |
+| env_ruin_industrial_c | Industrie-Stadthaus (Dunkelziegel) / Industrial city townhouse (dark brick) | 1 | 22.00? × 14.00? × 19.60? | Prompt 267 |
+| env_flag_camp | Lager-Fahnenmast / Staging camp flagpole | 1 | 10.50? × 2.60? × 24.00? | Prompt 268 |
+| env_quonset_hut | Nissenhütte / Quonset / Nissen hut | 1 | 14.00? × 6.40? × 4.00? | Prompt 268 |
+| env_harbor_cargo | Hafen-Stückgutstapel / Harbor cargo cluster | 1 | 8.00? × 5.00? × 2.60? | Prompt 268 |
+| env_rubble_patch | Trümmerfeld / Urban rubble carpet | 1 | 14.00? × 10.00? × 1.10? | Low sprawling 3D masonry, sandstone-ochre mortar and charred timber rubble carpe… |
+| env_mole | Hafenmole / Harbor mole | 1 | 20.00? × 10.00? × 4.50? | Prompt 157 |
+| env_harbor_light | Molenfeuer / Harbor mole light | 1 | 6.00? × 6.00? × 18.00? | Prompt 157 |
+| env_boat_riviera | Rivieraboot / Riviera wooden boat | 1 | 12.00? × 3.80? × 3.60? | Prompt 157 |
+| env_casino | Spielbank (Belle Époque) / Belle Epoque casino | 1 | 28.00? × 44.00? × 19.00? | Prompt 157 |
+| env_grand_hotel | Grandhotel / Riviera grand hotel | 1 | 42.00? × 18.00? × 21.00? | Prompt 157 |
+| env_cliff_museum | Felsenmuseum / Cliffside museum | 1 | 46.00? × 18.00? × 30.00? | Prompt 157 |
+| env_stairs | Freitreppe / Hillside stone stairs | 1 | 14.00? × 6.00? × 4.50? | Prompt 157 |
+| env_retaining_wall | Stützmauer / Terrace retaining wall | 1 | 20.00? × 2.40? × 6.00? | Prompt 157 |
+| env_round_fort | Rundfestung / Circular hilltop fortress | 1 | 50.00? × 50.00? × 24.00? | Prompt 160 |
+| env_house_oriel | Erkerhaus / Oriel town house | 1 | 14.00? × 9.00? × 15.50? | Prompt 160 |
+| env_town_gate | Stadttor / Fortified town gate tower | 1 | 10.00? × 13.00? × 22.00? | Prompt 160 |
+| env_water_castle | Schlösschen im Becken / River-rock castle | 1 | 16.00? × 14.00? × 17.00? | Prompt 160 |
+| env_house_gable_stone | Steinernes Giebelhaus / Renaissance stone hall house | 1 | 24.00? × 13.00? × 16.50? | Prompt 162 |
+| env_minster | Münster / Romanesque-Gothic minster | 1 | 54.00? × 24.00? × 38.00? | Prompt 162 |
+| env_wall_tower | Wehrturm / Medieval wall tower | 1 | 9.00? × 9.00? × 24.00? | Prompt 162 |
+| env_river_mill | Flussmühle / River weir mill | 1 | 36.00? × 16.00? × 17.50? | Prompt 162 |
+| env_river_steamer | Raddampfer / River paddle steamer | 1 | 34.00? × 8.50? × 9.50? | Prompt 162 |
 
 ### Uncertain values
 
@@ -2375,6 +2427,58 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 - `env_lock`: length_mm, width_mm, height_mm
 - `env_weir`: length_mm, width_mm, height_mm
 - `env_pump_house`: length_mm, width_mm, height_mm
+- `env_roundhouse`: length_mm, width_mm, height_mm
+- `env_station_vault`: length_mm, width_mm, height_mm
+- `env_works_tower`: length_mm, width_mm, height_mm
+- `env_factory_hall`: length_mm, width_mm, height_mm
+- `env_chimney_brick`: length_mm, width_mm, height_mm
+- `env_city_hall_tower`: length_mm, width_mm, height_mm
+- `env_crane_harbor`: length_mm, width_mm, height_mm
+- `env_freighter`: length_mm, width_mm, height_mm
+- `env_silo`: length_mm, width_mm, height_mm
+- `env_tank_storage`: length_mm, width_mm, height_mm
+- `env_wagon_box`: length_mm, width_mm, height_mm
+- `env_wagon_hopper`: length_mm, width_mm, height_mm
+- `env_wagon_flat`: length_mm, width_mm, height_mm
+- `env_rail_track`: length_mm, width_mm, height_mm
+- `env_quay_wall`: length_mm, width_mm, height_mm
+- `env_wagon_tank`: length_mm, width_mm, height_mm
+- `env_locomotive`: length_mm, width_mm, height_mm
+- `env_bridge_stone_wide`: length_mm, width_mm, height_mm
+- `env_bridge_harbor_pier`: length_mm, width_mm, height_mm
+- `env_bridge_steel_girder`: length_mm, width_mm, height_mm
+- `env_bridge_dock`: length_mm, width_mm, height_mm
+- `env_tree_urban`: length_mm, width_mm, height_mm
+- `env_bush_urban`: length_mm, width_mm, height_mm
+- `env_pipe_bridge`: length_mm, width_mm, height_mm
+- `env_factory_boiler`: length_mm, width_mm, height_mm
+- `env_industrial_tower`: length_mm, width_mm, height_mm
+- `env_harbor_shed`: length_mm, width_mm, height_mm
+- `env_freight_shed`: length_mm, width_mm, height_mm
+- `env_ruin_industrial_a`: length_mm, width_mm, height_mm
+- `env_ruin_industrial_b`: length_mm, width_mm, height_mm
+- `env_ruin_industrial_c`: length_mm, width_mm, height_mm
+- `env_flag_camp`: length_mm, width_mm, height_mm
+- `env_quonset_hut`: length_mm, width_mm, height_mm
+- `env_harbor_cargo`: length_mm, width_mm, height_mm
+- `env_rubble_patch`: length_mm, width_mm, height_mm
+- `env_mole`: length_mm, width_mm, height_mm
+- `env_harbor_light`: length_mm, width_mm, height_mm
+- `env_boat_riviera`: length_mm, width_mm, height_mm
+- `env_casino`: length_mm, width_mm, height_mm
+- `env_grand_hotel`: length_mm, width_mm, height_mm
+- `env_cliff_museum`: length_mm, width_mm, height_mm
+- `env_stairs`: length_mm, width_mm, height_mm
+- `env_retaining_wall`: length_mm, width_mm, height_mm
+- `env_round_fort`: length_mm, width_mm, height_mm
+- `env_house_oriel`: length_mm, width_mm, height_mm
+- `env_town_gate`: length_mm, width_mm, height_mm
+- `env_water_castle`: length_mm, width_mm, height_mm
+- `env_house_gable_stone`: length_mm, width_mm, height_mm
+- `env_minster`: length_mm, width_mm, height_mm
+- `env_wall_tower`: length_mm, width_mm, height_mm
+- `env_river_mill`: length_mm, width_mm, height_mm
+- `env_river_steamer`: length_mm, width_mm, height_mm
 
 ### Sources
 
@@ -3020,4 +3124,109 @@ Typical: the usual combat distance (`range_typical_m`), used by direct fire. Eff
 - `env_pump_house`
   - https://en.wikipedia.org/wiki/Pumping_station (steam pumping stations that drained polders in the Netherlands from the 19th century, replacing the drainage mills)
   - https://nl.wikipedia.org/wiki/Gemaal (gemaal: a pumping station that lifts the polder water into the outer canal; steam engine houses of brick with a chimney)
+- `env_roundhouse`
+  - https://en.wikipedia.org/wiki/Railway_roundhouse (semicircular brick locomotive engine shed arranged radially around a turntable pit)
+  - https://de.wikipedia.org/wiki/Ringlokschuppen (Ringlokschuppen with radial tracks, arched bay doors, smoke jacks and a 20-23 m turntable)
+- `env_station_vault`
+  - https://en.wikipedia.org/wiki/Train_shed (monumental arched iron-and-glass barrel-vault railway train sheds on masonry side walls, spanning 55-65 m over platforms)
+- `env_works_tower`
+  - https://de.wikipedia.org/wiki/Kohlenturm (tall brick and steel industrial coal/hoist towers of 35-50 m at coking plants and steelworks)
+- `env_factory_hall`
+  - https://en.wikipedia.org/wiki/Factory (late-19th/early-20th century European brick factory halls with pilasters, tall industrial windows and clerestory roof monitors)
+- `env_chimney_brick`
+  - https://en.wikipedia.org/wiki/Chimney (tapering round brick industrial smokestacks of 40-60 m on square masonry plinths)
+- `env_city_hall_tower`
+  - https://en.wikipedia.org/wiki/Town_hall (monumental Northern European brick-and-sandstone city churches and municipal halls with basilican naves and towering 60-65 m clock/bell spires)
+- `env_crane_harbor`
+  - https://en.wikipedia.org/wiki/Crane_(machine)#Harbour_crane (rail-mounted portal luffing jib cranes along commercial harbor quays, spanning quay tracks)
+- `env_freighter`
+  - https://en.wikipedia.org/wiki/Cargo_ship (1930s-1940s three-island coastal and tramp steel freighters around 100-115 m length, 15-17 m beam, midships bridge and cargo derricks)
+- `env_silo`
+  - https://en.wikipedia.org/wiki/Silo (clustered cylindrical reinforced-concrete grain and industrial silos topped by a conveyor headhouse)
+- `env_tank_storage`
+  - https://en.wikipedia.org/wiki/Storage_tank (vertical cylindrical welded/riveted steel oil and fuel storage tanks of 15-20 m diameter with conical roofs and bund walls)
+- `env_wagon_box`
+  - https://en.wikipedia.org/wiki/Covered_goods_wagon (standard European two-axle covered goods wagons (G-Wagen), ~9.6-11.5 m over buffers, ~3.0 m wide, ~4.0 m high)
+- `env_wagon_hopper`
+  - https://en.wikipedia.org/wiki/Open_wagon (European open-top high-sided coal/mineral wagons (O-Wagen), ~10 m over buffers, ~3.0 m wide)
+- `env_wagon_flat`
+  - https://en.wikipedia.org/wiki/Flat_wagon (European railway flatcars (R-Wagen) carrying timber and crated cargo, ~12 m over buffers)
+- `env_rail_track`
+  - https://en.wikipedia.org/wiki/Standard-gauge_railway (1435 mm standard-gauge rails on wooden sleepers (2.4-2.6 m wide) over crushed-stone ballast)
+- `env_quay_wall`
+  - https://en.wikipedia.org/wiki/Wharf (European dressed-stone canal and harbor quay walls with overhanging coping slabs, mooring bollards, timber fenders and landing stairs)
+- `env_wagon_tank`
+  - https://en.wikipedia.org/wiki/Tank_car (European two-axle cylindrical steel railway tank wagons (Kesselwagen), ~9-11 m over buffers, ~3.0 m wide, ~4.0 m high)
+- `env_locomotive`
+  - https://en.wikipedia.org/wiki/DRB_Class_52 (European standard-gauge steam freight locomotives with coupled coal tender, ~3.1 m wide, ~4.3 m high over smokestack)
+- `env_bridge_stone_wide`
+  - https://en.wikipedia.org/wiki/Arch_bridge (European multi-arch urban masonry canal bridges (1880-1920), 10-14 m total width with raised footways and pointed cutwater piers)
+- `env_bridge_harbor_pier`
+  - https://en.wikipedia.org/wiki/Beam_bridge (European reinforced-concrete and masonry multi-bay harbor girder bridges on twin river piers)
+- `env_bridge_steel_girder`
+  - https://en.wikipedia.org/wiki/Deck_arch_bridge (European riveted steel deck-arch and plate-girder canal bridges (~40-60 m span))
+- `env_bridge_dock`
+  - https://en.wikipedia.org/wiki/Pony_truss (European short riveted steel pony-truss industrial dock bridges (~25-35 m span))
+- `env_tree_urban`
+  - https://en.wikipedia.org/wiki/Tilia_cordata (European urban linden and park broadleaf trees (~12-18 m mature city height) and upright columnar poplars)
+- `env_bush_urban`
+  - https://en.wikipedia.org/wiki/Shrub (typical low urban park, embankment and courtyard shrubs (1.5-3.5 m))
+- `env_pipe_bridge`
+  - https://en.wikipedia.org/wiki/Pipe_rack (elevated steel factory pipe racks and enclosed conveyor galleries spanning industrial yards at 5-7 m vehicle clearance)
+- `env_factory_boiler`
+  - https://en.wikipedia.org/wiki/Boiler_house (compact two-storey brick industrial boiler halls with integrated twin or single brick smokestacks)
+- `env_industrial_tower`
+  - https://en.wikipedia.org/wiki/Headframe (slender urban brick industrial signal/water towers and open steel-lattice hoist/loader towers (~8-10 m base, 22-28 m tall))
+- `env_harbor_shed`
+  - https://en.wikipedia.org/wiki/Transit_shed (single-storey European harbor transit sheds with corrugated zinc/steel roofs, roof skylights and loading canopies along port quays)
+- `env_freight_shed`
+  - https://en.wikipedia.org/wiki/Goods_shed (long European red-brick railway goods sheds with raised timber loading platforms, overhanging canopies and slate roofs)
+- `env_ruin_industrial_a`
+  - https://en.wikipedia.org/wiki/Gr%C3%BCnderzeit (4-to-5-storey European urban brick and sandstone tenement blocks (~20-25 m x 13-15 m) with steep slate roofs)
+- `env_ruin_industrial_b`
+  - https://en.wikipedia.org/wiki/Gr%C3%BCnderzeit (5-storey European plastered urban blocks with spalling brick masonry and steep slate roofs)
+- `env_ruin_industrial_c`
+  - https://en.wikipedia.org/wiki/Gr%C3%BCnderzeit (4-to-5-storey dark-brick and grey-stone European industrial town blocks)
+- `env_flag_camp`
+  - https://en.wikipedia.org/wiki/Flagpole (tall steel mast flagpoles on circular masonry plinths carrying single-color camp banners)
+- `env_quonset_hut`
+  - https://en.wikipedia.org/wiki/Nissen_hut (1940s corrugated steel semicircular Nissen/Quonset military camp huts (~6 m span, 11-15 m length, 3.5-4 m crown))
+- `env_harbor_cargo`
+  - https://en.wikipedia.org/wiki/Breakbulk_cargo (port quay breakbulk cargo stacks: wooden shipping crates, metal oil drums, tarped bundles, timber logs and handcarts)
+- `env_rubble_patch`
+  - https://en.wikipedia.org/wiki/Rubble (low sprawling masonry, mortar and charred timber rubble carpets around ruined European urban blocks)
+- `env_mole`
+  - https://en.wikipedia.org/wiki/Breakwater_(structure) (masonry harbor breakwater mole with seaward wave parapet and mooring bollards)
+- `env_harbor_light`
+  - https://en.wikipedia.org/wiki/Lighthouse (cylindrical masonry harbor mole lighthouse with gallery and lantern dome)
+- `env_boat_riviera`
+  - https://en.wikipedia.org/wiki/Pointu (1940s Mediterranean wooden fishing boats, harbor launches, and classic gaff sailboats)
+- `env_casino`
+  - https://en.wikipedia.org/wiki/Belle_%C3%89poque (Belle Epoque Riviera casino pavilion with twin domed turrets, portico and balustrade terrace)
+- `env_grand_hotel`
+  - https://en.wikipedia.org/wiki/Grand_hotel (five-storey Belle Epoque Riviera grand hotel with central projection, slate mansard roof and cupolas)
+- `env_cliff_museum`
+  - https://en.wikipedia.org/wiki/Beaux-Arts_architecture (monumental Beaux-Arts coastal museum rising from a battered cliff plinth)
+- `env_stairs`
+  - https://en.wikipedia.org/wiki/Stairs (stepped Mediterranean stone hillside footpath staircase with side parapets (infantry only))
+- `env_retaining_wall`
+  - https://en.wikipedia.org/wiki/Retaining_wall (battered dressed-stone hillside terrace retaining walls in 3, 6, and 9 m heights)
+- `env_round_fort`
+  - https://en.wikipedia.org/wiki/Munot (16th-century circular masonry fortress ring (~50 m diameter) with open crenellated gun platform and watchtower)
+- `env_house_oriel`
+  - https://en.wikipedia.org/wiki/Oriel_window (four-storey painted Hochrhein old-town house with projecting stone oriel bay and hoist dormer)
+- `env_town_gate`
+  - https://en.wikipedia.org/wiki/City_gate (fortified medieval stone town gate tower with vehicle arch passage, clock dial and steep spire)
+- `env_water_castle`
+  - https://en.wikipedia.org/wiki/Water_castle (compact turreted stone castle anchored on a river-basin rock islet)
+- `env_house_gable_stone`
+  - https://en.wikipedia.org/wiki/Weser_Renaissance (Weser Renaissance dressed-stone hall house with stepped gable and wall dormers)
+- `env_minster`
+  - https://en.wikipedia.org/wiki/Minster_(church) (Romanesque-Gothic minster church with tall west tower and octagonal crossing tower)
+- `env_wall_tower`
+  - https://en.wikipedia.org/wiki/Fortified_tower (circular medieval stone town-wall defense tower with conical tiled roof)
+- `env_river_mill`
+  - https://en.wikipedia.org/wiki/Watermill (multi-storey brick and stone river weir mill building with timber waterwheel housing)
+- `env_river_steamer`
+  - https://en.wikipedia.org/wiki/Paddle_steamer (1940s European river excursion paddle steamer with side paddlewheel boxes and smokestack)
 

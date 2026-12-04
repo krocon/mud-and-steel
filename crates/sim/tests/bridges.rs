@@ -206,6 +206,28 @@ fn bridge_off_the_path_grid_is_rejected() {
 }
 
 #[test]
+fn wide_stone_bridge_accepts_diagonal_chain_and_carries_tanks() {
+    // Two 20 m ArchHighWide pieces (11.1 m roadway) chained end to end at 45 deg
+    // across the vertical river at x = 0: forward = (sin 45, -cos 45).
+    let step = 7071; // 10 m * sin(45 deg) in mm
+    let csv = format!(
+        "kind,variant,x_mm,y_mm,heading_deg\n\
+         env_bridge_stone,ArchHighWide,{},{},45\n\
+         env_bridge_stone,ArchHighWide,{},{},45\n",
+        -step, step, step, -step
+    );
+    let map = Arc::new(river_map(&csv).unwrap());
+    let mut s = sim(&map, &[("tank", -40, 36)]);
+    move_to(&mut s, &[0], 40, -36);
+    run(&mut s, 3000);
+    let u = &s.snapshot().units[0];
+    assert!(
+        u.position.x > Fixed::from_num(30),
+        "tank failed to cross diagonal wide bridge: {u:?}"
+    );
+}
+
+#[test]
 fn light_units_take_the_nearest_bridge_heavy_ones_avoid_the_weak_one() {
     let map = Arc::new(river_map(&bridges_csv()).unwrap());
     // From west to east at the height of the timber bridge.

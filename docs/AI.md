@@ -1040,6 +1040,217 @@ start that holds its whole army, and the defender fires first
 [provisional: small series; a decision whether attacking AIs should wait
 for more strength on bridge maps is left open].
 
+### Rubble town (prompt 172)
+
+`rubble_town` (2.4 km × 2.4 km late-winter ruined town, point-symmetric about
+`(1, 1)` on a Z-shaped river with 3 main stone bridges, 6 side-arm bridges, and
+zero fords; team 0 north, team 1 south) needed no AI change; measured on
+03.12.2026. Battle mode, `--max-ticks 36000` (30 min), sides alternating every
+game, equal AIs (`normal vs normal`) and equal factions:
+
+| Mode | Pairing | Games | A wins | B wins | Timeout | Mean time |
+|---|---|---:|---:|---:|---:|---:|
+| 1v1 | normal vs normal (`us`) | 20 | 8 (40 %) | 10 (50 %) | 2 | 901 s |
+| 1v1 | normal vs normal (`su`) | 20 | 9 (45 %) | 11 (55 %) | 0 | 398 s |
+| 2v2 | normal vs normal (`us`) | 12 | 2 (16 %) | 10 (83 %) | 0 | 753 s |
+| 2v2 | normal vs normal (`su`) | 12 | 4 (33 %) | 7 (58 %) | 1 | 682 s |
+
+Combined 1v1 (38 decided): A 17 (44.7 %) vs B 21 (55.3 %). Because the map is
+bit-exact point-symmetric (`rubble_town_is_point_symmetric`: 0 asymmetric path
+cells), the 2v2 B-side tilt stems from outside-the-map AI/slot asymmetry as on
+`clock_tower` [open: AI urban bridgehead coordination]. `just stuck-audit
+--map=rubble_town`: 140 orders, 448 units, **446 arrived (0.7 % stuck on center
+bridge deck spawn)**.
+
+### Island town (prompt 170)
+
+`island_town` (2.8 km × 2.4 km asymmetric urban map: North factories & rail
+yard vs South fortified gun hill & farmland around an Old Town island with
+seven bridges and zero fords) needed no AI change; measured on 03.12.2026.
+Battle mode, `--max-ticks 36000` (30 min), sides alternating every game, equal
+AIs (`normal vs normal`) and equal factions:
+
+| Mode | Pairing | Games | A wins | B wins | Timeout | Mean time |
+|---|---|---:|---:|---:|---:|---:|
+| 1v1 | normal vs normal (`us`) | 20 | 11 (55 %) | 8 (40 %) | 1 | 546 s |
+| 1v1 | normal vs normal (`su`) | 20 | 9 (45 %) | 11 (55 %) | 0 | 419 s |
+| 2v2 | normal vs normal (`us`) | 12 | 9 (75 %) | 3 (25 %) | 0 | 746 s |
+| 2v2 | normal vs normal (`su`) | 12 | 5 (41 %) | 6 (50 %) | 1 | 570 s |
+
+Across 39 decided 1v1 games A won 20 (51.3 %) and B won 19 (48.7 %); across
+all 62 decided games A won 34 (54.8 %) and B won 28 (45.2 % — within the ≤ 55 %
+goal despite the deliberate North/South asymmetry). `just stuck-audit
+--map=island_town`: 115 orders, 368 units, **364 arrived (0.9 % stuck, 0
+vehicle stalls)**.
+
+### Cliff island (prompt 171)
+
+`cliff_island` (3.2 km × 3.2 km sea map with a ~2.56 km sixfold rotationally
+symmetric cliff island, three stacked mesa tiers, 18 vehicle ramps, 6 starts,
+13 supply points) needed no AI change; measured on 03.12.2026. Battle mode,
+`--max-ticks 36000` (30 min), sides alternating every game, equal AIs
+(`normal vs normal`, `us`):
+
+| Mode | Pairing | Games | A wins | B wins | Timeout | Mean time |
+|---|---|---:|---:|---:|---:|---:|
+| 1v1 | normal vs normal (`us`) | 20 | 11 (55 %) | 9 (45 %) | 0 | 1 140 s |
+| 3v3 | normal vs normal (`us`) | 12 | 6 (50 %) | 4 (33 %) | 2 | 959 s |
+| 6x1 FFA | normal vs normal (`us`) | 12 | 1 (8 %) | 2 (16 %) | 9 | 984 s |
+
+1v1 is tightly balanced (**55 % vs 45 %**, 0 timeouts) and 3v3 decides 10 of 12
+games cleanly. In 6-player FFA, remaining skirmishers often time out at 30 min
+(expected for battle-mode FFA on a 2.56 km multi-tier island). `just stuck-audit
+--map=cliff_island`: 95 orders, 304 units, **304 arrived (0.0 % stuck)**.
+
+### Four forts (prompt 169)
+
+`four_forts` (4.0 km × 2.248 km sketch map, point-symmetric about `(1, 1)`,
+summer hill country with four fortified hills ringed by trenches and dragon's
+teeth, winding brook with three stone bridges and two swampy fords; team 0
+west, team 1 east) needed no AI change; measured on 03.12.2026. Battle mode,
+`--max-ticks 36000` (30 min), sides alternating every game, equal AIs
+(`normal vs normal`) and equal factions:
+
+| Mode | Pairing | Games | A wins | B wins | Timeout | Mean time |
+|---|---|---:|---:|---:|---:|---:|
+| 1v1 | normal vs normal (`us`) | 20 | 13 (65 %) | 7 (35 %) | 0 | 733 s |
+| 1v1 | normal vs normal (`su`) | 20 | 8 (40 %) | 11 (55 %) | 1 | 654 s |
+| 2v2 | normal vs normal (`us`) | 12 | 5 (41 %) | 5 (41 %) | 2 | 752 s |
+| 2v2 | normal vs normal (`su`) | 12 | 6 (50 %) | 3 (25 %) | 3 | 807 s |
+
+Across 39 decided 1v1 games A won 21 (53.8 %) and B won 18 (46.2 %); across
+all 58 decided games A won 32 (55.2 %) and B won 26 (44.8 %). The AI uses all
+three road routes cleanly and bypasses the dragon's-teeth-ringed fort fronts
+(battle-mode AI rarely storms inside the rear fort courtyards — noted as an
+open point without changing the AI). `just stuck-audit --map=four_forts`: 105
+orders, 336 units, **336 arrived (0.0 % stuck)**.
+
+### Western front (prompt 168)
+
+`western_front` (4.0 km × 2.0 km sketch map, point-symmetric about `(1, 1)`,
+foggy mud positional front with trench rings, cratered no man's land, winding
+brook with three stone bridges and two swampy fords; team 0 west, team 1 east)
+needed no AI change; measured on 03.12.2026. Battle mode, `--max-ticks 36000`
+(30 min), sides alternating every game, equal AIs (`normal vs normal`) and
+equal factions:
+
+| Mode | Pairing | Games | A wins | B wins | Timeout | Mean time |
+|---|---|---:|---:|---:|---:|---:|
+| 1v1 | normal vs normal (`us`) | 20 | 10 (50 %) | 10 (50 %) | 0 | 448 s |
+| 1v1 | normal vs normal (`su`) | 20 | 10 (50 %) | 8 (40 %) | 2 | 696 s |
+| 2v2 | normal vs normal (`us`) | 12 | 7 (58 %) | 3 (25 %) | 2 | 630 s |
+| 2v2 | normal vs normal (`su`) | 12 | 5 (41 %) | 7 (58 %) | 0 | 914 s |
+
+Across all 60 decided games A won 32 (53.3 %) and B won 28 (46.7 % — within the
+≤ 55 % balance goal); 1v1 `us` is an exact 50/50 split with zero timeouts. The
+AI advances cleanly through the trench-ring vehicle gates and fights across all
+three bridges and the swampy fords (`just stuck-audit --map=western_front`: 105
+orders, 336 units, **336 arrived = 0.0 % stuck**). The swampy fords are kept
+because they preserve vehicle flanking after bridge demolition without stalling
+or unbalancing AI battles.
+
+### Model railway valley (prompt 159)
+
+`railway_valley` (1.2 km × 0.8 km sketch map, deliberately asymmetric Village
+vs Castle with turquoise river, mountain lake, two stone road bridges, a ford,
+and a closed outer ring railway with a viaduct, rail bridge, and two mountain
+rail tunnels; team 0 west, team 1 east) needed no AI change; measured on
+03.12.2026 after adding east-bank bridgehead cover and balancing start
+positions (drive-time sum diff 8.7 %). Battle mode, `--max-ticks 18000`
+(15 min), sides alternating, `--jobs 8`, equal AIs (`normal vs normal`) and
+equal factions:
+
+| Mode | Pairing | Games | West (side 0) | East (side 1) | Timeout | Mean time |
+|---|---|---|---|---|---|---|
+| 1v1 | normal vs normal (`de`) | 20 | 6 | 13 | 1 | 488 s |
+| 1v1 | normal vs normal (`su`) | 20 | 9 | 7 | 4 | 359 s |
+| 1v1 | normal vs normal (`us`) | 20 | 7 | 6 | 7 | 536 s |
+| 1v1 | normal vs normal (`uk`) | 20 | 10 | 9 | 1 | 373 s |
+| 2v2 | normal vs normal (`de`) | 20 | 8 | 10 | 2 | 349 s |
+| 2v2 | normal vs normal (`su`) | 20 | 11 | 7 | 2 | 384 s |
+
+Across all 67 decided 1v1 games West won 47.8 % and East won 52.2 %; across 36
+decided 2v2 games West won 52.8 % and East won 47.2 % (**49.5 % vs 50.5 %**
+overall — well within the ≤ 60 % goal for an asymmetric map). Mean game length
+is brisk (5.8–8.9 min).
+
+**Routes used.** Traced games (`--trace 600`): in 2v2 battle mode (`su`, 307
+unit-samples) 33.6 % of living-unit samples fight in the half-timbered town,
+3.3 % at the mill, 1.3 % on the outer ring railway / tunnels, and 0.3 % at the
+castle; in 1v1 base mode (`su`, 24 000 ticks, 3 798 unit-samples) 6.2 % travel
+the ring railway & tunnels, 1.9 % contest the mill, and 0.8 % climb to the
+castle [open: in battle mode the AI concentrates on the town and east bridge
+rather than storming the castle or flanking via the rail tunnels].
+`just stuck-audit --map=railway_valley`: 80 group orders, 256 units, **256
+arrived (0.0 % stuck)**.
+
+### Skerry fjord (prompt 154)
+
+`skerry_fjord` (2.4 km × 2.4 km sketch map, point-symmetric about `(1, 1)`,
+deep fjord with three two-bridge island routes — north fort, middle castle ruin,
+south fort — plus infantry-only skerry shoals over two lighthouse islands; team
+0 west, team 1 east) needed no AI change; measured on 03.12.2026. Battle mode,
+`--max-ticks 18000` (15 min), sides alternating, `--jobs 8`, equal AIs
+(`normal vs normal`) and equal factions:
+
+| Mode | Pairing | Games | A wins | B wins | Timeout | Mean time |
+|---|---|---|---|---|---|---|
+| 1v1 | normal vs normal (`de`) | 20 | 0 % (0) | 0 % (0) | 20 | – |
+| 1v1 | normal vs normal (`su`) | 20 | 10 % (2) | 0 % (0) | 18 | 864 s |
+| 1v1 | normal vs normal (`us`) | 20 | 50 % (10) | 40 % (8) | 2 | 505 s |
+| 1v1 | normal vs normal (`uk`) | 20 | 55 % (11) | 45 % (9) | 0 | 364 s |
+| 2v2 | normal vs normal (`de`) | 20 | 0 % (0) | 0 % (0) | 20 | – |
+| 2v2 | normal vs normal (`su`) | 20 | 45 % (9) | 35 % (7) | 4 | 474 s |
+
+Across the 40 decided 1v1 games (`us`, `uk`, `su`), A won 57.5 % and B won
+42.5 % (`us` 10–8, `uk` 11–9); in 2v2 `su` A won 9 and B won 7 (56 % / 44 %).
+German (`de`) matches time out in both 1v1 and 2v2 (and 18/20 in 1v1 `su`):
+slow heavy columns stalemate at the long single-lane bridge approaches across
+the fjord [open: bridge-chokepoint stalemates for heavy-tank armies; no AI
+changes in prompt 154].
+
+**Routes used.** Traced games (`--trace 600`): in 2v2 battle mode (`su`, 417
+unit-samples) teams split almost evenly across the flanking island routes
+(30.2 % north fort route, 31.9 % south fort route, 0.0 % middle castle); in
+1v1 base mode (`su`, 24 000 ticks, 3 710 unit-samples) units contest all three
+routes (north 1.1 %, middle castle 0.8 %, south 0.9 %) [open: in 2v2 battle
+mode the AI bypasses the middle castle island in favor of the two outer fort
+routes].
+`just stuck-audit --map=skerry_fjord`: 100 group orders, 320 units, 318 arrived
+(0 vehicle stalls, 1 infantry squad stopped on a bridge approach slope).
+
+### River spit (prompt 153)
+
+`river_spit` (2.0 km × 2.0 km sketch map, strictly mirror-symmetric across the
+NW–SE diagonal `y = x`, river hook with central peninsula of four walled hills,
+SE town, NW farmland behind two stone bridges, two 16 t wooden bridges and two
+shallow fords; team 0 SW, team 1 NE) needed no AI change; measured on
+03.12.2026. Battle mode, `--max-ticks 18000` (15 min), sides alternating,
+`--jobs 8`, equal AIs (`normal vs normal`) and equal factions:
+
+| Mode | Pairing | Games | A wins | B wins | Timeout | Mean time |
+|---|---|---|---|---|---|---|
+| 1v1 | normal vs normal (`de`) | 20 | 35 % (7) | 45 % (9) | 4 | 675 s |
+| 1v1 | normal vs normal (`su`) | 20 | 35 % (7) | 45 % (9) | 4 | 499 s |
+| 1v1 | normal vs normal (`us`) | 20 | 50 % (10) | 35 % (7) | 3 | 446 s |
+| 1v1 | normal vs normal (`uk`) | 20 | 30 % (6) | 45 % (9) | 5 | 405 s |
+| 2v2 | normal vs normal (`de`) | 20 | 50 % (10) | 40 % (8) | 2 | 557 s |
+| 2v2 | normal vs normal (`su`) | 20 | 30 % (6) | 60 % (12) | 2 | 510 s |
+
+Across all 64 decided 1v1 games A won 47 % and B won 53 %; across 36 decided
+2v2 games A won 44 % and B won 56 %.
+
+**Routes used.** Traced games (`--trace 600`): in 2v2 battle mode (`su`, 668
+unit-samples) 28.6 % of living-unit samples lie on the central peninsula
+(fighting around the center square and walled hills), 9.1 % in the south-east
+town, and 6.3 % across in the north-west farmland. In 1v1 base mode (`su`,
+24 000 ticks, 3 684 unit-samples) 8.5 % lie in the farmland capturing the
+village and bridgehead supply points while the rest contest the flanks and gun
+rings [open: in base mode the AI sends fewer forces onto the central peninsula
+and SE town than in battle mode; no AI changes in prompt 153].
+`just stuck-audit --map=river_spit`: 95 group orders, 304 units, 303 arrived
+(0 vehicle stalls, 1 infantry squad stopped beside another unit).
+
 ### The omega bend (prompt 130)
 
 `omega_bend` (2.0 km × 2.0 km sketch map, mirror-symmetric west against

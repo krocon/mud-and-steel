@@ -4204,3 +4204,890 @@ source = [
 ]
 uncertain = ["length_mm", "width_mm", "height_mm"]
 note = "Prompt 151. Steam pumping station of about 1900: brick engine house of two tall storeys (13.5 x 10 m, 11 m) with arched windows and a slate hip roof, a square brick chimney of 20 m at the back, the stone head of the outlet culvert at the front. Judgement sizes after the type."
+
+# --- Industrial city buildings and landmarks (prompts 155, 156) ---------------------
+
+[[unit]]
+id = "env_roundhouse"
+faction = "neutral"
+category = "env_building"
+name_de = "Ringlokschuppen"
+name_en = "Locomotive roundhouse"
+tier = 1
+model = "assets/models/neutral/env_roundhouse.glb"
+length_mm = 60000
+width_mm = 96000
+height_mm = 12500
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Railway_roundhouse", covers = "semicircular brick locomotive engine shed arranged radially around a turntable pit" },
+    { ref = "https://de.wikipedia.org/wiki/Ringlokschuppen", covers = "Ringlokschuppen with radial tracks, arched bay doors, smoke jacks and a 20-23 m turntable" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 156. Semicircular brick locomotive roundhouse (10 radial bays around a circular turntable pit with steel girder bridge). Judgement sizes after the type."
+
+[[unit]]
+id = "env_station_vault"
+faction = "neutral"
+category = "env_building"
+name_de = "Bahnhofshalle (Gewölbe)"
+name_en = "Vaulted station hall"
+tier = 1
+model = "assets/models/neutral/env_station_vault.glb"
+length_mm = 148000
+width_mm = 62000
+height_mm = 36000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Train_shed", covers = "monumental arched iron-and-glass barrel-vault railway train sheds on masonry side walls, spanning 55-65 m over platforms" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 156/260. Monumental arched brick-and-iron railway station hall (148 x 62 x 36 m) with ribbed barrel vault, shoulder skylights, ridge monitor, corner turret pylons and glazed triumphal arch gables."
+
+[[unit]]
+id = "env_works_tower"
+faction = "neutral"
+category = "env_building"
+name_de = "Werksturm"
+name_en = "Industrial works tower"
+tier = 1
+model = "assets/models/neutral/env_works_tower.glb"
+length_mm = 26000
+width_mm = 26000
+height_mm = 48000
+source = [
+    { ref = "https://de.wikipedia.org/wiki/Kohlenturm", covers = "tall brick and steel industrial coal/hoist towers of 35-50 m at coking plants and steelworks" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 155/156. Massive dark-brick and steel industrial hoist/coal tower for a large factory complex. Judgement sizes after the type."
+
+[[unit]]
+id = "env_factory_hall"
+faction = "neutral"
+category = "env_building"
+name_de = "Fabrikhalle"
+name_en = "Factory hall"
+tier = 1
+model = "assets/models/neutral/env_factory_hall.glb"
+length_mm = 48000
+width_mm = 22000
+height_mm = 16000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Factory", covers = "late-19th/early-20th century European brick factory halls with pilasters, tall industrial windows and clerestory roof monitors" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 155/156. Modular European brick factory hall with pitched slate roof and glazed skylight monitor. Judgement sizes after the type."
+
+[[unit]]
+id = "env_chimney_brick"
+faction = "neutral"
+category = "env_building"
+name_de = "Fabrikschornstein"
+name_en = "Brick factory chimney"
+tier = 1
+model = "assets/models/neutral/env_chimney_brick.glb"
+length_mm = 6500
+width_mm = 6500
+height_mm = 52000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Chimney", covers = "tapering round brick industrial smokestacks of 40-60 m on square masonry plinths" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 155/156. Medium 52 m tapering red-brick factory chimney with collapse debris band (reuses chimney_tall generator)."
+
+[[unit]]
+id = "env_city_hall_tower"
+faction = "neutral"
+category = "env_building"
+name_de = "Stadtkirche mit Uhrturm"
+name_en = "City church & hall with clock tower"
+tier = 1
+model = "assets/models/neutral/env_city_hall_tower.glb"
+length_mm = 58000
+width_mm = 26000
+height_mm = 64000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Town_hall", covers = "monumental Northern European brick-and-sandstone city churches and municipal halls with basilican naves and towering 60-65 m clock/bell spires" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 155/156/262. Imposing central basilican brick-and-sandstone city church & hall (58 x 26 x 64 m) with buttressed aisles, transept portal, rose window and soaring 64 m sandstone clock-and-bell spire."
+
+[[unit]]
+id = "env_crane_harbor"
+faction = "neutral"
+category = "env_building"
+name_de = "Hafenkran"
+name_en = "Harbor portal crane"
+tier = 1
+model = "assets/models/neutral/env_crane_harbor.glb"
+length_mm = 18000
+width_mm = 10000
+height_mm = 28000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Crane_(machine)#Harbour_crane", covers = "rail-mounted portal luffing jib cranes along commercial harbor quays, spanning quay tracks" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 155/156. Ochre steel portal jib crane on harbor quay rails. Judgement sizes after the type."
+
+[[unit]]
+id = "env_freighter"
+faction = "neutral"
+category = "env_building"
+name_de = "Frachter"
+name_en = "Cargo freighter"
+tier = 1
+model = "assets/models/neutral/env_freighter.glb"
+length_mm = 108000
+width_mm = 16500
+height_mm = 22000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Cargo_ship", covers = "1930s-1940s three-island coastal and tramp steel freighters around 100-115 m length, 15-17 m beam, midships bridge and cargo derricks" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 155/156. Moored coastal steel cargo freighter floating in a harbor basin (scenery in deep water, blocks nothing)."
+
+[[unit]]
+id = "env_silo"
+faction = "neutral"
+category = "env_building"
+name_de = "Silobatterie"
+name_en = "Silo battery"
+tier = 1
+model = "assets/models/neutral/env_silo.glb"
+length_mm = 32000
+width_mm = 22000
+height_mm = 28000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Silo", covers = "clustered cylindrical reinforced-concrete grain and industrial silos topped by a conveyor headhouse" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 155/156. Six-cylinder concrete industrial silo battery with top conveyor gallery and elevator tower. Judgement sizes after the type."
+
+[[unit]]
+id = "env_tank_storage"
+faction = "neutral"
+category = "env_building"
+name_de = "Großtank"
+name_en = "Storage tank"
+tier = 1
+model = "assets/models/neutral/env_tank_storage.glb"
+length_mm = 18000
+width_mm = 18000
+height_mm = 11500
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Storage_tank", covers = "vertical cylindrical welded/riveted steel oil and fuel storage tanks of 15-20 m diameter with conical roofs and bund walls" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 155/156. Cylindrical steel industrial oil/fuel storage tank inside a concrete bund ring (explosive when hit)."
+
+[[unit]]
+id = "env_wagon_box"
+faction = "neutral"
+category = "env_prop"
+name_de = "Güterwagen (gedeckt)"
+name_en = "Railway boxcar"
+tier = 1
+model = "assets/models/neutral/env_wagon_box.glb"
+length_mm = 11500
+width_mm = 3000
+height_mm = 4000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Covered_goods_wagon", covers = "standard European two-axle covered goods wagons (G-Wagen), ~9.6-11.5 m over buffers, ~3.0 m wide, ~4.0 m high" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 155/156. Static European covered freight wagon standing on rail yard tracks."
+
+[[unit]]
+id = "env_wagon_hopper"
+faction = "neutral"
+category = "env_prop"
+name_de = "Kohlenwagen"
+name_en = "Coal hopper wagon"
+tier = 1
+model = "assets/models/neutral/env_wagon_hopper.glb"
+length_mm = 10500
+width_mm = 3000
+height_mm = 3300
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Open_wagon", covers = "European open-top high-sided coal/mineral wagons (O-Wagen), ~10 m over buffers, ~3.0 m wide" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 155/156. Static open steel coal/hopper railway wagon loaded with coal."
+
+[[unit]]
+id = "env_wagon_flat"
+faction = "neutral"
+category = "env_prop"
+name_de = "Flachwagen"
+name_en = "Railway flatcar"
+tier = 1
+model = "assets/models/neutral/env_wagon_flat.glb"
+length_mm = 12000
+width_mm = 3000
+height_mm = 2600
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Flat_wagon", covers = "European railway flatcars (R-Wagen) carrying timber and crated cargo, ~12 m over buffers" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 155/156. Static timber-deck railway flatcar carrying crated cargo and timber."
+
+[[unit]]
+id = "env_rail_track"
+faction = "neutral"
+category = "env_prop"
+name_de = "Gleisstück"
+name_en = "Railway track"
+tier = 1
+model = "assets/models/neutral/env_rail_track.glb"
+length_mm = 10000
+width_mm = 2800
+height_mm = 240
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Standard-gauge_railway", covers = "1435 mm standard-gauge rails on wooden sleepers (2.4-2.6 m wide) over crushed-stone ballast" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 156/253. Modular standard-gauge railway track system (Intact 10 m, Short 5 m, Crossing, Buffer, SwitchL/R) with trapezoidal cinder ballast, creosote sleepers and twin steel rails. Pure scenery (blocks = none)."
+
+[[unit]]
+id = "env_quay_wall"
+faction = "neutral"
+category = "env_prop"
+name_de = "Steinkaimauer"
+name_en = "Stone quay wall"
+tier = 1
+model = "assets/models/neutral/env_quay_wall.glb"
+length_mm = 12000
+width_mm = 5600
+height_mm = 720
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Wharf", covers = "European dressed-stone canal and harbor quay walls with overhanging coping slabs, mooring bollards, timber fenders and landing stairs" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 252. Modular dressed-stone canal and harbor quay wall (Intact 12 m, Short 6 m, Pier with timber fenders, Stairs) embedded 4.2 m below bank ground to hide terrain stair-steps."
+
+[[unit]]
+id = "env_wagon_tank"
+faction = "neutral"
+category = "env_prop"
+name_de = "Kesselwagen"
+name_en = "Railway tank car"
+tier = 1
+model = "assets/models/neutral/env_wagon_tank.glb"
+length_mm = 10500
+width_mm = 3000
+height_mm = 4000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Tank_car", covers = "European two-axle cylindrical steel railway tank wagons (Kesselwagen), ~9-11 m over buffers, ~3.0 m wide, ~4.0 m high" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 253. Static European cylindrical steel railway fuel/chemical tank car (explosive when hit)."
+
+[[unit]]
+id = "env_locomotive"
+faction = "neutral"
+category = "env_prop"
+name_de = "Dampflokomotive"
+name_en = "Steam locomotive"
+tier = 1
+model = "assets/models/neutral/env_locomotive.glb"
+length_mm = 16500
+width_mm = 3100
+height_mm = 4300
+source = [
+    { ref = "https://en.wikipedia.org/wiki/DRB_Class_52", covers = "European standard-gauge steam freight locomotives with coupled coal tender, ~3.1 m wide, ~4.3 m high over smokestack" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 253. Static European steam freight/shunting locomotive with coupled three-axle coal tender."
+
+[[unit]]
+id = "env_bridge_stone_wide"
+faction = "neutral"
+category = "env_bridge"
+name_de = "Breite Steinbogenbrücke"
+name_en = "Wide stone arch bridge"
+tier = 1
+model = "assets/models/neutral/env_bridge_stone_wide.glb"
+length_mm = 56000
+width_mm = 12000
+height_mm = 6800
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Arch_bridge", covers = "European multi-arch urban masonry canal bridges (1880-1920), 10-14 m total width with raised footways and pointed cutwater piers" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 255. Monumental 12 m wide 3-arch European dressed-stone urban canal bridge (Span56 56 m, Span44 44 m) supporting arbitrary diagonal headings."
+
+[[unit]]
+id = "env_bridge_harbor_pier"
+faction = "neutral"
+category = "env_bridge"
+name_de = "Hafen-Pfeilerbrücke"
+name_en = "Harbor pier bridge"
+tier = 1
+model = "assets/models/neutral/env_bridge_harbor_pier.glb"
+length_mm = 96000
+width_mm = 13500
+height_mm = 7600
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Beam_bridge", covers = "European reinforced-concrete and masonry multi-bay harbor girder bridges on twin river piers" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 256. Long 6-bay monumental harbor pier bridge (96 x 13.5 m) with twin heavy piers, haunched consoles and pilastered parapets."
+
+[[unit]]
+id = "env_bridge_steel_girder"
+faction = "neutral"
+category = "env_bridge"
+name_de = "Stahlträgerbrücke"
+name_en = "Steel arch-girder bridge"
+tier = 1
+model = "assets/models/neutral/env_bridge_steel_girder.glb"
+length_mm = 52000
+width_mm = 11500
+height_mm = 5800
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Deck_arch_bridge", covers = "European riveted steel deck-arch and plate-girder canal bridges (~40-60 m span)" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 256. Flat riveted patinated steel deck-arch / plate-girder canal bridge (52 x 11.5 m) on dressed-stone abutments."
+
+[[unit]]
+id = "env_bridge_dock"
+faction = "neutral"
+category = "env_bridge"
+name_de = "Stichkanal-Betriebsbrücke"
+name_en = "Dock service bridge"
+tier = 1
+model = "assets/models/neutral/env_bridge_dock.glb"
+length_mm = 32000
+width_mm = 10500
+height_mm = 4200
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Pony_truss", covers = "European short riveted steel pony-truss industrial dock bridges (~25-35 m span)" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 256. Short rugged riveted dark-iron and timber harbor dock-slip service bridge (32 x 10.5 m)."
+
+[[unit]]
+id = "env_tree_urban"
+faction = "neutral"
+category = "env_tree"
+name_de = "Stadtbaum"
+name_en = "Urban broadleaf tree"
+tier = 1
+model = "assets/models/neutral/env_tree_urban.glb"
+length_mm = 10500
+width_mm = 10500
+height_mm = 14000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Tilia_cordata", covers = "European urban linden and park broadleaf trees (~12-18 m mature city height) and upright columnar poplars" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 257. Sculpted multi-lobe European urban broadleaf and canal-bank trees (Linden 14 m, Courtyard 9.5 m, Poplar 14 m, Bare)."
+
+[[unit]]
+id = "env_bush_urban"
+faction = "neutral"
+category = "env_bush"
+name_de = "Stadt- und Ruinenbusch"
+name_en = "Urban rubble shrub"
+tier = 1
+model = "assets/models/neutral/env_bush_urban.glb"
+length_mm = 2600
+width_mm = 2400
+height_mm = 2200
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Shrub", covers = "typical low urban park, embankment and courtyard shrubs (1.5-3.5 m)" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 257. Chunky low mossy-olive urban rubble and canal-embankment shrub (Intact, Wide)."
+
+[[unit]]
+id = "env_pipe_bridge"
+faction = "neutral"
+category = "env_building"
+name_de = "Industrie-Rohrbrücke"
+name_en = "Factory pipe bridge"
+tier = 1
+model = "assets/models/neutral/env_pipe_bridge.glb"
+length_mm = 28000
+width_mm = 4200
+height_mm = 9500
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Pipe_rack", covers = "elevated steel factory pipe racks and enclosed conveyor galleries spanning industrial yards at 5-7 m vehicle clearance" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 258. Elevated steel factory pipe bridge & enclosed conveyor gallery with 6.2 m clear vehicle underpass. Judgement sizes after the type."
+
+[[unit]]
+id = "env_factory_boiler"
+faction = "neutral"
+category = "env_building"
+name_de = "Kesselhaus-Fabrik"
+name_en = "Boiler house factory"
+tier = 1
+model = "assets/models/neutral/env_factory_boiler.glb"
+length_mm = 38000
+width_mm = 24000
+height_mm = 28000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Boiler_house", covers = "compact two-storey brick industrial boiler halls with integrated twin or single brick smokestacks" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 259. Two-storey red-brick boiler house factory with slate clerestory roof and integrated twin (Intact) or single (Single) soot-crowned brick chimneys. Judgement sizes after the type."
+
+[[unit]]
+id = "env_industrial_tower"
+faction = "neutral"
+category = "env_building"
+name_de = "Industrie- und Förderturm"
+name_en = "Industrial hoist tower"
+tier = 1
+model = "assets/models/neutral/env_industrial_tower.glb"
+length_mm = 9000
+width_mm = 9000
+height_mm = 26000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Headframe", covers = "slender urban brick industrial signal/water towers and open steel-lattice hoist/loader towers (~8-10 m base, 22-28 m tall)" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 259. Slender 26 m urban industrial accent tower: Intact (brick tower with corbelled gallery & slate roof) and Gantry (open dark-rust steel lattice hoist tower). Judgement sizes after the type."
+
+[[unit]]
+id = "env_harbor_shed"
+faction = "neutral"
+category = "env_building"
+name_de = "Hafen-Kailagerhalle"
+name_en = "Harbor quay warehouse"
+tier = 1
+model = "assets/models/neutral/env_harbor_shed.glb"
+length_mm = 46000
+width_mm = 22000
+height_mm = 11500
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Transit_shed", covers = "single-storey European harbor transit sheds with corrugated zinc/steel roofs, roof skylights and loading canopies along port quays" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 263. Broad single-storey harbor quay transit shed with corrugated blue-grey zinc roof, skylights, sliding doors and side annex (Intact 46 x 22 m, Compact 30 x 18 m). Judgement sizes after the type."
+
+[[unit]]
+id = "env_freight_shed"
+faction = "neutral"
+category = "env_building"
+name_de = "Bahn-Güterschuppen"
+name_en = "Rail freight shed"
+tier = 1
+model = "assets/models/neutral/env_freight_shed.glb"
+length_mm = 44000
+width_mm = 18000
+height_mm = 11000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Goods_shed", covers = "long European red-brick railway goods sheds with raised timber loading platforms, overhanging canopies and slate roofs" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 263. Long dark red-brick European railway goods and workshop shed with raised timber platform, cantilevered canopy and slate roof. Judgement sizes after the type."
+
+[[unit]]
+id = "env_ruin_industrial_a"
+faction = "neutral"
+category = "env_building"
+name_de = "Industrie-Stadthaus (Backstein)"
+name_en = "Industrial city townhouse (brick)"
+tier = 1
+model = "assets/models/neutral/env_ruin_industrial_a.glb"
+length_mm = 22000
+width_mm = 14000
+height_mm = 18600
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Gr%C3%BCnderzeit", covers = "4-to-5-storey European urban brick and sandstone tenement blocks (~20-25 m x 13-15 m) with steep slate roofs" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 267. 4-storey red-brick Gründerzeit industrial city townhouse (22 x 14 x 18.6 m) with dramatic multi-storey jagged hollow ruin shell, charred rafters and warm ochre/brick rubble."
+
+[[unit]]
+id = "env_ruin_industrial_b"
+faction = "neutral"
+category = "env_building"
+name_de = "Industrie-Stadthaus (Ockerputz)"
+name_en = "Industrial city townhouse (ochre plaster)"
+tier = 1
+model = "assets/models/neutral/env_ruin_industrial_b.glb"
+length_mm = 22000
+width_mm = 14000
+height_mm = 21400
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Gr%C3%BCnderzeit", covers = "5-storey European plastered urban blocks with spalling brick masonry and steep slate roofs" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 267. 5-storey warm ochre-plaster industrial city townhouse (22 x 14 x 21.4 m, spalling brick) with dramatic tall jagged hollow ruin shell and charred rafters."
+
+[[unit]]
+id = "env_ruin_industrial_c"
+faction = "neutral"
+category = "env_building"
+name_de = "Industrie-Stadthaus (Dunkelziegel)"
+name_en = "Industrial city townhouse (dark brick)"
+tier = 1
+model = "assets/models/neutral/env_ruin_industrial_c.glb"
+length_mm = 22000
+width_mm = 14000
+height_mm = 19600
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Gr%C3%BCnderzeit", covers = "4-to-5-storey dark-brick and grey-stone European industrial town blocks" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 267. 4-to-5-storey dark-brick and grey-stone industrial city townhouse (22 x 14 x 19.6 m) with dramatic jagged hollow ruin shell and charred rafters."
+
+[[unit]]
+id = "env_flag_camp"
+faction = "neutral"
+category = "env_prop"
+name_de = "Lager-Fahnenmast"
+name_en = "Staging camp flagpole"
+tier = 1
+model = "assets/models/neutral/env_flag_camp.glb"
+length_mm = 10500
+width_mm = 2600
+height_mm = 24000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Flagpole", covers = "tall steel mast flagpoles on circular masonry plinths carrying single-color camp banners" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 268. Tall steel staging-camp flagpole on a circular stone plinth flying a waving single-color banner (Red, Blue, Green, Yellow). Pure scenery (blocks = none)."
+
+[[unit]]
+id = "env_quonset_hut"
+faction = "neutral"
+category = "env_building"
+name_de = "Nissenhütte"
+name_en = "Quonset / Nissen hut"
+tier = 1
+model = "assets/models/neutral/env_quonset_hut.glb"
+length_mm = 14000
+width_mm = 6400
+height_mm = 4000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Nissen_hut", covers = "1940s corrugated steel semicircular Nissen/Quonset military camp huts (~6 m span, 11-15 m length, 3.5-4 m crown)" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 268. 1940s corrugated galvanized steel semicircular Nissen/Quonset staging-camp hut with end doorway, windows and iron stovepipe. Judgement sizes after the type."
+
+[[unit]]
+id = "env_harbor_cargo"
+faction = "neutral"
+category = "env_prop"
+name_de = "Hafen-Stückgutstapel"
+name_en = "Harbor cargo cluster"
+tier = 1
+model = "assets/models/neutral/env_harbor_cargo.glb"
+length_mm = 8000
+width_mm = 5000
+height_mm = 2600
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Breakbulk_cargo", covers = "port quay breakbulk cargo stacks: wooden shipping crates, metal oil drums, tarped bundles, timber logs and handcarts" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 268. Dense harbor quay and staging-camp breakbulk cargo cluster (Crates, Barrels, Timber). Judgement sizes after the type."
+
+[[unit]]
+id = "env_rubble_patch"
+faction = "neutral"
+category = "env_prop"
+name_de = "Trümmerfeld"
+name_en = "Urban rubble carpet"
+tier = 1
+model = "assets/models/neutral/env_rubble_patch.glb"
+length_mm = 14000
+width_mm = 10000
+height_mm = 1100
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Rubble", covers = "low sprawling masonry, mortar and charred timber rubble carpets around ruined European urban blocks" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Low sprawling 3D masonry, sandstone-ochre mortar and charred timber rubble carpet (Brick, Ochre, Charred) for ruined urban courtyards and streets. Scenery (blocks = none)."
+
+[[unit]]
+id = "env_mole"
+faction = "neutral"
+category = "env_building"
+name_de = "Hafenmole"
+name_en = "Harbor mole"
+tier = 1
+model = "assets/models/neutral/env_mole.glb"
+length_mm = 20000
+width_mm = 10000
+height_mm = 4500
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Breakwater_(structure)", covers = "masonry harbor breakwater mole with seaward wave parapet and mooring bollards" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 157. Dressed-stone harbor breakwater mole segment (drivable/walkable deck, parapet seaward)."
+
+[[unit]]
+id = "env_harbor_light"
+faction = "neutral"
+category = "env_building"
+name_de = "Molenfeuer"
+name_en = "Harbor mole light"
+tier = 1
+model = "assets/models/neutral/env_harbor_light.glb"
+length_mm = 6000
+width_mm = 6000
+height_mm = 18000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Lighthouse", covers = "cylindrical masonry harbor mole lighthouse with gallery and lantern dome" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 157. Cylindrical masonry harbor mole light with glazed lantern and verdigris copper dome."
+
+[[unit]]
+id = "env_boat_riviera"
+faction = "neutral"
+category = "env_prop"
+name_de = "Rivieraboot"
+name_en = "Riviera wooden boat"
+tier = 1
+model = "assets/models/neutral/env_boat_riviera.glb"
+length_mm = 12000
+width_mm = 3800
+height_mm = 3600
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Pointu", covers = "1940s Mediterranean wooden fishing boats, harbor launches, and classic gaff sailboats" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 157. Period 1944 Mediterranean wooden boats (Fishing, Launch, Sail, Beached); scenery."
+
+[[unit]]
+id = "env_casino"
+faction = "neutral"
+category = "env_building"
+name_de = "Spielbank (Belle Époque)"
+name_en = "Belle Epoque casino"
+tier = 1
+model = "assets/models/neutral/env_casino.glb"
+length_mm = 28000
+width_mm = 44000
+height_mm = 19000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Belle_%C3%89poque", covers = "Belle Epoque Riviera casino pavilion with twin domed turrets, portico and balustrade terrace" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 157. Belle Epoque Riviera casino pavilion (no lettering or emblems); occupiable."
+
+[[unit]]
+id = "env_grand_hotel"
+faction = "neutral"
+category = "env_building"
+name_de = "Grandhotel"
+name_en = "Riviera grand hotel"
+tier = 1
+model = "assets/models/neutral/env_grand_hotel.glb"
+length_mm = 42000
+width_mm = 18000
+height_mm = 21000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Grand_hotel", covers = "five-storey Belle Epoque Riviera grand hotel with central projection, slate mansard roof and cupolas" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 157. Five-storey Belle Epoque Riviera grand hotel; occupiable."
+
+[[unit]]
+id = "env_cliff_museum"
+faction = "neutral"
+category = "env_building"
+name_de = "Felsenmuseum"
+name_en = "Cliffside museum"
+tier = 1
+model = "assets/models/neutral/env_cliff_museum.glb"
+length_mm = 46000
+width_mm = 18000
+height_mm = 30000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Beaux-Arts_architecture", covers = "monumental Beaux-Arts coastal museum rising from a battered cliff plinth" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 157. Monumental cliffside limestone museum anchored 14 m into the rock face; occupiable."
+
+[[unit]]
+id = "env_stairs"
+faction = "neutral"
+category = "env_prop"
+name_de = "Freitreppe"
+name_en = "Hillside stone stairs"
+tier = 1
+model = "assets/models/neutral/env_stairs.glb"
+length_mm = 14000
+width_mm = 6000
+height_mm = 4500
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Stairs", covers = "stepped Mediterranean stone hillside footpath staircase with side parapets (infantry only)" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 157. Stepped Mediterranean stone hillside staircase (blocks = large: infantry passes, vehicles blocked)."
+
+[[unit]]
+id = "env_retaining_wall"
+faction = "neutral"
+category = "env_prop"
+name_de = "Stützmauer"
+name_en = "Terrace retaining wall"
+tier = 1
+model = "assets/models/neutral/env_retaining_wall.glb"
+length_mm = 20000
+width_mm = 2400
+height_mm = 6000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Retaining_wall", covers = "battered dressed-stone hillside terrace retaining walls in 3, 6, and 9 m heights" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 157. Battered dressed-stone terrace retaining wall with road parapet (H3/H6/H9)."
+
+[[unit]]
+id = "env_round_fort"
+faction = "neutral"
+category = "env_building"
+name_de = "Rundfestung"
+name_en = "Circular hilltop fortress"
+tier = 1
+model = "assets/models/neutral/env_round_fort.glb"
+length_mm = 50000
+width_mm = 50000
+height_mm = 24000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Munot", covers = "16th-century circular masonry fortress ring (~50 m diameter) with open crenellated gun platform and watchtower" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 160. Circular stone hilltop fortress ring (~50 m diameter) with watchtower; strong occupiable position."
+
+[[unit]]
+id = "env_house_oriel"
+faction = "neutral"
+category = "env_building"
+name_de = "Erkerhaus"
+name_en = "Oriel town house"
+tier = 1
+model = "assets/models/neutral/env_house_oriel.glb"
+length_mm = 14000
+width_mm = 9000
+height_mm = 15500
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Oriel_window", covers = "four-storey painted Hochrhein old-town house with projecting stone oriel bay and hoist dormer" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 160. Four-storey painted old-town house with projecting oriel window; occupiable."
+
+[[unit]]
+id = "env_town_gate"
+faction = "neutral"
+category = "env_building"
+name_de = "Stadttor"
+name_en = "Fortified town gate tower"
+tier = 1
+model = "assets/models/neutral/env_town_gate.glb"
+length_mm = 10000
+width_mm = 13000
+height_mm = 22000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/City_gate", covers = "fortified medieval stone town gate tower with vehicle arch passage, clock dial and steep spire" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 160. Fortified stone town gate tower with open vehicle arch passage (blocks = none so vehicles drive through)."
+
+[[unit]]
+id = "env_water_castle"
+faction = "neutral"
+category = "env_building"
+name_de = "Schlösschen im Becken"
+name_en = "River-rock castle"
+tier = 1
+model = "assets/models/neutral/env_water_castle.glb"
+length_mm = 16000
+width_mm = 14000
+height_mm = 17000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Water_castle", covers = "compact turreted stone castle anchored on a river-basin rock islet" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 160. Compact turreted stone castle anchored on a river basin rock; occupiable."
+
+[[unit]]
+id = "env_house_gable_stone"
+faction = "neutral"
+category = "env_building"
+name_de = "Steinernes Giebelhaus"
+name_en = "Renaissance stone hall house"
+tier = 1
+model = "assets/models/neutral/env_house_gable_stone.glb"
+length_mm = 24000
+width_mm = 13000
+height_mm = 16500
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Weser_Renaissance", covers = "Weser Renaissance dressed-stone hall house with stepped gable and wall dormers" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 162. Weser Renaissance stone hall house with stepped gable and dormers; occupiable."
+
+[[unit]]
+id = "env_minster"
+faction = "neutral"
+category = "env_building"
+name_de = "Münster"
+name_en = "Romanesque-Gothic minster"
+tier = 1
+model = "assets/models/neutral/env_minster.glb"
+length_mm = 54000
+width_mm = 24000
+height_mm = 38000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Minster_(church)", covers = "Romanesque-Gothic minster church with tall west tower and octagonal crossing tower" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 162. Romanesque-Gothic minster church with west tower and octagonal crossing tower; occupiable."
+
+[[unit]]
+id = "env_wall_tower"
+faction = "neutral"
+category = "env_building"
+name_de = "Wehrturm"
+name_en = "Medieval wall tower"
+tier = 1
+model = "assets/models/neutral/env_wall_tower.glb"
+length_mm = 9000
+width_mm = 9000
+height_mm = 24000
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Fortified_tower", covers = "circular medieval stone town-wall defense tower with conical tiled roof" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 162. Circular medieval stone town-wall tower with conical roof."
+
+[[unit]]
+id = "env_river_mill"
+faction = "neutral"
+category = "env_building"
+name_de = "Flussmühle"
+name_en = "River weir mill"
+tier = 1
+model = "assets/models/neutral/env_river_mill.glb"
+length_mm = 36000
+width_mm = 16000
+height_mm = 17500
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Watermill", covers = "multi-storey brick and stone river weir mill building with timber waterwheel housing" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 162. Multi-storey river mill beside a weir; occupiable."
+
+[[unit]]
+id = "env_river_steamer"
+faction = "neutral"
+category = "env_prop"
+name_de = "Raddampfer"
+name_en = "River paddle steamer"
+tier = 1
+model = "assets/models/neutral/env_river_steamer.glb"
+length_mm = 34000
+width_mm = 8500
+height_mm = 9500
+source = [
+    { ref = "https://en.wikipedia.org/wiki/Paddle_steamer", covers = "1940s European river excursion paddle steamer with side paddlewheel boxes and smokestack" },
+]
+uncertain = ["length_mm", "width_mm", "height_mm"]
+note = "Prompt 162. Period 1944 river paddle steamer moored at landing; floating scenery."

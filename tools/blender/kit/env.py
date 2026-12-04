@@ -165,7 +165,16 @@ BUDGET_OVERRIDES = {"env_house_gable_corner": 4500, "env_church": 5000, "env_chu
                     "env_block_south": 6000, "env_block_south_b": 6000, "env_block_south_c": 6000,
                     "env_block_south_corner": 6000, "env_block_south_wedge": 6000, "env_block_south_gate": 6000,
                     "env_palazzo_wing": 6000, "env_palazzo_corner": 6000, "env_hall_concrete": 6000,
-                    "env_palazzina": 4500, "env_pitch_lines": 1500}
+                    "env_palazzina": 4500, "env_pitch_lines": 1500,
+                    # Prompt 253: detailed railway tank car and steam locomotive with tender.
+                    "env_wagon_tank": 1500, "env_locomotive": 1500,
+                    # Prompts 258-268: upgraded factory city landmarks, harbor assets & ruin blocks.
+                    "env_station_vault": 6000, "env_roundhouse": 4500, "env_city_hall_tower": 5500,
+                    "env_pipe_bridge": 1500, "env_industrial_tower": 2200,
+                    "env_crane_harbor": 2600, "env_freighter": 4500, "env_tank_storage": 1800,
+                    "env_quonset_hut": 1200, "env_harbor_cargo": 1200,
+                    "env_ruin_industrial_a": 6000, "env_ruin_industrial_b": 6000,
+                    "env_ruin_industrial_c": 6000}
 FAR_BUDGET = 200
 
 # Surfaces per building (prompt 186): the optional `[surface]` table of a

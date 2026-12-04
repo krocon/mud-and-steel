@@ -653,12 +653,33 @@ fn scripted_production_chain_is_deterministic() {
 /// pollard willow extend the hashed object, destruction, fire, vision and
 /// infantry rules (skirmish on `test_small` uses none of them; before
 /// `0xfd1d_2767_479e_6687`).
+/// Prompt 155/156: the industrial city buildings, harbor landmarks, freight
+/// wagons and 60 m steel arch bridge `Arch60` extend the hashed object,
+/// destruction, fire, vision and infantry rules (skirmish on `test_small`
+/// uses none of them; before `0xbfeb_c528_69da_68bb`).
+/// Prompt 252/253: the modular quay wall (`env_quay_wall`), rail track
+/// crossings/buffers/switches, yellow boxcar, fuel tank car (`env_wagon_tank`)
+/// and steam locomotive (`env_locomotive`) extend the hashed object,
+/// destruction, fire and vision rules (skirmish on `test_small` uses none of
+/// them; before `0xe735_e4ac_6b35_7615`).
+/// Prompts 254-268 (Fabrikstadt Waves 2-4): urban bridges, urban trees/bushes,
+/// factory pipe bridges, boiler houses, industrial towers, harbor/freight sheds,
+/// gantry crane & tank variants, industrial ruin townhouses and camp/harbor
+/// props extend the hashed object, crossing, destruction, fire and vision rules
+/// (skirmish on `test_small` uses none of them; before `0x1e71_3ee5_b8e9_5dea`).
+/// Tracked armor kinematics and defensive maneuvers (`[tank_motion]` in
+/// `data/tactics.toml`, hashed in `TacticsRules::hash_into` and per-unit
+/// `sim/motion.rs`; before `0x12c9_8fee_e547_e926`).
+/// Prompts 157, 160 & 162 (Riviera, High Rhine & Weser coastal/town buildings):
+/// 17 new neutral building kinds extend the hashed object, destruction, vision
+/// and infantry rules (skirmish on `test_small` uses none of them; before
+/// `0x0c06_37ea_f9cf_d3a0`).
 #[test]
 fn economy_golden_hash() {
     let sim = run_economy(42, 5000);
     assert_eq!(
         sim.state_hash(),
-        0xbfeb_c528_69da_68bb,
+        0xa863_4250_379f_c517,
         "economy golden hash mismatch: got {:#018x}",
         sim.state_hash()
     );

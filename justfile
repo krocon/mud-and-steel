@@ -36,6 +36,9 @@ check:
     python3 -I tools/geo_import.py check assets-src/geo/rhine_bridge/site.json
     python3 -I tools/geo_import.py check assets-src/geo/landing_gulf/site.json
     python3 -I tools/geo_import.py check assets-src/geo/castle_rock/site.json
+    python3 -I tools/geo_import.py check assets-src/geo/princes_rock/site.json
+    python3 -I tools/geo_import.py check assets-src/geo/falls_town/site.json
+    python3 -I tools/geo_import.py check assets-src/geo/timber_town/site.json
     python3 -I tools/sounds_web.py --check
     python3 -I tools/l10n_check.py
     python3 -I tools/glb_check.py
@@ -1011,6 +1014,26 @@ clock-tower-shots prefix="after": build
             pic=$(ls "$dir"/survey_clock_tower_${view}_0*.png 2>/dev/null | head -1 || true)
             [ -n "$pic" ] || continue
             magick \( "$ref" -resize x720 \) \( "$pic" -resize x720 \) +append "$dir/compare_$view.png"
+        done
+        echo "comparison pictures: $dir/compare_*.png (template, game)"
+    fi
+
+# The factory city demo map (prompt 156; needs a window): overview and landmark stills into build/factory_city/<prefix>/ beside fabrikstadt.webp
+[group('godot')]
+factory-city-shots prefix="after": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shots=""
+    for view in top oblique works roundhouse station town_hall harbor south bridges; do shots="$shots,survey_factory_city_${view}"; done
+    bash tools/trailer-shots.sh --stills --only="${shots#,}"
+    dir=build/factory_city/{{ prefix }}
+    mkdir -p "$dir" && mv build/trailer/stills/survey_factory_city_*.png "$dir"/
+    ref=docs/.vorlagen/fabrikstadt/fabrikstadt.webp
+    if [ -f "$ref" ] && command -v magick >/dev/null; then
+        for view in top oblique; do
+            pic=$(ls "$dir"/survey_factory_city_${view}_0*.png 2>/dev/null | head -1 || true)
+            [ -n "$pic" ] || continue
+            magick \( "$ref" -resize x1080 \) \( "$pic" -resize x1080 -gravity center -crop 1400x1080+0+0 +repage \) +append "$dir/compare_$view.png"
         done
         echo "comparison pictures: $dir/compare_*.png (template, game)"
     fi

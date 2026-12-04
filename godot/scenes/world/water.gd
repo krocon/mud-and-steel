@@ -67,6 +67,8 @@ func apply_biome(preset: Resource) -> void:
 	_material.set_shader_parameter("clarity", preset.water_clarity)
 	_material.set_shader_parameter("shore_color", preset.water_shore)
 	_material.set_shader_parameter("absorb_tint", preset.water_absorb)
+	_material.set_shader_parameter("shore_width", preset.water_shore_width)
+	_material.set_shader_parameter("quay_rim", preset.water_quay_rim)
 
 
 ## Shows or hides the water (debug menu).

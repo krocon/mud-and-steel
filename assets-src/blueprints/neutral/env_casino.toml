@@ -1,0 +1,32 @@
+# Prompt 157. Belle Epoque Riviera casino pavilion (no lettering or emblems); occupiable.
+unit = "env_casino"
+assembly = "env"
+
+[surface]
+stone = "sand"
+roof = "clay"
+copper = true
+
+[[variant]]
+name = "Intact"
+part = "casino"
+role = "intact"
+seed = 15730
+
+[[variant]]
+name = "Damaged"
+part = "casino"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 15730
+
+[[variant]]
+name = "Ruin"
+part = "casino"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 15730

@@ -1,0 +1,31 @@
+# Prompt 160. Compact turreted stone castle anchored on a river basin rock; occupiable.
+unit = "env_water_castle"
+assembly = "env"
+
+[surface]
+stone = "grey"
+roof = "clay"
+
+[[variant]]
+name = "Intact"
+part = "water_castle"
+role = "intact"
+seed = 15810
+
+[[variant]]
+name = "Damaged"
+part = "water_castle"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 15810
+
+[[variant]]
+name = "Ruin"
+part = "water_castle"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 15810

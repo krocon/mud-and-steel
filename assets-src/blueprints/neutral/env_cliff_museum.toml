@@ -1,0 +1,31 @@
+# Prompt 157. Monumental cliffside limestone museum anchored 14 m into the rock face; occupiable.
+unit = "env_cliff_museum"
+assembly = "env"
+
+[surface]
+stone = "sand"
+roof = "clay"
+
+[[variant]]
+name = "Intact"
+part = "cliff_museum"
+role = "intact"
+seed = 15750
+
+[[variant]]
+name = "Damaged"
+part = "cliff_museum"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 15750
+
+[[variant]]
+name = "Ruin"
+part = "cliff_museum"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 15750

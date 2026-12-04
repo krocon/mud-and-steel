@@ -316,6 +316,9 @@ func _ready() -> void:
 	# percent in every perspective.
 	Settings.apply_camera(camera_rig)
 	camera_rig.snap_to(Vector3(0, 0, 40), 140.0 * camera_rig.zoom_scale)
+	if sim_host.map_name() == "factory_city":
+		# Start factory_city at the same ~40° diorama tilt as fabrikstadt.webp.
+		camera_rig.snap_tilt(deg_to_rad(40.0) - camera_rig.base_pitch())
 	await _loading_step("LOADING_TERRAIN", 0.35)
 	terrain.build(sim_host)
 	_load_mark("terrain")
@@ -832,7 +835,7 @@ func _draw_units() -> void:
 		var from: Vector3 = previous[i] if i < previous.size() else to
 		var ring: Node3D = _rings[id]
 		ring.visible = alive[i] != 0 and not hidden_in_tunnel and selection.is_selected(id)
-		if from == to and _still.get(id, Vector3.INF) == to:
+		if from == to and _still.get(id, Vector3.INF) == to and absf(angle_difference(node.rotation.y, facings[i])) < 0.001:
 			continue
 		node.position = from.lerp(to, alpha)
 		if not _placed.has(id):

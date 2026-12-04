@@ -1261,7 +1261,7 @@ impl Sim {
                     if let Some(s) = &mut self.units[j].squad {
                         s.suppressed = s.suppressed.max(ticks);
                     }
-                    self.suppress_blast(j);
+                    self.suppress_blast(j, p);
                 }
             } else if b.thinnest_mm <= blast.open_armor_mm && unit.crew.full == 0 {
                 let d = (unit.position - p).length();

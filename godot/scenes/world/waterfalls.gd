@@ -28,6 +28,7 @@ shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 // UV.x across (0..1), UV.y along the fall in meters from the top.
+global uniform float water_time;
 uniform float speed = 7.0;
 
 float h1(vec2 p) {
@@ -45,7 +46,7 @@ void fragment() {
 	float across = UV.x;
 	float along = UV.y;
 	// Streaks: noise stretched along the fall, running down.
-	vec2 q = vec2(across * 9.0, along * 0.35 - TIME * speed * 0.35);
+	vec2 q = vec2(across * 9.0, along * 0.35 - water_time * speed * 0.35);
 	float streak = vn(q) * 0.65 + vn(q * vec2(2.3, 1.7) + 3.1) * 0.35;
 	float edge = smoothstep(0.0, 0.22, across) * smoothstep(1.0, 0.78, across);
 	float foam = smoothstep(0.15, 0.6, streak);

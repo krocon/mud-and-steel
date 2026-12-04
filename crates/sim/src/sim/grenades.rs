@@ -669,7 +669,7 @@ impl Sim {
                     }
                 }
                 if hit_any && self.units[j].alive() {
-                    self.suppress_blast(j);
+                    self.suppress_blast(j, p);
                 }
             }
         }
@@ -748,7 +748,7 @@ impl Sim {
                     if let Some(s) = &mut self.units[j].squad {
                         s.suppressed = s.suppressed.max(ticks);
                     }
-                    self.suppress_blast(j);
+                    self.suppress_blast(j, p);
                 }
                 continue;
             }

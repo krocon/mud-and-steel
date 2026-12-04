@@ -86,6 +86,9 @@ pub(super) struct Alert {
     hold: u32,
     /// The facing the unit turns to was ordered by its player.
     ordered: bool,
+    /// Remembered fire included a penetrating or heavy (>= 20 mm) round.
+    #[serde(default)]
+    anti_armor: bool,
 }
 
 impl Alert {
@@ -96,6 +99,26 @@ impl Alert {
     /// The remembered direction of fire, if any.
     pub(super) const fn direction(&self) -> Option<Vec2> {
         if self.left > 0 { Some(self.dir) } else { None }
+    }
+
+    /// Remembered direction of anti-armor (heavy or penetrating) fire and
+    /// whether the crew reaction delay has elapsed, if no ordered facing holds.
+    pub(super) const fn anti_armor_threat(&self) -> Option<(Vec2, bool)> {
+        if self.left > 0 && self.anti_armor && self.hold == 0 {
+            Some((self.dir, self.delay == 0))
+        } else {
+            None
+        }
+    }
+
+    /// Whether an ordered facing hold is still active.
+    pub(super) const fn hold_active(&self) -> bool {
+        self.hold > 0
+    }
+
+    /// Whether the crew is still reacting / shaken after a round.
+    pub(super) const fn delayed(&self) -> bool {
+        self.delay > 0
     }
 
     /// A new order: an ordered facing (`ordered`) or none; ends the hold.
@@ -113,6 +136,9 @@ impl Alert {
             h.write_u32(v);
         }
         h.write_u8(u8::from(self.ordered));
+        if self.anti_armor {
+            h.write_u8(0xaa);
+        }
     }
 }
 
@@ -149,6 +175,7 @@ impl Sim {
         let Some(dir) = crate::formation::normalized(back) else {
             return;
         };
+        let anti_armor = level >= BOUNCED && (heavy || level == PENETRATED);
         let a = &mut self.units[j].alert;
         if heavy {
             a.delay = (a.delay + rt.shaken).min(rt.shaken_max);
@@ -160,12 +187,14 @@ impl Sim {
             a.left = rt.remember;
             a.since = 0;
             a.delay = a.delay.max(rt.react);
+            a.anti_armor = anti_armor;
             return;
         }
         let worse = level > a.level || (level == a.level && distance < a.distance);
         if dot(a.dir, dir) >= rt.same_cos {
             a.dir = dir;
             a.left = rt.remember;
+            a.anti_armor |= anti_armor;
             if worse {
                 a.level = level;
                 a.distance = distance;
@@ -176,6 +205,7 @@ impl Sim {
             a.distance = distance;
             a.left = rt.remember;
             a.since = 0;
+            a.anti_armor = anti_armor;
         }
     }
 
@@ -246,6 +276,7 @@ impl Sim {
                 a.distance = Fixed::ZERO;
                 a.since = 0;
                 a.delay = 0;
+                a.anti_armor = false;
             }
         }
     }

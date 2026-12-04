@@ -127,7 +127,7 @@ void fragment() {
 				float edge = (pattern == 12 ? 0.43 : 0.46) + 0.055 * clamp(lobe, -1.0, 1.0);
 				float cut = pattern == 10 ? 0.42 : (pattern == 12 ? 0.12 : 0.18);
 				float s_leaves = step(dot(c, c), edge * edge) * leaves_shadow(uv, cells, cut);
-				if (env_autumn > 0.001 && (pattern == 0 || pattern == 8)) {
+				if ((env_autumn > 0.001 || env_urban_foliage > 0.001) && (pattern == 0 || pattern == 8)) {
 					float core_r = edge * 0.84;
 					s_alpha = max(step(dot(c, c), core_r * core_r), s_leaves);
 				} else {
@@ -196,6 +196,9 @@ void fragment() {
 		base = eff_foliage * vec3(0.72, 0.80, 0.66);
 	}
 	float autumn_fluff = env_autumn * float(pattern == 0 || pattern == 8);
+	// Prompt 257: plump sculpted golden-olive urban canopies for factory_city (0 on all other biomes).
+	float urban_fluff = env_urban_foliage * float(pattern == 0 || pattern == 5 || pattern == 8) * 0.72;
+	float canopy_fluff = max(autumn_fluff, urban_fluff);
 	// Autumn mosaic palette per tree instance (prompt 223): broadleaf crowns
 	// (0, 8) and deciduous shrubs/hedges (5, 7) shift deterministically into
 	// gold-yellow, olive-ochre, copper-orange, russet-red and warm crimson.
@@ -244,9 +247,9 @@ void fragment() {
 			vec3 blossom = mix(plum_lo, rose_hi, clamp(lf.y * 0.75 + v_tint * 0.35, 0.0, 1.0));
 			base = mix(blossom, blossom * vec3(0.75, 0.55, 0.52), env_autumn * 0.65);
 		}
-		if (autumn_fluff > 0.001) {
-			// Smooth, fluffy pillowy autumn lobes with a delicate leaf-dot fringe
-			// instead of perforated card cutouts.
+		if (canopy_fluff > 0.001) {
+			// Smooth, fluffy pillowy canopy lobes with a delicate leaf-dot fringe
+			// instead of perforated card cutouts (autumn prompt 223 & urban trees prompt 257).
 			float puffy_edge = 0.43 + 0.085 * vnoise(vec3(uv * 3.8, v_tint * 9.0));
 			float solid_core = 1.0 - smoothstep(puffy_edge - 0.12, puffy_edge - 0.025, r);
 			float outer_cluster = 1.0 - smoothstep(puffy_edge - 0.045, puffy_edge + 0.02, r);
@@ -256,8 +259,8 @@ void fragment() {
 			float pillow = 0.90 + 0.18 * clamp(1.0 - r * 1.65, 0.0, 1.0);
 			float stipple_mask = smoothstep(0.12, 0.38, r) * (0.45 + 0.55 * smoothstep(0.32, 0.84, dots.y));
 			float fluffy_shade = pillow * mix(1.0, 0.84 + 0.30 * dots.y, 0.38 + 0.44 * stipple_mask);
-			alpha = mix(alpha, fluffy_alpha, autumn_fluff);
-			shade = mix(shade, fluffy_shade, autumn_fluff);
+			alpha = mix(alpha, fluffy_alpha, canopy_fluff);
+			shade = mix(shade, fluffy_shade, canopy_fluff);
 		}
 		if (pattern == 13) {
 			// Vine (prompt 202): large leaves in the fresh green of a tended
@@ -417,17 +420,29 @@ void fragment() {
 		float top_w = smoothstep(-0.25, 0.72, rest.y) * smoothstep(0.22, 0.90, crown_h);
 		vec3 low_tint = mix(vec3(0.84, 0.92, 0.90), vec3(0.76, 0.68, 0.66), env_autumn);
 		vec3 hi_tint = mix(vec3(1.14, 1.12, 0.88), vec3(1.26, 1.18, 0.95), env_autumn);
+		// Prompt 257: rich late-summer golden-olive crown tops over deep moss-green
+		// shadow cores on factory_city (zero change on all other biomes).
+		if (env_urban_foliage > 0.001) {
+			float sun_top = smoothstep(-0.12, 0.80, rest.y) * smoothstep(0.20, 0.88, crown_h);
+			float tree_var = 0.84 + 0.32 * v_tree_seed;
+			// Deep earthy European moss-olive canopies matching fabrikstadt.webp (never bright lime).
+			vec3 urban_low = vec3(0.11, 0.19, 0.11);
+			vec3 urban_hi = vec3(0.46, 0.56, 0.25) * tree_var;
+			low_tint = mix(low_tint, urban_low, env_urban_foliage);
+			hi_tint = mix(hi_tint, urban_hi, env_urban_foliage);
+			top_w = mix(top_w, sun_top, env_urban_foliage);
+		}
 		albedo *= mix(low_tint, hi_tint, top_w);
 		// Stronger contact shading near the foot of hedges and low shrubs.
 		float base_ao = (pattern == 7 || pattern == 5) ? mix(0.42, 1.0, smoothstep(0.0, 0.55, crown_h)) : mix(0.68, 1.0, crown_h);
 		ao *= base_ao;
 	}
-	if (autumn_fluff > 0.001) {
+	if (autumn_fluff > 0.001 || urban_fluff > 0.001) {
 		// Smooth outward crown-dome normal on both sides of crossed cards so
-		// autumn canopies shade like continuous puffy pillows without dark card creases.
+		// canopies shade like continuous puffy pillows without dark card creases.
 		vec3 dome_world = normalize(mix(normalize(v_world_normal), vec3(0.0, 1.0, 0.0), 0.30));
 		vec3 dome_view = normalize((VIEW_MATRIX * vec4(dome_world, 0.0)).xyz);
-		NORMAL = normalize(mix(NORMAL, dome_view, autumn_fluff * 0.88));
+		NORMAL = normalize(mix(NORMAL, dome_view, max(autumn_fluff * 0.88, urban_fluff * 0.65)));
 	}
 	// Far crowns seen from the side (prompt 246): tilted flat, the camera
 	// sees the crossed cards of far trees edge-on, lit by their horizontal

@@ -1,0 +1,31 @@
+# Prompt 160. Four-storey painted old-town house with projecting oriel window; occupiable.
+unit = "env_house_oriel"
+assembly = "env"
+
+[surface]
+stone = "grey"
+roof = "clay"
+
+[[variant]]
+name = "Intact"
+part = "house_oriel"
+role = "intact"
+seed = 15790
+
+[[variant]]
+name = "Damaged"
+part = "house_oriel"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 15790
+
+[[variant]]
+name = "Ruin"
+part = "house_oriel"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 15790

@@ -1,0 +1,38 @@
+# Wide monumental 3-arch European dressed-stone urban canal bridge (prompt 255):
+# 12 m wide for arbitrary diagonal headings on the 4 m path grid.
+unit = "env_bridge_stone_wide"
+assembly = "env"
+
+[[variant]]
+name = "Span56"
+part = "bridge_stone_wide"
+arches = 3
+deck = 5.6
+
+[[variant]]
+name = "Span56Down"
+part = "bridge_stone_wide"
+arches = 3
+deck = 5.6
+damage_of = "Span56"
+fit = false
+role = "collapsed"
+collapsed = true
+
+[[variant]]
+name = "Span44"
+part = "bridge_stone_wide"
+dims_m = [44.0, 12.0, 6.4]
+arches = 3
+deck = 5.2
+
+[[variant]]
+name = "Span44Down"
+part = "bridge_stone_wide"
+dims_m = [44.0, 12.0, 6.4]
+arches = 3
+deck = 5.2
+damage_of = "Span44"
+fit = false
+role = "collapsed"
+collapsed = true

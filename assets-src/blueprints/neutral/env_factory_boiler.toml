@@ -1,0 +1,42 @@
+# Compact two-storey red-brick boiler house with integrated twin/single chimneys (prompt 259).
+unit = "env_factory_boiler"
+assembly = "env"
+
+[surface]
+brick = "red"
+stone = "sand"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "factory_boiler"
+role = "intact"
+variant = "twin"
+seed = 2591
+
+[[variant]]
+name = "Single"
+part = "factory_boiler"
+role = "intact"
+variant = "single"
+seed = 2593
+
+[[variant]]
+name = "Damaged"
+part = "factory_boiler"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+variant = "twin"
+seed = 2591
+
+[[variant]]
+name = "Ruin"
+part = "factory_boiler"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+variant = "twin"
+seed = 2591

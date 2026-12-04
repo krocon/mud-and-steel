@@ -627,6 +627,46 @@ sources (catalog `data/catalog/neutral.toml`, `env_hedge_bank`):
   (`fort_hedgehog`, `fort_dragon_teeth`, `fort_bunker_mg`, prepared works
   of prompt 124); gun casemates and landing stages are not built (open).
 
+## Rubble town (prompt 172)
+
+Fictional late-winter ruined town (`rubble_town`, 2.4 × 2.4 km) scaled from
+the AI-generated template picture `docs/.vorlagen/truemmerstadt/img.webp` (not
+in the repository). No real town or battle is reproduced; uses existing urban,
+industrial, bridge, fortification, and flora models only.
+
+## Island town (prompt 170)
+
+Fictional old-town river island (`island_town`, 2.8 × 2.4 km) rectified from
+the AI-generated oblique template picture `docs/.vorlagen/inselstadt/img.webp`
+(not in the repository). No real city is reproduced; the red flag on the
+template's town hall is omitted per the emblems policy above. Uses existing
+urban, industrial, railway, bridge, fortification, and flora models only.
+
+## Cliff island (prompt 171)
+
+Fictional sixfold rotationally symmetric fortress island (`cliff_island`,
+3.2 × 3.2 km sea with ~2.56 km island) after the AI-generated template picture
+`docs/.vorlagen/felseninsel/img.webp` (not in the repository). No real island
+or ruin is reproduced; uses existing mesa, castle ruin, rock, stone wall, camp,
+and flora models only.
+
+## Four forts (prompt 169)
+
+Fictional summer battlefield (`four_forts`, 4.0 × 2.248 km) after the
+AI-generated template picture `docs/.vorlagen/vierwerke/img.webp` (not in the
+repository). No real location or fortification is reproduced; all red crosses
+shown on the template camp roofs are intentionally omitted per the Red Cross
+policy above. Uses existing fortification, village, ruin, and flora models
+only.
+
+## Western front (prompt 168)
+
+Fictional positional-warfare battlefield (`western_front`, 4.0 × 2.0 km) after
+the AI-generated template picture `docs/.vorlagen/westfront/img.png` and design
+notes `westfront_beschreibung.md` (not in the repository). No real location,
+battlefield, or unit markings are reproduced; uses existing fortification,
+ruin, village, and terrain models only.
+
 ## The polder land (prompt 151)
 
 Building **types** and landscape of a Dutch polder land around 1944, after
@@ -1063,3 +1103,37 @@ synthesized alarm `ui_under_attack`.
 
 Candidate recordings with checked licenses, the free packs worth using, known gaps
 and the source library layout: [AUDIO_LIBRARY.md](AUDIO_LIBRARY.md) (prompt 061).
+
+## Procedural coastal & historic town buildings (prompts 157, 160, 162)
+
+All 17 new neutral building models built in `tools/blender/kit/riviera.py` (`env_mole`,
+`env_harbor_light`, `env_boat_riviera`, `env_casino`, `env_grand_hotel`, `env_cliff_museum`,
+`env_stairs`, `env_retaining_wall`) and `tools/blender/kit/rhine_town.py` (`env_round_fort`,
+`env_house_oriel`, `env_town_gate`, `env_water_castle`, `env_house_gable_stone`, `env_minster`,
+`env_wall_tower`, `env_river_mill`, `env_river_steamer`) are original procedural Blender meshes
+textured exclusively with the game's shared procedural environment shader. No commercial game
+assets, coats of arms, flags, inscriptions, or real-place markings are used.
+
+- **Dimensions & proportions:** derived from published historical architectural descriptions
+  and OpenStreetMap footprints (ODbL, OpenStreetMap contributors) for generic 1944 Riviera,
+  High Rhine, and Weser Renaissance building types, rounded to simulation grid footprints.
+- **Reference imagery (`docs/.vorlagen/fuerstenfelsen/`, `wasserfallstadt/`, `fachwerkstadt/`):**
+  third-party aerial photographs and AI concept images in the gitignored `docs/.vorlagen/`
+  folder were consulted **as visual mood reference only**; no textures, meshes, or exact
+  measurements were copied from them.
+- **Real-geodata map `princes_rock` (prompt 158, Monaco ~1944):** OpenStreetMap (ODbL,
+  © OpenStreetMap contributors, `43.712..43.768° N, 7.392..7.462° E`, shared extract with
+  `harbor_city`) and Copernicus DEM GLO-30 (`N43_00_E007_00`, © DLR e.V. 2010–2014 & Airbus
+  Defence and Space GmbH 2014–2018, Copernicus licence). Pre-1945 shoreline (prior to
+  Fontvieille and Larvotto land reclamations) reconstructed from public historical geographic
+  descriptions. Real place names appear only in docs and `assets-src/geo/princes_rock/`.
+- **Real-geodata map `timber_town` (prompt 162, Hameln on the Weser ~1944):** OpenStreetMap
+  (ODbL, © OpenStreetMap contributors, `52.088..52.118° N, 9.330..9.386° E`) and Copernicus
+  DEM GLO-30 (`N52_00_E009_00`, © DLR e.V. 2010–2014 & Airbus Defence and Space GmbH
+  2014–2018, Copernicus licence). Real place names appear only in docs and
+  `assets-src/geo/timber_town/`.
+- **Real-geodata map `falls_town` (prompt 161, Schaffhausen & Rhine Falls ~1944):**
+  OpenStreetMap (ODbL, © OpenStreetMap contributors, `47.664..47.708° N, 8.590..8.658° E`)
+  and Copernicus DEM GLO-30 (`N47_00_E008_00`, © DLR e.V. 2010–2014 & Airbus Defence and
+  Space GmbH 2014–2018, Copernicus licence). Real place names appear only in docs and
+  `assets-src/geo/falls_town/`.

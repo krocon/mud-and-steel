@@ -36,7 +36,9 @@ const KINDS := {
 	"env_clock_tower": {"far_m": 0.0, "break_m": 24.0, "foot_m": 7.0, "band_m": 96.0,
 		"buckle_s": 0.7, "fall_s": 3.4, "tall": true},
 	"env_chimney_tall": {"far_m": 0.0, "break_m": 23.75, "foot_m": 6.0, "band_m": 95.0,
-		"buckle_s": 0.6, "fall_s": 3.2, "tall": true},
+		"buckle_s": 0.6, "fall_s": 3.2, "tall": true, "smoke_h": 95.0, "smoke_kind": "chimney_smoke_heavy"},
+	"env_chimney_brick": {"far_m": 0.0, "break_m": 13.0, "foot_m": 4.0, "band_m": 52.0,
+		"buckle_s": 0.5, "fall_s": 2.6, "tall": true, "smoke_h": 52.0, "smoke_kind": "chimney_smoke_light"},
 	# Prompt 139: the keep of the castle ruin and the lookout tower (short
 	# enough to need no camera fade).
 	"env_ruin_keep": {"far_m": 0.0, "break_m": 7.0, "foot_m": 5.0, "band_m": 28.0,
@@ -53,6 +55,8 @@ const CHAR := {"intact": 0.0, "damaged": 0.45, "destroyed": 0.6}
 const BUCKLE_DEG := 5.0
 const ENV_SHADER := preload("res://assets/shaders/env.gdshader")
 const TALL_SHADER := preload("res://assets/shaders/env_tall.gdshader")
+const EffectLibrary := preload("res://scenes/world/effect_library.gd")
+const GraphicsQuality := preload("res://scenes/world/graphics_quality.gd")
 ## env.gdshader material -> its env_tall.gdshader twin (shared).
 static var _tall_materials: Dictionary = {}
 
@@ -72,6 +76,8 @@ var fall_seconds := 5.8
 var _shown: Node3D
 var _band: Node3D
 var _fall: Node3D
+var _smoke: GPUParticles3D
+var _smoke_quality := ""
 
 
 func setup(objects_node: Node3D, entry: Dictionary, map_variant: String, kind_id := "env_tower_iron") -> void:
@@ -86,6 +92,7 @@ func setup(objects_node: Node3D, entry: Dictionary, map_variant: String, kind_id
 	name = "TallTower_%d" % index
 	stage = {"Damaged": "damaged", "Ruin": "destroyed"}.get(map_variant, "intact")
 	_show(stage)
+	sync_smoke()
 
 
 ## Draws the stage of `state` (a dictionary of `take_object_events` /
@@ -97,6 +104,7 @@ func set_state(state: Dictionary, animate: bool) -> void:
 	var before := _shown
 	var was := stage
 	stage = next
+	sync_smoke()
 	if next == "destroyed" and animate and before != null and was != "destroyed":
 		remove_child(before)
 		_shown = null
@@ -104,6 +112,48 @@ func set_state(state: Dictionary, animate: bool) -> void:
 		_start_fall(before, int(state.fall_deg))
 		return
 	_show(next)
+
+
+## Purely visual factory chimney smoke plumes (prompt 250): active on intact
+## industrial stacks in the `factory` look, thinned/off on quality `low`, and
+## stopped immediately when the chimney is damaged or destroyed.
+func sync_smoke() -> void:
+	if not kind.has("smoke_h") or objects == null:
+		return
+	var quality: String = objects._quality()
+	var active: bool = stage == "intact" and not falling and objects.biome == "factory" and quality != "low"
+	# On medium brick stacks emit selectively (every second chimney deterministically
+	# by map index, plus tall stacks always) so the skyline matches the reference
+	# without shrouding the south works.
+	if active and id == "env_chimney_brick" and (index % 2 != 0):
+		active = false
+	if not active:
+		if _smoke != null:
+			_smoke.emitting = false
+			_smoke.queue_free()
+			_smoke = null
+			_smoke_quality = ""
+		return
+	if _smoke != null and _smoke_quality == quality:
+		_smoke.emitting = true
+		return
+	if _smoke != null:
+		_smoke.queue_free()
+		_smoke = null
+	var q: Dictionary = GraphicsQuality.settings(quality)
+	var factor := float(q.get("fx_particles", 1.0))
+	var soft := bool(q.get("fx_soft", true))
+	var wind := Vector2(3.6, -2.2)
+	if objects.atmosphere != null and objects.atmosphere.get("preset") != null:
+		var wd: Vector2 = objects.atmosphere.preset.wind_direction
+		if wd.length() > 0.05:
+			wind = wd.normalized() * 4.2
+	_smoke = EffectLibrary.build(str(kind.smoke_kind), factor, soft, wind)
+	_smoke.position = base.origin + Vector3(0.0, float(kind.smoke_h), 0.0)
+	_smoke.preprocess = 10.0
+	_smoke.emitting = true
+	_smoke_quality = quality
+	add_child(_smoke)
 
 
 func _show(which: String, with_band := true) -> void:

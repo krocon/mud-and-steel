@@ -317,3 +317,112 @@ arrive_mm = 15000
 fallback_mm = 150000
 lock_ms = 6000
 recover_pct = 200
+
+[tank_motion]
+# Tracked armored vehicle kinematics and defensive maneuvers: heavy startup
+# inertia, damped hull steering without wobbling, turning the front armor
+# toward incoming anti-armor threats and slowly reversing under fire.
+# Integers only. 0 = off.
+enabled = 1
+# Base forward acceleration at reference mass (`ref_mass_kg`), in mm/s²
+# (game speed; heavier tanks accelerate more slowly, clamped between
+# `min_accel_mm_per_s2` and `max_accel_mm_per_s2`).
+accel_mm_per_s2 = 2000
+ref_mass_kg = 25000
+min_accel_mm_per_s2 = 1050
+max_accel_mm_per_s2 = 2800
+# Breakaway factor (percent of acceleration at standstill, rising linearly to
+# 100 % at cruising speed): makes starting off feel heavy and sluggish.
+start_accel_pct = 45
+# Braking deceleration (mm/s²) when slowing for turns, halts or arrival.
+decel_mm_per_s2 = 4200
+# Hull turn speed (degrees per game second at `ref_mass_kg`, scaled by mass
+# between `min_turn_deg_per_s` and `max_turn_deg_per_s`).
+turn_deg_per_s = 75
+min_turn_deg_per_s = 50
+max_turn_deg_per_s = 90
+# Angular acceleration (deg/s²) for damped hull turning: prevents
+# high-frequency left/right wobbling and gives turns physical weight.
+turn_accel_deg_per_s2 = 260
+# Steering deadzone (tenths of a degree) while driving straight: tiny
+# lateral perturbations do not twitch the hull.
+deadzone_deg_x10 = 15
+# Above `pivot_enter_deg`, the tank slows and pivots in place toward its
+# heading; it resumes forward acceleration once within `pivot_exit_deg`
+# (hysteresis prevents rapid switching).
+pivot_enter_deg = 105
+pivot_exit_deg = 45
+# Speed cap (percent) at the edge of the driving turn envelope (`pivot_enter_deg`):
+# turning bleeds forward speed like track braking.
+turn_min_speed_pct = 35
+# Defensive hull facing when attacked: standing tracked combat vehicles turn
+# their front armor toward incoming heavy or penetrating fire (after the
+# crew's reaction delay in `[flank]`). Tolerance (degrees) where the front
+# counts as aligned (prevents constant hull twitching).
+defend_align_deg = 12
+# Defensive slow reverse under fire: triggered on a penetrating hit, or on a
+# heavy hit from an unseen attacker or flank/rear. Backs away while keeping
+# the front armor pointed at the threat.
+reverse_enabled = 1
+# Reverse speed as percent of cross-country speed, and reverse distance (mm).
+reverse_speed_pct = 30
+reverse_distance_mm = 7500
+# Minimum real milliseconds between automatic defensive reverse maneuvers.
+reverse_cooldown_ms = 24000
+# Maximum angle (degrees) between hull front and threat before the tank
+# starts backing up (turns front toward threat first, then reverses).
+reverse_max_angle_deg = 50
+
+[infantry_motion]
+# Realistic infantry march formations, wall-hugging under fire, automatic
+# shelter in nearby buildings and organic individual soldier locomotion.
+# Integers only. 0 = off.
+enabled = 1
+# Squads marching without an enemy in sight use a staggered 2-file column
+# (2er-Reihe) from this many living soldiers on, collapsing to single file
+# (1er-Reihe) in narrow ground, near bridges or while hugging walls.
+two_files_from = 5
+# Rank spacing (mm) in 2-file and 1-file march columns, lateral gap (mm)
+# between the two files, and stagger (mm) shifting the second file behind
+# the first.
+column_row_mm = 2000
+single_file_mm = 1600
+column_file_mm = 1300
+column_stagger_mm = 650
+# Distance (mm) between breadcrumb trail samples recorded along a squad's
+# traversed path so marching soldiers curve smoothly around corners.
+trail_step_mm = 1500
+# Radial distance (mm) within which a spotted hostile unit keeps a moving
+# squad out of relaxed march column (any directly seen enemy also counts).
+enemy_alert_mm = 160000
+# How long (real ms) a squad remembers the direction of incoming enemy fire
+# (hits, near misses, blasts) for cover orientation, wall-hugging and shelter.
+threat_remember_ms = 14000
+# Wall-hugging under fire: search radius (mm) for solid buildings and tall
+# walls (>= `wall_min_height_mm`), and preferred stand-off gap (mm).
+wall_search_mm = 16000
+wall_min_height_mm = 1000
+wall_gap_mm = 850
+# Maximum extra path length (mm) accepted when bending a moving squad's route
+# behind or along a sheltered building wall, and cooldown (real ms) between
+# automatic route detours.
+detour_max_extra_mm = 18000
+detour_cooldown_ms = 10000
+# Automatic building shelter under fire: dash into a nearby intact/damaged,
+# unburnt, non-enemy building with enough free capacity. 0 = off.
+shelter_enabled = 1
+shelter_radius_mm = 20000
+shelter_moving_suppression = 45
+shelter_standing_suppression = 25
+# Cooldown (real ms) after leaving a building by player order before automatic
+# shelter may trigger again.
+shelter_cooldown_ms = 15000
+# Organic individual soldier locomotion: minimum personal space (mm) between
+# comrades, max organic drift (mm) from exact slots, deterministic pace spread
+# (+/- percent), max staggered start lag (real ms) and acceleration ramp
+# (mm/s^2, game time).
+personal_space_mm = 950
+jitter_mm = 300
+pace_var_pct = 8
+start_lag_ms = 360
+soldier_accel_mm_per_s2 = 9000

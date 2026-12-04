@@ -52,18 +52,22 @@ const FIRE_SECONDS := 0.35
 const AIM_SECONDS := 2.5
 const FIRE_MS := int(FIRE_SECONDS * 1000.0)
 const AIM_MS := int(AIM_SECONDS * 1000.0)
-## Game speed (m/s) from which upright soldiers run instead of walk (prompt 231:
-## light squads at 3.89 m/s run, exhausted squads at 2.72 m/s and heavy teams
-## at 2.78 m/s fall back to walk).
+## Game speed (m/s) with hysteresis from which upright soldiers run instead of walk.
 const RUN_FROM := 3.0
+const RUN_ENTER := 3.15
+const RUN_EXIT := 2.75
 ## Game speed (m/s) below which kneeling squads stay in `crouch_walk` (2.33 m/s
 ## off road, 2.92 m/s on road).
 const CROUCH_RUN_FROM := 3.2
 ## Death clips, picked by soldier seed (death_c: prompt 042).
 const DEATH_CLIPS: Array[String] = ["death_a", "death_b", "death_c"]
-## Below this game speed (m/s) a soldier counts as standing.
+## Speed thresholds (m/s) with hysteresis for moving vs standing.
 const MOVING_FROM := 0.15
-const MOVING_FROM_SQ := MOVING_FROM * MOVING_FROM
+const MOVING_ENTER_SQ := 0.22 * 0.22
+const MOVING_EXIT_SQ := 0.10 * 0.10
+## Calm near-camera idle head-scan timings (s) and max glance angle (rad).
+const IDLE_SCAN_MIN_S := 2.2
+const IDLE_SCAN_MAX_RAD := 0.42
 const BLEND_SECONDS := 0.2
 const TURN_RATE := 8.0
 ## Non-locomotion clips are authored in real time; the game runs at factor 2.
@@ -138,6 +142,13 @@ class SoldierState:
 	var impostor_pos := Vector3.INF
 	var impostor_yaw := INF
 	var impostor_pose := -1
+	var smooth_vel := Vector2.ZERO
+	var was_moving := false
+	var was_running := false
+	var turn_scale := 1.0
+	var idle_yaw_offset := 0.0
+	var scan_timer := 0.0
+	var scan_yaw := 0.0
 
 
 var main: Node3D
@@ -440,9 +451,23 @@ func _draw(delta: float) -> void:
 			var dz := cur_p.z - prev_p.z
 			var step_sq := dx * dx + dz * dz
 			var hp_k := hp[k]
-			var moving := hp_k > 0 and (step_sq * tick_rate_sq) > MOVING_FROM_SQ
-			var speed := sqrt(step_sq) * tick_rate if moving else 0.0
-			var yaw: float = atan2(-dx, -dz) if moving else aim_u
+			var speed_sq := step_sq * tick_rate_sq
+			var moving := hp_k > 0 and (speed_sq > MOVING_EXIT_SQ if s.was_moving else speed_sq > MOVING_ENTER_SQ)
+			s.was_moving = moving
+			var speed := sqrt(speed_sq) if moving else 0.0
+			var yaw: float
+			if moving:
+				var raw_vel := Vector2(dx, dz) * tick_rate
+				if s.smooth_vel.length_squared() < 1e-4:
+					s.smooth_vel = raw_vel
+				else:
+					s.smooth_vel = s.smooth_vel.lerp(raw_vel, clampf(squad_dt * 11.0, 0.0, 1.0))
+				yaw = atan2(-s.smooth_vel.x, -s.smooth_vel.y) if s.smooth_vel.length_squared() > 1e-4 else atan2(-dx, -dz)
+				s.scan_yaw = 0.0
+			else:
+				s.smooth_vel = Vector2.ZERO
+				var active_fire := (now - s.fired) < AIM_MS
+				yaw = aim_u if (active_fire or covers[k] >= 0) else (aim_u + s.idle_yaw_offset)
 			# Prompt 048 (`soldier_motion.gd`): the cheap common case is checked
 			# here, the rest only for the few soldiers that need it.
 			if moving and stance_u == 2:
@@ -451,7 +476,8 @@ func _draw(delta: float) -> void:
 				s.roll_dir = 0
 			if not s.hold_yaw and not s.care_yaw:
 				if absf(angle_difference(s.yaw, yaw)) > 1e-4:
-					s.yaw = lerp_angle(s.yaw, yaw, turn if moving else standing_turn)
+					var rate := clampf((turn if moving else standing_turn) * s.turn_scale, 0.0, 1.0)
+					s.yaw = lerp_angle(s.yaw, yaw, rate)
 				else:
 					s.yaw = yaw
 			var dist_sq := position.distance_squared_to(camera_position)
@@ -495,8 +521,16 @@ func _draw(delta: float) -> void:
 				_animate(s, hp_k <= 0, moving, speed, stance_u, now, covers[k])
 			else:
 				s.is_idle = false
+			if dist_sq < near_sq and s.is_idle and not moving and hp_k > 0:
+				s.scan_timer -= squad_dt
+				if s.scan_timer <= 0.0:
+					var h := (s.seed * 1103515245 + _frame * 12345) & 0x7FFF
+					s.scan_timer = IDLE_SCAN_MIN_S + float(h % 36) * 0.1
+					s.scan_yaw = (float((h >> 6) % 21) - 10.0) * (IDLE_SCAN_MAX_RAD / 10.0)
+			else:
+				s.scan_yaw = 0.0
 			if dist_sq < near_sq or s.lead != null:
-				motion.lead(s, yaw, dist_sq < near_sq)
+				motion.lead(s, yaw, dist_sq < near_sq, s.scan_yaw)
 			_advance(s, squad_dt, dist_sq, near_sq, mid_sq, detail_sq)
 		if all_made:
 			_squad_ready[unit_id] = true
@@ -684,6 +718,9 @@ func _make(node: Node3D, unit_id: int, key: int, index: int) -> SoldierState:
 	s.faction = faction
 	s.seed = seed
 	s.phase = key % MID_IDLE_STEP
+	s.turn_scale = 0.82 + float((seed >> 3) % 37) / 100.0
+	s.idle_yaw_offset = (float((seed >> 7) % 29) - 14.0) * 0.019
+	s.scan_timer = IDLE_SCAN_MIN_S + float((seed >> 11) % 36) * 0.1
 	s.meshes = meshes
 	s.details = details
 	_soldiers[key] = s
@@ -714,12 +751,22 @@ func _animate(s: SoldierState, dead: bool, moving: bool, speed: float, stance: i
 	elif moving:
 		if tactics & RETREATING:
 			clip = "run"
+			s.was_running = true
 		else:
 			clip = motion.moving_clip(s, stance, speed)
 			if clip.is_empty():
-				clip = "crawl" if stance == 2 else ("run" if speed >= RUN_FROM else "walk")
+				if stance == 2:
+					clip = "crawl"
+					s.was_running = false
+				else:
+					var running := speed >= (RUN_EXIT if s.was_running else RUN_ENTER)
+					s.was_running = running
+					clip = "run" if running else "walk"
+			else:
+				s.was_running = false
 		scale = speed / maxf(_authored_speed(clip), 0.01)
 	else:
+		s.was_running = false
 		var since := now - s.fired
 		var clamped := clampi(stance, 0, 2)
 		var phase := 2 if since < FIRE_MS else (1 if since < AIM_MS else 0)
@@ -741,7 +788,12 @@ func _animate(s: SoldierState, dead: bool, moving: bool, speed: float, stance: i
 		s.last_speed_scale = scale
 	if clip != s.clip and player.has_animation(clip):
 		s.clip = clip
-		player.play(clip, BLEND_SECONDS)
+		var blend := 0.25 if moving else BLEND_SECONDS
+		player.play(clip, blend)
+		var anim := player.get_animation(clip)
+		if anim != null and anim.loop_mode != Animation.LOOP_NONE and anim.length > 0.01:
+			var frac := float((s.seed * 48271) & 0xFFFF) / 65536.0
+			player.seek(fposmod(frac * anim.length, anim.length), false)
 
 
 ## Animation LOD by camera distance (prompts 016, 206).

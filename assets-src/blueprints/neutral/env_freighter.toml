@@ -1,0 +1,30 @@
+# 1930s/40s coastal steel cargo freighter moored in harbor basin (prompt 156).
+unit = "env_freighter"
+assembly = "env"
+
+[surface]
+plaster = "cream"
+
+[[variant]]
+name = "Intact"
+part = "freighter"
+role = "intact"
+seed = 1567
+
+[[variant]]
+name = "Damaged"
+part = "freighter"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1567
+
+[[variant]]
+name = "Ruin"
+part = "freighter"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1567

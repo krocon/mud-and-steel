@@ -1,0 +1,31 @@
+# Prompt 157. Dressed-stone harbor breakwater mole segment (drivable/walkable deck, parapet seaward).
+unit = "env_mole"
+assembly = "env"
+
+[surface]
+stone = "sand"
+roof = "clay"
+
+[[variant]]
+name = "Intact"
+part = "mole"
+role = "intact"
+seed = 15700
+
+[[variant]]
+name = "Damaged"
+part = "mole"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 15700
+
+[[variant]]
+name = "Ruin"
+part = "mole"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 15700

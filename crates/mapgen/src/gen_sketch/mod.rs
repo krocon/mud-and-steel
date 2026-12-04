@@ -81,7 +81,7 @@ pub(crate) const FIELD_PLOUGHED: u8 = 11;
 /// Folder of the sketches.
 pub const SKETCH_DIR: &str = "data/map_sketches";
 /// The maps made from sketches (`just gen-sketch` without a name).
-pub const ALL: [&str; 44] = [
+pub const ALL: [&str; 57] = [
     "river_fields",
     "river_fields_winter",
     "river_fork",
@@ -126,6 +126,19 @@ pub const ALL: [&str; 44] = [
     "polder_small",
     "polder_medium",
     "polder_large",
+    "factory_city",
+    "river_spit",
+    "skerry_fjord",
+    "railway_valley",
+    "western_front",
+    "four_forts",
+    "cliff_island",
+    "island_town",
+    "rubble_town",
+    "works_test",
+    "rock_harbor_test",
+    "falls_test",
+    "old_town_test",
 ];
 
 const START_CLEAR_M: f64 = 60.0;
@@ -164,6 +177,7 @@ mod alpine;
 mod bocage;
 mod canyon;
 mod city;
+mod industrial;
 mod landmarks;
 mod mesa;
 mod plan;
@@ -233,23 +247,49 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
                 "wood" => CrossingKind::Wood,
                 "stone_long" => CrossingKind::StoneLong,
                 "steel_arch" => CrossingKind::SteelArch,
+                // Prompts 255/256: wide urban stone arch, harbor pier, steel girder & dock bridges.
+                "stone_wide" => CrossingKind::StoneWide,
+                "harbor_pier" => CrossingKind::HarborPier,
+                "steel_girder" => CrossingKind::SteelGirder,
+                "dock" => CrossingKind::Dock,
                 // Prompt 151: crossings over a lock and a weir.
                 "lock" => CrossingKind::Lock,
                 "weir" => CrossingKind::Weir,
                 _ => CrossingKind::Ford,
             };
             let (x, y) = (c.position_m[0], c.position_m[1]);
-            // Prompt 150: the shorter steel arch.
-            let arch = match c.variant.as_deref() {
-                Some("Arch120") => ("Arch120", STEEL_ARCH_SHORT_M),
-                _ => ("Arch244", STEEL_ARCH_M),
+            // Prompt 150/156/255/256: single-span bridge variant and total length.
+            let arch = match kind {
+                CrossingKind::StoneWide => match c.variant.as_deref() {
+                    Some("Span44") => ("Span44", 44.0),
+                    _ => ("Span56", 56.0),
+                },
+                CrossingKind::HarborPier => ("Intact", 96.0),
+                CrossingKind::SteelGirder => ("Intact", 52.0),
+                CrossingKind::Dock => ("Intact", 32.0),
+                _ => match c.variant.as_deref() {
+                    Some("Arch120") => ("Arch120", STEEL_ARCH_SHORT_M),
+                    Some("Arch60") => ("Arch60", 60.0),
+                    _ => ("Arch244", STEEL_ARCH_M),
+                },
             };
             Crossing {
                 arch,
+                wide_stone: kind == CrossingKind::StoneLong
+                    && c.variant.as_deref() == Some("ArchHighWide"),
                 kind,
-                x: if ns { snap(x, half.0) } else { x },
-                y: if ns { y } else { snap(y, half.1) },
+                x: if c.heading_deg.is_none() && ns {
+                    snap(x, half.0)
+                } else {
+                    x
+                },
+                y: if c.heading_deg.is_some() || ns {
+                    y
+                } else {
+                    snap(y, half.1)
+                },
                 ns,
+                heading: c.heading_deg,
                 rise: c.rise_m.unwrap_or_else(|| kind.rise()),
                 reach: c.reach_m.unwrap_or(LONG_REACH_M),
             }
@@ -266,9 +306,16 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
         Some("point") => Some(Mirror::Point(snap(0.0, half.0), snap(0.0, half.1))),
         // Prompt 130: the path cell center line next to x = 0.
         Some("west") => Some(Mirror::West(snap(0.0, half.0))),
+        // Prompt 153: NW–SE diagonal y = x on a square map: (x, y) -> (y, x).
+        Some("diag") => {
+            if width != depth {
+                return Err("mirror = \"diag\" requires a square map".into());
+            }
+            Some(Mirror::Diag)
+        }
         Some(other) => {
             return Err(format!(
-                "unknown mirror {other:?} (\"north\", \"point\" or \"west\")"
+                "unknown mirror {other:?} (\"north\", \"point\", \"west\" or \"diag\")"
             ));
         }
     };
@@ -279,33 +326,32 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
         // Prompt 146: a steel arch over a gorge: roads up to both ends on
         // the plain, none over the gap below the deck.
         if c.kind == CrossingKind::SteelArch {
-            let (inner, outer) = (c.arch.1 / 2.0 - 16.0, c.arch.1 / 2.0 + 70.0);
+            let inset = if c.arch.1 <= 70.0 { 4.0 } else { 16.0 };
+            let tail = if c.arch.1 <= 70.0 { 35.0 } else { 70.0 };
+            let (inner, outer) = (c.arch.1 / 2.0 - inset, c.arch.1 / 2.0 + tail);
             for sign in [-1.0, 1.0] {
-                let (a, b) = if c.ns {
-                    ((c.x, c.y + sign * inner), (c.x, c.y + sign * outer))
-                } else {
-                    ((c.x + sign * inner, c.y), (c.x + sign * outer, c.y))
-                };
+                let (a, b) = (c.world_xy(sign * inner, 0.0), c.world_xy(sign * outer, 0.0));
                 ways.push(Way::new(&[a, b], 4.0, ROAD));
             }
             continue;
         }
         let reach = if c.kind == CrossingKind::StoneLong {
-            125.0
+            if c.wide_stone {
+                (c.reach * 0.50).clamp(24.0, 48.0)
+            } else {
+                125.0
+            }
         } else {
             55.0
         };
-        let (a, b) = if c.ns {
-            ((c.x, c.y - reach), (c.x, c.y + reach))
-        } else {
-            ((c.x - reach, c.y), (c.x + reach, c.y))
-        };
+        let (a, b) = (c.world_xy(-reach, 0.0), c.world_xy(reach, 0.0));
         let id = if matches!(c.kind, CrossingKind::Stone | CrossingKind::StoneLong) {
             ROAD
         } else {
             DIRT_TRACK
         };
-        ways.push(Way::new(&[a, b], 4.0, id));
+        let hw = if c.wide_stone { 5.8 } else { 4.0 };
+        ways.push(Way::new(&[a, b], hw, id));
     }
     for r in &sketch.road {
         let points: Vec<(f64, f64)> = r.points_m.iter().map(|p| (p[0], p[1])).collect();
@@ -843,21 +889,51 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
     }
     for b in &bridges {
         objects.reserved.push(((b.x, b.y), 22.0));
-        // Prompt 146: the whole deck of a steel arch stays free.
+        // Prompt 146/255/256: the whole deck of a single-span bridge stays free.
         if b.kind == "env_bridge_steel_arch" {
             let along = if b.heading % 180 == 0 {
                 (0.0, 1.0)
-            } else {
+            } else if b.heading % 90 == 0 {
                 (1.0, 0.0)
+            } else {
+                let rad = f64::from(b.heading).to_radians();
+                (rad.sin(), -rad.cos())
             };
-            // (Prompt 150: the shorter arch keeps less free.)
-            let end = if b.variant == "Arch120" { 65.0 } else { 125.0 };
+            // (Prompt 150/156: shorter arches keep less free.)
+            let end = match b.variant {
+                "Arch60" => 34.0,
+                "Arch120" => 65.0,
+                _ => 125.0,
+            };
             let mut u = -end;
             while u <= end {
                 objects
                     .reserved
                     .push(((b.x + along.0 * u, b.y + along.1 * u), 14.0));
                 u += 10.0;
+            }
+        } else if matches!(
+            b.kind,
+            "env_bridge_stone_wide"
+                | "env_bridge_harbor_pier"
+                | "env_bridge_steel_girder"
+                | "env_bridge_dock"
+        ) {
+            let rad = f64::from(b.heading).to_radians();
+            let along = (rad.sin(), -rad.cos());
+            let end = match (b.kind, b.variant) {
+                ("env_bridge_harbor_pier", _) => 52.0,
+                ("env_bridge_stone_wide", "Span44") => 26.0,
+                ("env_bridge_stone_wide", _) => 32.0,
+                ("env_bridge_steel_girder", _) => 30.0,
+                _ => 20.0,
+            };
+            let mut u = -end;
+            while u <= end {
+                objects
+                    .reserved
+                    .push(((b.x + along.0 * u, b.y + along.1 * u), 13.0));
+                u += 8.0;
             }
         }
     }
@@ -925,6 +1001,70 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
             }
             continue;
         }
+        if b.on_water {
+            objects.place_row(
+                &b.kind,
+                &variant,
+                (b.position_m[0], b.position_m[1]),
+                b.heading_deg,
+            );
+            continue;
+        }
+        if b.tight {
+            let (x, y) = (b.position_m[0], b.position_m[1]);
+            objects.place_row(&b.kind, &variant, (x, y), b.heading_deg);
+            if let Some(k) = object_rules.find(&b.kind, &variant) {
+                let (hl, hw) = match k.shape {
+                    sim::objects::Shape::Box {
+                        half_length,
+                        half_width,
+                    } => (half_length.to_num::<f64>(), half_width.to_num::<f64>()),
+                    sim::objects::Shape::Feet {
+                        half_length,
+                        half_width,
+                        ..
+                    } => (half_length.to_num::<f64>(), half_width.to_num::<f64>()),
+                    sim::objects::Shape::Circle { radius } => {
+                        let r = radius.to_num::<f64>();
+                        (r, r)
+                    }
+                };
+                // Block trees/props along the actual rotated footprint (small boxes along its major axis)
+                let rad = f64::from(b.heading_deg).to_radians();
+                let (fx, fy) = (rad.sin(), -rad.cos());
+                let (rx, ry) = (rad.cos(), rad.sin());
+                let steps_l = ((hl * 2.0) / 8.0).ceil().max(1.0) as i32;
+                let steps_w = ((hw * 2.0) / 8.0).ceil().max(1.0) as i32;
+                let dl = (hl * 2.0) / f64::from(steps_l);
+                let dw = (hw * 2.0) / f64::from(steps_w);
+                let pad = (dl.min(dw) * 0.55).max(2.0);
+                for il in 0..steps_l {
+                    let ul = -hl + (f64::from(il) + 0.5) * dl;
+                    for iw in 0..steps_w {
+                        let uw = -hw + (f64::from(iw) + 0.5) * dw;
+                        let px = x + ul * fx + uw * rx;
+                        let py = y + ul * fy + uw * ry;
+                        objects.block(crate::gen_land::Rect {
+                            x0: px - pad,
+                            y0: py - pad,
+                            x1: px + pad,
+                            y1: py + pad,
+                        });
+                    }
+                }
+            }
+            continue;
+        }
+        if b.on_paved {
+            objects.place_on_road(
+                &b.kind,
+                &variant,
+                (b.position_m[0], b.position_m[1]),
+                b.heading_deg,
+                0.5,
+            );
+            continue;
+        }
         objects.place(
             &b.kind,
             &variant,
@@ -936,6 +1076,8 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
     // Prompt 141: viaduct spans, churches, rail yards, airfields (none on
     // older maps).
     let alpine_pieces = alpine::place(&mut objects, &sketch, &spans, seed);
+    // Prompt 155: factories, freight trains, and harbor quays (none on older maps).
+    let _industrial_pieces = industrial::place(&mut objects, &sketch, seed);
     // Prompt 144: stadiums, palazzi and sports grounds (none on older maps).
     let south_pieces = south::place(&mut objects, &sketch, &plan.ways[crossings.len()..], seed);
     // Prompt 134: city blocks, palaces and quadrangles (none on older maps).
@@ -1351,7 +1493,7 @@ fn generate_with_report(options: &Options) -> Result<(String, bocage::Report), S
         })?;
         summary = format!(
             "{summary} (objects in the {} half), {} object rows after mirroring",
-            if m.across_y() { "north" } else { "west" },
+            m.half_name(),
             object_rows.len()
         );
     }

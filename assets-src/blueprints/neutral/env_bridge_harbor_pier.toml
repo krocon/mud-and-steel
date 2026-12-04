@@ -1,0 +1,20 @@
+# Long monumental multi-bay harbor pier bridge (prompt 256, J9-L7):
+# 96 x 13.5 m, six concrete/stone bays on twin heavy piers with haunched consoles.
+unit = "env_bridge_harbor_pier"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "bridge_harbor_pier"
+bays = 6
+deck = 6.2
+
+[[variant]]
+name = "IntactDown"
+part = "bridge_harbor_pier"
+bays = 6
+deck = 6.2
+damage_of = "Intact"
+fit = false
+role = "collapsed"
+collapsed = true

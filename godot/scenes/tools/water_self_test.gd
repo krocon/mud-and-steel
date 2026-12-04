@@ -21,6 +21,7 @@ func run(test: Node) -> void:
 	test._check(bridges.size() >= 2, "expected bridges on '%s', got %d" % [sim_host.map_name(), bridges.size()])
 	test._check(main.water.triangle_count > 0, "no water mesh")
 	_check_colors(test)
+	await _check_zoom_motion(test)
 	var stone: Dictionary = {}
 	for b in bridges:
 		if b.kind == "env_bridge_stone" and stone.is_empty():
@@ -162,3 +163,37 @@ func _check_colors(test: Node) -> void:
 		test._check(deep.get_luminance() < shallow.get_luminance(), "%s: deep water is not darker than shallow" % biome)
 		var absorb: Vector3 = preset.water_absorb
 		test._check(absorb.x < absorb.y and absorb.y <= absorb.z, "%s: water does not absorb red first" % biome)
+
+
+## Water animates at zoom >= 50 % and stays frozen without jumping at zoom < 50 %.
+func _check_zoom_motion(test: Node) -> void:
+	var main: Node3D = test.main
+	var rig: Node3D = main.camera_rig
+	var atmos: Node = main.atmosphere
+	var saved_focus: Vector3 = rig.focus
+	var saved_distance: float = rig.distance
+	var saved_yaw: float = rig.yaw
+	# At 50 % zoom (distance = 2 * start_distance), water_time advances.
+	rig.snap_to(saved_focus, rig.start_distance * 2.0, saved_yaw)
+	await test.get_tree().process_frame
+	var t_at_50: float = atmos.water_time
+	for _i in 3:
+		await test.get_tree().process_frame
+	test._check(atmos.water_time > t_at_50,
+		"water did not animate at 50 %% zoom (%.4f -> %.4f)" % [t_at_50, atmos.water_time])
+	# Below 50 % zoom (49 %, right across the boundary), water_time freezes.
+	rig.snap_to(saved_focus, rig.start_distance * 100.0 / 49.0, saved_yaw)
+	await test.get_tree().process_frame
+	var t_frozen: float = atmos.water_time
+	for _i in 4:
+		await test.get_tree().process_frame
+	test._check(is_equal_approx(atmos.water_time, t_frozen),
+		"water moved below 50 %% zoom (%.4f -> %.4f)" % [t_frozen, atmos.water_time])
+	# Zooming back in to 100 % resumes from the frozen phase (no jump back to 0).
+	rig.snap_to(saved_focus, rig.start_distance, saved_yaw)
+	await test.get_tree().process_frame
+	for _i in 3:
+		await test.get_tree().process_frame
+	test._check(atmos.water_time > t_frozen,
+		"water did not resume after zooming back in (%.4f -> %.4f)" % [t_frozen, atmos.water_time])
+	rig.snap_to(saved_focus, saved_distance, saved_yaw)

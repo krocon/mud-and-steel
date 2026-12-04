@@ -1,0 +1,32 @@
+# Brick town hall with central clock tower and dark slate spire (prompt 156).
+unit = "env_city_hall_tower"
+assembly = "env"
+
+[surface]
+brick = "red"
+stone = "sand"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "city_hall_tower"
+role = "intact"
+seed = 1565
+
+[[variant]]
+name = "Damaged"
+part = "city_hall_tower"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1565
+
+[[variant]]
+name = "Ruin"
+part = "city_hall_tower"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1565

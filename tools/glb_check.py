@@ -102,6 +102,13 @@ ENV_BUDGET_OVERRIDES = {
     "env_block_south_corner": 6000, "env_block_south_wedge": 6000, "env_block_south_gate": 6000,
     "env_palazzo_wing": 6000, "env_palazzo_corner": 6000, "env_hall_concrete": 6000,
     "env_palazzina": 4500, "env_pitch_lines": 1500,
+    "env_wagon_tank": 1500, "env_locomotive": 1500,
+    "env_station_vault": 4500, "env_roundhouse": 4500, "env_city_hall_tower": 3500,
+    "env_pipe_bridge": 1500, "env_industrial_tower": 2200,
+    "env_crane_harbor": 2600, "env_freighter": 4500, "env_tank_storage": 1800,
+    "env_quonset_hut": 1200, "env_harbor_cargo": 1200,
+    "env_ruin_industrial_a": 3500, "env_ruin_industrial_b": 3500,
+    "env_ruin_industrial_c": 3500,
 }
 ENV_FAR_BUDGET = 200
 ENV_FAR_BUDGET_OVERRIDES = {"env_rock_massif": 300, "env_rock_cliff": 450, "env_tower_iron": 1200}

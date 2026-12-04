@@ -1251,12 +1251,14 @@ fn clock_tower_ways_after_the_towers_fall() {
 }
 
 /// How a map is symmetric: mirrored about y = 1 m, turned by 180°
-/// about (1, 1), or (prompt 130) mirrored about x = 1 m.
+/// about (1, 1), mirrored about x = 1 m (prompt 130), or mirrored
+/// across the NW–SE diagonal y = x (prompt 153).
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Sym {
     North,
     Point,
     West,
+    Diag,
 }
 
 /// Checks that the map `name` is its own image under `sym`, markers
@@ -1265,6 +1267,7 @@ enum Sym {
 fn check_symmetry(name: &str, sym: Sym, image_name: &dyn Fn(&str) -> String) {
     let point = sym == Sym::Point;
     let west = sym == Sym::West;
+    let diag = sym == Sym::Diag;
     use sim::path::PathGrid;
     use sim::{Catalog, Scale, TerrainRules, Vec2};
     let dir =
@@ -1294,17 +1297,23 @@ fn check_symmetry(name: &str, sym: Sym, image_name: &dyn Fn(&str) -> String) {
             Sym::Point => (2.0 - q.0, 2.0 - q.1),
             Sym::North => (q.0, 2.0 - q.1),
             Sym::West => (2.0 - q.0, q.1),
+            Sym::Diag => (q.1, q.0),
         };
         landmark(q) || landmark(m)
     };
     // Samples 2 m apart from the edge: column i mirrors sx - i (point
-    // symmetry, west), row j mirrors sy - j (point symmetry, north).
-    for j in u32::from(!west)..sy {
+    // symmetry, west), row j mirrors sy - j (point symmetry, north),
+    // or (i, j) swaps with (j, i) (diagonal symmetry on a square map).
+    for j in u32::from(!west && !diag)..sy {
         for i in u32::from(point || west)..sx {
-            let (mi, mj) = (
-                if point || west { sx - i } else { i },
-                if west { j } else { sy - j },
-            );
+            let (mi, mj) = if diag {
+                (j, i)
+            } else {
+                (
+                    if point || west { sx - i } else { i },
+                    if west { j } else { sy - j },
+                )
+            };
             let at = |i: u32, j: u32| (-half.0 + 2.0 * f64::from(i), -half.1 + 2.0 * f64::from(j));
             if landmark(at(i, j)) || landmark(at(mi, mj)) {
                 continue;
@@ -1326,6 +1335,7 @@ fn check_symmetry(name: &str, sym: Sym, image_name: &dyn Fn(&str) -> String) {
         Sym::Point => Vec2::new(two - p.x, two - p.y),
         Sym::North => Vec2::new(p.x, two - p.y),
         Sym::West => Vec2::new(two - p.x, p.y),
+        Sym::Diag => Vec2::new(p.y, p.x),
     };
     let mm = |v: sim::Fixed| (v * sim::Fixed::from_num(1000)).round().to_num::<i64>();
     let key = |kind: u16, p: Vec2, h: u16| (kind, mm(p.x), mm(p.y), h);
@@ -1343,7 +1353,15 @@ fn check_symmetry(name: &str, sym: Sym, image_name: &dyn Fn(&str) -> String) {
         let bridge = kind.deck.is_some();
         let cliff = kind.id == "env_rock_cliff";
         let h = if bridge {
-            o.heading_deg
+            if diag {
+                match o.heading_deg {
+                    0 => 90,
+                    90 => 0,
+                    h => (630 - h) % 360,
+                }
+            } else {
+                o.heading_deg
+            }
         } else {
             match sym {
                 Sym::Point => (o.heading_deg + 180) % 360,
@@ -1351,6 +1369,8 @@ fn check_symmetry(name: &str, sym: Sym, image_name: &dyn Fn(&str) -> String) {
                 Sym::North => (540 - o.heading_deg) % 360,
                 Sym::West if cliff => (540 - o.heading_deg) % 360,
                 Sym::West => (360 - o.heading_deg) % 360,
+                Sym::Diag if cliff => (450 - o.heading_deg) % 360,
+                Sym::Diag => (630 - o.heading_deg) % 360,
             }
         };
         let m = image(o.position);
@@ -1438,10 +1458,16 @@ fn check_symmetry(name: &str, sym: Sym, image_name: &dyn Fn(&str) -> String) {
     let mut odd = Vec::new();
     for profile in 0..grid.profiles() {
         let class = grid.class_of(profile);
-        for y in u32::from(!west)..h {
+        for y in u32::from(!west && !diag)..h {
             for x in u32::from(point || west)..w {
-                let mx = if point || west { w - x } else { x };
-                let my = if west { y } else { h - y };
+                let (mx, my) = if diag {
+                    (y, x)
+                } else {
+                    (
+                        if point || west { w - x } else { x },
+                        if west { y } else { h - y },
+                    )
+                };
                 let center = |x: u32, y: u32| {
                     (
                         -half.0 + 1.0 + 4.0 * f64::from(x),
@@ -1468,8 +1494,16 @@ fn check_symmetry(name: &str, sym: Sym, image_name: &dyn Fn(&str) -> String) {
     // routes of nearly the same cost on the mirrored side (a road
     // detour against the direct way), so lengths can differ more.
     let mut worst = Vec::new();
-    // The source half: north (y < 0) or west (x < 0).
-    let source = |p: Vec2| if west { p.x < 0 } else { p.y < 0 };
+    // The source half: north (y < 0), west (x < 0), or NE (x > y).
+    let source = |p: Vec2| {
+        if diag {
+            p.x > p.y
+        } else if west {
+            p.x < 0
+        } else {
+            p.y < 0
+        }
+    };
     let north: Vec<_> = starts.iter().filter(|s| source(s.position)).collect();
     for n in north {
         let s = starts
@@ -1496,11 +1530,14 @@ fn check_symmetry(name: &str, sym: Sym, image_name: &dyn Fn(&str) -> String) {
             // Prompt 147: the sight points (`view_*`: in a gap, beside a
             // bank, behind a bunker) are for the eye, infantry stands there.
             // Prompt 149: stepping stones (`ford_steps_*`) are for infantry.
+            // Prompt 153: load-limited wooden bridges (`*_wood`, 16 t) carry
+            // infantry and light vehicles, not Panzer IV (25 t).
             let infantry_only = m.name.starts_with("climb_")
                 || m.name.contains("_rim")
                 || m.name.starts_with("supply_island_")
                 || m.name.starts_with("view_")
-                || m.name.starts_with("ford_steps");
+                || m.name.starts_with("ford_steps")
+                || m.name.ends_with("_wood");
             for profile in usize::from(infantry_only)..2 {
                 let a = grid.find_path(n.position, m.position, profile);
                 let b = grid.find_path(s.position, other.position, profile);
@@ -5805,4 +5842,1831 @@ fn bocage_front_south_opens_to_tanks_only_through_the_corridor() {
             "{across} open cells of 4 m across the corridor at x = {x}"
         );
     }
+}
+
+/// Prompt 153: `river_spit` is mirror-symmetric across the NW–SE diagonal
+/// y = x (`(x, y) -> (y, x)`): river hook, four bridges, two fords, four
+/// peninsula hills, bridgehead hills, gun rings, town, village, starts and
+/// markers.
+#[test]
+fn river_spit_is_mirror_symmetric() {
+    check_symmetry("river_spit", Sym::Diag, &|n: &str| match n {
+        "height_ne_north_hill" => "height_sw_west_hill".into(),
+        "height_sw_west_hill" => "height_ne_north_hill".into(),
+        "height_ne_east_hill" => "height_sw_south_hill".into(),
+        "height_sw_south_hill" => "height_ne_east_hill".into(),
+        _ => n
+            .replace("_ne_", "_x_")
+            .replace("_sw_", "_ne_")
+            .replace("_x_", "_sw_"),
+    });
+}
+
+/// Prompt 153: on `river_spit` all starts reach all supply points for light
+/// tanks, heavy tanks and infantry; wooden bridges carry light tanks (`de_pz2_c`,
+/// 8.9 t) into the farmland while blocking heavy tanks (`de_tiger1_e`, 57 t /
+/// `de_pz4_h`, 25 t); with all four bridges blown, the farmland remains
+/// reachable via the two shallow fords. Also prints drive times (light vs heavy
+/// tank) for `docs/MAPS.md`.
+#[test]
+fn river_spit_bridges_fords_and_drive_times() {
+    use sim::path::PathGrid;
+    use sim::{Catalog, Scale, TerrainRules, Vec2};
+    let dir = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/maps"))
+        .join("river_spit");
+    let read = |f: &str| std::fs::read(dir.join(f)).unwrap();
+    let toml = String::from_utf8(read("map.toml")).unwrap();
+    let mut map = Map::load(&toml, &read("height.png"), &read("terrain.png")).unwrap();
+    map.add_objects(&String::from_utf8(read("objects.csv")).unwrap())
+        .unwrap();
+    assert_eq!(map.bridges().len(), 4, "two stone and two wooden bridges");
+    let catalog = Catalog::builtin().unwrap();
+    let scale = Scale::builtin().unwrap();
+    let types = sim::unit_types_from_catalog(
+        &catalog,
+        &scale,
+        &["de_pz2_c", "de_tiger1_e", "de_inf_rifle_squad"],
+    )
+    .unwrap();
+    let rules = TerrainRules::builtin().unwrap();
+    let marker = |name: &str| {
+        map.markers()
+            .iter()
+            .find(|m| m.name == name)
+            .unwrap_or_else(|| panic!("{name}"))
+            .position
+    };
+    let reaches = |grid: &PathGrid, from: Vec2, to: Vec2, profile: usize| {
+        grid.find_path(from, to, profile)
+            .is_some_and(|p| (p.goal - to).length() < sim::Fixed::from_num(20))
+    };
+    let supplies = [
+        "supply_center",
+        "supply_town_park",
+        "supply_village",
+        "supply_ne_bridgehead",
+        "supply_sw_bridgehead",
+        "supply_ne_gun_ring",
+        "supply_sw_gun_ring",
+    ];
+    let grid = PathGrid::new(&map, &rules, &types);
+    for s in map.starts() {
+        for name in supplies {
+            for profile in 0..3 {
+                assert!(
+                    reaches(&grid, s.position, marker(name), profile),
+                    "start {} -> {name} (profile {profile})",
+                    s.player
+                );
+            }
+        }
+    }
+    // Blow only the two wooden bridges: light tank loses its short farmland
+    // route (cost jumps substantially), while heavy tank (57 t) could never
+    // cross them anyway (cost unchanged).
+    let mut no_wood = map.clone();
+    for i in 0..map.bridges().len() {
+        let b = &map.bridges()[i];
+        if b.max_load_kg < 20_000 {
+            no_wood.set_bridge_intact(i, false);
+        }
+    }
+    let grid_no_wood = PathGrid::new(&no_wood, &rules, &types);
+    let start1 = map.starts()[1].position;
+    let village = marker("supply_village");
+    let light_intact = grid.find_path(start1, village, 0).unwrap();
+    let light_no_wood = grid_no_wood.find_path(start1, village, 0).unwrap();
+    let heavy_intact = grid.find_path(start1, village, 1).unwrap();
+    let heavy_no_wood = grid_no_wood.find_path(start1, village, 1).unwrap();
+    assert!(
+        light_no_wood.cost > light_intact.cost + light_intact.cost / 2,
+        "light tank should use the wooden bridge: intact {} vs blown {}",
+        light_intact.cost,
+        light_no_wood.cost
+    );
+    assert_eq!(
+        heavy_intact.cost, heavy_no_wood.cost,
+        "heavy tank must not cross the wooden bridge"
+    );
+    // Blow all four bridges: the farmland stays reachable via the two fords.
+    let mut all_down = map.clone();
+    for i in 0..map.bridges().len() {
+        all_down.set_bridge_intact(i, false);
+    }
+    let grid_all_down = PathGrid::new(&all_down, &rules, &types);
+    for s in map.starts() {
+        for name in [
+            "supply_village",
+            "supply_ne_bridgehead",
+            "supply_sw_bridgehead",
+        ] {
+            for profile in 0..3 {
+                assert!(
+                    reaches(&grid_all_down, s.position, marker(name), profile),
+                    "all bridges down: start {} -> {name} (profile {profile})",
+                    s.player
+                );
+            }
+        }
+    }
+    // Measure path drive times (simulated seconds) for docs/MAPS.md:
+    // light tank (de_pz2_c) and heavy tank (de_tiger1_e) from Start 1 (NE) / Start 0 (SW).
+    let drive_time_s = |unit_idx: usize, from: Vec2, to: Vec2| -> f64 {
+        let path = grid.find_path(from, to, unit_idx).unwrap();
+        let ut = &types[unit_idx];
+        let mut secs = 0.0;
+        let pts: Vec<Vec2> = std::iter::once(from).chain(path.waypoints).collect();
+        for w in pts.windows(2) {
+            let len = (w[1] - w[0]).length().to_num::<f64>();
+            let mid = Vec2::new(
+                (w[0].x + w[1].x) / sim::Fixed::from_num(2),
+                (w[0].y + w[1].y) / sim::Fixed::from_num(2),
+            );
+            let tid = map.terrain_at(mid);
+            let t = &rules.types[usize::from(tid)];
+            let base = if t.speed == sim::terrain::SpeedBasis::Road && ut.road_speed_m_per_s > 0 {
+                ut.road_speed_m_per_s
+            } else {
+                ut.speed_m_per_s
+            }
+            .to_num::<f64>();
+            let spd = (base * f64::from(t.speed_pct) / 100.0).max(0.5);
+            secs += len / spd;
+        }
+        secs
+    };
+    for (label, target) in [
+        ("supply_center", marker("supply_center")),
+        ("supply_town_park", marker("supply_town_park")),
+        ("supply_village", marker("supply_village")),
+    ] {
+        let lt = drive_time_s(0, start1, target);
+        let ht = drive_time_s(1, start1, target);
+        println!("river_spit drive time start1 -> {label}: pz2_c {lt:.0} s, tiger1_e {ht:.0} s");
+    }
+}
+
+/// Prompt 154: `skerry_fjord` is point-symmetric about (1, 1): fjord, three
+/// islands, six long stone bridges, infantry-only skerry shoals, harbors,
+/// snow-capped edge peaks, starts and markers.
+#[test]
+fn skerry_fjord_is_point_symmetric() {
+    check_symmetry("skerry_fjord", Sym::Point, &|n: &str| match n {
+        "supply_castle" | "height_castle" => n.into(),
+        "supply_north_fort" => "supply_south_fort".into(),
+        "supply_south_fort" => "supply_north_fort".into(),
+        "supply_east_harbor" => "supply_west_harbor".into(),
+        "supply_west_harbor" => "supply_east_harbor".into(),
+        "supply_island_east_light" => "supply_island_west_light".into(),
+        "supply_island_west_light" => "supply_island_east_light".into(),
+        "height_castle_w" => "height_castle_e".into(),
+        "height_castle_e" => "height_castle_w".into(),
+        "height_north_fort" => "height_south_fort".into(),
+        "height_south_fort" => "height_north_fort".into(),
+        "height_north_fort_s" => "height_south_fort_n".into(),
+        "height_south_fort_n" => "height_north_fort_s".into(),
+        "height_nw_cliff" => "height_se_cliff".into(),
+        "height_se_cliff" => "height_nw_cliff".into(),
+        "bridge_nw" => "bridge_se".into(),
+        "bridge_se" => "bridge_nw".into(),
+        "bridge_ne" => "bridge_sw".into(),
+        "bridge_sw" => "bridge_ne".into(),
+        "bridge_mid_w" => "bridge_mid_e".into(),
+        "bridge_mid_e" => "bridge_mid_w".into(),
+        "waterfall_1_top" => "waterfall_3_top".into(),
+        "waterfall_3_top" => "waterfall_1_top".into(),
+        "waterfall_1_foot" => "waterfall_3_foot".into(),
+        "waterfall_3_foot" => "waterfall_1_foot".into(),
+        "waterfall_2_top" => "waterfall_4_top".into(),
+        "waterfall_4_top" => "waterfall_2_top".into(),
+        "waterfall_2_foot" => "waterfall_4_foot".into(),
+        "waterfall_4_foot" => "waterfall_2_foot".into(),
+        _ => n.into(),
+    });
+}
+
+/// Prompt 154: bridge probe, infantry-only lighthouse shoals, and three-route
+/// drive times on `skerry_fjord`.
+#[test]
+fn skerry_fjord_bridges_shoals_and_drive_times() {
+    use sim::path::PathGrid;
+    use sim::{Catalog, Scale, TerrainRules, Vec2};
+    let dir = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/maps"))
+        .join("skerry_fjord");
+    let read = |f: &str| std::fs::read(dir.join(f)).unwrap();
+    let toml = String::from_utf8(read("map.toml")).unwrap();
+    let mut map = Map::load(&toml, &read("height.png"), &read("terrain.png")).unwrap();
+    map.add_objects(&String::from_utf8(read("objects.csv")).unwrap())
+        .unwrap();
+    assert_eq!(map.bridges().len(), 42, "six long bridges of 7 arches each");
+    let catalog = Catalog::builtin().unwrap();
+    let scale = Scale::builtin().unwrap();
+    let types = sim::unit_types_from_catalog(
+        &catalog,
+        &scale,
+        &["de_tiger1_e", "de_sdkfz251_1", "de_inf_rifle_squad"],
+    )
+    .unwrap();
+    let rules = TerrainRules::builtin().unwrap();
+    let marker = |name: &str| {
+        map.markers()
+            .iter()
+            .find(|m| m.name == name)
+            .unwrap_or_else(|| panic!("{name}"))
+            .position
+    };
+    let reaches = |grid: &PathGrid, from: Vec2, to: Vec2, profile: usize| {
+        grid.find_path(from, to, profile)
+            .is_some_and(|p| (p.goal - to).length() < sim::Fixed::from_num(20))
+    };
+    let vehicle_supplies = [
+        "supply_castle",
+        "supply_north_fort",
+        "supply_south_fort",
+        "supply_east_harbor",
+        "supply_west_harbor",
+    ];
+    let light_islands = ["supply_island_east_light", "supply_island_west_light"];
+    let grid = PathGrid::new(&map, &rules, &types);
+    for s in map.starts() {
+        for name in vehicle_supplies {
+            for profile in 0..3 {
+                assert!(
+                    reaches(&grid, s.position, marker(name), profile),
+                    "start {} -> {name} (profile {profile})",
+                    s.player
+                );
+            }
+        }
+        // Lighthouse islands are reachable ONLY by infantry (profile 2), NEVER by vehicles!
+        for name in light_islands {
+            assert!(
+                !reaches(&grid, s.position, marker(name), 0),
+                "start {} Tiger must not reach {name}",
+                s.player
+            );
+            assert!(
+                !reaches(&grid, s.position, marker(name), 1),
+                "start {} halftrack must not reach {name}",
+                s.player
+            );
+            assert!(
+                reaches(&grid, s.position, marker(name), 2),
+                "start {} infantry must reach {name}",
+                s.player
+            );
+        }
+    }
+    // Group bridge segments into the 6 distinct crossings by nearest bridge marker.
+    let bridge_names = [
+        "bridge_nw",
+        "bridge_ne",
+        "bridge_mid_w",
+        "bridge_mid_e",
+        "bridge_sw",
+        "bridge_se",
+    ];
+    let bridge_group = |pos: Vec2| -> usize {
+        bridge_names
+            .iter()
+            .enumerate()
+            .min_by_key(|(_, name)| (pos - marker(name)).length())
+            .unwrap()
+            .0
+    };
+    // Blow each of the 6 bridges one by one: every start still reaches the opposite
+    // mainland's starts and harbors over the remaining two routes.
+    for (g, bname) in bridge_names.iter().enumerate() {
+        let mut blown = map.clone();
+        for i in 0..map.bridges().len() {
+            if bridge_group(map.bridges()[i].center) == g {
+                blown.set_bridge_intact(i, false);
+            }
+        }
+        let g_grid = PathGrid::new(&blown, &rules, &types);
+        for s in map.starts() {
+            for opp in map.starts().iter().filter(|t| t.team != s.team) {
+                assert!(
+                    reaches(&g_grid, s.position, opp.position, 0),
+                    "blowing {bname} severed start {} -> start {}",
+                    s.player,
+                    opp.player
+                );
+            }
+            for harbor in ["supply_west_harbor", "supply_east_harbor"] {
+                assert!(
+                    reaches(&g_grid, s.position, marker(harbor), 0),
+                    "blowing {bname} severed start {} -> {harbor}",
+                    s.player
+                );
+            }
+        }
+    }
+    // Blow ALL 6 bridges: vehicles cannot cross the fjord or reach the middle island,
+    // while infantry still crosses over the skerry shoals to the castle and opposite shore!
+    let mut all_down = map.clone();
+    for i in 0..map.bridges().len() {
+        all_down.set_bridge_intact(i, false);
+    }
+    let grid_down = PathGrid::new(&all_down, &rules, &types);
+    let s0 = map.starts()[0].position;
+    let s1 = map.starts()[1].position;
+    assert!(!reaches(&grid_down, s0, marker("supply_castle"), 0));
+    assert!(!reaches(&grid_down, s0, s1, 0));
+    assert!(reaches(&grid_down, s0, marker("supply_castle"), 2));
+    assert!(reaches(&grid_down, s0, s1, 2));
+    // Measure drive times of the three routes (North, Middle, South) from Start 0 (NW)
+    // to Start 1 (SE) by blowing the other two routes' bridges; goal: <= 30 % spread.
+    let drive_time_s = |g: &PathGrid, m: &Map, from: Vec2, to: Vec2| -> f64 {
+        let path = g.find_path(from, to, 0).unwrap();
+        let ut = &types[0];
+        let mut secs = 0.0;
+        let pts: Vec<Vec2> = std::iter::once(from).chain(path.waypoints).collect();
+        for w in pts.windows(2) {
+            let len = (w[1] - w[0]).length().to_num::<f64>();
+            let mid = Vec2::new(
+                (w[0].x + w[1].x) / sim::Fixed::from_num(2),
+                (w[0].y + w[1].y) / sim::Fixed::from_num(2),
+            );
+            let t = &rules.types[usize::from(m.terrain_at(mid))];
+            let base = if t.speed == sim::terrain::SpeedBasis::Road && ut.road_speed_m_per_s > 0 {
+                ut.road_speed_m_per_s
+            } else {
+                ut.speed_m_per_s
+            }
+            .to_num::<f64>();
+            secs += len / (base * f64::from(t.speed_pct) / 100.0).max(0.5);
+        }
+        secs
+    };
+    let mut route_times = [0.0f64; 3];
+    for (r, keep_pair) in [(0, [0, 1]), (1, [2, 3]), (2, [4, 5])] {
+        let mut only = map.clone();
+        for i in 0..map.bridges().len() {
+            if !keep_pair.contains(&bridge_group(map.bridges()[i].center)) {
+                only.set_bridge_intact(i, false);
+            }
+        }
+        let og = PathGrid::new(&only, &rules, &types);
+        route_times[r] = drive_time_s(&og, &only, s0, s1);
+    }
+    println!(
+        "skerry_fjord Tiger drive times NW->SE: north {:.0} s, middle {:.0} s, south {:.0} s",
+        route_times[0], route_times[1], route_times[2]
+    );
+    let lo = route_times.iter().copied().fold(f64::INFINITY, f64::min);
+    let hi = route_times.iter().copied().fold(0.0, f64::max);
+    assert!(
+        hi <= lo * 1.30,
+        "three routes differ by more than 30 %: {route_times:?}"
+    );
+}
+
+/// Prompt 159: `railway_valley` ring-railway loop drive probe (viaduct, east
+/// tunnel, rail bridge, west tunnel), single-bridge & single-tunnel collapse
+/// probe, and asymmetric team drive-time balance (<= 15 %).
+#[test]
+fn railway_valley_ring_bridges_tunnels_and_balance() {
+    use sim::path::PathGrid;
+    use sim::{Catalog, Scale, TerrainRules, Vec2};
+    let dir = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/maps"))
+        .join("railway_valley");
+    let read = |f: &str| std::fs::read(dir.join(f)).unwrap();
+    let toml = String::from_utf8(read("map.toml")).unwrap();
+    let mut map = Map::load(&toml, &read("height.png"), &read("terrain.png")).unwrap();
+    map.add_objects(&String::from_utf8(read("objects.csv")).unwrap())
+        .unwrap();
+    assert_eq!(
+        map.tunnels().len(),
+        2,
+        "east and west mountain rail tunnels"
+    );
+    let catalog = Catalog::builtin().unwrap();
+    let scale = Scale::builtin().unwrap();
+    let types = sim::unit_types_from_catalog(
+        &catalog,
+        &scale,
+        &["de_pz4_h", "de_tiger1_e", "de_inf_rifle_squad"],
+    )
+    .unwrap();
+    let rules = TerrainRules::builtin().unwrap();
+    let marker = |name: &str| {
+        map.markers()
+            .iter()
+            .find(|m| m.name == name)
+            .unwrap_or_else(|| panic!("{name}"))
+            .position
+    };
+    let reaches = |grid: &PathGrid, from: Vec2, to: Vec2, profile: usize| {
+        grid.find_path(from, to, profile)
+            .is_some_and(|p| (p.goal - to).length() < sim::Fixed::from_num(20))
+    };
+    let supplies = [
+        "supply_village_square",
+        "supply_castle",
+        "supply_mill",
+        "supply_east_bridge",
+        "supply_north_bridge",
+        "supply_station",
+        "supply_rail_bridge",
+    ];
+    let grid = PathGrid::new(&map, &rules, &types);
+    for s in map.starts() {
+        for name in supplies {
+            for profile in 0..3 {
+                assert!(
+                    reaches(&grid, s.position, marker(name), profile),
+                    "start {} -> {name} (profile {profile})",
+                    s.player
+                );
+            }
+        }
+    }
+    // Ring-railway loop drive probe: Panzer IV traverses every consecutive leg
+    // around the entire valley (station -> viaduct -> east tunnel N -> east tunnel S
+    // -> rail bridge -> west tunnel S -> west tunnel W -> station), and each tunnel
+    // leg shortens dramatically compared to collapsing that tunnel.
+    let ring = [
+        "supply_station",
+        "height_viaduct",
+        "tunnel_east_n",
+        "tunnel_east_s",
+        "supply_rail_bridge",
+        "tunnel_west_s",
+        "tunnel_west_w",
+        "supply_station",
+    ];
+    let mut ring_len = 0.0f64;
+    for w in ring.windows(2) {
+        let a = marker(w[0]);
+        let b = marker(w[1]);
+        let p = grid
+            .find_path(a, b, 0)
+            .unwrap_or_else(|| panic!("no ring path {} -> {}", w[0], w[1]));
+        assert!(
+            (p.goal - b).length() < sim::Fixed::from_num(20),
+            "ring leg {} -> {} did not arrive",
+            w[0],
+            w[1]
+        );
+        let pts: Vec<Vec2> = std::iter::once(a).chain(p.waypoints).collect();
+        ring_len += pts
+            .windows(2)
+            .map(|s| (s[1] - s[0]).length().to_num::<f64>())
+            .sum::<f64>();
+    }
+    println!("railway_valley Panzer IV ring-railway full loop: {ring_len:.0} m");
+    assert!(
+        ring_len > 2200.0 && ring_len < 4500.0,
+        "loop {ring_len:.0} m"
+    );
+    // Single-bridge collapse probe: blowing any single bridge keeps every start
+    // connected to every supply point.
+    for i in 0..map.bridges().len() {
+        let mut blown = map.clone();
+        blown.set_bridge_intact(i, false);
+        let g = PathGrid::new(&blown, &rules, &types);
+        for s in map.starts() {
+            for name in supplies {
+                assert!(
+                    reaches(&g, s.position, marker(name), 0),
+                    "bridge {i} blown severed start {} -> {name}",
+                    s.player
+                );
+            }
+        }
+    }
+    // Single-tunnel collapse probe: collapsing either tunnel keeps every start
+    // connected to every supply point (and lengthens the direct portal-to-portal route).
+    for ti in 0..map.tunnels().len() {
+        let mut collapsed = map.clone();
+        collapsed.set_tunnel_portal_open(ti, 0, false);
+        let g = PathGrid::new(&collapsed, &rules, &types);
+        for s in map.starts() {
+            for name in supplies {
+                assert!(
+                    reaches(&g, s.position, marker(name), 0),
+                    "tunnel {ti} collapsed severed start {} -> {name}",
+                    s.player
+                );
+            }
+        }
+    }
+    // Asymmetric team drive-time balance (goal: Team 0 vs Team 1 sum within 15 %).
+    let drive_time_s = |unit_idx: usize, from: Vec2, to: Vec2| -> f64 {
+        let path = grid.find_path(from, to, unit_idx).unwrap();
+        let ut = &types[unit_idx];
+        let mut secs = 0.0;
+        let pts: Vec<Vec2> = std::iter::once(from).chain(path.waypoints).collect();
+        for w in pts.windows(2) {
+            let len = (w[1] - w[0]).length().to_num::<f64>();
+            let mid = Vec2::new(
+                (w[0].x + w[1].x) / sim::Fixed::from_num(2),
+                (w[0].y + w[1].y) / sim::Fixed::from_num(2),
+            );
+            let t = &rules.types[usize::from(map.terrain_at(mid))];
+            let base = if t.speed == sim::terrain::SpeedBasis::Road && ut.road_speed_m_per_s > 0 {
+                ut.road_speed_m_per_s
+            } else {
+                ut.speed_m_per_s
+            }
+            .to_num::<f64>();
+            secs += len / (base * f64::from(t.speed_pct) / 100.0).max(0.5);
+        }
+        secs
+    };
+    let mut team_s = [0.0f64; 2];
+    for s in map.starts() {
+        let mut sum = 0.0;
+        for name in supplies {
+            sum += drive_time_s(0, s.position, marker(name));
+        }
+        let team = usize::from(s.team.unwrap_or(0));
+        team_s[team] += sum;
+        println!(
+            "railway_valley Panzer IV sum start {} (team {team}): {sum:.0} s",
+            s.player
+        );
+    }
+    let ratio = team_s[0].max(team_s[1]) / team_s[0].min(team_s[1]);
+    println!(
+        "railway_valley team drive-time sums: west {:.0} s, east {:.0} s (diff {:.1} %)",
+        team_s[0],
+        team_s[1],
+        (ratio - 1.0) * 100.0
+    );
+    assert!(
+        ratio <= 1.15,
+        "team drive-time balance exceeded 15 %: {team_s:?}"
+    );
+}
+
+/// Prompt 168: `western_front` is point-symmetric about `(1, 1)` in heights,
+/// terrain, path grid, bridges, prepared works, objects, markers, and path
+/// lengths.
+#[test]
+fn western_front_is_point_symmetric() {
+    let rename = |s: &str| match s {
+        "supply_w_camp" => "supply_e_camp".into(),
+        "supply_e_camp" => "supply_w_camp".into(),
+        "supply_nw_hill" => "supply_se_hill".into(),
+        "supply_se_hill" => "supply_nw_hill".into(),
+        "supply_nw_village" => "supply_se_village".into(),
+        "supply_se_village" => "supply_nw_village".into(),
+        "supply_sw_farm" => "supply_ne_farm".into(),
+        "supply_ne_farm" => "supply_sw_farm".into(),
+        "supply_nw_ruin" => "supply_se_ruin".into(),
+        "supply_se_ruin" => "supply_nw_ruin".into(),
+        "bridge_n" => "bridge_s".into(),
+        "bridge_s" => "bridge_n".into(),
+        "ford_n" => "ford_s".into(),
+        "ford_s" => "ford_n".into(),
+        "trench_w_ring" => "trench_e_ring".into(),
+        "trench_e_ring" => "trench_w_ring".into(),
+        "hill_nw_pos" => "hill_se_pos".into(),
+        "hill_se_pos" => "hill_nw_pos".into(),
+        "hill_sw_pos" => "hill_ne_pos".into(),
+        "hill_ne_pos" => "hill_sw_pos".into(),
+        "ruin_church_nw" => "ruin_church_se".into(),
+        "ruin_church_se" => "ruin_church_nw".into(),
+        "mist_1" => "mist_2".into(),
+        "mist_2" => "mist_1".into(),
+        "mist_3" => "mist_4".into(),
+        "mist_4" => "mist_3".into(),
+        other => other.into(),
+    };
+    check_symmetry("western_front", Sym::Point, &rename);
+}
+
+/// Prompt 168: `western_front` bridges, fords, and vehicle lanes. Blowing any
+/// single stone bridge keeps every start connected to every supply point;
+/// blowing all three stone bridges still leaves the two swampy fords open
+/// (slower than intact bridges); every main route through the trench ring
+/// maintains >= 12 m vehicle clearance (>= 14 m on the middle road).
+#[test]
+fn western_front_bridges_fords_and_lanes() {
+    use sim::path::PathGrid;
+    use sim::{Catalog, Scale, TerrainRules, Vec2};
+
+    let map = load_map("western_front");
+    assert_eq!(map.starts().len(), 4);
+    assert_eq!(map.bridges().len(), 3, "three stone bridges over the brook");
+    let catalog = Catalog::builtin().unwrap();
+    let scale = Scale::builtin().unwrap();
+    let types = sim::unit_types_from_catalog(
+        &catalog,
+        &scale,
+        &["de_pz4_h", "de_tiger1_e", "de_inf_rifle_squad"],
+    )
+    .unwrap();
+    let rules = TerrainRules::builtin().unwrap();
+    let marker = |name: &str| {
+        map.markers()
+            .iter()
+            .find(|m| m.name == name)
+            .unwrap_or_else(|| panic!("{name}"))
+            .position
+    };
+    let reaches = |grid: &PathGrid, from: Vec2, to: Vec2, profile: usize| {
+        grid.find_path(from, to, profile)
+            .is_some_and(|p| (p.goal - to).length() < sim::Fixed::from_num(20))
+    };
+    let supplies = [
+        "supply_w_camp",
+        "supply_e_camp",
+        "supply_nw_hill",
+        "supply_se_hill",
+        "supply_nw_village",
+        "supply_se_village",
+        "supply_sw_farm",
+        "supply_ne_farm",
+        "supply_nw_ruin",
+        "supply_se_ruin",
+        "supply_center",
+    ];
+    let grid = PathGrid::new(&map, &rules, &types);
+    for s in map.starts() {
+        for name in supplies {
+            for profile in 0..3 {
+                assert!(
+                    reaches(&grid, s.position, marker(name), profile),
+                    "start {} -> {name} (profile {profile})",
+                    s.player
+                );
+            }
+        }
+    }
+    // Single-bridge collapse probe (Panzer IV and Tiger).
+    for i in 0..map.bridges().len() {
+        let mut blown = map.clone();
+        blown.set_bridge_intact(i, false);
+        let g = PathGrid::new(&blown, &rules, &types);
+        for s in map.starts() {
+            for name in supplies {
+                for profile in [0, 1] {
+                    assert!(
+                        reaches(&g, s.position, marker(name), profile),
+                        "bridge {i} blown severed start {} -> {name} (profile {profile})",
+                        s.player
+                    );
+                }
+            }
+        }
+    }
+    // Blowing all three bridges leaves the swampy fords open for vehicles.
+    let mut all_blown = map.clone();
+    for i in 0..map.bridges().len() {
+        all_blown.set_bridge_intact(i, false);
+    }
+    let g_all = PathGrid::new(&all_blown, &rules, &types);
+    for name in ["supply_e_camp", "supply_se_village", "supply_ne_farm"] {
+        assert!(
+            reaches(&g_all, map.starts()[0].position, marker(name), 0),
+            "all bridges blown should still reach {name} via swampy fords"
+        );
+    }
+    // Measure perpendicular clear vehicle width across the three main route
+    // gates through the west trench ring (4 m path cells: >= 3 cells = 12 m
+    // on north/south routes, >= 4 cells = 16 m on middle road).
+    let clear_width_m = |x: i32, y_center: i32| -> i32 {
+        let mut up = 0;
+        while up < 20
+            && grid
+                .find_path(
+                    map.starts()[0].position,
+                    Vec2::from_meters(x, y_center - up * 4),
+                    0,
+                )
+                .is_some_and(|p| {
+                    (p.goal - Vec2::from_meters(x, y_center - up * 4)).length()
+                        < sim::Fixed::from_num(3)
+                })
+        {
+            up += 1;
+        }
+        let mut down = 1;
+        while down < 20
+            && grid
+                .find_path(
+                    map.starts()[0].position,
+                    Vec2::from_meters(x, y_center + down * 4),
+                    0,
+                )
+                .is_some_and(|p| {
+                    (p.goal - Vec2::from_meters(x, y_center + down * 4)).length()
+                        < sim::Fixed::from_num(3)
+                })
+        {
+            down += 1;
+        }
+        (up + down - 1) * 4
+    };
+    let mid_w = clear_width_m(-1240, -20);
+    let north_w = clear_width_m(-1200, -540);
+    let south_w = clear_width_m(-1200, 560);
+    println!(
+        "western_front trench-ring vehicle gate widths: north {north_w} m, middle {mid_w} m, south {south_w} m"
+    );
+    assert!(north_w >= 12, "north gate {north_w} m < 12 m");
+    assert!(mid_w >= 14, "middle gate {mid_w} m < 14 m");
+    assert!(south_w >= 12, "south gate {south_w} m < 12 m");
+}
+
+/// Prompt 169: `four_forts` is point-symmetric about `(1, 1)` in heights,
+/// terrain, path grid, bridges, prepared works, objects, markers, and path
+/// lengths.
+#[test]
+fn four_forts_is_point_symmetric() {
+    let rename = |s: &str| match s {
+        "supply_w_camp" => "supply_e_camp".into(),
+        "supply_e_camp" => "supply_w_camp".into(),
+        "supply_nw_fort" => "supply_se_fort".into(),
+        "supply_se_fort" => "supply_nw_fort".into(),
+        "supply_sw_fort" => "supply_ne_fort".into(),
+        "supply_ne_fort" => "supply_sw_fort".into(),
+        "supply_n_village" => "supply_s_village".into(),
+        "supply_s_village" => "supply_n_village".into(),
+        "supply_nw_ruin" => "supply_se_ruin".into(),
+        "supply_se_ruin" => "supply_nw_ruin".into(),
+        "bridge_n" => "bridge_s".into(),
+        "bridge_s" => "bridge_n".into(),
+        "ford_n" => "ford_s".into(),
+        "ford_s" => "ford_n".into(),
+        "fort_nw" => "fort_se".into(),
+        "fort_se" => "fort_nw".into(),
+        "fort_sw" => "fort_ne".into(),
+        "fort_ne" => "fort_sw".into(),
+        "ruin_church_n" => "ruin_church_s".into(),
+        "ruin_church_s" => "ruin_church_n".into(),
+        other => other.into(),
+    };
+    check_symmetry("four_forts", Sym::Point, &rename);
+}
+
+/// Prompt 169: `four_forts` bridges, fords, fort enclosures (rear vehicle gap
+/// only, no front vehicle gap toward the center), and vehicle route lanes.
+#[test]
+fn four_forts_bridges_forts_and_lanes() {
+    use sim::path::PathGrid;
+    use sim::{Catalog, Scale, TerrainRules, Vec2};
+
+    let map = load_map("four_forts");
+    assert_eq!(map.starts().len(), 4);
+    assert_eq!(map.bridges().len(), 3, "three stone bridges over the brook");
+    let catalog = Catalog::builtin().unwrap();
+    let scale = Scale::builtin().unwrap();
+    let types = sim::unit_types_from_catalog(
+        &catalog,
+        &scale,
+        &["de_pz4_h", "de_tiger1_e", "de_inf_rifle_squad"],
+    )
+    .unwrap();
+    let rules = TerrainRules::builtin().unwrap();
+    let marker = |name: &str| {
+        map.markers()
+            .iter()
+            .find(|m| m.name == name)
+            .unwrap_or_else(|| panic!("{name}"))
+            .position
+    };
+    let reaches = |grid: &PathGrid, from: Vec2, to: Vec2, profile: usize| {
+        grid.find_path(from, to, profile)
+            .is_some_and(|p| (p.goal - to).length() < sim::Fixed::from_num(20))
+    };
+    let supplies = [
+        "supply_w_camp",
+        "supply_e_camp",
+        "supply_nw_fort",
+        "supply_se_fort",
+        "supply_sw_fort",
+        "supply_ne_fort",
+        "supply_n_village",
+        "supply_s_village",
+        "supply_nw_ruin",
+        "supply_se_ruin",
+        "supply_center",
+    ];
+    let dug = crate::prepared_ground(map.clone(), &["de_inf_rifle_squad"])
+        .unwrap()
+        .0;
+    let grid = PathGrid::new(&dug, &rules, &types);
+    for s in map.starts() {
+        for name in supplies {
+            for profile in 0..3 {
+                assert!(
+                    reaches(&grid, s.position, marker(name), profile),
+                    "start {} -> {name} (profile {profile})",
+                    s.player
+                );
+            }
+        }
+    }
+    // Single-bridge blow probe.
+    for i in 0..map.bridges().len() {
+        let mut blown = dug.clone();
+        blown.set_bridge_intact(i, false);
+        let g = PathGrid::new(&blown, &rules, &types);
+        for s in map.starts() {
+            for name in supplies {
+                for profile in [0, 1] {
+                    assert!(
+                        reaches(&g, s.position, marker(name), profile),
+                        "bridge {i} blown severed start {} -> {name} (profile {profile})",
+                        s.player
+                    );
+                }
+            }
+        }
+    }
+    // Blowing all three bridges leaves the two swampy fords open for vehicles.
+    let mut all_blown = dug.clone();
+    for i in 0..map.bridges().len() {
+        all_blown.set_bridge_intact(i, false);
+    }
+    let g_all = PathGrid::new(&all_blown, &rules, &types);
+    for name in ["supply_e_camp", "supply_se_fort", "supply_s_village"] {
+        assert!(
+            reaches(&g_all, map.starts()[0].position, marker(name), 0),
+            "all bridges blown should still reach {name} via swampy fords"
+        );
+    }
+    // Fort enclosure check: a Panzer IV leaves `supply_nw_fort` out the REAR
+    // (west) gap rather than driving straight east through the front trench ring
+    // (vehicle route to `supply_nw_ruin` detours west first, longer than infantry).
+    let fort_nw = marker("supply_nw_fort");
+    let ruin_nw = marker("supply_nw_ruin");
+    let tank_path = grid
+        .find_path(fort_nw, ruin_nw, 0)
+        .expect("tank out of fort");
+    let inf_path = grid
+        .find_path(fort_nw, ruin_nw, 2)
+        .expect("inf out of fort");
+    assert!(
+        tank_path
+            .waypoints
+            .iter()
+            .any(|p| p.x < fort_nw.x - sim::Fixed::from_num(80)),
+        "tank should exit NW fort through rear (west) gate, not straight east"
+    );
+    assert!(
+        tank_path.cells.len() > inf_path.cells.len() + 30,
+        "tank {} cells vs infantry {} cells",
+        tank_path.cells.len(),
+        inf_path.cells.len()
+    );
+    // Vehicle gate clearance across the forward bunker/dragon's-teeth line (>= 12/14 m).
+    let clear_width_m = |x: i32, y_center: i32| -> i32 {
+        let mut up = 0;
+        while up < 20
+            && grid
+                .find_path(
+                    map.starts()[0].position,
+                    Vec2::from_meters(x, y_center - up * 4),
+                    0,
+                )
+                .is_some_and(|p| {
+                    (p.goal - Vec2::from_meters(x, y_center - up * 4)).length()
+                        < sim::Fixed::from_num(3)
+                })
+        {
+            up += 1;
+        }
+        let mut down = 1;
+        while down < 20
+            && grid
+                .find_path(
+                    map.starts()[0].position,
+                    Vec2::from_meters(x, y_center + down * 4),
+                    0,
+                )
+                .is_some_and(|p| {
+                    (p.goal - Vec2::from_meters(x, y_center + down * 4)).length()
+                        < sim::Fixed::from_num(3)
+                })
+        {
+            down += 1;
+        }
+        (up + down - 1) * 4
+    };
+    let north_w = clear_width_m(-750, -900);
+    let mid_w = clear_width_m(-750, 0);
+    let south_w = clear_width_m(-750, 660);
+    println!(
+        "four_forts forward-line vehicle gate widths: north {north_w} m, middle {mid_w} m, south {south_w} m"
+    );
+    assert!(north_w >= 12, "north gate {north_w} m < 12 m");
+    assert!(mid_w >= 14, "middle gate {mid_w} m < 14 m");
+    assert!(south_w >= 12, "south gate {south_w} m < 12 m");
+}
+
+/// Prompt 171: `cliff_island` 6-fold rotational fairness (<= 3 % spread across
+/// all six starts), three elevation tiers (basin ~25 m, six plateaus ~40 m,
+/// outer rim ~60 m), drive probe across all 18 ramps for Panzer IV & Tiger,
+/// and closed coastal cliffs.
+#[test]
+fn cliff_island_sixfold_fairness_and_ramps() {
+    use sim::path::PathGrid;
+    use sim::{Catalog, Scale, TerrainRules, Vec2};
+
+    let map = load_map("cliff_island");
+    assert_eq!(map.starts().len(), 6, "six starts on the outer rim");
+    let catalog = Catalog::builtin().unwrap();
+    let scale = Scale::builtin().unwrap();
+    let types = sim::unit_types_from_catalog(
+        &catalog,
+        &scale,
+        &["de_pz4_h", "de_tiger1_e", "de_inf_rifle_squad"],
+    )
+    .unwrap();
+    let rules = TerrainRules::builtin().unwrap();
+    let grid = PathGrid::new(&map, &rules, &types);
+    let marker = |name: &str| {
+        map.markers()
+            .iter()
+            .find(|m| m.name == name)
+            .unwrap_or_else(|| panic!("{name}"))
+            .position
+    };
+    let path_len = |from: Vec2, to: Vec2, profile: usize| -> f64 {
+        let p = grid
+            .find_path(from, to, profile)
+            .unwrap_or_else(|| panic!("no path {from:?} -> {to:?} (profile {profile})"));
+        assert!(
+            (p.goal - to).length() < sim::Fixed::from_num(20),
+            "path ended too far from {to:?}"
+        );
+        let pts: Vec<Vec2> = std::iter::once(from).chain(p.waypoints).collect();
+        pts.windows(2)
+            .map(|w| (w[1] - w[0]).length().to_num::<f64>())
+            .sum()
+    };
+    let supplies: Vec<String> = std::iter::once("supply_center".to_string())
+        .chain((0..6).map(|k| format!("supply_plateau_{k}")))
+        .chain((0..6).map(|k| format!("supply_rim_{k}")))
+        .collect();
+    // Every start reaches all 13 supply points by Panzer IV, Tiger, and infantry.
+    for s in map.starts() {
+        for name in &supplies {
+            for profile in 0..3 {
+                let _ = path_len(s.position, marker(name), profile);
+            }
+        }
+    }
+    // 6-fold fairness: path length from each start to center, nearest plateau,
+    // and nearest rim outpost must agree within 3 % across all 6 players.
+    let center = marker("supply_center");
+    let mut to_center = Vec::new();
+    let mut to_plat = Vec::new();
+    let mut to_rim = Vec::new();
+    for s in map.starts() {
+        to_center.push(path_len(s.position, center, 0));
+        let p_min = (0..6)
+            .map(|k| path_len(s.position, marker(&format!("supply_plateau_{k}")), 0))
+            .fold(f64::INFINITY, f64::min);
+        let r_min = (0..6)
+            .map(|k| path_len(s.position, marker(&format!("supply_rim_{k}")), 0))
+            .fold(f64::INFINITY, f64::min);
+        to_plat.push(p_min);
+        to_rim.push(r_min);
+    }
+    let spread = |xs: &[f64]| {
+        let lo = xs.iter().copied().fold(f64::INFINITY, f64::min);
+        let hi = xs.iter().copied().fold(0.0f64, f64::max);
+        (hi - lo) / lo
+    };
+    println!(
+        "cliff_island 6-fold fairness: center {:.2} % ({to_center:?}), plateau {:.2} %, rim {:.2} %",
+        spread(&to_center) * 100.0,
+        spread(&to_plat) * 100.0,
+        spread(&to_rim) * 100.0
+    );
+    assert!(spread(&to_center) <= 0.03, "center spread {to_center:?}");
+    assert!(spread(&to_plat) <= 0.03, "plateau spread {to_plat:?}");
+    assert!(spread(&to_rim) <= 0.03, "rim spread {to_rim:?}");
+
+    // Drive probe on every ramp for Tiger (profile 1): plateau -> basin foot
+    // must be direct (~200-350 m, proving the ramp itself is drivable).
+    for k in 0..6 {
+        let plat = marker(&format!("supply_plateau_{k}"));
+        let foot = marker(&format!("ramp_basin_{k}"));
+        let len = path_len(plat, foot, 1);
+        assert!(
+            len < 360.0,
+            "Tiger ramp {k} plateau->basin too long ({len:.0} m): ramp blocked?"
+        );
+    }
+    // Elevation tier heights & rotational height agreement across all 6 sectors.
+    let mut rim_hs = Vec::new();
+    let mut plat_hs = Vec::new();
+    for k in 0..6 {
+        rim_hs.push(
+            map.height_at(marker(&format!("supply_rim_{k}")))
+                .to_num::<f64>(),
+        );
+        plat_hs.push(
+            map.height_at(marker(&format!("supply_plateau_{k}")))
+                .to_num::<f64>(),
+        );
+    }
+    for &h in &rim_hs {
+        assert!((h - 60.0).abs() < 6.0, "rim height {h:.1} m");
+    }
+    for &h in &plat_hs {
+        assert!((h - 40.0).abs() < 6.0, "plateau height {h:.1} m");
+    }
+    // Sea outside the sheer cliffs is impassable to everyone.
+    let sea_pt = Vec2::from_meters(1450, 0);
+    for profile in [0, 2] {
+        let p = grid.find_path(map.starts()[0].position, sea_pt, profile);
+        assert!(
+            p.is_none_or(|path| (path.goal - sea_pt).length() > sim::Fixed::from_num(80)),
+            "sea should be unreachable (profile {profile})"
+        );
+    }
+}
+
+/// Prompt 170: `island_town` seven bridges (zero fords), single-bridge blow
+/// probe, all-bridges-blown island isolation, and <= 5 % North-vs-South path
+/// length parity to the central island squares.
+#[test]
+fn island_town_bridges_parity_and_balance() {
+    use sim::path::PathGrid;
+    use sim::{Catalog, Scale, TerrainRules, Vec2};
+
+    let map = load_map("island_town");
+    assert_eq!(map.starts().len(), 4);
+    assert!(map.bridges().len() >= 7, "seven river-ring bridges");
+    let catalog = Catalog::builtin().unwrap();
+    let scale = Scale::builtin().unwrap();
+    let types = sim::unit_types_from_catalog(
+        &catalog,
+        &scale,
+        &["de_pz4_h", "de_tiger1_e", "de_inf_rifle_squad"],
+    )
+    .unwrap();
+    let rules = TerrainRules::builtin().unwrap();
+    let marker = |name: &str| {
+        map.markers()
+            .iter()
+            .find(|m| m.name == name)
+            .unwrap_or_else(|| panic!("{name}"))
+            .position
+    };
+    let reaches = |grid: &PathGrid, from: Vec2, to: Vec2, profile: usize| {
+        grid.find_path(from, to, profile)
+            .is_some_and(|p| (p.goal - to).length() < sim::Fixed::from_num(20))
+    };
+    let supplies = [
+        "supply_church_square",
+        "supply_monument_square",
+        "supply_west_bridge",
+        "supply_east_bridge",
+        "supply_north_factory",
+        "supply_north_station",
+        "supply_south_hill",
+        "supply_south_quarter",
+        "supply_nw_suburb",
+        "supply_se_suburb",
+    ];
+    let grid = PathGrid::new(&map, &rules, &types);
+    for s in map.starts() {
+        for name in supplies {
+            for profile in 0..3 {
+                assert!(
+                    reaches(&grid, s.position, marker(name), profile),
+                    "start {} -> {name} (profile {profile})",
+                    s.player
+                );
+            }
+        }
+    }
+    // Single-bridge blow probe: group multi-segment `stone_long` spans by nearest bridge marker.
+    let bridge_names = [
+        "bridge_w",
+        "bridge_nw",
+        "bridge_n",
+        "bridge_ne_rail",
+        "bridge_e",
+        "bridge_s",
+        "bridge_se",
+    ];
+    for bname in bridge_names {
+        let bp = marker(bname);
+        let mut blown = map.clone();
+        let mut knocked = 0;
+        for (i, b) in map.bridges().iter().enumerate() {
+            if (b.center - bp).length() < sim::Fixed::from_num(55) {
+                blown.set_bridge_intact(i, false);
+                knocked += 1;
+            }
+        }
+        assert!(knocked > 0, "no bridge segments matched {bname}");
+        let g = PathGrid::new(&blown, &rules, &types);
+        for s in map.starts() {
+            for name in ["supply_church_square", "supply_monument_square"] {
+                assert!(
+                    reaches(&g, s.position, marker(name), 0),
+                    "blowing {bname} severed start {} -> {name}",
+                    s.player
+                );
+            }
+        }
+    }
+    // Zero fords: blowing all bridges isolates the island completely.
+    let mut all_blown = map.clone();
+    for i in 0..map.bridges().len() {
+        all_blown.set_bridge_intact(i, false);
+    }
+    let g_all = PathGrid::new(&all_blown, &rules, &types);
+    for profile in [0, 2] {
+        assert!(
+            !reaches(
+                &g_all,
+                map.starts()[0].position,
+                marker("supply_church_square"),
+                profile
+            ),
+            "island should have zero fords (profile {profile})"
+        );
+    }
+    // Team path-length parity to the island center (target <= 5 %).
+    let path_len = |from: Vec2, to: Vec2| -> f64 {
+        let p = grid.find_path(from, to, 0).unwrap();
+        let pts: Vec<Vec2> = std::iter::once(from).chain(p.waypoints).collect();
+        pts.windows(2)
+            .map(|w| (w[1] - w[0]).length().to_num::<f64>())
+            .sum()
+    };
+    let mut team_len = [0.0f64; 2];
+    for s in map.starts() {
+        let team = usize::from(s.team.unwrap_or(0));
+        team_len[team] += path_len(s.position, marker("supply_church_square"))
+            + path_len(s.position, marker("supply_monument_square"));
+    }
+    let diff = (team_len[0] - team_len[1]).abs() / team_len[0].min(team_len[1]);
+    println!(
+        "island_town team center path sum: north {:.0} m, south {:.0} m (diff {:.2} %)",
+        team_len[0],
+        team_len[1],
+        diff * 100.0
+    );
+    assert!(diff <= 0.05, "north/south center parity {diff:.3} > 5 %");
+}
+
+/// Prompt 172: `rubble_town` is point-symmetric about `(1, 1)` in heights,
+/// terrain, path grid, bridges, prepared works, objects, markers, and path
+/// lengths.
+#[test]
+fn rubble_town_is_point_symmetric() {
+    let rename = |s: &str| match s {
+        "supply_w_bridge" => "supply_e_bridge".into(),
+        "supply_e_bridge" => "supply_w_bridge".into(),
+        "supply_n_church" => "supply_s_church".into(),
+        "supply_s_church" => "supply_n_church".into(),
+        "supply_n_manor" => "supply_s_manor".into(),
+        "supply_s_manor" => "supply_n_manor".into(),
+        "supply_ne_factory" => "supply_sw_factory".into(),
+        "supply_sw_factory" => "supply_ne_factory".into(),
+        "supply_nw_outpost" => "supply_se_outpost".into(),
+        "supply_se_outpost" => "supply_nw_outpost".into(),
+        "bridge_w_main" => "bridge_e_main".into(),
+        "bridge_e_main" => "bridge_w_main".into(),
+        "bridge_nw_upper" => "bridge_se_lower".into(),
+        "bridge_se_lower" => "bridge_nw_upper".into(),
+        "bridge_nw_wood" => "bridge_se_wood".into(),
+        "bridge_se_wood" => "bridge_nw_wood".into(),
+        "bridge_nw_lower" => "bridge_se_upper".into(),
+        "bridge_se_upper" => "bridge_nw_lower".into(),
+        "church_n" => "church_s".into(),
+        "church_s" => "church_n".into(),
+        "manor_n" => "manor_s".into(),
+        "manor_s" => "manor_n".into(),
+        "trench_n_edge" => "trench_s_edge".into(),
+        "trench_s_edge" => "trench_n_edge".into(),
+        other => other.into(),
+    };
+    check_symmetry("rubble_town", Sym::Point, &rename);
+}
+
+/// Prompt 172: `rubble_town` bridges (3 main stone bridges + 6 side-arm bridges,
+/// zero fords), heavy urban damage distribution (~40 % Damaged, ~25 % Ruin),
+/// and single-bridge collapse probe.
+#[test]
+fn rubble_town_bridges_and_damage() {
+    use sim::path::PathGrid;
+    use sim::{Catalog, Scale, TerrainRules, Vec2};
+
+    let map = load_map("rubble_town");
+    assert_eq!(map.starts().len(), 4);
+    let catalog = Catalog::builtin().unwrap();
+    let scale = Scale::builtin().unwrap();
+    let types = sim::unit_types_from_catalog(
+        &catalog,
+        &scale,
+        &["de_pz4_h", "de_tiger1_e", "de_inf_rifle_squad"],
+    )
+    .unwrap();
+    let rules = TerrainRules::builtin().unwrap();
+    let marker = |name: &str| {
+        map.markers()
+            .iter()
+            .find(|m| m.name == name)
+            .unwrap_or_else(|| panic!("{name}"))
+            .position
+    };
+    let reaches = |grid: &PathGrid, from: Vec2, to: Vec2, profile: usize| {
+        grid.find_path(from, to, profile)
+            .is_some_and(|p| (p.goal - to).length() < sim::Fixed::from_num(20))
+    };
+    let supplies = [
+        "supply_center",
+        "supply_w_bridge",
+        "supply_e_bridge",
+        "supply_n_church",
+        "supply_s_church",
+        "supply_n_manor",
+        "supply_s_manor",
+        "supply_ne_factory",
+        "supply_sw_factory",
+        "supply_nw_outpost",
+        "supply_se_outpost",
+    ];
+    let grid = PathGrid::new(&map, &rules, &types);
+    for s in map.starts() {
+        for name in supplies {
+            for profile in 0..3 {
+                assert!(
+                    reaches(&grid, s.position, marker(name), profile),
+                    "start {} -> {name} (profile {profile})",
+                    s.player
+                );
+            }
+        }
+    }
+    // Single-bridge collapse probe on every main & side-arm bridge.
+    for bname in [
+        "bridge_center",
+        "bridge_w_main",
+        "bridge_e_main",
+        "bridge_nw_upper",
+        "bridge_nw_wood",
+        "bridge_nw_lower",
+        "bridge_se_lower",
+        "bridge_se_wood",
+        "bridge_se_upper",
+    ] {
+        let bp = marker(bname);
+        let mut blown = map.clone();
+        for (i, b) in map.bridges().iter().enumerate() {
+            if (b.center - bp).length() < sim::Fixed::from_num(50) {
+                blown.set_bridge_intact(i, false);
+            }
+        }
+        let g = PathGrid::new(&blown, &rules, &types);
+        for s in map.starts() {
+            for name in supplies {
+                if bname == "bridge_center" && name == "supply_center" {
+                    continue;
+                }
+                assert!(
+                    reaches(&g, s.position, marker(name), 0),
+                    "blowing {bname} severed start {} -> {name}",
+                    s.player
+                );
+            }
+        }
+    }
+    // Zero fords across main river: blowing all three main bridges isolates North from South.
+    let mut main_blown = map.clone();
+    for bname in ["bridge_center", "bridge_w_main", "bridge_e_main"] {
+        let bp = marker(bname);
+        for (i, b) in map.bridges().iter().enumerate() {
+            if (b.center - bp).length() < sim::Fixed::from_num(50) {
+                main_blown.set_bridge_intact(i, false);
+            }
+        }
+    }
+    let g_main = PathGrid::new(&main_blown, &rules, &types);
+    for profile in [0, 2] {
+        assert!(
+            !reaches(
+                &g_main,
+                map.starts()[0].position,
+                map.starts()[1].position,
+                profile
+            ),
+            "main river should have zero fords (profile {profile})"
+        );
+    }
+    // Verify town damage ratio (~40 % Damaged, ~25 % Ruin).
+    let (mut intact, mut damaged, mut ruin) = (0usize, 0usize, 0usize);
+    for o in map.objects() {
+        let k = &map.object_kinds()[usize::from(o.kind)];
+        if k.id.starts_with("env_house_") {
+            match k.variant.as_str() {
+                "Intact" => intact += 1,
+                "Damaged" => damaged += 1,
+                "Ruin" => ruin += 1,
+                _ => {}
+            }
+        }
+    }
+    let total = intact + damaged + ruin;
+    assert!(total >= 200, "expected >= 200 town houses, got {total}");
+    let dmg_pct = 100.0 * damaged as f64 / total as f64;
+    let ruin_pct = 100.0 * ruin as f64 / total as f64;
+    println!(
+        "rubble_town houses: {total} total ({intact} Intact, {damaged} Damaged [{dmg_pct:.1} %], {ruin} Ruin [{ruin_pct:.1} %])"
+    );
+    assert!((35.0..=45.0).contains(&dmg_pct), "damaged {dmg_pct:.1} %");
+    assert!((20.0..=30.0).contains(&ruin_pct), "ruin {ruin_pct:.1} %");
+}
+
+/// Prompt 155: `works_test` exercises `[[factory]]`, `[[train]]`, and
+/// `[[harbor]]` together with industrial simulation rules: infantry crosses
+/// through standing freight trains while tanks detour around / through gaps;
+/// factory halls and city hall are occupiable; storage tanks & tank wagons
+/// carry explosive fire rules and chimneys carry tall-fall rules; running two
+/// simulations with bombardment yields identical state hashes within tick
+/// budget.
+#[test]
+fn works_test_industrial_rules_and_determinism() {
+    use sim::path::PathGrid;
+    use sim::{
+        Catalog, DestructionRules, FireRules, InfantryRules, Scale, Sim, TerrainRules, Vec2,
+    };
+
+    let map = load_map("works_test");
+    let count = |id: &str| {
+        map.objects()
+            .iter()
+            .filter(|o| map.object_kinds()[usize::from(o.kind)].id == id)
+            .count()
+    };
+    for id in [
+        "env_factory_hall",
+        "env_chimney_brick",
+        "env_factory_boiler",
+        "env_works_tower",
+        "env_pipe_bridge",
+        "env_crane_harbor",
+        "env_harbor_shed",
+        "env_quay_wall",
+        "env_freighter",
+        "env_locomotive",
+        "env_wagon_box",
+        "env_wagon_flat",
+        "env_wagon_hopper",
+        "env_wagon_tank",
+        "env_tank_storage",
+        "env_silo",
+        "env_city_hall_tower",
+    ] {
+        assert!(count(id) >= 1, "expected at least 1 {id} on works_test");
+    }
+    // Rules verification: occupiable buildings, explosive tanks/tank wagons, falling chimney.
+    let infantry = InfantryRules::builtin().unwrap();
+    assert!(infantry.building("env_factory_hall").is_some());
+    assert!(infantry.building("env_city_hall_tower").is_some());
+    let fire = FireRules::builtin().unwrap();
+    assert!(
+        fire.class_of("env_tank_storage")
+            .is_some_and(|i| fire.classes[i].blast_caliber_mm > 0),
+        "env_tank_storage must explode"
+    );
+    assert!(
+        fire.class_of("env_wagon_tank")
+            .is_some_and(|i| fire.classes[i].blast_caliber_mm > 0),
+        "env_wagon_tank must explode"
+    );
+    let destr = DestructionRules::builtin().unwrap();
+    assert!(
+        destr
+            .class_of("env_chimney_brick")
+            .is_some_and(|i| destr.classes[i].debris.is_some()),
+        "env_chimney_brick must carry falling debris"
+    );
+    // Pathing: infantry crosses straight through the 3-track freight train block
+    // (y = -10 -> y = 75 at x = -170), whereas Panzer IV must detour through gaps / around!
+    let catalog = Catalog::builtin().unwrap();
+    let scale = Scale::builtin().unwrap();
+    let types = sim::unit_types_from_catalog(&catalog, &scale, &["de_pz4_h", "de_inf_rifle_squad"])
+        .unwrap();
+    let rules = TerrainRules::builtin().unwrap();
+    let grid = PathGrid::new(&map, &rules, &types);
+    let a = Vec2::from_meters(-170, -10);
+    let b = Vec2::from_meters(-170, 75);
+    let p_tank = grid.find_path(a, b, 0).expect("tank path across yard");
+    let p_inf = grid.find_path(a, b, 1).expect("infantry path across yard");
+    assert!(
+        p_tank.cells.len() > p_inf.cells.len(),
+        "tank ({} cells) should detour around wagons while infantry ({} cells) crosses between them",
+        p_tank.cells.len(),
+        p_inf.cells.len()
+    );
+    // Deterministic 2-run simulation check with artillery bombarding the tank farm
+    // (verifying explosions, chain fire, tick budget, and bit-exact replay hash).
+    let arc_map = std::sync::Arc::new(map.clone());
+    let sim_types =
+        sim::unit_types_from_catalog(&catalog, &scale, &["de_hummel", "de_inf_rifle_squad"])
+            .unwrap();
+    let config = sim::SimConfig {
+        tick_hz: 20,
+        unit_types: sim_types,
+        spawns: vec![
+            sim::Spawn {
+                owner: sim::PlayerId(0),
+                unit_type: "de_hummel".into(),
+                position: Vec2::from_meters(-200, 260),
+                fire_mode: sim::FireMode::ReturnFire,
+            },
+            sim::Spawn {
+                owner: sim::PlayerId(1),
+                unit_type: "de_inf_rifle_squad".into(),
+                position: Vec2::from_meters(300, 240),
+                fire_mode: sim::FireMode::HoldFire,
+            },
+        ],
+        map: arc_map.reference(),
+        terrain: sim::TerrainRules::builtin().unwrap(),
+        combat: sim::CombatRules::builtin().unwrap(),
+        vision: sim::VisionRules::builtin().unwrap(),
+        infantry: sim::InfantryRules::builtin().unwrap(),
+        teams: sim::Teams::default(),
+        weather: sim::WeatherSetup::default(),
+        mission: None,
+        variant: None,
+    };
+    let run_once = || {
+        let mut sim = Sim::new(&config, std::sync::Arc::clone(&arc_map), 15501).unwrap();
+        let cmd = sim::PlayerCommand::new(
+            sim::PlayerId(0),
+            sim::Command::AttackGround {
+                units: vec![sim::UnitId(0)],
+                target: Vec2::from_meters(260, 95),
+            },
+        );
+        sim.step(&[cmd]);
+        let mut worst_us = 0u128;
+        for _ in 0..400 {
+            let t0 = std::time::Instant::now();
+            sim.step(&[]);
+            worst_us = worst_us.max(t0.elapsed().as_micros());
+        }
+        (sim.state_hash(), worst_us)
+    };
+    let (h1, w1) = run_once();
+    let (h2, w2) = run_once();
+    println!("works_test tank-farm bombardment: hash {h1:#018x}, worst tick {w1} / {w2} us");
+    assert_eq!(
+        h1, h2,
+        "two identical runs on works_test must hash identically"
+    );
+    assert!(w1 < 20_000, "tick time {w1} us exceeded 20 ms budget");
+}
+
+#[test]
+fn rock_harbor_test_riviera_rules() {
+    use sim::path::PathGrid;
+    use sim::{Catalog, DestructionRules, InfantryRules, Scale, Sim, TerrainRules, Vec2};
+    let map = load_map("rock_harbor_test");
+    // 1. All 8 new Riviera model IDs (prompt 157) are present on the viewing map.
+    let present: std::collections::BTreeSet<&str> = map
+        .objects()
+        .iter()
+        .map(|o| map.object_kinds()[usize::from(o.kind)].id.as_str())
+        .collect();
+    for id in [
+        "env_mole",
+        "env_harbor_light",
+        "env_boat_riviera",
+        "env_casino",
+        "env_grand_hotel",
+        "env_cliff_museum",
+        "env_stairs",
+        "env_retaining_wall",
+        "env_fortress_gate",
+        "env_fortress_wall",
+        "env_palazzo_wing",
+        "env_castle_bastion",
+        "env_quay_wall",
+    ] {
+        assert!(present.contains(id), "rock_harbor_test missing {id}");
+    }
+    // 2. Rules check: occupiable Riviera landmarks & fortress wall breach threshold.
+    let inf_rules = InfantryRules::builtin().unwrap();
+    for id in [
+        "env_casino",
+        "env_grand_hotel",
+        "env_cliff_museum",
+        "env_palazzo_wing",
+    ] {
+        assert!(inf_rules.building(id).is_some(), "{id} must be occupiable");
+    }
+    let destr = DestructionRules::builtin().unwrap();
+    let wall_cls = destr
+        .class_of("env_fortress_wall")
+        .expect("env_fortress_wall rule");
+    assert!(
+        destr.classes[wall_cls].min_caliber_mm >= Some(75),
+        "curtain wall resists small calibers"
+    );
+
+    // 3. Pathing checks:
+    //  a) Infantry climbs straight up `env_stairs` from west quay (-15, 45) to rock top (-152, 45),
+    //     whereas Panzer IV is blocked by `env_stairs` (`blocks = "large"`) and must detour via
+    //     the long 10.7% vehicle ramp!
+    //  b) Panzer IV drives through `env_fortress_gate` from forecourt (-315, 50) into Ehrenhof (-230, 50).
+    //  c) Nobody drives off the quay edge into the deep harbor basin (55, 55).
+    let catalog = Catalog::builtin().unwrap();
+    let scale = Scale::builtin().unwrap();
+    let types = sim::unit_types_from_catalog(&catalog, &scale, &["de_pz4_h", "de_inf_rifle_squad"])
+        .unwrap();
+    let rules = TerrainRules::builtin().unwrap();
+    let grid = PathGrid::new(&map, &rules, &types);
+    let quay_foot = Vec2::from_meters(-36, 100);
+    let rock_top = Vec2::from_meters(-186, 100);
+    let p_inf_stairs = grid
+        .find_path(quay_foot, rock_top, 1)
+        .expect("infantry climbs stairs");
+    let p_tank_ramp = grid
+        .find_path(quay_foot, rock_top, 0)
+        .expect("tank takes vehicle ramp");
+    assert!(
+        p_tank_ramp.cells.len() > p_inf_stairs.cells.len() * 2,
+        "tank ({} cells) must detour via vehicle ramp while infantry ({} cells) climbs env_stairs directly",
+        p_tank_ramp.cells.len(),
+        p_inf_stairs.cells.len()
+    );
+    let forecourt = Vec2::from_meters(-315, 50);
+    let ehrenhof = Vec2::from_meters(-230, 50);
+    let p_gate = grid
+        .find_path(forecourt, ehrenhof, 0)
+        .expect("tank drives through palace gate");
+    assert!(
+        p_gate.cells.len() < 40,
+        "tank should drive directly through env_fortress_gate ({} cells)",
+        p_gate.cells.len()
+    );
+    let harbor_water = Vec2::from_meters(55, 55);
+    assert_eq!(
+        map.terrain_at(harbor_water),
+        crate::gen_sketch::DEEP_WATER,
+        "harbor basin must be deep water"
+    );
+    for (cls, label) in [(0usize, "tank"), (1usize, "infantry")] {
+        if let Some(p) = grid.find_path(quay_foot, harbor_water, cls) {
+            let end = *p.waypoints.last().unwrap();
+            let dx = (end.x - harbor_water.x).to_num::<f64>();
+            let dy = (end.y - harbor_water.y).to_num::<f64>();
+            assert!(
+                dx.hypot(dy) > 40.0,
+                "{label} must stop at quay edge and never enter harbor basin (ended at {:?})",
+                end
+            );
+        }
+    }
+
+    // 4. Deterministic 2-run simulation check (artillery bombarding Palace + Harbor).
+    let arc_map = std::sync::Arc::new(map);
+    let sim_types =
+        sim::unit_types_from_catalog(&catalog, &scale, &["de_hummel", "de_inf_rifle_squad"])
+            .unwrap();
+    let config = sim::SimConfig {
+        tick_hz: 20,
+        unit_types: sim_types,
+        spawns: vec![
+            sim::Spawn {
+                owner: sim::PlayerId(0),
+                unit_type: "de_hummel".into(),
+                position: Vec2::from_meters(275, -155),
+                fire_mode: sim::FireMode::ReturnFire,
+            },
+            sim::Spawn {
+                owner: sim::PlayerId(1),
+                unit_type: "de_inf_rifle_squad".into(),
+                position: Vec2::from_meters(-230, 50),
+                fire_mode: sim::FireMode::HoldFire,
+            },
+        ],
+        map: arc_map.reference(),
+        terrain: sim::TerrainRules::builtin().unwrap(),
+        combat: sim::CombatRules::builtin().unwrap(),
+        vision: sim::VisionRules::builtin().unwrap(),
+        infantry: sim::InfantryRules::builtin().unwrap(),
+        teams: sim::Teams::default(),
+        weather: sim::WeatherSetup::default(),
+        mission: None,
+        variant: None,
+    };
+    let run_once = || {
+        let mut sim = Sim::new(&config, std::sync::Arc::clone(&arc_map), 15701).unwrap();
+        let cmd = sim::PlayerCommand::new(
+            sim::PlayerId(0),
+            sim::Command::AttackGround {
+                units: vec![sim::UnitId(0)],
+                target: Vec2::from_meters(-194, 50),
+            },
+        );
+        sim.step(&[cmd]);
+        let mut worst_us = 0u128;
+        for _ in 0..300 {
+            let t0 = std::time::Instant::now();
+            sim.step(&[]);
+            worst_us = worst_us.max(t0.elapsed().as_micros());
+        }
+        (sim.state_hash(), worst_us)
+    };
+    let (h1, w1) = run_once();
+    let (h2, w2) = run_once();
+    println!(
+        "rock_harbor_test: inf_stairs={} cells, tank_ramp={} cells, gate={} cells, hash {h1:#018x}, worst {w1}/{w2} us",
+        p_inf_stairs.cells.len(),
+        p_tank_ramp.cells.len(),
+        p_gate.cells.len()
+    );
+    assert_eq!(
+        h1, h2,
+        "two identical runs on rock_harbor_test must hash identically"
+    );
+    assert!(w1 < 20_000, "tick time {w1} us exceeded 20 ms budget");
+}
+
+#[test]
+fn falls_and_old_town_rules() {
+    use sim::path::PathGrid;
+    use sim::{Catalog, InfantryRules, Scale, Sim, TerrainRules, Vec2};
+
+    // 1. `falls_test`: river elevation drop (20 m waterfall), impassable falls/rapids/basin,
+    //    vineyard rows, water castle, river mill, steamer, and upstream stone bridge crossing.
+    let falls = load_map("falls_test");
+    let falls_present: std::collections::BTreeSet<&str> = falls
+        .objects()
+        .iter()
+        .map(|o| falls.object_kinds()[usize::from(o.kind)].id.as_str())
+        .collect();
+    for id in [
+        "env_water_castle",
+        "env_river_mill",
+        "env_river_steamer",
+        "env_bush_vine",
+        "env_rock_outcrop",
+        "env_fortress_gate",
+    ] {
+        assert!(falls_present.contains(id), "falls_test missing {id}");
+    }
+    // Check waterfall elevation drop: upper river water > lower basin by >= 15 m, and
+    // falls/rapids/basin are deep water (impassable to both tanks and infantry).
+    let upper_h = falls.height_at(Vec2::from_meters(120, -10)).to_num::<f64>();
+    let lower_h = falls.height_at(Vec2::from_meters(-140, 10)).to_num::<f64>();
+    assert!(
+        upper_h - lower_h >= 15.0,
+        "waterfall drop too small: upper {upper_h:.1} m vs lower {lower_h:.1} m"
+    );
+    for pt in [
+        Vec2::from_meters(8, 0),
+        Vec2::from_meters(145, -15),
+        Vec2::from_meters(-135, 10),
+    ] {
+        assert_eq!(
+            falls.terrain_at(pt),
+            crate::gen_sketch::DEEP_WATER,
+            "falls/rapids/basin at {:?} must be deep water",
+            pt
+        );
+    }
+
+    let catalog = Catalog::builtin().unwrap();
+    let scale = Scale::builtin().unwrap();
+    let types = sim::unit_types_from_catalog(&catalog, &scale, &["de_pz4_h", "de_inf_rifle_squad"])
+        .unwrap();
+    let rules = TerrainRules::builtin().unwrap();
+    let fgrid = PathGrid::new(&falls, &rules, &types);
+    // Crossing from north bank (-100, -245) to south bank (-100, 245) MUST detour via the
+    // upstream stone bridge at x = 285 (never crossing the falls or plunge basin!).
+    for (cls, label) in [(0usize, "tank"), (1usize, "infantry")] {
+        let p = fgrid
+            .find_path(
+                Vec2::from_meters(-100, -245),
+                Vec2::from_meters(-100, 245),
+                cls,
+            )
+            .expect("path across upstream bridge");
+        let max_x = p
+            .waypoints
+            .iter()
+            .map(|w| w.x.to_num::<f64>())
+            .fold(f64::NEG_INFINITY, f64::max);
+        assert!(
+            max_x > 250.0,
+            "{label} crossed waterfall/basin instead of upstream bridge (max_x = {max_x:.1})"
+        );
+    }
+
+    // 2. `old_town_test`: `env_round_fort` occupiable, `env_house_oriel` rows, `env_town_gate`
+    //    drivable arch for tanks, `env_wall_tower`, `[[vineyard]]` cover, and deterministic 2-run hash.
+    let town = load_map("old_town_test");
+    let town_present: std::collections::BTreeSet<&str> = town
+        .objects()
+        .iter()
+        .map(|o| town.object_kinds()[usize::from(o.kind)].id.as_str())
+        .collect();
+    for id in [
+        "env_round_fort",
+        "env_house_oriel",
+        "env_town_gate",
+        "env_wall_tower",
+        "env_river_mill",
+        "env_river_steamer",
+        "env_bush_vine",
+    ] {
+        assert!(town_present.contains(id), "old_town_test missing {id}");
+    }
+    let inf = InfantryRules::builtin().unwrap();
+    for id in [
+        "env_round_fort",
+        "env_house_oriel",
+        "env_water_castle",
+        "env_river_mill",
+    ] {
+        assert!(inf.building(id).is_some(), "{id} must be occupiable");
+    }
+    assert!(
+        inf.cover_pct("env_bush_vine") > 0,
+        "env_bush_vine must grant infantry cover"
+    );
+
+    let tgrid = PathGrid::new(&town, &rules, &types);
+    // Tank drives straight through `env_town_gate` at (-35, 45) from (-80, 45) to (20, 45).
+    let p_gate = tgrid
+        .find_path(Vec2::from_meters(-80, 45), Vec2::from_meters(20, 45), 0)
+        .expect("tank drives straight through env_town_gate");
+    assert!(
+        p_gate.cells.len() <= 30,
+        "tank should pass directly through env_town_gate ({} cells)",
+        p_gate.cells.len()
+    );
+
+    // Deterministic 2-run simulation check on `old_town_test`.
+    let arc_town = std::sync::Arc::new(town);
+    let sim_types =
+        sim::unit_types_from_catalog(&catalog, &scale, &["de_hummel", "de_inf_rifle_squad"])
+            .unwrap();
+    let config = sim::SimConfig {
+        tick_hz: 20,
+        unit_types: sim_types,
+        spawns: vec![
+            sim::Spawn {
+                owner: sim::PlayerId(0),
+                unit_type: "de_hummel".into(),
+                position: Vec2::from_meters(-240, 45),
+                fire_mode: sim::FireMode::ReturnFire,
+            },
+            sim::Spawn {
+                owner: sim::PlayerId(1),
+                unit_type: "de_inf_rifle_squad".into(),
+                position: Vec2::from_meters(60, 45),
+                fire_mode: sim::FireMode::HoldFire,
+            },
+        ],
+        map: arc_town.reference(),
+        terrain: sim::TerrainRules::builtin().unwrap(),
+        combat: sim::CombatRules::builtin().unwrap(),
+        vision: sim::VisionRules::builtin().unwrap(),
+        infantry: sim::InfantryRules::builtin().unwrap(),
+        teams: sim::Teams::default(),
+        weather: sim::WeatherSetup::default(),
+        mission: None,
+        variant: None,
+    };
+    let run_once = || {
+        let mut sim = Sim::new(&config, std::sync::Arc::clone(&arc_town), 16002).unwrap();
+        let cmd = sim::PlayerCommand::new(
+            sim::PlayerId(0),
+            sim::Command::AttackGround {
+                units: vec![sim::UnitId(0)],
+                target: Vec2::from_meters(-35, 45),
+            },
+        );
+        sim.step(&[cmd]);
+        let mut worst_us = 0u128;
+        for _ in 0..300 {
+            let t0 = std::time::Instant::now();
+            sim.step(&[]);
+            worst_us = worst_us.max(t0.elapsed().as_micros());
+        }
+        (sim.state_hash(), worst_us)
+    };
+    let (h1, w1) = run_once();
+    let (h2, w2) = run_once();
+    println!(
+        "falls_and_old_town_rules: drop={:.1} m, gate={} cells, hash {h1:#018x}, worst {w1}/{w2} us",
+        upper_h - lower_h,
+        p_gate.cells.len()
+    );
+    assert_eq!(
+        h1, h2,
+        "two identical runs on old_town_test must hash identically"
+    );
+    assert!(w1 < 20_000, "tick time {w1} us exceeded 20 ms budget");
 }

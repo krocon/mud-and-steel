@@ -1,0 +1,28 @@
+# Sprawling 3D urban masonry & mortar rubble carpet for ruined city blocks.
+unit = "env_rubble_patch"
+assembly = "env"
+
+[surface]
+brick = "red"
+stone = "sand"
+
+[[variant]]
+name = "Brick"
+part = "rubble_patch"
+role = "intact"
+variant = "brick"
+seed = 2690
+
+[[variant]]
+name = "Ochre"
+part = "rubble_patch"
+role = "intact"
+variant = "ochre"
+seed = 2691
+
+[[variant]]
+name = "Charred"
+part = "rubble_patch"
+role = "intact"
+variant = "charred"
+seed = 2692

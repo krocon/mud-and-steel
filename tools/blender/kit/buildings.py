@@ -1834,16 +1834,159 @@ def _steel_deck(model, name, L, deck_z, girder, rail_x, collapsed):
 
 @env_part("bridge_steel_arch")
 def bridge_steel_arch(model, name, p, box):
-    """Through steel arch with the roadway hung from it (prompt 115):
+    """Through steel arch with the roadway hung from it (prompt 115, 254):
     concrete piers at both ends, two arch ribs over the outer edges, tie
     girders, hangers, wind bracing over the roadway, footways and
-    railings. `deck` = road surface above the base (water), `collapsed`
-    true: the arch and the roadway broke in the middle and lie in the
-    river (same frame as the intact variant, build with fit = false)."""
+    railings. For short canal spans (`L <= 70 m`, `Arch60`, prompt 254),
+    builds a dark wrought-iron double-chord parabolic truss arch with
+    dressed-stone ashlar end abutments, Warren web diagonals, overhead
+    X-bracing and cobbled roadway matching industrial canal bridges."""
     model.group(name)
     L, W, H = box.length, box.width, box.height
     deck_z = p.get("deck", 18.0)
     collapsed = p.get("collapsed", False)
+    if L <= 70.0:
+        # Prompt 254: dark riveted double-chord parabolic truss canal bridge (Arch60 / Arch60Down)
+        girder = 1.15
+        rail_x = 5.85
+        rib_x = W / 2 - 0.55
+        pier_d = 5.4
+        piers = model.mb(f"{name}_Pier", parent=name)
+        # Dressed-stone ashlar end abutments with damp plinths, sloped wing buttresses & corner piers
+        for s in (-1, 1):
+            y_c = s * (L / 2 - pier_d / 2)
+            # Dark damp waterline base
+            piers.style(kind=0)
+            piers.box((0, y_c, 0.9), (W, pier_d, 1.8), "Stone")
+            # Warm ashlar abutment body up to deck level
+            piers.style(kind=1)
+            piers.box((0, y_c, (1.8 + deck_z) / 2), (W - 0.16, pier_d - 0.12, deck_z - 1.8), "Stone")
+            # Twin masonry portal pilasters framing the road entrance at both ends
+            for sx in (-1, 1):
+                piers.box((sx * rib_x, s * (L / 2 - 1.1), deck_z + 0.85), (1.35, 2.0, 1.7), "Stone")
+                piers.box((sx * rib_x, s * (L / 2 - 1.1), deck_z + 1.78), (1.50, 2.15, 0.22), "Stone")
+                # Short stone wing parapet leading into the canal bank
+                piers.box((sx * (rail_x + 0.25), s * (L / 2 - 2.6), deck_z + 0.55), (0.52, 4.6, 1.1), "Stone")
+        deck = model.mb(f"{name}_Deck", parent=name)
+        rails = model.mb(f"{name}_Rail", parent=name)
+        span_l = L - 2 * pier_d + 0.6
+
+        def _lay_canal_deck(y0, z0, y1, z1):
+            dy, dz = y1 - y0, z1 - z0
+            c = ((y0 + y1) / 2, (z0 + z1) / 2)
+            n_l = math.hypot(dy, dz)
+            # Heavy dark riveted deck girder box
+            deck.style(kind=3)  # DARK_METAL
+            deck.oriented_box((0, c[0], c[1] - girder / 2), (0, dy, dz), (1, 0, 0),
+                              (n_l, 2 * rib_x + 0.4, girder), "Metal")
+            # Weathered stone/cobble roadway surface
+            deck.style(kind=2)  # Stone concrete/cobble deck
+            deck.oriented_box((0, c[0], c[1] + 0.03), (0, dy, dz), (1, 0, 0),
+                              (n_l, 2 * rail_x - 2.2, 0.08), "Stone")
+            # Raised side footways + dark wrought-iron top/mid rails
+            for sx in (-1, 1):
+                rails.style(kind=1)
+                rails.oriented_box((sx * (rail_x - 0.62), c[0], c[1] + 0.14), (0, dy, dz), (1, 0, 0),
+                                   (n_l, 1.25, 0.24), "Stone")
+                rails.style(kind=3)
+                rails.oriented_box((sx * rail_x, c[0], c[1] + 0.98), (0, dy, dz), (1, 0, 0),
+                                   (n_l, 0.12, 0.12), "Metal")
+                rails.oriented_box((sx * rail_x, c[0], c[1] + 0.56), (0, dy, dz), (1, 0, 0),
+                                   (n_l, 0.09, 0.09), "Metal")
+
+        if not collapsed:
+            _lay_canal_deck(-L / 2, deck_z, L / 2, deck_z)
+        else:
+            for s in (-1, 1):
+                y_end = s * L / 2
+                y_hinge = s * (L / 2 - pier_d - 3.0)
+                y_tip = s * 3.5
+                _lay_canal_deck(min(y_end, y_hinge), deck_z, max(y_end, y_hinge), deck_z)
+                a, b = (y_hinge, deck_z), (y_tip, 1.2)
+                _lay_canal_deck(*(a + b) if s < 0 else (b + a))
+
+        # Parabolic DOUBLE-CHORD wrought-iron truss arch (12 panels)
+        y0 = L / 2 - pier_d + 0.4
+        n = 12
+        rise_lo = (H - 1.95) - deck_z
+        rise_hi = (H - 0.22) - deck_z
+
+        def arch_lo(t):
+            y = -y0 + 2 * y0 * t
+            u = y / y0
+            return y, deck_z + 0.15 + rise_lo * (1 - u * u)
+
+        def arch_hi(t):
+            y = -y0 + 2 * y0 * t
+            u = y / y0
+            return y, deck_z + 1.55 + (rise_hi - 1.40) * (1 - u * u)
+
+        lo_pts = [arch_lo(k / n) for k in range(n + 1)]
+        hi_pts = [arch_hi(k / n) for k in range(n + 1)]
+        keep = range(n) if not collapsed else [k for k in range(n) if k < 3 or k >= n - 3]
+        for sx in (-1, 1):
+            x = sx * rib_x
+            # Outer side plate girder along deck
+            if not collapsed:
+                deck.style(kind=3)
+                _beam(deck, (x, -y0, deck_z - 0.45), (x, y0, deck_z - 0.45), 0.55, girder + 0.35)
+                # Subtle rust accent trim on lower flange
+                deck.style(kind=1)
+                _beam(deck, (x + sx * 0.22, -y0, deck_z - girder), (x + sx * 0.22, y0, deck_z - girder), 0.16, 0.24)
+            deck.style(kind=3)
+            for k in keep:
+                (ya0, za0), (ya1, za1) = lo_pts[k], lo_pts[k + 1]
+                (yb0, zb0), (yb1, zb1) = hi_pts[k], hi_pts[k + 1]
+                # Lower & upper parabolic chords
+                _beam(deck, (x, ya0, za0), (x, ya1, za1), 0.46, 0.50)
+                _beam(deck, (x, yb0, zb0), (x, yb1, zb1), 0.50, 0.52)
+                # Warren diagonal web brace between chords
+                if k % 2 == 0:
+                    _beam(deck, (x, ya0, za0), (x, yb1, zb1), 0.24, 0.24)
+                else:
+                    _beam(deck, (x, yb0, zb0), (x, ya1, za1), 0.24, 0.24)
+            # Radial web posts + vertical hangers down to deck
+            for k in range(n + 1):
+                if collapsed and 3 < k < n - 3:
+                    continue
+                yl, zl = lo_pts[k]
+                yh, zh = hi_pts[k]
+                _beam(deck, (x, yl, zl), (x, yh, zh), 0.26, 0.26)
+                if 0 < k < n and zl - deck_z > 0.4:
+                    deck.box((x, yl, (deck_z + zl) / 2), (0.24, 0.24, zl - deck_z), "Metal")
+        # Overhead portal cross-beams & X-wind bracing (clearance >= 5.5 m above deck!)
+        deck.style(kind=3)
+        braced_k = [k for k in range(2, n - 1) if (not collapsed or k <= 3 or k >= n - 3)
+                    and hi_pts[k][1] - deck_z >= 5.5]
+        for k in braced_k:
+            y, zh = hi_pts[k]
+            _, zl = lo_pts[k]
+            deck.box((0, y, zh), (2 * rib_x, 0.36, 0.42), "Metal")
+            if zl - deck_z >= 5.2:
+                deck.box((0, y, zl), (2 * rib_x, 0.26, 0.28), "Metal")
+        # Diagonal X-wind struts connecting adjacent overhead cross-beams
+        for a_k, b_k in zip(braced_k, braced_k[1:]):
+            if b_k - a_k != 1:
+                continue
+            ya, za = hi_pts[a_k]
+            yb, zb = hi_pts[b_k]
+            _beam(deck, (-rib_x, ya, za), (rib_x, yb, zb), 0.18, 0.18)
+            _beam(deck, (rib_x, ya, za), (-rib_x, yb, zb), 0.18, 0.18)
+        if collapsed:
+            debris = model.mb(f"{name}_Debris", parent=name)
+            debris.style(kind=3)
+            for sx in (-1, 1):
+                x = sx * rib_x
+                _beam(debris, (x, hi_pts[3][0], hi_pts[3][1]), (x * 0.88, -3.5, 0.9), 0.50, 0.55)
+                _beam(debris, (x, hi_pts[n - 3][0], hi_pts[n - 3][1]), (x * 0.88, 3.5, 0.9), 0.50, 0.55)
+            debris.style(kind=1)
+            for dx, dy, rot in ((-2.5, -4.5, 0.35), (2.2, 3.2, -0.5), (4.0, -1.0, 0.9), (-4.2, 5.0, 1.2)):
+                debris.oriented_box((dx, dy, 0.45), (math.cos(rot), math.sin(rot), 0), (0, 0, 1),
+                                    (6.5, 1.1, 0.7), "Metal")
+        model.part_props[name] = {"deck_height_m": round(deck_z, 3), "span_m": round(2 * y0, 3),
+                                  "deck_width_m": round(2 * rail_x, 3), "collapsed": bool(collapsed)}
+        return
+
     girder = 1.6
     rail_x = 6.0
     rib_x = W / 2 - 0.6
@@ -1904,6 +2047,410 @@ def bridge_steel_arch(model, name, p, box):
                                 (9.0, 1.4, 0.9), "Metal")
     model.part_props[name] = {"deck_height_m": round(deck_z, 3), "span_m": round(2 * y0, 3),
                               "deck_width_m": round(2 * rail_x, 3), "collapsed": bool(collapsed)}
+
+
+# -- wide urban stone arch, harbor pier, steel girder & dock bridges (prompts 255, 256) --
+
+
+@env_part("bridge_stone_wide")
+def bridge_stone_wide(model, name, p, box):
+    """Monumental wide 3-arch European dressed-stone urban canal bridge (prompt 255):
+    12 m wide for arbitrary diagonal headings, three semicircular arches with proud
+    voussoir rings & keystones, two heavy pointed cutwater river piers (icebreakers)
+    with damp waterline bases, cobbled roadway, raised sidewalks, pilastered stone
+    parapets and iron bridge lamps."""
+    model.group(name)
+    L, W, H = box.length, box.width, box.height
+    deck_z = float(p.get("deck", H - 1.2))
+    arches = int(p.get("arches", 3))
+    collapsed = bool(p.get("collapsed", False))
+    abut = 5.0
+    pier = 2.6
+    span = (L - 2 * abut - (arches - 1) * pier) / arches
+    spring = 1.55
+    rise = min(span * 0.36, deck_z - spring - 0.85)
+    body = model.mb(f"{name}_Deck", parent=name)
+    par = model.mb(f"{name}_Rail", parent=name)
+    xw = W / 2 - 0.55
+
+    def arch_bottom(y):
+        u = y + L / 2
+        if u < abut or u > L - abut:
+            return 0.0
+        u -= abut
+        k = min(int(u // (span + pier)), arches - 1)
+        local = u - k * (span + pier)
+        if local > span:
+            return 0.0
+        if collapsed and k == arches // 2 and 0.14 * span < local < 0.86 * span:
+            return -1.0  # gap in collapsed middle arch
+        tt = (local - span / 2) / (span / 2)
+        return spring + rise * math.sqrt(max(0.0, 1.0 - tt * tt))
+
+    ys = [-L / 2, -L / 2 + abut]
+    pier_centers = []
+    arch_centers = []
+    for k in range(arches):
+        a0 = -L / 2 + abut + k * (span + pier)
+        arch_centers.append(a0 + span * 0.5)
+        for i in range(1, 10):
+            ys.append(a0 + span * i / 10)
+        ys.append(a0 + span)
+        if k < arches - 1:
+            pier_centers.append(a0 + span + pier * 0.5)
+            ys.append(a0 + span + pier)
+    ys.append(L / 2)
+    ys = sorted(set(round(y, 4) for y in ys))
+
+    for ya, yb in zip(ys, ys[1:]):
+        ym = 0.5 * (ya + yb)
+        za, zb = arch_bottom(ya + 1e-3), arch_bottom(yb - 1e-3)
+        if za < -0.5 or zb < -0.5:
+            continue
+        body.style(kind=1)  # warm sandstone ashlar spandrel
+        prof = [(ya, za), (yb, zb), (yb, deck_z), (ya, deck_z)]
+        body.extrude_x(prof, -xw, xw, "Stone")
+        # Proud voussoir ring on both outer faces
+        if za > 0.05 or zb > 0.05:
+            for s in (-1, 1):
+                band = [(ya, za), (yb, zb), (yb, zb + 0.52), (ya, za + 0.52)]
+                x0 = s * xw if s > 0 else -xw - 0.12
+                x1 = s * xw + 0.12 if s > 0 else -xw
+                body.extrude_x(band, x0, x1, "Stone")
+
+    # Dark damp waterline base on abutments & pointed cutwater icebreaker piers!
+    for py in pier_centers:
+        body.style(kind=0)  # dark wet stone waterline footing
+        body.box((0, py, 0.9), (W + 0.2, pier + 0.2, 1.8), "Stone")
+        for s in (-1, 1):
+            # Pointed triangular cutwater beak protruding +/-X on each river pier
+            tip_x = s * (xw + 1.35)
+            base_x = s * xw
+            cut_poly = [(base_x, py - pier * 0.48), (tip_x, py), (base_x, py + pier * 0.48)]
+            if s < 0:
+                cut_poly.reverse()
+            body.style(kind=0)
+            body.prism(cut_poly, 0.0, 1.9, "Stone")
+            body.style(kind=1)
+            body.prism(cut_poly, 1.9, deck_z - 0.65, "Stone")
+            # Sloped pyramidal cap above cutwater
+            body.box((s * (xw + 0.35), py, deck_z - 0.48), (0.85, pier * 0.86, 0.38), "Stone")
+    for s in (-1, 1):
+        y_a = s * (L / 2 - abut * 0.5)
+        body.style(kind=0)
+        body.box((0, y_a, 0.85), (W + 0.1, abut, 1.7), "Stone")
+
+    # Prominent stone keystones at every intact arch crown
+    body.style(kind=1)
+    for k, ay in enumerate(arch_centers):
+        if collapsed and k == arches // 2:
+            continue
+        for s in (-1, 1):
+            body.box((s * (xw + 0.14), ay, spring + rise + 0.38), (0.28, 0.95, 0.88), "Stone")
+
+    # Roadway cobble deck, raised stone sidewalks, stone parapets with pilasters & lamp posts
+    par_top = H - 0.42
+    seg_runs = [(-L / 2, L / 2)] if not collapsed else [
+        (-L / 2, arch_centers[arches // 2] - span * 0.36),
+        (arch_centers[arches // 2] + span * 0.36, L / 2),
+    ]
+    for y0, y1 in seg_runs:
+        sl = y1 - y0
+        yc = 0.5 * (y0 + y1)
+        body.style(kind=0)  # weathered cobbled roadway contrasting against lighter stone sidewalks
+        body.box((0, yc, deck_z + 0.04), (2 * xw - 2.3, sl, 0.08), "Ground")
+        par.style(kind=1)
+        for s in (-1, 1):
+            # Raised stone sidewalk
+            par.box((s * (xw - 0.58), yc, deck_z + 0.14), (1.16, sl, 0.22), "Stone")
+            # Main dressed-stone parapet wall + overhanging coping slab
+            px = s * (W / 2 - 0.28)
+            par.box((px, yc, (deck_z + par_top - 0.18) * 0.5), (0.50, sl, par_top - 0.18 - deck_z), "Stone")
+            par.box((px, yc, par_top - 0.09), (0.62, sl, 0.18), "Stone")
+
+    # Pilasters & small iron bridge lamp standards over every pier and end abutment (capped at H!)
+    post_ys = [-L / 2 + 0.7, L / 2 - 0.7] + pier_centers
+    for py in post_ys:
+        for s in (-1, 1):
+            px = s * (W / 2 - 0.28)
+            par.style(kind=1)
+            par.box((px, py, (deck_z + par_top + 0.08) * 0.5), (0.74, 1.15, par_top + 0.08 - deck_z), "Stone")
+            par.style(kind=3)  # dark cast-iron bollard/lamp base
+            par.cylinder((px, py, par_top + 0.06), (px, py, H), 0.11, 0.08, seg=6, mat="Metal")
+
+    if collapsed:
+        debris = model.mb(f"{name}_Debris", parent=name)
+        debris.style(kind=0)
+        for dx, dy, rot in ((-2.4, -2.5, 0.3), (2.2, 2.0, -0.4), (0.0, -0.2, 0.8), (-3.1, 3.2, -0.7)):
+            debris.oriented_box((dx, dy, 0.65), (math.cos(rot), math.sin(rot), 0), (0, 0, 1),
+                                (4.5, 1.3, 2.8), "Stone")
+
+    model.part_props[name] = {"deck_height_m": round(deck_z, 3), "span_m": round(L - 2 * abut, 3),
+                              "arches": arches, "deck_width_m": round(W - 1.1, 3), "collapsed": collapsed}
+
+
+@env_part("bridge_harbor_pier")
+def bridge_harbor_pier(model, name, p, box):
+    """Long monumental multi-bay harbor pier bridge (prompt 256, J9-L7, 96 x 13.5 m):
+    six rhythmic concrete/stone bays on twin heavy pier pairs with haunched console
+    brackets, dark damp waterline footings, wide paved roadway with raised sidewalks,
+    pilastered pale stone/concrete parapets and stepped harbor abutments."""
+    model.group(name)
+    L, W, H = box.length, box.width, box.height
+    deck_z = float(p.get("deck", H - 1.35))
+    bays = int(p.get("bays", 6))
+    collapsed = bool(p.get("collapsed", False))
+    abut = 7.0
+    span = (L - 2 * abut) / bays
+    girder_h = 1.35
+    xw = W / 2 - 0.55
+    piers = model.mb(f"{name}_Pier", parent=name)
+    deck = model.mb(f"{name}_Deck", parent=name)
+    par = model.mb(f"{name}_Rail", parent=name)
+
+    # Heavy stepped harbor-quay abutments at both ends
+    for s in (-1, 1):
+        y_a = s * (L / 2 - abut * 0.5)
+        piers.style(kind=0)
+        piers.box((0, y_a, 1.0), (W + 0.15, abut, 2.0), "Stone")
+        piers.style(kind=1)
+        piers.box((0, y_a, (2.0 + deck_z) * 0.5), (W - 0.1, abut - 0.1, deck_z - 2.0), "Stone")
+
+    # Twin heavy river/harbor piers between every bay with haunched console brackets!
+    pier_ys = [-L / 2 + abut + k * span for k in range(1, bays)]
+    for py in pier_ys:
+        # Shared damp cutwater plinth below waterline
+        piers.style(kind=0)
+        piers.box((0, py, 0.95), (W - 0.3, 2.6, 1.9), "Stone")
+        # Twin massive concrete/stone pier shafts + transverse cap beam
+        piers.style(kind=2)
+        for sx in (-1, 1):
+            piers.box((sx * (xw - 1.6), py, (1.9 + deck_z - girder_h) * 0.5),
+                      (2.6, 2.1, deck_z - girder_h - 1.9), "Stone")
+        piers.style(kind=1)
+        piers.box((0, py, deck_z - girder_h - 0.45), (W - 0.2, 2.5, 0.95), "Stone")
+        # Haunched flared console corbels supporting adjacent spans
+        for sy in (-1, 1):
+            piers.box((0, py + sy * 1.9, deck_z - girder_h - 0.22), (W - 0.8, 1.5, 0.55), "Stone")
+
+    # Deck spans & pilastered stone/concrete parapets (lamp caps sit at exact H)
+    par_top = H - 0.36
+    for k in range(bays):
+        y0 = -L / 2 + abut + k * span
+        y1 = y0 + span
+        if collapsed and k in (bays // 2 - 1, bays // 2):
+            # Tilted collapsed slab plunging into harbor water (kept >= z = 0)
+            s = -1 if k == bays // 2 - 1 else 1
+            ya = y0 if s < 0 else y1
+            yb = y1 - 1.5 if s < 0 else y0 + 1.5
+            za, zb = deck_z, 1.55
+            dy, dz = yb - ya, zb - za
+            n_l = math.hypot(dy, dz)
+            deck.style(kind=2)
+            deck.oriented_box((0, 0.5 * (ya + yb), 0.5 * (za + zb) - girder_h * 0.5),
+                              (0, dy, dz), (1, 0, 0), (n_l, W - 0.5, girder_h), "Stone")
+            continue
+        yc = 0.5 * (y0 + y1)
+        # Main concrete girder box + under-deck longitudinal stringers
+        deck.style(kind=2)
+        deck.box((0, yc, deck_z - girder_h * 0.5), (W - 0.6, span + 0.08, girder_h), "Stone")
+        # Paved roadway + twin dark tram/wheel lane strips
+        deck.style(kind=0)
+        deck.box((0, yc, deck_z + 0.04), (W - 3.6, span + 0.08, 0.08), "Ground")
+        deck.style(kind=3)
+        for tx in (-2.4, -1.0, 1.0, 2.4):
+            deck.box((tx, yc, deck_z + 0.085), (0.14, span + 0.04, 0.03), "Metal")
+        # Raised sidewalks + thick warm-stone parapets
+        par.style(kind=1)
+        for sx in (-1, 1):
+            par.box((sx * (xw - 0.65), yc, deck_z + 0.14), (1.35, span + 0.06, 0.24), "Stone")
+            px = sx * (W / 2 - 0.30)
+            par.box((px, yc, (deck_z + par_top - 0.18) * 0.5), (0.52, span + 0.06, par_top - 0.18 - deck_z), "Stone")
+            par.box((px, yc, par_top - 0.09), (0.68, span + 0.06, 0.18), "Stone")
+
+    # End deck aprons over abutments + rhythmic parapet pilasters at every pier & end
+    for s in (-1, 1):
+        yc = s * (L / 2 - abut * 0.5)
+        deck.style(kind=0)
+        deck.box((0, yc, deck_z + 0.04), (W - 3.6, abut, 0.08), "Ground")
+        par.style(kind=1)
+        for sx in (-1, 1):
+            par.box((sx * (xw - 0.65), yc, deck_z + 0.14), (1.35, abut, 0.24), "Stone")
+            px = sx * (W / 2 - 0.30)
+            par.box((px, yc, (deck_z + par_top - 0.18) * 0.5), (0.52, abut, par_top - 0.18 - deck_z), "Stone")
+            par.box((px, yc, par_top - 0.09), (0.68, abut, 0.18), "Stone")
+    for py in [-L / 2 + 0.8, L / 2 - 0.8] + pier_ys:
+        if collapsed and abs(py) < 2.0:
+            continue
+        for sx in (-1, 1):
+            px = sx * (W / 2 - 0.30)
+            par.style(kind=1)
+            par.box((px, py, (deck_z + par_top + 0.08) * 0.5), (0.82, 1.35, par_top + 0.08 - deck_z), "Stone")
+            par.style(kind=3)
+            par.cylinder((px, py, par_top + 0.06), (px, py, H), 0.12, 0.09, seg=6, mat="Metal")
+
+    model.part_props[name] = {"deck_height_m": round(deck_z, 3), "span_m": round(L - 2 * abut, 3),
+                              "deck_width_m": round(W - 1.2, 3), "collapsed": collapsed}
+
+
+@env_part("bridge_steel_girder")
+def bridge_steel_girder(model, name, p, box):
+    """Flat riveted industrial steel deck-arch / plate-girder bridge (prompt 256, G15):
+    patinated steel under-arch ribs with vertical spandrel posts, heavy riveted side
+    plate girders, open iron parapet railing and dressed-stone end abutments."""
+    model.group(name)
+    L, W, H = box.length, box.width, box.height
+    deck_z = float(p.get("deck", H - 1.25))
+    collapsed = bool(p.get("collapsed", False))
+    abut = 5.0
+    girder_h = 0.95
+    xw = W / 2 - 0.45
+    piers = model.mb(f"{name}_Pier", parent=name)
+    deck = model.mb(f"{name}_Deck", parent=name)
+    rails = model.mb(f"{name}_Rail", parent=name)
+
+    # Dressed-stone end abutments with damp footings & corner pillars
+    for s in (-1, 1):
+        y_a = s * (L / 2 - abut * 0.5)
+        piers.style(kind=0)
+        piers.box((0, y_a, 0.85), (W + 0.1, abut, 1.7), "Stone")
+        piers.style(kind=1)
+        piers.box((0, y_a, (1.7 + deck_z) * 0.5), (W - 0.1, abut - 0.1, deck_z - 1.7), "Stone")
+        for sx in (-1, 1):
+            piers.box((sx * (W / 2 - 0.35), s * (L / 2 - 1.2), deck_z + 0.65), (0.85, 1.6, 1.3), "Stone")
+
+    # Under-deck flat steel arch ribs + vertical spandrel posts!
+    y0 = L / 2 - abut
+    n = 10
+    arch_z0 = 1.05
+    arch_z1 = deck_z - girder_h - 0.15
+
+    def under_arch(t):
+        y = -y0 + 2 * y0 * t
+        u = y / y0
+        return y, arch_z0 + (arch_z1 - arch_z0) * (1.0 - u * u)
+
+    pts = [under_arch(k / n) for k in range(n + 1)]
+    keep = range(n) if not collapsed else [k for k in range(n) if k < 3 or k >= n - 3]
+    for sx in (-1.0, 0.0, 1.0):
+        rx = sx * (xw - 0.35)
+        deck.style(kind=0)  # STEEL patinated blue-grey industrial steel
+        for k in keep:
+            (ya, za), (yb, zb) = pts[k], pts[k + 1]
+            _beam(deck, (rx, ya, za), (rx, yb, zb), 0.44, 0.52)
+        deck.style(kind=3)  # DARK_METAL spandrel posts
+        for k in range(1, n):
+            if collapsed and 3 < k < n - 3:
+                continue
+            y, z = pts[k]
+            h_sp = (deck_z - girder_h * 0.5) - z
+            if h_sp > 0.25:
+                deck.box((rx, y, z + h_sp * 0.5), (0.24, 0.24, h_sp), "Metal")
+
+    # Deck girder, cobbled roadway, sidewalks & open riveted iron railings
+    def _lay_girder_seg(ya, za, yb, zb):
+        dy, dz = yb - ya, zb - za
+        n_l = math.hypot(dy, dz)
+        ym, zm = 0.5 * (ya + yb), 0.5 * (za + zb)
+        deck.style(kind=0)
+        deck.oriented_box((0, ym, zm - girder_h * 0.5), (0, dy, dz), (1, 0, 0), (n_l, W - 0.4, girder_h), "Metal")
+        deck.style(kind=2)
+        deck.oriented_box((0, ym, zm + 0.04), (0, dy, dz), (1, 0, 0), (n_l, W - 2.6, 0.08), "Stone")
+        for sx in (-1, 1):
+            rails.style(kind=1)
+            rails.oriented_box((sx * (xw - 0.42), ym, zm + 0.13), (0, dy, dz), (1, 0, 0), (n_l, 0.95, 0.22), "Stone")
+            rails.style(kind=0)
+            rails.oriented_box((sx * (W / 2 - 0.16), ym, zm + 0.96), (0, dy, dz), (1, 0, 0), (n_l, 0.14, 0.16), "Metal")
+            rails.style(kind=3)
+            rails.oriented_box((sx * (W / 2 - 0.16), ym, zm + 0.52), (0, dy, dz), (1, 0, 0), (n_l, 0.10, 0.12), "Metal")
+
+    if not collapsed:
+        _lay_girder_seg(-L / 2, deck_z, L / 2, deck_z)
+        rails.style(kind=3)
+        for k in range(1, n):
+            y = -y0 + 2 * y0 * (k / n)
+            for sx in (-1, 1):
+                rails.box((sx * (W / 2 - 0.16), y, deck_z + 0.55), (0.16, 0.16, 1.05), "Metal")
+    else:
+        for s in (-1, 1):
+            ye = s * L / 2
+            yh = s * (L / 2 - abut - 4.0)
+            yt = s * 3.0
+            _lay_girder_seg(min(ye, yh), deck_z, max(ye, yh), deck_z)
+            a, b = (yh, deck_z), (yt, 0.9)
+            _lay_girder_seg(*(a + b) if s < 0 else (b + a))
+
+    model.part_props[name] = {"deck_height_m": round(deck_z, 3), "span_m": round(2 * y0, 3),
+                              "deck_width_m": round(W - 1.0, 3), "collapsed": collapsed}
+
+
+@env_part("bridge_dock")
+def bridge_dock(model, name, p, box):
+    """Short rugged industrial dock-slip iron-and-timber service bridge (prompt 256, O10):
+    dark riveted Pony-truss side beams, timber-and-stone deck, dressed-stone quay heads."""
+    model.group(name)
+    L, W, H = box.length, box.width, box.height
+    deck_z = float(p.get("deck", H - 1.15))
+    collapsed = bool(p.get("collapsed", False))
+    abut = 3.8
+    girder_h = 0.72
+    xw = W / 2 - 0.35
+    piers = model.mb(f"{name}_Pier", parent=name)
+    deck = model.mb(f"{name}_Deck", parent=name)
+    rails = model.mb(f"{name}_Rail", parent=name)
+
+    for s in (-1, 1):
+        y_a = s * (L / 2 - abut * 0.5)
+        piers.style(kind=0)
+        piers.box((0, y_a, 0.7), (W, abut, 1.4), "Stone")
+        piers.style(kind=1)
+        piers.box((0, y_a, (1.4 + deck_z) * 0.5), (W - 0.1, abut - 0.1, deck_z - 1.4), "Stone")
+
+    def _lay_dock_seg(ya, za, yb, zb):
+        dy, dz = yb - ya, zb - za
+        n_l = math.hypot(dy, dz)
+        ym, zm = 0.5 * (ya + yb), 0.5 * (za + zb)
+        deck.style(kind=3)  # DARK_METAL cross-girders & stringers
+        deck.oriented_box((0, ym, zm - girder_h * 0.5), (0, dy, dz), (1, 0, 0), (n_l, W - 0.3, girder_h), "Metal")
+        deck.style(kind=0)  # weathered timber plank deck
+        deck.oriented_box((0, ym, zm + 0.04), (0, dy, dz), (1, 0, 0), (n_l, W - 1.4, 0.08), "Wood")
+        # Low dark-iron riveted Pony-truss side beams with rust flange accents
+        for sx in (-1, 1):
+            px = sx * (W / 2 - 0.24)
+            rails.style(kind=3)
+            rails.oriented_box((px, ym, zm + 0.98), (0, dy, dz), (1, 0, 0), (n_l, 0.26, 0.24), "Metal")
+            rails.style(kind=1)  # rusty industrial iron web accent
+            rails.oriented_box((px, ym, zm + 0.24), (0, dy, dz), (1, 0, 0), (n_l, 0.22, 0.26), "Metal")
+
+    if not collapsed:
+        _lay_dock_seg(-L / 2, deck_z, L / 2, deck_z)
+        # Pony-truss diagonal web struts & vertical posts along both edges
+        y0 = L / 2 - abut
+        n = 6
+        rails.style(kind=3)
+        for sx in (-1, 1):
+            px = sx * (W / 2 - 0.24)
+            for k in range(n + 1):
+                y = -y0 + 2 * y0 * (k / n)
+                rails.box((px, y, deck_z + 0.58), (0.20, 0.20, 1.05), "Metal")
+            for k in range(n):
+                ya = -y0 + 2 * y0 * (k / n)
+                yb = -y0 + 2 * y0 * ((k + 1) / n)
+                if k % 2 == 0:
+                    _beam(rails, (px, ya, deck_z + 0.16), (px, yb, deck_z + 0.98), 0.16, 0.16)
+                else:
+                    _beam(rails, (px, ya, deck_z + 0.98), (px, yb, deck_z + 0.16), 0.16, 0.16)
+    else:
+        for s in (-1, 1):
+            ye = s * L / 2
+            yh = s * (L / 2 - abut - 2.0)
+            yt = s * 1.8
+            _lay_dock_seg(min(ye, yh), deck_z, max(ye, yh), deck_z)
+            a, b = (yh, deck_z), (yt, 0.7)
+            _lay_dock_seg(*(a + b) if s < 0 else (b + a))
+
+    model.part_props[name] = {"deck_height_m": round(deck_z, 3), "span_m": round(L - 2 * abut, 3),
+                              "deck_width_m": round(W - 0.9, 3), "collapsed": collapsed}
 
 
 @env_part("bridge_steel_approach")

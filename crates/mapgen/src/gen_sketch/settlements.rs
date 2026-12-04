@@ -39,18 +39,31 @@ pub(super) fn mirror_bridges(bridges: Vec<BridgeRow>, m: Mirror) -> Result<Vec<B
             .collect();
         // Half a piece along the way (heading 0: along y) or half the deck
         // across (heading 90), measured across the mirror line.
-        let along = (b.heading == 0) == m.across_y();
-        let reach = if along { LONG_PIECE_M } else { 4.0 };
+        let reach = match m {
+            Mirror::Diag => LONG_PIECE_M * std::f64::consts::FRAC_1_SQRT_2,
+            _ => {
+                let along = (b.heading == 0) == m.across_y();
+                if along { LONG_PIECE_M } else { 4.0 }
+            }
+        };
         let north = chain.iter().all(|o| m.across((o.x, o.y)) + reach < axis);
         let (mx, my) = m.map((b.x, b.y));
         if north {
+            let heading = match m {
+                Mirror::Diag => match b.heading {
+                    0 => 90,
+                    90 => 0,
+                    h => (630 - h) % 360,
+                },
+                _ => b.heading,
+            };
             copies.push(BridgeRow {
                 crossing: b.crossing,
                 kind: b.kind,
                 variant: b.variant,
                 x: mx,
                 y: my,
-                heading: b.heading,
+                heading,
             });
         } else if !bridges
             .iter()
@@ -84,7 +97,7 @@ pub(super) fn mirror_rows(
     // Point symmetry (prompt 124): an object standing on the center point
     // is its own image and stays once.
     let center_mm = match m {
-        Mirror::North(_) | Mirror::West(_) => None,
+        Mirror::North(_) | Mirror::West(_) | Mirror::Diag => None,
         Mirror::Point(cx, _) => Some(((cx * 1000.0).round() as i64, axis_mm)),
     };
     let mut north = Vec::new();
@@ -105,6 +118,29 @@ pub(super) fn mirror_rows(
         };
         let at = |x: i64, y: i64| unmirrored((x as f64 / 1000.0, y as f64 / 1000.0));
         if center_mm == Some((x_mm, y_mm)) || at(x_mm, y_mm) {
+            north.push(row);
+            continue;
+        }
+        if let Mirror::Diag = m {
+            // Prompt 153: mirror across the NW–SE diagonal y = x: (x, y) -> (y, x).
+            // Source half is NE (x > y). An object centered on the diagonal and
+            // turned along it (heading 135 or 315) is its own image and stays once.
+            if x_mm == y_mm && (heading == 135 || heading == 315) {
+                north.push(row);
+                continue;
+            }
+            let (ex, ey) = editor::compound::half_extent(rules, &object);
+            if y_mm - x_mm + (ex + ey).max(450) > 0 {
+                continue;
+            }
+            let mirrored_heading = if kind == "env_rock_cliff" {
+                (450 - heading) % 360
+            } else {
+                (630 - heading) % 360
+            };
+            if !at(y_mm, x_mm) {
+                south.push(format!("{kind},{variant},{y_mm},{x_mm},{mirrored_heading}",));
+            }
             north.push(row);
             continue;
         }

@@ -1,0 +1,734 @@
+{
+  "name": "timber_town",
+  "sources": {
+    "bbox_deg": [
+      "52.088",
+      "9.330",
+      "52.118",
+      "9.386"
+    ],
+    "osm_query": "[out:json][timeout:180][bbox:52.088,9.330,52.118,9.386];\n(\n  way[building];\n  relation[building];\n  way[highway];\n  way[natural];\n  relation[natural];\n  way[landuse];\n  relation[landuse];\n  way[leisure];\n  relation[leisure];\n  way[man_made~\"^(pier|breakwater|quay|weir|embankment)$\"];\n  way[amenity~\"^(place_of_worship|townhall)$\"];\n  way[waterway];\n  relation[waterway];\n  way[water];\n  relation[water];\n  way[railway];\n  way[barrier~\"^(wall|retaining_wall|city_wall)$\"];\n  way[historic];\n  relation[historic];\n);\nout geom;\n",
+    "osm_endpoint": "https://overpass-api.de/api/interpreter",
+    "osm_retrieved": "2026-12-03T21:39Z",
+    "extra_tags": [
+      "railway",
+      "historic",
+      "service",
+      "usage"
+    ],
+    "dem_url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N52_00_E009_00_DEM/Copernicus_DSM_COG_10_N52_00_E009_00_DEM.tif",
+    "dem_retrieved": "2026-12-03T21:38Z"
+  },
+  "map": {
+    "tags": [
+      "multiplayer"
+    ],
+    "biome": "forest",
+    "look": "vivid",
+    "water_flow_deg": 0
+  },
+  "frame": {
+    "center_deg": [
+      "52.1030",
+      "9.3580"
+    ],
+    "x_axis_bearing_deg": 90,
+    "size_m": [
+      2400,
+      2000
+    ]
+  },
+  "elevation": {
+    "opening_px": 2,
+    "opening_keep_m": 3.0,
+    "blur_radius": 3,
+    "blur_passes": 2,
+    "roof_factor": 1.0,
+    "default_building_m": 12.0,
+    "offset_m": -66.0
+  },
+  "coast": {
+    "sea_seeds_m": [],
+    "lakes_min_m2": 2500,
+    "min_width_m": 8,
+    "beach_reach_m": 14,
+    "shallow_rings": 2,
+    "bed_m": [
+      -0.8,
+      0.35,
+      -4.5
+    ],
+    "beach_m": [
+      0.2,
+      0.2
+    ],
+    "quay_m": 1.2,
+    "land_min_m": 0.8,
+    "water_profile": [
+      [
+        100,
+        1000,
+        2.0
+      ],
+      [
+        -260,
+        450,
+        1.8
+      ],
+      [
+        -430,
+        80,
+        1.7
+      ],
+      [
+        -450,
+        40,
+        0.2
+      ],
+      [
+        -550,
+        -500,
+        0.1
+      ],
+      [
+        -550,
+        -1000,
+        0.0
+      ]
+    ]
+  },
+  "roads": {
+    "classes": {
+      "trunk": [
+        12,
+        "road"
+      ],
+      "primary": [
+        12,
+        "road"
+      ],
+      "secondary": [
+        12,
+        "road"
+      ],
+      "tertiary": [
+        10,
+        "road"
+      ],
+      "unclassified": [
+        8,
+        "road"
+      ],
+      "residential": [
+        8,
+        "road"
+      ],
+      "living_street": [
+        6,
+        "road"
+      ],
+      "primary_link": [
+        8,
+        "road"
+      ],
+      "secondary_link": [
+        8,
+        "road"
+      ],
+      "tertiary_link": [
+        8,
+        "road"
+      ],
+      "track": [
+        6,
+        "dirt_track"
+      ]
+    },
+    "stub_m": 25,
+    "fragment_m": 80,
+    "simplify_m": 4,
+    "bank_reach_m": 14,
+    "bank_grade": 0.4,
+    "merge_gap_m": 12,
+    "bed_smooth_passes": 3,
+    "along_smooth_points": 0
+  },
+  "areas": {
+    "min_area_m2": 1500,
+    "square_min_m2": 300
+  },
+  "stone_bridges": {
+    "max_m": 28,
+    "bank_m": 5,
+    "max_skew_deg": 35
+  },
+  "long_bridges": [
+    {
+      "name": "muensterbruecke",
+      "axis": "x",
+      "line_m": 113,
+      "start_m": -560,
+      "deck_m": 4.8,
+      "pieces": [
+        [
+          "env_bridge_stone",
+          "Arch3"
+        ],
+        [
+          "env_bridge_stone",
+          "Arch3"
+        ],
+        [
+          "env_bridge_stone",
+          "Arch3"
+        ],
+        [
+          "env_bridge_stone",
+          "Arch3"
+        ],
+        [
+          "env_bridge_stone",
+          "Arch3"
+        ],
+        [
+          "env_bridge_stone",
+          "Arch3"
+        ],
+        [
+          "env_bridge_stone",
+          "Arch3"
+        ],
+        [
+          "env_bridge_stone",
+          "Arch3"
+        ]
+      ],
+      "ramp_grade": 0.14
+    },
+    {
+      "name": "rail_bridge_south",
+      "axis": "x",
+      "line_m": 825,
+      "start_m": -360,
+      "deck_m": 5.0,
+      "pieces": [
+        [
+          "env_bridge_steel_approach",
+          "Span60"
+        ],
+        [
+          "env_bridge_steel_arch",
+          "Arch244"
+        ],
+        [
+          "env_bridge_steel_approach",
+          "Span60"
+        ]
+      ],
+      "ramp_grade": 0.14
+    }
+  ],
+  "pads": [
+    {
+      "name": "start_0",
+      "center_m": [
+        200,
+        -820
+      ],
+      "radius_m": 34,
+      "blend_m": 30,
+      "reserve_m": 80
+    },
+    {
+      "name": "start_1",
+      "center_m": [
+        380,
+        800
+      ],
+      "radius_m": 34,
+      "blend_m": 30,
+      "reserve_m": 80
+    },
+    {
+      "name": "start_2",
+      "center_m": [
+        -820,
+        -680
+      ],
+      "radius_m": 34,
+      "blend_m": 30,
+      "reserve_m": 80
+    },
+    {
+      "name": "start_3",
+      "center_m": [
+        -660,
+        740
+      ],
+      "radius_m": 34,
+      "blend_m": 30,
+      "reserve_m": 80
+    }
+  ],
+  "starts": [
+    {
+      "player": 0,
+      "team": 0,
+      "position_m": [
+        200,
+        -820
+      ]
+    },
+    {
+      "player": 1,
+      "team": 1,
+      "position_m": [
+        380,
+        800
+      ]
+    },
+    {
+      "player": 2,
+      "team": 0,
+      "position_m": [
+        -820,
+        -680
+      ]
+    },
+    {
+      "player": 3,
+      "team": 1,
+      "position_m": [
+        -660,
+        740
+      ]
+    }
+  ],
+  "markers": [
+    [
+      "supply_market",
+      [
+        -14,
+        -78
+      ]
+    ],
+    [
+      "supply_minster",
+      [
+        -330,
+        56
+      ]
+    ],
+    [
+      "supply_island",
+      [
+        -535,
+        65
+      ]
+    ],
+    [
+      "supply_ring_north",
+      [
+        10,
+        -340
+      ]
+    ],
+    [
+      "supply_ring_south",
+      [
+        150,
+        310
+      ]
+    ],
+    [
+      "supply_station",
+      [
+        1050,
+        130
+      ]
+    ],
+    [
+      "supply_west_bridgehead",
+      [
+        -720,
+        110
+      ]
+    ],
+    [
+      "supply_west_hill",
+      [
+        -960,
+        110
+      ]
+    ],
+    [
+      "waterfall_1_top",
+      [
+        -430,
+        70
+      ]
+    ],
+    [
+      "waterfall_1_foot",
+      [
+        -448,
+        40
+      ]
+    ],
+    [
+      "market",
+      [
+        -14,
+        -78
+      ]
+    ],
+    [
+      "minster",
+      [
+        -330,
+        56
+      ]
+    ],
+    [
+      "mill",
+      [
+        -438,
+        -22
+      ]
+    ],
+    [
+      "island",
+      [
+        -535,
+        65
+      ]
+    ],
+    [
+      "bridge_main",
+      [
+        -480,
+        112
+      ]
+    ],
+    [
+      "bridge_rail",
+      [
+        -35,
+        824
+      ]
+    ],
+    [
+      "station",
+      [
+        1050,
+        130
+      ]
+    ]
+  ],
+  "landmarks": {
+    "objects": [
+      {
+        "kind": "env_minster",
+        "variant": "Intact",
+        "at_m": [
+          -275,
+          45
+        ],
+        "heading": 90,
+        "search_m": 48
+      },
+      {
+        "kind": "env_house_gable_stone",
+        "variant": "Intact",
+        "at_m": [
+          25,
+          -95
+        ],
+        "heading": 90,
+        "search_m": 24
+      },
+      {
+        "kind": "env_house_gable_stone",
+        "variant": "Intact",
+        "at_m": [
+          -55,
+          -70
+        ],
+        "heading": 0,
+        "search_m": 24
+      },
+      {
+        "kind": "env_church_large",
+        "variant": "Intact",
+        "at_m": [
+          -14,
+          -125
+        ],
+        "heading": 90,
+        "search_m": 28
+      },
+      {
+        "kind": "env_fountain",
+        "variant": "Intact",
+        "at_m": [
+          -14,
+          -78
+        ],
+        "heading": 0,
+        "search_m": 16
+      },
+      {
+        "kind": "env_wall_tower",
+        "variant": "Intact",
+        "at_m": [
+          -172,
+          -334
+        ],
+        "heading": 0,
+        "search_m": 28
+      },
+      {
+        "kind": "env_wall_tower",
+        "variant": "Intact",
+        "at_m": [
+          171,
+          245
+        ],
+        "heading": 0,
+        "search_m": 28
+      },
+      {
+        "kind": "env_river_mill",
+        "variant": "Intact",
+        "at_m": [
+          -438,
+          -22
+        ],
+        "heading": 0,
+        "search_m": 28
+      },
+      {
+        "kind": "env_river_steamer",
+        "variant": "Intact",
+        "at_m": [
+          -395,
+          220
+        ],
+        "heading": 165
+      },
+      {
+        "kind": "env_river_steamer",
+        "variant": "Intact",
+        "at_m": [
+          -480,
+          -160
+        ],
+        "heading": 170
+      },
+      {
+        "kind": "env_station_building",
+        "variant": "Intact",
+        "at_m": [
+          1082,
+          134
+        ],
+        "heading": 0,
+        "search_m": 36
+      },
+      {
+        "kind": "env_lookout_tower",
+        "variant": "Intact",
+        "at_m": [
+          -1060,
+          110
+        ],
+        "heading": 0,
+        "search_m": 36
+      }
+    ]
+  },
+  "buildings": {
+    "seed": 162,
+    "drop_from_year": 1945,
+    "large_block_m2": 500,
+    "public_min_m2": 380,
+    "coverage": 0.46,
+    "road_margin_m": 4.0,
+    "overhang_m": 2.0,
+    "gap_m": 3.0,
+    "step_m": 4.0,
+    "max_pad_drop_m": 10.0,
+    "ruin_share": 0.0,
+    "damaged_share": 0.0,
+    "supply_free_m": 12,
+    "max_buildings": 1400,
+    "classes": {
+      "tower": [
+        "env_house_gable_stone",
+        "env_house_timber",
+        "env_house_town"
+      ],
+      "block": [
+        "env_house_timber",
+        "env_house_timber_b",
+        "env_house_gable_stone"
+      ],
+      "town": [
+        "env_house_timber",
+        "env_house_timber_b",
+        "env_house_timber_c"
+      ],
+      "old_town": [
+        "env_house_timber",
+        "env_house_timber_b",
+        "env_house_timber_c",
+        "env_house_timber_corner",
+        "env_house_gable_stone"
+      ],
+      "villa": [
+        "env_house_stone",
+        "env_house_farm_brick",
+        "env_house_timber_b"
+      ],
+      "industrial": [
+        "env_factory_hall",
+        "env_warehouse",
+        "env_house_farm_brick"
+      ],
+      "church": [
+        "env_church_large"
+      ],
+      "public": [
+        "env_house_gable_stone"
+      ]
+    },
+    "min_area_steps_m2": [
+      500,
+      650,
+      800,
+      1000
+    ],
+    "row_gap_m": 8.0,
+    "pad_margin_m": 0.5,
+    "pad_tolerance_m": 0.6,
+    "pad_road_clear_m": 4.0,
+    "open_passes": 8,
+    "min_part_cells": 400,
+    "open_check_m": 8.0,
+    "pad_window_m": 12.0,
+    "pave_m": 6.0
+  },
+  "districts": [
+    {
+      "name": "old_town_ring",
+      "style": "old_town",
+      "levels": [
+        2,
+        4
+      ],
+      "drop_postwar": true,
+      "polygon_m": [
+        [
+          -380,
+          -180
+        ],
+        [
+          -180,
+          -370
+        ],
+        [
+          160,
+          -350
+        ],
+        [
+          340,
+          -140
+        ],
+        [
+          320,
+          180
+        ],
+        [
+          140,
+          320
+        ],
+        [
+          -220,
+          290
+        ],
+        [
+          -390,
+          120
+        ]
+      ]
+    },
+    {
+      "name": "east_suburbs",
+      "style": "villa",
+      "levels": [
+        2,
+        3
+      ],
+      "drop_postwar": true,
+      "polygon_m": [
+        [
+          -350,
+          -1000
+        ],
+        [
+          1200,
+          -1000
+        ],
+        [
+          1200,
+          1000
+        ],
+        [
+          -350,
+          1000
+        ]
+      ],
+      "garden": true
+    },
+    {
+      "name": "west_bank",
+      "style": "villa",
+      "levels": [
+        2,
+        3
+      ],
+      "drop_postwar": true,
+      "polygon_m": [
+        [
+          -1200,
+          -1000
+        ],
+        [
+          -350,
+          -1000
+        ],
+        [
+          -350,
+          1000
+        ],
+        [
+          -1200,
+          1000
+        ]
+      ],
+      "garden": true
+    }
+  ],
+  "green": {
+    "seed": 1622,
+    "trunk_clear_m": 1.5,
+    "wood_spacing_m": 9,
+    "park_spacing_m": 12,
+    "scrub_spacing_m": 16,
+    "park_palm_share": 0.0,
+    "palm_below_y_m": 10000,
+    "row_spacing_m": 9,
+    "hedge_run_m": 28,
+    "hedge_gap_m": 9
+  }
+}

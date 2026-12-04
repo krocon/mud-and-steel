@@ -1,0 +1,39 @@
+# Medium red-brick factory chimney (prompt 155/156): 52 m tapering round brick
+# shaft with bands and corbelled crown on a square base. Generator: chimney_tall.
+unit = "env_chimney_brick"
+assembly = "env"
+
+[surface]
+brick = "red"
+
+[[variant]]
+name = "Intact"
+part = "chimney_brick"
+role = "intact"
+seed = 1573
+
+[[variant]]
+name = "Damaged"
+part = "chimney_brick"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1573
+
+[[variant]]
+name = "Ruin"
+part = "chimney_brick"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1573
+
+[[variant]]
+name = "Debris"
+part = "chimney_brick"
+role = "debris"
+dims_m = [52, 14, 6]
+seed = 1573
+debris = true

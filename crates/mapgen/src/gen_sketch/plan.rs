@@ -143,13 +143,53 @@ pub(super) struct Crossing {
     pub(super) y: f64,
     /// True: the way runs north–south (bridge heading 0).
     pub(super) ns: bool,
+    /// Optional explicit bridge heading in degrees (prompt 156); when `None`,
+    /// uses the exact `ns`/`we` fast path so existing sketches stay bit-for-bit identical.
+    pub(super) heading: Option<u16>,
     /// Deck height above the bank (m).
     pub(super) rise: f64,
     /// Long bridges: reach of the water measurement along the way (m).
     pub(super) reach: f64,
-    /// Prompt 150: a steel arch's variant and length (`Arch244`, 244 m by
-    /// default; `Arch120`, 120 m).
+    /// Prompt 150/156: a steel arch's variant and length (`Arch244`, 244 m by
+    /// default; `Arch120`, 120 m; `Arch60`, 60 m).
     pub(super) arch: (&'static str, f64),
+    /// Prompt 156: wide two-lane stone arch (`env_bridge_stone` `ArchHighWide`,
+    /// 12 m outer width, 11.1 m roadway) for diagonal city and harbor bridges.
+    pub(super) wide_stone: bool,
+}
+
+impl Crossing {
+    pub(super) fn heading(&self) -> u16 {
+        self.heading.unwrap_or(if self.ns { 0 } else { 90 })
+    }
+
+    /// Local `(u along deck, v across deck)` coordinates relative to `(self.x, self.y)`.
+    pub(super) fn local_uv(&self, x: f64, y: f64) -> (f64, f64) {
+        if let Some(deg) = self.heading {
+            let rad = f64::from(deg).to_radians();
+            let (sin, cos) = (rad.sin(), rad.cos());
+            let (dx, dy) = (x - self.x, y - self.y);
+            // forward = (sin, -cos), right = (cos, sin) matching sim::MapObject::axes
+            (dx * sin - dy * cos, dx * cos + dy * sin)
+        } else if self.ns {
+            (y - self.y, x - self.x)
+        } else {
+            (x - self.x, y - self.y)
+        }
+    }
+
+    /// World `(x, y)` for local `(u along deck, v across deck)`.
+    pub(super) fn world_xy(&self, u: f64, v: f64) -> (f64, f64) {
+        if let Some(deg) = self.heading {
+            let rad = f64::from(deg).to_radians();
+            let (sin, cos) = (rad.sin(), rad.cos());
+            (self.x + u * sin + v * cos, self.y - u * cos + v * sin)
+        } else if self.ns {
+            (self.x + v, self.y + u)
+        } else {
+            (self.x + u, self.y + v)
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -172,6 +212,14 @@ pub(super) enum CrossingKind {
     /// Prompt 151: a weir (`env_weir` `Span28`, 28 m): the water narrowed
     /// to 20 m, a single-lane service bridge across it.
     Weir,
+    /// Prompt 255: wide 3-arch European stone bridge (`env_bridge_stone_wide`).
+    StoneWide,
+    /// Prompt 256: long 6-bay monumental harbor pier bridge (`env_bridge_harbor_pier`).
+    HarborPier,
+    /// Prompt 256: flat riveted steel deck-arch / plate-girder bridge (`env_bridge_steel_girder`).
+    SteelGirder,
+    /// Prompt 256: short industrial dock-slip iron-and-timber bridge (`env_bridge_dock`).
+    Dock,
 }
 
 /// Length of the steel arch over a gorge (`Arch244`, m).
@@ -188,14 +236,29 @@ impl CrossingKind {
             Self::Wood => 3.6,
             Self::Lock => 6.0,
             Self::Weir => 10.0,
-            Self::Ford | Self::StoneLong | Self::SteelArch => f64::INFINITY,
+            Self::Ford
+            | Self::StoneLong
+            | Self::SteelArch
+            | Self::StoneWide
+            | Self::HarborPier
+            | Self::SteelGirder
+            | Self::Dock => f64::INFINITY,
         }
     }
 
     pub(super) const fn is_bridge(self) -> bool {
         matches!(
             self,
-            Self::Stone | Self::Wood | Self::StoneLong | Self::SteelArch | Self::Lock | Self::Weir
+            Self::Stone
+                | Self::Wood
+                | Self::StoneLong
+                | Self::SteelArch
+                | Self::Lock
+                | Self::Weir
+                | Self::StoneWide
+                | Self::HarborPier
+                | Self::SteelGirder
+                | Self::Dock
         )
     }
 
@@ -206,6 +269,10 @@ impl CrossingKind {
             Self::Lock | Self::Weir => 0.8,
             Self::StoneLong => 6.0,
             Self::SteelArch => 0.0,
+            Self::StoneWide => 0.6,
+            Self::HarborPier => 1.0,
+            Self::SteelGirder => 0.3,
+            Self::Dock => 0.2,
             Self::Stone | Self::Ford => 3.0,
         }
     }
@@ -814,6 +881,24 @@ pub(super) fn place_bridges(
             placed.push(steel_arch(index, c, (sx, sy), half, heights)?);
             continue;
         }
+        if matches!(
+            c.kind,
+            CrossingKind::StoneWide
+                | CrossingKind::HarborPier
+                | CrossingKind::SteelGirder
+                | CrossingKind::Dock
+        ) {
+            placed.push(single_span_bridge(
+                index,
+                c,
+                (sx, sy),
+                half,
+                heights,
+                terrain,
+                dry_bed,
+            )?);
+            continue;
+        }
         let stone = c.kind != CrossingKind::Wood;
         let long = c.kind == CrossingKind::StoneLong;
         // Prompt 151: locks and weirs (one variant each, single lane).
@@ -823,19 +908,14 @@ pub(super) fn place_bridges(
             _ => None,
         };
         let reach = if long { c.reach } else { 60.0 };
+        let scan_v = if c.wide_stone { 5.8 } else { 3.0 };
         // u: along the way, v: across (the axis).
-        let to_uv = |x: f64, y: f64| {
-            if c.ns {
-                (y - c.y, x - c.x)
-            } else {
-                (x - c.x, y - c.y)
-            }
-        };
+        let to_uv = |x: f64, y: f64| c.local_uv(x, y);
         let (mut u0, mut u1) = (f64::INFINITY, f64::NEG_INFINITY);
         for j in 0..sy {
             for i in 0..sx {
                 let (u, v) = to_uv(coord(i, half.0), coord(j, half.1));
-                if v.abs() <= 3.0
+                if v.abs() <= scan_v
                     && u.abs() < reach
                     && (matches!(terrain[j * sx + i], SHALLOW_WATER | DEEP_WATER)
                         || dry_bed(coord(i, half.0), coord(j, half.1)))
@@ -852,7 +932,12 @@ pub(super) fn place_bridges(
         let list: &[(&str, f64)] = if stone { &STONE } else { &WOOD };
         // A long bridge: as many 20 m pieces as the water needs.
         let pieces = (need / LONG_PIECE_M).ceil().max(2.0);
-        let chain = [("ArchHigh", pieces * LONG_PIECE_M)];
+        let stone_var = if c.wide_stone {
+            "ArchHighWide"
+        } else {
+            "ArchHigh"
+        };
+        let chain = [(stone_var, pieces * LONG_PIECE_M)];
         let list: &[(&str, f64)] = if long { &chain } else { list };
         let gate = water_gate.map(|g| [(g.1, g.2)]);
         let list: &[(&str, f64)] = match &gate {
@@ -871,6 +956,7 @@ pub(super) fn place_bridges(
             c.rise,
             match water_gate {
                 Some(g) => g.3,
+                None if c.wide_stone => 5.55,
                 None if stone => 2.55,
                 None => 2.05,
             },
@@ -878,7 +964,7 @@ pub(super) fn place_bridges(
         let mid = ((u0 + u1) / 2.0 * 1000.0).round() / 1000.0;
         let (d0, d1) = (mid - length / 2.0, mid + length / 2.0);
         let at = |u: f64| -> usize {
-            let (x, y) = if c.ns { (c.x, c.y + u) } else { (c.x + u, c.y) };
+            let (x, y) = c.world_xy(u, 0.0);
             let i = ((x + half.0) / CELL_M).round().clamp(0.0, (sx - 1) as f64) as usize;
             let j = ((y + half.1) / CELL_M).round().clamp(0.0, (sy - 1) as f64) as usize;
             j * sx + i
@@ -922,17 +1008,18 @@ pub(super) fn place_bridges(
                 };
                 let top = deck - RAMP_GRADE * along;
                 let level = top - EMBANKMENT_SIDE_GRADE * (v.abs() - top_half).max(0.0);
+                let road_v = if c.wide_stone { 5.6 } else { 2.5 };
                 if level > heights[k] {
                     heights[k] = level;
-                    terrain[k] = if v.abs() <= 2.5 {
-                        if stone && water_gate.is_none() {
+                    if v.abs() <= road_v {
+                        terrain[k] = if stone && water_gate.is_none() {
                             ROAD
                         } else {
                             DIRT_TRACK
-                        }
-                    } else {
-                        GRASS
-                    };
+                        };
+                    } else if !c.wide_stone {
+                        terrain[k] = GRASS;
+                    }
                 }
             }
         }
@@ -949,11 +1036,7 @@ pub(super) fn place_bridges(
             } else {
                 mid
             };
-            let (x, y) = if c.ns {
-                (c.x, c.y + at)
-            } else {
-                (c.x + at, c.y)
-            };
+            let (x, y) = c.world_xy(at, 0.0);
             placed.push(BridgeRow {
                 crossing: index,
                 kind: match water_gate {
@@ -964,7 +1047,7 @@ pub(super) fn place_bridges(
                 variant,
                 x,
                 y,
-                heading: if c.ns { 0 } else { 90 },
+                heading: c.heading(),
             });
         }
     }
@@ -973,7 +1056,7 @@ pub(super) fn place_bridges(
 
 /// Prompt 146: a steel arch over a gorge: both ends must rest on ground of
 /// about the same height (within 3 m), and the gorge between them must lie
-/// at least 8 m inside each end (an abutment of ground under the deck end).
+/// at least 8 m inside each end (5 m for 60 m canal spans) for an abutment.
 fn steel_arch(
     index: usize,
     c: &Crossing,
@@ -982,7 +1065,7 @@ fn steel_arch(
     heights: &[f64],
 ) -> Result<BridgeRow, String> {
     let ground = |u: f64| {
-        let (x, y) = if c.ns { (c.x, c.y + u) } else { (c.x + u, c.y) };
+        let (x, y) = c.world_xy(u, 0.0);
         let i = ((x + half.0) / CELL_M).round().clamp(0.0, (sx - 1) as f64) as usize;
         let j = ((y + half.1) / CELL_M).round().clamp(0.0, (sy - 1) as f64) as usize;
         heights[j * sx + i]
@@ -996,7 +1079,8 @@ fn steel_arch(
         ));
     }
     let deck = a.min(b);
-    for k in 0..=8 {
+    let abut = if c.arch.1 <= 70.0 { 4 } else { 8 };
+    for k in 0..=abut {
         let u = end - f64::from(k);
         if ground(-u) < deck - 1.5 || ground(u) < deck - 1.5 {
             return Err(format!(
@@ -1011,7 +1095,97 @@ fn steel_arch(
         variant: c.arch.0,
         x: c.x,
         y: c.y,
-        heading: if c.ns { 0 } else { 90 },
+        heading: c.heading(),
+    })
+}
+
+/// Prompts 255/256: wide single-span urban canal & harbor bridges (`StoneWide`,
+/// `HarborPier`, `SteelGirder`, `Dock`) supporting arbitrary diagonal headings.
+/// Verifies both ends rest on dry banks and raises gentle paved road approaches
+/// when `c.rise > 0.0`.
+fn single_span_bridge(
+    index: usize,
+    c: &Crossing,
+    (sx, sy): (usize, usize),
+    half: (f64, f64),
+    heights: &mut [f64],
+    terrain: &mut [u8],
+    dry_bed: &dyn Fn(f64, f64) -> bool,
+) -> Result<BridgeRow, String> {
+    let (kind_id, half_w) = match c.kind {
+        CrossingKind::StoneWide => ("env_bridge_stone_wide", 6.0),
+        CrossingKind::HarborPier => ("env_bridge_harbor_pier", 6.75),
+        CrossingKind::SteelGirder => ("env_bridge_steel_girder", 5.75),
+        CrossingKind::Dock => ("env_bridge_dock", 5.25),
+        _ => unreachable!(),
+    };
+    let at = |u: f64| -> usize {
+        let (x, y) = c.world_xy(u, 0.0);
+        let i = ((x + half.0) / CELL_M).round().clamp(0.0, (sx - 1) as f64) as usize;
+        let j = ((y + half.1) / CELL_M).round().clamp(0.0, (sy - 1) as f64) as usize;
+        j * sx + i
+    };
+    let end = c.arch.1 / 2.0;
+    let (a, b) = (heights[at(-end)], heights[at(end)]);
+    if (a - b).abs() > 3.0 {
+        return Err(format!(
+            "{kind_id} at ({}, {}): its ends lie at {a:.1} and {b:.1} m",
+            c.x, c.y
+        ));
+    }
+    let bank = a.max(b);
+    let abut = if c.arch.1 <= 36.0 { 2 } else { 3 };
+    for k in 0..=abut {
+        let u = end - f64::from(k);
+        if heights[at(-u)] < a.min(b) - 1.5 || heights[at(u)] < a.min(b) - 1.5 {
+            return Err(format!(
+                "{kind_id} at ({}, {}): water reaches within {k} m of an end",
+                c.x, c.y
+            ));
+        }
+    }
+    if c.rise > 0.01 {
+        let coord = |i: usize, h: f64| -h + i as f64 * CELL_M;
+        let deck = bank + c.rise;
+        let top_half = half_w + 0.5;
+        let reach_u = c.rise / RAMP_GRADE + 8.0;
+        let reach_v = top_half + c.rise / EMBANKMENT_SIDE_GRADE + 4.0;
+        for j in 0..sy {
+            for i in 0..sx {
+                let (wx, wy) = (coord(i, half.0), coord(j, half.1));
+                let (u, v) = c.local_uv(wx, wy);
+                if v.abs() > reach_v || u < -end - reach_u || u > end + reach_u {
+                    continue;
+                }
+                let k = j * sx + i;
+                if matches!(terrain[k], SHALLOW_WATER | DEEP_WATER) || dry_bed(wx, wy) {
+                    continue;
+                }
+                let along = if u < -end {
+                    -end - u
+                } else if u > end {
+                    u - end
+                } else {
+                    0.0
+                };
+                let top = deck - RAMP_GRADE * along;
+                let level = top - EMBANKMENT_SIDE_GRADE * (v.abs() - top_half).max(0.0);
+                if level > heights[k] {
+                    heights[k] = level;
+                    if v.abs() <= half_w - 0.4 {
+                        terrain[k] = ROAD;
+                    }
+                }
+            }
+        }
+    }
+    Ok(BridgeRow {
+        crossing: index,
+        kind: kind_id,
+        variant: c.arch.0,
+        x: c.x,
+        y: c.y,
+        heading: c.heading(),
     })
 }
 

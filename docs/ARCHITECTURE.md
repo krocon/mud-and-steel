@@ -6770,7 +6770,7 @@ session, the player's commands are dropped, nothing is saved or recorded.
 
 `godot/scenes/camera/rts_camera.tscn` is a `Node3D` that sits on a focus point on the
 ground, with a perspective `Camera3D` (30° field of view) as its child. The camera is
-placed from four values: focus, distance (15–600 m), pitch and yaw. The numbers in
+placed from four values: focus, distance (15–2 000 m), pitch and yaw. The numbers in
 this section are those of the classic perspective; see "Perspectives" below.
 
 - **Pitch follows the zoom:** 45° above the horizon at the closest distance, 65° at the
@@ -6790,7 +6790,7 @@ this section are those of the classic perspective; see "Perspectives" below.
     the upper edge at 33 − 26 = 7° far over the land: "steeper in front than behind".
     The ground at the upper edge lies 4 camera distances deep (1.4 classic); at 32°
     the upper edge is 6° below the horizon, the flattest view without sky.
-  - *Zoom.* The wide view's zoom distances are 0.6 times the classic ones (9–360 m,
+  - *Zoom.* The wide view's zoom distances are 0.6 times the classic ones (9–1 200 m,
     100 % = 48 m; tan 15° / tan 26° = 0.55), so units are about as large on the screen
     at the same zoom percent. `zoom_scale` carries the factor; a switch keeps the zoom
     percent, and what places the camera at a fixed distance multiplies by it (match

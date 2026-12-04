@@ -34,3 +34,19 @@ fit = false
 role = "collapsed"
 deck = 15.0
 collapsed = true
+
+[[variant]]
+name = "Arch60"
+part = "bridge_steel_arch"
+dims_m = [60.0, 15.0, 15.0]
+deck = 4.5
+
+[[variant]]
+name = "Arch60Down"
+part = "bridge_steel_arch"
+dims_m = [60.0, 15.0, 15.0]
+damage_of = "Arch60"
+fit = false
+role = "collapsed"
+deck = 4.5
+collapsed = true

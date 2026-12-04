@@ -161,14 +161,37 @@ fn hit_from_the_left_turns_a_casemate_left_after_the_reaction_time() {
 }
 
 #[test]
-fn a_turret_turns_but_the_hull_stays() {
-    let mut sim = sim_with(&[
+fn a_turret_turns_and_hull_angles_against_anti_armor_only() {
+    // Small-arms fire from the flank turns only the turret; the hull stays.
+    let mut mg = sim_with(&[
+        (P0, "su_t34_76_1943", 0, 0, HOLD),
+        (P1, "de_sdkfz251_1", -45, 0, FIRE),
+    ]);
+    mg.step(&[PlayerCommand::new(
+        P1,
+        Command::AttackGround {
+            units: vec![UnitId(1)],
+            target: Vec2::ZERO,
+        },
+    )]);
+    run(&mut mg, 400, UnitId(0));
+    let t34_mg = unit(&mg, 0);
+    assert!(dot(t34_mg.facing, NORTH) > close());
+    assert!(dot(t34_mg.aim, WEST) > close(), "aim {:?}", t34_mg.aim);
+
+    // Anti-armor fire from the flank turns both the turret and the hull front
+    // toward the threat (`[tank_motion]`).
+    let mut tank = sim_with(&[
         (P0, "su_t34_76_1943", 0, 0, HOLD),
         (P1, "de_pz4_h", -75, 0, FIRE),
     ]);
-    run(&mut sim, 400, UnitId(0));
-    let t34 = unit(&sim, 0);
-    assert!(dot(t34.facing, NORTH) > close());
+    run(&mut tank, 400, UnitId(0));
+    let t34 = unit(&tank, 0);
+    assert!(
+        dot(t34.facing, WEST) > Fixed::from_num(95) / 100,
+        "facing {:?}",
+        t34.facing
+    );
     assert!(dot(t34.aim, WEST) > close(), "aim {:?}", t34.aim);
 }
 

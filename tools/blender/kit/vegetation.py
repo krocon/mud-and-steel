@@ -805,3 +805,113 @@ def sunflowers(model, name, p, box):
     far.style(kind=0, wind=True, phase=1)
     far.card((0, 0, 0), Vector((1, 0, 0)), Vector((0, 0, 1)), box.width * 0.9, H, CARD_SUNFLOWER, anchor="bottom")
     far.card((0, 0, 0), Vector((0, 1, 0)), Vector((0, 0, 1)), box.length * 0.9, H, CARD_SUNFLOWER, anchor="bottom")
+
+
+@env_part("tree_urban")
+def tree_urban(model, name, p, box):
+    """Sculpted lumpy European urban broadleaf / poplar tree (prompt 257):
+    distinct overlapping sub-canopy foliage balls arranged organically around a
+    rich dark bark trunk so sunlit golden-olive tops and deep moss-green shadow
+    cores pop vividly from oblique views. `shape`: 'linden' (broad multi-lobe
+    park tree), 'courtyard' (compact street/canal tree), 'poplar' (slender
+    upright vertical accent)."""
+    r = rng(p.get("seed", 2570))
+    mb = model.mb(name)
+    H = box.height
+    R = min(box.hw, box.hl)
+    shape = p.get("shape", "linden")
+    cb = H * (0.20 if shape == "poplar" else (0.28 if shape == "courtyard" else 0.30))
+    tr = H * (0.020 if shape == "poplar" else 0.026)
+    top_z = H * (0.82 if shape == "poplar" else 0.72)
+    pts, _ = _trunk(mb, tr, Vector((0, 0, top_z)), r, seg=6, kind=0, lean=0.18 if shape == "poplar" else 0.35)
+
+    # Distinct lumpy sub-canopy lobe centers (creates sculptural diorama silhouette!)
+    if shape == "poplar":
+        lobes = [
+            (Vector((0.0, 0.0, H * 0.86)), R * 0.44, H * 0.14),
+            (Vector((0.18 * R, 0.10 * R, H * 0.68)), R * 0.68, H * 0.17),
+            (Vector((-0.20 * R, -0.14 * R, H * 0.52)), R * 0.76, H * 0.18),
+            (Vector((0.12 * R, -0.22 * R, H * 0.36)), R * 0.72, H * 0.15),
+            (Vector((-0.14 * R, 0.22 * R, H * 0.60)), R * 0.64, H * 0.16),
+        ]
+        n_limbs = 4
+        clusters_per_lobe = 16
+        card_scale = 0.56
+    elif shape == "courtyard":
+        lobes = [
+            (Vector((0.0, 0.0, H * 0.80)), R * 0.54, H * 0.19),
+            (Vector((0.36 * R, 0.20 * R, H * 0.62)), R * 0.54, H * 0.21),
+            (Vector((-0.38 * R, 0.18 * R, H * 0.60)), R * 0.52, H * 0.20),
+            (Vector((0.12 * R, -0.40 * R, H * 0.54)), R * 0.52, H * 0.19),
+            (Vector((-0.24 * R, -0.32 * R, H * 0.50)), R * 0.48, H * 0.18),
+        ]
+        n_limbs = 5
+        clusters_per_lobe = 18
+        card_scale = 0.54
+    else:  # linden: wide multi-lobe park & corner forest tree
+        lobes = [
+            (Vector((0.0, 0.0, H * 0.84)), R * 0.52, H * 0.16),
+            (Vector((0.40 * R, 0.24 * R, H * 0.66)), R * 0.52, H * 0.20),
+            (Vector((-0.42 * R, 0.22 * R, H * 0.64)), R * 0.50, H * 0.20),
+            (Vector((0.26 * R, -0.40 * R, H * 0.58)), R * 0.50, H * 0.19),
+            (Vector((-0.32 * R, -0.34 * R, H * 0.56)), R * 0.48, H * 0.18),
+            (Vector((0.0, 0.42 * R, H * 0.54)), R * 0.46, H * 0.17),
+        ]
+        n_limbs = 6
+        clusters_per_lobe = 19
+        card_scale = 0.60
+
+    for i in range(n_limbs):
+        t = 0.42 + 0.48 * i / max(n_limbs - 1, 1)
+        start = pts[1].lerp(pts[3], t)
+        a = i * GOLDEN * 2.0 + r.uniform(-0.25, 0.25)
+        d = _horiz(a) + Vector((0, 0, 1.35 if shape == "poplar" else 0.72))
+        _branch(mb, start, d, R * (0.45 if shape == "poplar" else 0.68), tr * 0.44, r, phase=i + 1, kind=0, sag=0.04)
+
+    phase = 100
+    for center, lr, lz in lobes:
+        size = lr * card_scale * 1.45
+        for _ in range(clusters_per_lobe):
+            q = _ellipsoid_point(r, center, lr * 0.86, lr * 0.86, lz * 0.86, shell=0.45, up_bias=0.18)
+            q.z = max(q.z, cb + size * 0.25)
+            q.z = min(q.z, H - size * 0.18)
+            mb.style(kind=0, phase=phase, wind=True)
+            _cluster(mb, q, size, r, CARD_BROADLEAF, phase, cards=2)
+            phase += 1
+
+    if p.get("far", True):
+        _far_crown(model, name, box, cb, tr, 0, pattern=CARD_CROWN, layers=2)
+
+
+@env_part("bush_urban")
+def bush_urban(model, name, p, box):
+    """Chunky low rubble/embankment urban shrub (prompt 257): overlapping solid
+    lumpy foliage pillows wrapped in crisp shrub leaf cards so bushes tuck naturally
+    along brick ruins, railway embankments and stone quay walls."""
+    r = rng(p.get("seed", 2578))
+    mb = model.mb(name)
+    H = box.height
+    hw, hl = box.hw, box.hl
+    lobes = int(p.get("lobes", 3))
+    mb.style(kind=0, wind=True)
+    # Overlapping organic pillow domes using CARD_HEDGE_CORE (pattern 7) + CARD_SHRUB cards
+    for i in range(lobes):
+        t = 0.0 if lobes == 1 else (i / (lobes - 1) - 0.5)
+        cx = r.uniform(-hw * 0.22, hw * 0.22)
+        cy = t * hl * 0.95
+        rx = hw * r.uniform(0.55, 0.78)
+        ry = hl * (0.72 if lobes == 1 else 0.55)
+        rz = H * r.uniform(0.72, 0.92)
+        mb.style(kind=0 if i % 2 == 0 else 3, phase=i + 1, wind=True)
+        mb.blob((cx, cy, rz * 0.45), (rx, ry, rz * 0.52), "Foliage", seg=7, rings=3)
+    # Outer shrub leaf cards giving crisp mossy-olive silhouette fringe
+    n_cards = int(p.get("cards", 28))
+    for k in range(n_cards):
+        u = r.uniform(-0.85, 0.85)
+        v = r.uniform(-0.85, 0.85)
+        z = H * r.uniform(0.25, 0.85)
+        a = r.uniform(0, math.pi)
+        sz = min(box.width, box.length) * r.uniform(0.38, 0.58)
+        mb.style(kind=0 if k % 3 else 3, phase=20 + k, wind=True)
+        mb.card((u * hw * 0.75, v * hl * 0.75, z), _horiz(a),
+                Vector((0, 0, 1)) + _horiz(a + 1.5) * r.uniform(-0.3, 0.3), sz, sz * 0.88, CARD_SHRUB)

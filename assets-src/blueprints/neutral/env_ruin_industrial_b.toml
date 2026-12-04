@@ -1,0 +1,43 @@
+# Warm ochre-plaster Gründerzeit industrial townhouse & dramatic jagged ruin (prompt 267).
+unit = "env_ruin_industrial_b"
+assembly = "env"
+
+[surface]
+plaster = "ochre"
+spall = 0.35
+brick = "red"
+stone = "sand"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "ruin_industrial"
+role = "intact"
+style = "mansard"
+wall_mat = "Plaster"
+wall_kind = 3
+seed = 2672
+
+[[variant]]
+name = "Damaged"
+part = "ruin_industrial"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+style = "mansard"
+wall_mat = "Plaster"
+wall_kind = 3
+seed = 2672
+
+[[variant]]
+name = "Ruin"
+part = "ruin_industrial"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+style = "mansard"
+wall_mat = "Plaster"
+wall_kind = 3
+seed = 2672

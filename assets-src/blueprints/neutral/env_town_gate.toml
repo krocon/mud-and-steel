@@ -1,0 +1,32 @@
+# Prompt 160. Fortified stone town gate tower with open vehicle arch passage (blocks = none so vehicles drive through).
+unit = "env_town_gate"
+assembly = "env"
+
+[surface]
+stone = "grey"
+roof = "clay"
+copper = true
+
+[[variant]]
+name = "Intact"
+part = "town_gate"
+role = "intact"
+seed = 15800
+
+[[variant]]
+name = "Damaged"
+part = "town_gate"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 15800
+
+[[variant]]
+name = "Ruin"
+part = "town_gate"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 15800

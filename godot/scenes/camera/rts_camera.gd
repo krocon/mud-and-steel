@@ -76,7 +76,7 @@ const SHADOW_STEP_SLACK := 1.25
 
 ## Zoom steps of Shift + wheel, in percent of the start distance (100 % =
 ## `start_distance`, more = closer); the zoom limits are steps too.
-const ZOOM_STEPS_PCT: Array[float] = [25.0, 50.0, 75.0, 100.0, 150.0, 200.0, 300.0, 400.0]
+const ZOOM_STEPS_PCT: Array[float] = [4.0, 8.0, 10.0, 25.0, 50.0, 75.0, 100.0, 150.0, 200.0, 300.0, 400.0]
 ## Shift + wheel takes one step per this many seconds (a trackpad sends a
 ## stream of small wheel events).
 const ZOOM_STEP_PAUSE := 0.15
@@ -85,7 +85,7 @@ const ZOOM_STEP_PAUSE := 0.15
 ## Closest distance from camera to focus point, in meters.
 @export var min_distance := 15.0
 ## Farthest distance from camera to focus point, in meters.
-@export var max_distance := 600.0
+@export var max_distance := 2000.0
 ## Start distance in meters.
 @export var start_distance := 80.0
 ## Distance factor per mouse wheel notch (0.15 = 15 % closer or farther).

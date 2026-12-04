@@ -1,0 +1,31 @@
+# Six-cylinder concrete industrial silo battery with conveyor headhouse (prompt 155/156).
+unit = "env_silo"
+assembly = "env"
+
+[surface]
+stone = "grey"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "silo"
+role = "intact"
+seed = 1568
+
+[[variant]]
+name = "Damaged"
+part = "silo"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 1568
+
+[[variant]]
+name = "Ruin"
+part = "silo"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 1568

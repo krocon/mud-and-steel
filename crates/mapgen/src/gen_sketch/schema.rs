@@ -241,6 +241,18 @@ pub(super) struct Sketch {
     /// Prompt 151: canals between steep banks, with dikes.
     #[serde(default)]
     pub(super) canal: Vec<super::polder::CanalDef>,
+    /// Prompt 155: industrial factory compounds (`[[factory]]`).
+    #[serde(default)]
+    pub(super) factory: Vec<super::industrial::FactoryDef>,
+    /// Prompt 155: standing freight trains along tracks (`[[train]]`).
+    #[serde(default)]
+    pub(super) train: Vec<super::industrial::TrainDef>,
+    /// Prompt 155: harbor quays with cranes, rail, sheds, and freighters (`[[harbor]]`).
+    #[serde(default)]
+    pub(super) harbor: Vec<super::industrial::HarborDef>,
+    /// Prompt 160: hillside vineyards (`[[vineyard]]`) with staked vine rows and optional hut.
+    #[serde(default)]
+    pub(super) vineyard: Vec<super::industrial::VineyardDef>,
     /// Prompt 151: earth dikes along lines.
     #[serde(default)]
     pub(super) dike: Vec<super::polder::DikeDef>,
@@ -928,8 +940,13 @@ pub(super) struct CrossingDef {
     pub(super) kind: String,
     pub(super) position_m: P,
     /// `ns`: the way crosses north–south (the bridge axis runs along y),
-    /// `we`: west–east.
+    /// `we`: west–east. Optional when `heading_deg` is set.
+    #[serde(default)]
     pub(super) axis: String,
+    /// Optional explicit bridge heading in degrees (0 = NS, 90 = WE, clockwise;
+    /// matches `sim::MapObject::axes`) for diagonal canal/river crossings (prompt 156).
+    #[serde(default)]
+    pub(super) heading_deg: Option<u16>,
     /// Deck height above the bank (m); default 3 (stone), 1.5 (timber), 6
     /// (long stone bridge).
     #[serde(default)]
@@ -1013,6 +1030,17 @@ pub(super) struct Building {
     pub(super) variant: Option<String>,
     pub(super) position_m: P,
     pub(super) heading_deg: u16,
+    /// Allow placement on paved/track/rail terrain (`ROAD`/`DIRT_TRACK`), e.g.
+    /// freight wagons on tracks or cranes/warehouses on paved harbor quays (prompt 156).
+    #[serde(default)]
+    pub(super) on_paved: bool,
+    /// Allow placement on water (e.g. a moored `env_freighter` in a harbor basin, prompt 156).
+    #[serde(default)]
+    pub(super) on_water: bool,
+    /// Place rotated/adjacent buildings without axis-aligned overlap rejection
+    /// (still blocks trees/props along its oriented footprint, like `city_block`, prompt 156).
+    #[serde(default)]
+    pub(super) tight: bool,
 }
 
 #[derive(Deserialize, Clone)]

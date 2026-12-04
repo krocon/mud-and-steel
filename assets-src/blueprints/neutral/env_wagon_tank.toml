@@ -1,0 +1,27 @@
+# Static WW2 European cylindrical steel railway fuel/chemical tank car (prompt 253).
+unit = "env_wagon_tank"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "wagon_tank"
+role = "intact"
+seed = 2531
+
+[[variant]]
+name = "Damaged"
+part = "wagon_tank"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 2531
+
+[[variant]]
+name = "Ruin"
+part = "wagon_tank"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 2531

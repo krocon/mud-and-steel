@@ -1,0 +1,988 @@
+# Map sketch of `skerry_fjord` ("Schärenfjord", prompt 154): a Nordic fjord
+# separating two rocky mainlands, linked by three two-bridge island routes
+# (north fort island, middle castle-ruin island, south fort island) plus
+# infantry-only skerry shoals over the two lighthouse islands.
+#
+# Strictly point-symmetric about (1, 1) (`mirror = "point"`): the north half
+# (y <= 1) is the source and rotates by 180 deg onto the south half (y > 1).
+# 2.4 x 2.4 km, biome `forest`, look `vivid`, `sea = true`, 2v2 / 1v1.
+# Generated with `just gen-sketch skerry_fjord` (docs/MAPS.md).
+
+name = "skerry_fjord"
+size_m = [2400, 2400]
+biome = "forest"
+look = "vivid"
+weather = "clear"
+seed = 154
+sea = true
+mirror = "point"
+tags = ["multiplayer"]
+water_flow_deg = 180
+
+# --- Mainlands & Islands (full point-symmetric polygons across y = 1) --------
+
+# Westland: full western mainland (north coast, central peninsula to (-395, -21),
+# western harbor bay around (-700, 180) leaving >280 m coastal corridor, south
+# bridgehead headland to (-303, 773)).
+[[land]]
+polygon_m = [
+  [-1240, -1240],
+  [-440, -1240],
+  [-455, -1080],
+  [-490, -920],
+  [-470, -760],
+  [-465, -695],
+  [-465, -605],
+  [-510, -520],
+  [-580, -430],
+  [-615, -320],
+  [-570, -210],
+  [-485, -135],
+  [-405, -75],
+  [-395, -21],
+  [-405, 45],
+  [-500, 85],
+  [-640, 90],
+  [-745, 130],
+  [-815, 220],
+  [-835, 325],
+  [-790, 425],
+  [-670, 475],
+  [-530, 520],
+  [-435, 600],
+  [-335, 695],
+  [-303, 740],
+  [-303, 815],
+  [-355, 920],
+  [-430, 1060],
+  [-460, 1240],
+  [-1240, 1240],
+]
+
+# Eastland: exact 180-deg rotation of Westland about (1, 1).
+[[land]]
+polygon_m = [
+  [1242, 1242],
+  [442, 1242],
+  [457, 1082],
+  [492, 922],
+  [472, 762],
+  [467, 697],
+  [467, 607],
+  [512, 522],
+  [582, 432],
+  [617, 322],
+  [572, 212],
+  [487, 137],
+  [407, 77],
+  [397, 23],
+  [407, -43],
+  [502, -83],
+  [642, -88],
+  [747, -128],
+  [817, -218],
+  [837, -323],
+  [792, -423],
+  [672, -473],
+  [532, -518],
+  [437, -598],
+  [337, -693],
+  [305, -738],
+  [305, -813],
+  [357, -918],
+  [432, -1058],
+  [462, -1238],
+  [1242, -1238],
+]
+
+# Middle island (centered on (1, 1), ~530 x 340 m, exact 180-deg symmetry).
+[[land]]
+polygon_m = [
+  [-265, -55],
+  [-235, -120],
+  [-150, -165],
+  [-35, -172],
+  [95, -165],
+  [195, -135],
+  [255, -75],
+  [267, -15],
+  [267, 57],
+  [237, 122],
+  [152, 167],
+  [37, 174],
+  [-93, 167],
+  [-193, 137],
+  [-253, 77],
+  [-265, 17],
+]
+
+# North fort island around (-80, -720), ~510 x 330 m (wholly in y < 1; rotates to South fort island).
+[[land]]
+polygon_m = [
+  [-335, -695],
+  [-335, -610],
+  [-275, -560],
+  [-155, -545],
+  [-15, -555],
+  [105, -595],
+  [165, -670],
+  [175, -735],
+  [175, -810],
+  [120, -865],
+  [15, -875],
+  [-80, -855],
+  [-185, -875],
+  [-275, -835],
+  [-325, -765],
+]
+
+# East lighthouse island around (600, -180), ~185 x 125 m (wholly in y < 1; rotates to West lighthouse island).
+[[land]]
+polygon_m = [
+  [510, -195],
+  [530, -135],
+  [595, -118],
+  [665, -135],
+  [692, -180],
+  [670, -230],
+  [605, -242],
+  [535, -228],
+]
+
+# Decorative rocky skerries in the north half of the fjord (rotate to south half).
+[[land]]
+polygon_m = [[-300, -340], [-250, -320], [-240, -275], [-285, -260], [-320, -295]]
+
+[[land]]
+polygon_m = [[325, -420], [375, -405], [385, -365], [340, -350], [310, -385]]
+
+[[land]]
+polygon_m = [[440, -165], [475, -155], [480, -125], [445, -118], [425, -145]]
+
+[[land]]
+polygon_m = [[-195, -1045], [-145, -1030], [-135, -990], [-185, -975], [-215, -1010]]
+
+[[land]]
+polygon_m = [[165, -1060], [215, -1045], [220, -1005], [175, -995], [150, -1025]]
+
+# --- Six Long Stone Bridges (3 in north half; rotated 180 deg to south half) --
+# North route: Westland -> North island (-400, -651) and North island -> Eastland (240, -771).
+[[crossing]]
+kind = "stone_long"
+position_m = [-400, -651]
+axis = "we"
+reach_m = 135
+
+[[crossing]]
+kind = "stone_long"
+position_m = [240, -771]
+axis = "we"
+reach_m = 135
+
+# Middle route: Westland peninsula -> Middle island (-330, -21).
+# Rotates to Middle island -> Eastland peninsula (332, 23).
+[[crossing]]
+kind = "stone_long"
+position_m = [-330, -21]
+axis = "we"
+reach_m = 135
+
+# --- Infantry-only shoal over skerries (north half; rotates to west side) ----
+# Connects Eastland bay -> East lighthouse island (600, -180) -> Middle island NE shore (240, -105).
+# Blocked to vehicles at both shore mouths by env_rock Large boulder lines below.
+[[shoal]]
+width_m = 18
+points_m = [
+  [825, -255],
+  [740, -215],
+  [665, -190],
+  [600, -180],
+  [520, -165],
+  [445, -142],
+  [355, -122],
+  [245, -105],
+]
+
+# --- Relief & Snow-capped Edge Peaks (north half + symmetric middle) ---------
+# Middle island ridge (~24 m above sea, centered on (1, 1)).
+[[hill]]
+center_m = [1, 1]
+radius_m = 210
+height_m = 24.0
+
+# North fort island knoll (~22 m).
+[[hill]]
+center_m = [-80, -720]
+radius_m = 165
+height_m = 22.0
+
+# East lighthouse island rise (~12 m).
+[[hill]]
+center_m = [600, -180]
+radius_m = 72
+height_m = 12.0
+
+# Westland NW upland terrace around Start 0 (-920, -950) and inland ridge (~24 m).
+[[hill]]
+center_m = [-920, -950]
+radius_m = 280
+height_m = 24.0
+
+[[hill]]
+center_m = [-960, -520]
+radius_m = 260
+height_m = 22.0
+
+[[hill]]
+center_m = [-840, -120]
+radius_m = 240
+height_m = 20.0
+
+# Eastland NE upland terrace around Start 3 (922, -718) (~24 m).
+[[hill]]
+center_m = [922, -718]
+radius_m = 280
+height_m = 24.0
+
+[[hill]]
+center_m = [980, -220]
+radius_m = 240
+height_m = 18.0
+
+# Impassable snow-capped rock peaks along the outer edges (kind = "peak", look = "vivid").
+[[hill]]
+kind = "peak"
+center_m = [-1155, -1145]
+radius_m = 215
+height_m = 145.0
+
+[[hill]]
+kind = "peak"
+center_m = [-1175, -245]
+radius_m = 195
+height_m = 135.0
+
+[[hill]]
+kind = "peak"
+center_m = [1155, -1110]
+radius_m = 210
+height_m = 140.0
+
+[[hill]]
+kind = "peak"
+center_m = [1175, -455]
+radius_m = 185
+height_m = 125.0
+
+# Waterfalls off coastal cliffs into the fjord (point-symmetric pairs).
+[[waterfall]]
+top_m = [-525, -1080]
+foot_m = [-455, -1080]
+
+[[waterfall]]
+top_m = [525, -1060]
+foot_m = [435, -1060]
+
+[[waterfall]]
+top_m = [527, 1082]
+foot_m = [457, 1082]
+
+[[waterfall]]
+top_m = [-523, 1062]
+foot_m = [-433, 1062]
+
+# --- Roads & Coastal Routes (curved, <=12 % grade, >=8 m wide) ---------------
+
+# Westland coastal road from Start 0 (-920, -950) down past the NW hamlet &
+# south along the west strip (crosses y = 1 symmetrically into SW bay / Start 2).
+[[road]]
+class = "road"
+width_m = 9
+points_m = [
+  [-920, -950],
+  [-975, -830],
+  [-995, -670],
+  [-980, -490],
+  [-950, -320],
+  [-920, -150],
+  [-935, 20],
+  [-955, 190],
+  [-925, 340],
+  [-885, 490],
+  [-915, 620],
+  [-920, 720],
+]
+
+# Eastland coastal road (exact 180-deg rotation of Westland coastal road).
+[[road]]
+class = "road"
+width_m = 9
+points_m = [
+  [922, 952],
+  [977, 832],
+  [997, 672],
+  [982, 492],
+  [952, 322],
+  [922, 152],
+  [937, -18],
+  [957, -188],
+  [927, -338],
+  [887, -488],
+  [917, -618],
+  [922, -718],
+]
+
+# Second exit from Start 0 (-920, -950) sweeping east to NW hamlet (-700, -500)
+# and NW bridgehead (-465, -651).
+[[road]]
+class = "road"
+width_m = 9
+points_m = [
+  [-920, -950],
+  [-780, -920],
+  [-655, -835],
+  [-595, -720],
+  [-530, -660],
+  [-465, -651],
+]
+
+[[road]]
+class = "road"
+width_m = 9
+points_m = [
+  [-980, -490],
+  [-835, -495],
+  [-700, -500],
+  [-585, -585],
+  [-530, -660],
+]
+
+# Westland branch to Middle-West bridgehead (-395, -21).
+[[road]]
+class = "road"
+width_m = 9
+points_m = [
+  [-920, -150],
+  [-765, -135],
+  [-615, -85],
+  [-495, -35],
+  [-395, -21],
+]
+
+# Second exit from Start 3 (922, -718) west to NE bridgehead (305, -771),
+# plus coastal branch down to East Harbor (880, -330).
+[[road]]
+class = "road"
+width_m = 9
+points_m = [
+  [922, -718],
+  [795, -795],
+  [640, -830],
+  [485, -805],
+  [380, -775],
+  [305, -771],
+]
+
+[[road]]
+class = "road"
+width_m = 9
+points_m = [
+  [927, -338],
+  [880, -330],
+  [750, -370],
+  [600, -460],
+  [475, -605],
+  [380, -775],
+]
+
+# Eastland branch to Middle-East bridgehead (397, 23) (drawn on north approach too).
+[[road]]
+class = "road"
+width_m = 9
+points_m = [
+  [922, 152],
+  [767, 137],
+  [617, 87],
+  [497, 37],
+  [397, 23],
+]
+
+# North Island cross-island road: NW bridge (-335, -651) -> Fort (-80, -720) -> NE bridge (175, -771).
+[[road]]
+class = "road"
+width_m = 9
+points_m = [
+  [-335, -651],
+  [-245, -665],
+  [-160, -700],
+  [-80, -720],
+  [15, -745],
+  [105, -765],
+  [175, -771],
+]
+
+# North Island bay track to northern sandy cove.
+[[road]]
+class = "track"
+width_m = 6
+points_m = [
+  [-80, -720],
+  [-80, -795],
+  [-80, -845],
+]
+
+# Middle Island cross-island road: Middle-West bridge (-265, -21) -> Castle (1, 1) -> Middle-East bridge (267, 23).
+[[road]]
+class = "road"
+width_m = 9
+points_m = [
+  [-265, -21],
+  [-175, -18],
+  [-95, -8],
+  [1, 1],
+  [97, 10],
+  [177, 20],
+  [267, 23],
+]
+
+# --- Clear drive lanes through fort & castle gates ---------------------------
+[[lane]]
+width_m = 16
+points_m = [[-145, -705], [-80, -720], [-15, -738]]
+
+[[lane]]
+width_m = 18
+points_m = [[-105, -10], [1, 1], [107, 12]]
+
+# --- Middle Island Castle Ruin (north half walls/towers rotate 180 deg) ------
+# Courtyard ~90 x 70 m around (1, 1), wide open gates west & east on the road,
+# north curtain wall with breaches, bastion and ruin hall.
+[[building]]
+kind = "env_castle_bastion"
+variant = "Damaged"
+position_m = [-42, -38]
+heading_deg = 315
+
+[[building]]
+kind = "env_castle_bastion"
+variant = "Ruin"
+position_m = [44, -38]
+heading_deg = 45
+
+[[building]]
+kind = "env_castle_hall"
+variant = "Ruin"
+position_m = [1, -46]
+heading_deg = 0
+
+[[building]]
+kind = "env_castle_wall"
+variant = "Segment"
+position_m = [-24, -42]
+heading_deg = 90
+
+[[building]]
+kind = "env_castle_wall"
+variant = "Segment"
+position_m = [26, -42]
+heading_deg = 90
+
+[[building]]
+kind = "env_castle_wall"
+variant = "Tower"
+position_m = [-48, -22]
+heading_deg = 0
+
+[[building]]
+kind = "env_castle_wall"
+variant = "Tower"
+position_m = [50, -18]
+heading_deg = 0
+
+# --- North Island Fort, Hamlet & Cove Obstacles (rotate to South Island) -----
+[[ring]]
+kinds = ["env_wall_stone"]
+center_m = [-80, -720]
+radius_m = [28, 26]
+count = 56
+
+[[building]]
+kind = "fort_sandbag_position"
+variant = "Position"
+position_m = [-80, -700]
+heading_deg = 180
+
+[[building]]
+kind = "env_gun_parked"
+variant = "Ready"
+position_m = [-64, -732]
+heading_deg = 180
+
+# Hamlet of 4 houses on the west slope of North Island.
+[[building]]
+kind = "env_house_farm_brick"
+position_m = [-215, -695]
+heading_deg = 165
+
+[[building]]
+kind = "env_house_log"
+position_m = [-245, -725]
+heading_deg = 110
+
+[[building]]
+kind = "env_house_farm_brick"
+position_m = [-185, -630]
+heading_deg = 20
+
+[[building]]
+kind = "env_barn"
+position_m = [-235, -610]
+heading_deg = 80
+
+# Sandy cove beach obstacles (rotate to the south cove beach with Czech hedgehogs!).
+[[building]]
+kind = "fort_hedgehog"
+variant = "Hedgehog"
+position_m = [-115, -838]
+heading_deg = 0
+
+[[building]]
+kind = "fort_hedgehog"
+variant = "Hedgehog"
+position_m = [-95, -844]
+heading_deg = 15
+
+[[building]]
+kind = "fort_hedgehog"
+variant = "Hedgehog"
+position_m = [-65, -844]
+heading_deg = 350
+
+[[building]]
+kind = "fort_hedgehog"
+variant = "Hedgehog"
+position_m = [-45, -838]
+heading_deg = 5
+
+[[wire]]
+points_m = [[-135, -826], [-95, -832], [-65, -832], [-25, -826]]
+gaps_m = [[-80, -832]]
+gap_m = 16
+
+# --- East Lighthouse Island (rotates to West Lighthouse Island) --------------
+[[building]]
+kind = "env_lookout_tower"
+position_m = [608, -186]
+heading_deg = 225
+
+[[building]]
+kind = "env_house_stone"
+position_m = [582, -168]
+heading_deg = 135
+
+# --- Boulder rows closing the shoals to vehicles (infantry-only!) ------------
+# Tight rows of env_rock Large (blocks = "large", uncrushable, on_water = true)
+# spaced 2.6 m across the entire shoal width at two choke points (east harbor
+# shoal at x ~ 740 and middle-island shoal at x ~ 355). Every 4 m path cell
+# across the shoal is blocked to vehicles while remaining open to infantry!
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [748, -231]
+heading_deg = 15
+on_water = true
+
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [746, -227]
+heading_deg = 50
+on_water = true
+
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [744, -223]
+heading_deg = 85
+on_water = true
+
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [742, -219]
+heading_deg = 120
+on_water = true
+
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [740, -215]
+heading_deg = 155
+on_water = true
+
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [738, -211]
+heading_deg = 190
+on_water = true
+
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [736, -207]
+heading_deg = 225
+on_water = true
+
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [734, -203]
+heading_deg = 260
+on_water = true
+
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [732, -199]
+heading_deg = 295
+on_water = true
+
+# Second boulder barrier across the shoal between East Lighthouse Island and Middle Island.
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [362, -138]
+heading_deg = 10
+on_water = true
+
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [360, -134]
+heading_deg = 45
+on_water = true
+
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [358, -130]
+heading_deg = 80
+on_water = true
+
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [356, -126]
+heading_deg = 115
+on_water = true
+
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [354, -122]
+heading_deg = 150
+on_water = true
+
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [352, -118]
+heading_deg = 185
+on_water = true
+
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [350, -114]
+heading_deg = 220
+on_water = true
+
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [348, -110]
+heading_deg = 255
+on_water = true
+
+[[building]]
+kind = "env_rock"
+variant = "Large"
+position_m = [346, -106]
+heading_deg = 290
+on_water = true
+
+# --- East Harbor Town at (880, -330) (rotates to West Harbor Town) -----------
+[[square]]
+polygon_m = [[845, -365], [915, -365], [915, -295], [845, -295]]
+
+[[pier]]
+points_m = [[832, -315], [765, -315]]
+
+[[pier]]
+points_m = [[815, -365], [750, -365]]
+
+[[building]]
+kind = "env_warehouse"
+position_m = [865, -280]
+heading_deg = 270
+
+[[building]]
+kind = "env_warehouse"
+position_m = [875, -385]
+heading_deg = 270
+
+[[building]]
+kind = "env_crane_harbor"
+position_m = [838, -335]
+heading_deg = 270
+
+[[building]]
+kind = "env_shed_wood"
+position_m = [848, -255]
+heading_deg = 0
+
+[[row]]
+from_m = [940, -395]
+to_m = [940, -250]
+gap_m = 10
+kinds = ["env_house_farm_brick", "env_house_log", "env_house_stone"]
+
+[[row]]
+from_m = [975, -380]
+to_m = [975, -270]
+gap_m = 12
+kinds = ["env_house_log", "env_house_farm_brick"]
+
+# --- Westland NW Hamlet & Fields around (-700, -500) -------------------------
+[[building]]
+kind = "env_house_farm_brick"
+position_m = [-715, -535]
+heading_deg = 180
+
+[[building]]
+kind = "env_house_log"
+position_m = [-685, -470]
+heading_deg = 0
+
+[[building]]
+kind = "env_barn"
+position_m = [-745, -475]
+heading_deg = 90
+
+[[building]]
+kind = "env_house_farm"
+position_m = [-650, -525]
+heading_deg = 210
+
+[[patchwork]]
+polygon_m = [
+  [-850, -760],
+  [-630, -760],
+  [-615, -560],
+  [-860, -550],
+]
+axis = [0.98, 0.20]
+size_m = [110, 85]
+kinds = ["grain", "green"]
+meadow = 0.25
+
+# Farmstead in the north-east behind the harbor / start 3.
+[[farm]]
+center_m = [650, -900]
+house = "env_house_farm_brick"
+
+# --- Conifer Woods on Slopes (open stands for FPS, clearings around fort & castle) ---
+[[wood]]
+kind = "conifer"
+spacing_m = 14.5
+max_grade = 0.48
+max_height_m = 55.0
+polygon_m = [
+  [-1180, -1180],
+  [-470, -1180],
+  [-480, -740],
+  [-640, -740],
+  [-640, -450],
+  [-420, -180],
+  [-420, 0],
+  [-1180, 0],
+]
+
+[[wood]]
+kind = "conifer"
+spacing_m = 14.5
+max_grade = 0.48
+max_height_m = 55.0
+polygon_m = [
+  [330, -1180],
+  [1180, -1180],
+  [1180, 0],
+  [420, 0],
+  [420, -100],
+  [820, -250],
+  [820, -450],
+  [330, -680],
+]
+
+# Conifers on the outer flanks of North Island (leaving the fort hilltop clear for sight).
+[[wood]]
+kind = "conifer"
+spacing_m = 15.0
+max_grade = 0.45
+polygon_m = [
+  [-320, -840],
+  [-170, -840],
+  [-170, -560],
+  [-320, -560],
+]
+
+[[wood]]
+kind = "conifer"
+spacing_m = 15.0
+max_grade = 0.45
+polygon_m = [
+  [25, -850],
+  [155, -850],
+  [155, -595],
+  [25, -595],
+]
+
+# Conifers on the outer flanks of Middle Island (leaving the castle hilltop open for sight).
+[[wood]]
+kind = "conifer"
+spacing_m = 15.0
+max_grade = 0.45
+polygon_m = [
+  [-240, -145],
+  [-95, -145],
+  [-95, -65],
+  [-240, -65],
+]
+
+[[wood]]
+kind = "conifer"
+spacing_m = 15.0
+max_grade = 0.45
+polygon_m = [
+  [95, -145],
+  [240, -145],
+  [240, -65],
+  [95, -65],
+]
+
+# --- Starts (4 players, 2v2; Team 0 West [0, 2], Team 1 East [1, 3]) ---------
+[[start]]
+player = 0
+team = 0
+position_m = [-920, -950]
+
+[[start]]
+player = 1
+team = 1
+position_m = [922, 952]
+
+[[start]]
+player = 2
+team = 0
+position_m = [-920, 720]
+
+[[start]]
+player = 3
+team = 1
+position_m = [922, -718]
+
+# --- Supply Points (7; lighthouse islands are infantry-only!) ----------------
+[[supply]]
+name = "supply_castle"
+position_m = [1, 1]
+flat_m = 32
+
+[[supply]]
+name = "supply_north_fort"
+position_m = [-80, -720]
+
+[[supply]]
+name = "supply_south_fort"
+position_m = [82, 722]
+
+[[supply]]
+name = "supply_east_harbor"
+position_m = [880, -330]
+flat_m = 28
+
+[[supply]]
+name = "supply_west_harbor"
+position_m = [-878, 332]
+flat_m = 28
+
+[[supply]]
+name = "supply_island_east_light"
+position_m = [600, -180]
+flat_m = 20
+
+[[supply]]
+name = "supply_island_west_light"
+position_m = [-598, 182]
+flat_m = 20
+
+# --- Sight & Tactical Markers (point-symmetric pairs about (1, 1)) -----------
+[[marker]]
+name = "height_castle"
+position_m = [1, 1]
+
+[[marker]]
+name = "height_castle_w"
+position_m = [-120, -25]
+
+[[marker]]
+name = "height_castle_e"
+position_m = [122, 27]
+
+[[marker]]
+name = "height_north_fort"
+position_m = [-80, -720]
+
+[[marker]]
+name = "height_south_fort"
+position_m = [82, 722]
+
+[[marker]]
+name = "height_north_fort_s"
+position_m = [-80, -640]
+
+[[marker]]
+name = "height_south_fort_n"
+position_m = [82, 642]
+
+[[marker]]
+name = "height_nw_cliff"
+position_m = [-640, -680]
+
+[[marker]]
+name = "height_se_cliff"
+position_m = [642, 682]
+
+[[marker]]
+name = "bridge_nw"
+position_m = [-400, -651]
+
+[[marker]]
+name = "bridge_se"
+position_m = [402, 653]
+
+[[marker]]
+name = "bridge_ne"
+position_m = [240, -771]
+
+[[marker]]
+name = "bridge_sw"
+position_m = [-238, 773]
+
+[[marker]]
+name = "bridge_mid_w"
+position_m = [-330, -21]
+
+[[marker]]
+name = "bridge_mid_e"
+position_m = [332, 23]

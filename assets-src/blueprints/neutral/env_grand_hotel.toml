@@ -1,0 +1,32 @@
+# Prompt 157. Five-storey Belle Epoque Riviera grand hotel; occupiable.
+unit = "env_grand_hotel"
+assembly = "env"
+
+[surface]
+stone = "sand"
+roof = "clay"
+copper = true
+
+[[variant]]
+name = "Intact"
+part = "grand_hotel"
+role = "intact"
+seed = 15740
+
+[[variant]]
+name = "Damaged"
+part = "grand_hotel"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 15740
+
+[[variant]]
+name = "Ruin"
+part = "grand_hotel"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 15740

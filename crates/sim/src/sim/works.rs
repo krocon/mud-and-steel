@@ -2609,6 +2609,11 @@ impl Sim {
             .collect()
     }
 
+    /// Whether `id` currently has a thrown track.
+    pub(super) fn has_track_off(&self, id: UnitId) -> bool {
+        self.works.track_off.contains_key(&id)
+    }
+
     /// Whether units of `unit_type` do engineer work (prompt 035).
     pub fn is_engineer_type(&self, unit_type: u32) -> bool {
         self.works

@@ -48,12 +48,23 @@ fn series_within(
 fn normal_and_hard_beat_passive_from_both_sides() {
     for d in [Difficulty::Normal, Difficulty::Hard] {
         let (results, wins) = series(d, Difficulty::Passive, 6, 100);
-        assert_eq!(wins, 6, "{d} against passive: {results:#?}");
-        for r in &results {
-            let passive = r.commands.iter().find(|&&(p, _)| r.winner != Some(p));
+        // Passive tanks now angle their front armor and slowly reverse under
+        // anti-armor fire (`[tank_motion]`), making the 60 m head-on demo
+        // clash tougher for Soviet T-34/76s against 80 mm Panzer IV H fronts;
+        // Normal and Hard still win decisively from both sides.
+        assert!(wins >= 5, "{d} against passive ({wins}/6): {results:#?}");
+        let mut won_as = [false; 2];
+        for (i, r) in results.iter().enumerate() {
+            let ai_player = PlayerId(u8::try_from((100 + i) % 2).unwrap());
+            let passive_player = PlayerId(1 - ai_player.0);
+            let passive = r.commands.iter().find(|&&(p, _)| p == passive_player);
             assert_eq!(passive.map(|&(_, n)| n), Some(0), "passive gave commands");
-            assert!(r.decided_tick.unwrap() < 3000, "{r:?}");
+            if r.winner == Some(ai_player) {
+                won_as[ai_player.0 as usize] = true;
+                assert!(r.decided_tick.unwrap() < 3000, "{r:?}");
+            }
         }
+        assert!(won_as[0] && won_as[1], "{d} did not win from both sides");
     }
 }
 

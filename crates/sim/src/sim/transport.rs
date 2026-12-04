@@ -748,10 +748,19 @@ impl Sim {
         } else {
             Fixed::ZERO
         };
+        // Once the squad has stopped to line up and climb (`left.is_some()`),
+        // `climb` re-centers `unit.position` onto the unmounted soldiers; give
+        // a small margin so trailing column soldiers never push it back outside
+        // `near` and silently cancel the embark task.
+        let hysteresis = if mounting && left.is_some() {
+            Fixed::from_num(4)
+        } else {
+            Fixed::ZERO
+        };
         let near = {
             let (a, b) = (&self.units[i], &self.units[j]);
             (a.position - b.position).length()
-                <= (a.spread + b.spread) / 2 + self.transport.reach + extra
+                <= (a.spread + b.spread) / 2 + self.transport.reach + extra + hysteresis
         };
         if near {
             if self.units[i].route != Route::None {

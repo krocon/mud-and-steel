@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://assets/biomes/biome_preset.gd" id="1_preset"]
+
+[sub_resource type="Gradient" id="Gradient_grade"]
+offsets = PackedFloat32Array(0, 0.22, 0.72, 1)
+colors = PackedColorArray(0.008, 0.013, 0.02, 1, 0.17, 0.19, 0.22, 1, 0.83, 0.81, 0.77, 1, 1, 0.98, 0.94, 1)
+
+[resource]
+script = ExtResource("1_preset")
+id = "forest"
+camo_biome = "forest"
+env_biome = "factory"
+sun_elevation_deg = 33.5
+sun_azimuth_deg = 225.0
+sun_color = Color(1, 0.89, 0.72, 1)
+sun_energy = 2.80
+shadow_opacity = 0.96
+sky_top = Color(0.20, 0.42, 0.68, 1)
+sky_horizon = Color(0.70, 0.74, 0.74, 1)
+ground_horizon = Color(0.38, 0.36, 0.30, 1)
+ground_bottom = Color(0.15, 0.15, 0.13, 1)
+ambient_energy = 0.80
+ambient_sky_contribution = 0.94
+haze_color = Color(0.72, 0.74, 0.73, 1)
+haze_amount = 0.15
+haze_begin = 0.85
+haze_end = 2.6
+haze_curve = 1.4
+aerial_perspective = 0.30
+exposure = 1.02
+white = 8.0
+contrast = 1.24
+saturation = 1.04
+color_correction = SubResource("Gradient_grade")
+vignette = 0.18
+layer_source = PackedInt32Array(0, 3, 2, 8, 8, 5, 6, 7, 8, 9)
+layer_tint = PackedColorArray(0.38, 0.48, 0.22, 1, 0.82, 0.84, 0.86, 1, 1.04, 1.14, 1.28, 1, 0.82, 0.86, 0.90, 1, 0.64, 0.66, 0.70, 1, 1, 1, 1, 1, 0.64, 0.76, 0.78, 1, 0.42, 0.55, 0.60, 1, 0.72, 0.74, 0.76, 1, 0.74, 0.76, 0.78, 1)
+grass_variation = 0.88
+meadow_strength = 0.78
+meadow_tint = Color(0.36, 0.46, 0.20, 1)
+flower_density = 0.0
+edge_top = Color(0.05, 0.045, 0.03, 1)
+edge_tint = Color(0.94, 0.9, 0.82, 1)
+roof_tint = Color(0.42, 0.44, 0.47, 0.42)
+urban_ground = 1.0
+wind_strength = 0.22
+wind_direction = Vector2(1, -0.55)
+wind_speed = 1.1
+cloud_shadow_strength = 0.16
+cloud_shadow_cover = 0.11
+snowfall = 0.0
+water_shallow = Color(0.125, 0.375, 0.455, 1)
+water_deep = Color(0.068, 0.235, 0.315, 1)
+water_foam = Color(0.82, 0.87, 0.86, 1)
+water_shore = Color(0.24, 0.46, 0.53, 1)
+water_absorb = Vector3(0.42, 0.88, 1.04)
+water_clarity = 0.78
+water_shore_width = 2.1
+water_quay_rim = 1.0

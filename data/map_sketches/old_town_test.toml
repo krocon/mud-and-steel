@@ -1,0 +1,217 @@
+# Map sketch of `old_town_test` (prompt 160): developer viewing and rules test
+# map for the 1944 High Rhine town building set: `env_round_fort` on a vine-clad
+# hillside (`[[vineyard]]`) with flanking walls down to the old town, rows of
+# `env_house_oriel` along a cobbled lane, drivable `env_town_gate` arch,
+# `env_wall_tower`, town church, fountain square, river mill, river steamer,
+# and weir with stepped water profile.
+# Generated with `just gen-sketch old_town_test` (docs/MAPS.md).
+name = "old_town_test"
+tags = ["test"]
+size_m = [700, 600]
+biome = "forest"
+look = "vivid"
+weather = "clear"
+seed = 16002
+
+[[start]]
+player = 0
+team = 0
+position_m = [-275, 45]
+
+[[start]]
+player = 1
+team = 1
+position_m = [275, 45]
+
+[[marker]]
+name = "round_fort"
+position_m = [-75, -145]
+
+[[marker]]
+name = "vineyard"
+position_m = [-75, -60]
+
+[[marker]]
+name = "town_gate"
+position_m = [-35, 45]
+
+[[marker]]
+name = "old_town"
+position_m = [55, 45]
+
+[[marker]]
+name = "church"
+position_m = [115, -15]
+
+[[marker]]
+name = "weir"
+position_m = [0, 210]
+
+[[marker]]
+name = "mill"
+position_m = [-95, 145]
+
+# --- Fort Hill (20 m) crowned by `env_round_fort` above the Vineyard Slope ---
+
+[[mesa]]
+name = "fort_hill"
+height_m = 20.0
+rough_m = 1.0
+ramp_width_m = 16.0
+polygon_m = [
+  [-175, -240], [35, -240], [35, -90], [-175, -90]
+]
+# Rear approach road climbing onto the round-fort plateau
+ramp_paths_m = [
+  [[-260, -145], [-210, -145], [-155, -145]]
+]
+
+# --- River with Stepped Weir Profile along the South Edge --------------------
+
+[[river]]
+width_m = 72
+points_m = [
+  [360, 205], [160, 205], [10, 205], [-10, 205], [-160, 205], [-360, 205]
+]
+levels_m = [3.0, 2.8, 2.6, 0.6, 0.4, 0.2]
+valley_m = 8
+deep = true
+
+[[waterfall]]
+top_m = [10, 205]
+foot_m = [-10, 205]
+
+[[rapids]]
+points_m = [[-12, 205], [-70, 205]]
+width_m = 50
+count = 14
+
+# --- Main Old-Town Street passing straight through `env_town_gate` -----------
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[-350, 45], [-150, 45], [-35, 45], [55, 45], [180, 45], [350, 45]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[-260, 45], [-260, -145], [-145, -145]]
+
+[[crossing]]
+kind = "stone_long"
+position_m = [165, 205]
+heading_deg = 0
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[165, 45], [165, 205], [165, 290]]
+
+# --- Circular Fortress, Flanking Walls & Hillside Vineyard -------------------
+
+[[building]]
+kind = "env_round_fort"
+position_m = [-75, -165]
+heading_deg = 0
+
+[[building]]
+kind = "env_fortress_wall"
+position_m = [-125, -80]
+heading_deg = 160
+tight = true
+
+[[building]]
+kind = "env_fortress_wall"
+position_m = [-20, -80]
+heading_deg = 20
+tight = true
+
+[[vineyard]]
+polygon_m = [[-165, -82], [25, -82], [25, -15], [-165, -15]]
+heading_deg = 0
+row_gap_m = 4.5
+hut_m = [10, -45]
+
+# --- Old Town: Drivable Town Gate, Oriel Houses, Wall Tower, Church & Square -
+
+# Open vehicle arch along X (`heading_deg = 90`, `blocks = "none"`)
+[[building]]
+kind = "env_town_gate"
+position_m = [-35, 45]
+heading_deg = 90
+on_paved = true
+
+[[building]]
+kind = "env_wall_tower"
+position_m = [-35, 95]
+heading_deg = 0
+
+[[building]]
+kind = "env_wall_tower"
+position_m = [-35, -5]
+heading_deg = 0
+
+# Seamless rows of Hochrhein oriel houses lining both sides of the old-town street
+[[building]]
+kind = "env_house_oriel"
+position_m = [2, 22]
+heading_deg = 0
+
+[[building]]
+kind = "env_house_oriel"
+position_m = [16, 22]
+heading_deg = 0
+
+[[building]]
+kind = "env_house_oriel"
+position_m = [30, 22]
+heading_deg = 0
+
+[[building]]
+kind = "env_house_oriel"
+position_m = [44, 22]
+heading_deg = 0
+
+[[building]]
+kind = "env_house_oriel"
+position_m = [2, 68]
+heading_deg = 180
+
+[[building]]
+kind = "env_house_oriel"
+position_m = [16, 68]
+heading_deg = 180
+
+[[building]]
+kind = "env_house_oriel"
+position_m = [30, 68]
+heading_deg = 180
+
+[[building]]
+kind = "env_house_oriel"
+position_m = [44, 68]
+heading_deg = 180
+
+[[building]]
+kind = "env_fountain"
+position_m = [82, 45]
+heading_deg = 0
+on_paved = true
+
+[[building]]
+kind = "env_church_large"
+position_m = [115, -15]
+heading_deg = 90
+
+# Riverfront mill beside the weir & moored river steamer
+[[building]]
+kind = "env_river_mill"
+position_m = [-95, 138]
+heading_deg = 90
+
+[[building]]
+kind = "env_river_steamer"
+position_m = [-155, 185]
+heading_deg = 90
+on_water = true

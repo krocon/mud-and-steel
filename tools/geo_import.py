@@ -1682,6 +1682,17 @@ def build_coast(g, f, cfg, stats):
                         water[k] = 0
                         dried += 1
         stats["dried_m2"] = dried * 4
+    if "flood_polygons_m" in cfg:
+        # Prompt 158: post-1945 reclaimed coastal land (Fontvieille, Larvotto,
+        # outer seawall) restored to open sea for the 1944 coastline.
+        flooded = 0
+        for d in cfg["flood_polygons_m"]:
+            for j, i0, i1 in polygon_spans(g, [d["polygon_m"]]):
+                for k in range(j * g.W + i0, j * g.W + i1 + 1):
+                    if not water[k]:
+                        water[k] = 1
+                        flooded += 1
+        stats["flooded_m2"] = flooded * 4
     edge = to_mask(g, [a & b for a, b in zip(to_rows(g, water), dilate(g, rows_not(g, to_rows(g, water)), 1))])
     stats["coast"] = {
         "osm_coast_points": coast_points,
@@ -1751,6 +1762,54 @@ def shape_sea(g, f, cfg, h, terrain, water):
     for k in range(g.N):
         if beach[k] and not water[k]:
             terrain[k] = SAND
+    if "water_profile" in cfg:
+        # Prompt 160/161/162: stepped/sloped river elevation profile along
+        # [[x, y, level_m], ...] control points (interpolated by nearest segment).
+        prof = [(float(p[0]), float(p[1]), float(p[2])) for p in cfg["water_profile"]]
+        segs = []
+        for idx in range(len(prof) - 1):
+            ax, ay, az = prof[idx]
+            bx, by, bz = prof[idx + 1]
+            dx, dy = bx - ax, by - ay
+            l2 = dx * dx + dy * dy
+            segs.append((ax, ay, az, dx, dy, bz - az, l2 if l2 > 0.0 else 1.0))
+
+        def water_level_xy(px, py):
+            best_d2 = 1e30
+            best_z = prof[0][2]
+            for ax, ay, az, dx, dy, dz, l2 in segs:
+                t = ((px - ax) * dx + (py - ay) * dy) / l2
+                if t < 0.0:
+                    t = 0.0
+                elif t > 1.0:
+                    t = 1.0
+                qx = ax + dx * t - px
+                qy = ay + dy * t - py
+                d2 = qx * qx + qy * qy
+                if d2 < best_d2:
+                    best_d2 = d2
+                    best_z = az + dz * t
+            return best_z
+
+        land_min = float(cfg["land_min_m"])
+        for j in range(g.H):
+            y = g.y(j)
+            row_base = j * g.W
+            for i in range(g.W):
+                k = row_base + i
+                if water[k]:
+                    wl = water_level_xy(g.x(i), y)
+                    h[k] += wl
+        # Ensure land banks immediately adjacent to elevated water stay above water level.
+        for j in range(g.H):
+            y = g.y(j)
+            row_base = j * g.W
+            for i in range(g.W):
+                k = row_base + i
+                if not water[k]:
+                    wl = water_level_xy(g.x(i), y)
+                    if h[k] < wl + land_min:
+                        h[k] = wl + land_min
 
 
 def land_strip(g, strip, h, terrain, water):
@@ -4261,7 +4320,7 @@ def write_map(g, site, out, h, terrain, rows_csv, stats):
         'biome = "%s"' % m["biome"],
         "water_flow_deg = %d" % m.get("water_flow_deg", 180),
     ]
-    for key in ("weather", "daytime"):
+    for key in ("weather", "daytime", "look"):
         if key in m:
             toml.append('%s = "%s"' % (key, m[key]))
     for s in site["starts"]:
@@ -4269,6 +4328,18 @@ def write_map(g, site, out, h, terrain, rows_csv, stats):
                  "position_m = [%d, %d]" % tuple(s["position_m"])]
     for name, (x, y) in site["markers"]:
         toml += ["", "[[marker]]", 'name = "%s"' % name, "position_m = [%d, %d]" % (x, y)]
+    for t in site.get("tunnels", []):
+        pts = t["points_m"]
+        h0 = rint(bilinear(g, h, pts[0][0], pts[0][1]) * 1000.0)
+        h1 = rint(bilinear(g, h, pts[-1][0], pts[-1][1]) * 1000.0)
+        pts_s = ", ".join("[%d, %d]" % (rint(p[0]), rint(p[1])) for p in pts)
+        toml += [
+            "",
+            "[[tunnel]]",
+            'kind = "%s"' % t.get("kind", "rail"),
+            "points_m = [%s]" % pts_s,
+            "portal_heights_mm = [%d, %d]" % (h0, h1),
+        ]
     (out / "map.toml").write_text("\n".join(toml) + "\n", encoding="utf-8")
     stats["map"] = {"samples": [g.W, g.H], "heights_m": [low / 1000.0, high / 1000.0],
                     "height_step_mm": step, "objects": len(rows_csv)}

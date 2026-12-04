@@ -1,0 +1,30 @@
+# Elevated factory steel pipe bridge & conveyor gallery (prompt 258).
+unit = "env_pipe_bridge"
+assembly = "env"
+
+[surface]
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "pipe_bridge"
+role = "intact"
+seed = 2581
+
+[[variant]]
+name = "Damaged"
+part = "pipe_bridge"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 2581
+
+[[variant]]
+name = "Ruin"
+part = "pipe_bridge"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 2581

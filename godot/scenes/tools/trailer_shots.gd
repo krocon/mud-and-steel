@@ -114,6 +114,45 @@ const Settings := preload("res://scenes/menu/settings.gd")
 ## Game seconds into the `shells` scene at which the shell shots start:
 ## mortars, howitzers and tanks are all firing then (prompt 199).
 const SHELLS_START_S := 6.5
+## Multi-garrison orders for `factory_city_assault`: [owner, prefix, idx, building_pos, time_s].
+const FC_ASSAULT_GARRISONS: Array = [
+	# Soviet squads occupying City Hall, central brick block, quay warehouse & North Works halls
+	[1, "su_inf_rifle_squad", 0, Vector2(-28.8, -49.9), 0.5],
+	[1, "su_inf_mg_team", 0, Vector2(-28.8, -49.9), 0.5],
+	[1, "su_inf_rifle_squad", 1, Vector2(-85.8, -98.6), 0.5],
+	[1, "su_inf_mg_team", 1, Vector2(-85.8, -98.6), 0.5],
+	[1, "su_inf_rifle_squad", 2, Vector2(-129.3, -305.9), 0.5],
+	[1, "su_inf_rifle_squad", 3, Vector2(-25.6, -261.1), 0.5],
+	[1, "su_inf_rifle_squad", 4, Vector2(24.3, -233.6), 0.5],
+	[1, "su_inf_rifle_squad", 5, Vector2(76.8, -206.1), 0.5],
+	# German squads occupying NW brick blocks & Station Vault
+	[0, "de_inf_rifle_squad", 0, Vector2(-263.7, -350.7), 0.8],
+	[0, "de_inf_mg42_team", 0, Vector2(-263.7, -350.7), 0.8],
+	[0, "de_inf_rifle_squad", 1, Vector2(-297.6, -318.7), 0.8],
+	[0, "de_inf_rifle_squad", 2, Vector2(-331.5, -286.7), 0.8],
+	[0, "de_inf_rifle_squad", 3, Vector2(-367.4, -78.1), 1.0],
+	# German assault squads occupying central brick block & City Hall after breaching
+	[0, "de_inf_rifle_squad", 4, Vector2(-85.8, -98.6), 24.0],
+	[0, "de_inf_rifle_squad", 5, Vector2(-28.8, -49.9), 28.0],
+]
+## Multi-garrison orders for `factory_city_bridges`: [owner, prefix, idx, building_pos, time_s].
+const FC_BRIDGES_GARRISONS: Array = [
+	# Soviet rifle + DP-28 MG nests inside Quay Warehouse & North Works Hall overlooking north & central bridges
+	[1, "su_inf_rifle_squad", 0, Vector2(-129.3, -305.9), 0.3],
+	[1, "su_inf_mg_team", 0, Vector2(-129.3, -305.9), 0.3],
+	[1, "su_inf_rifle_squad", 1, Vector2(-25.6, -261.1), 0.3],
+	[1, "su_inf_mg_team", 1, Vector2(-25.6, -261.1), 0.3],
+	# German MG42 overwatch teams in west-bank brick block & north warehouse
+	[0, "de_inf_mg42_team", 0, Vector2(-85.8, -98.6), 0.3],
+	[0, "de_inf_mg42_team", 1, Vector2(-231.7, -453.1), 0.3],
+]
+## Targeted smoke barrages for `factory_city_bridges`: [owner, prefix, idx, target_pos, radius_m, salvos, time_s].
+const FC_BRIDGES_SMOKE: Array = [
+	# 81 mm mortar #0 smokes B2 North Steel Arch eastern exit right before the crossing
+	[0, "de_inf_mortar_medium", 0, Vector2(-168.0, -242.0), 18, 3, 2.5],
+	# 81 mm mortar #1 smokes B3 Central Stone Bridge eastern exit
+	[0, "de_inf_mortar_medium", 1, Vector2(-34.0, -162.0), 18, 3, 2.5],
+]
 const SHOTS: Dictionary[String, Dictionary] = {
 	# --- Scene "column" on farms: march and first contact ---------------------
 	"column_pass": {
@@ -1653,6 +1692,244 @@ const SHOTS: Dictionary[String, Dictionary] = {
 		"map": "clock_tower", "scene": "survey", "seed": 1, "daytime": "day", "weather": "overcast", "game_camera": true,
 		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
 		"camera": [{"t": 0.0, "at": Vector2(-140, -560), "dist": 300.0, "yaw": 0.0}],
+	},
+	# Prompt 156: Factory city demo map beside the template (`just factory-city-shots`).
+	"survey_factory_city_top": {
+		"map": "factory_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 0), "dist": 1680.0, "yaw": 0.0, "pitch": 89.0, "haze": 8000.0}],
+	},
+	"survey_factory_city_oblique": {
+		"map": "factory_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear",
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 45), "dist": 1480.0, "yaw": 0.0, "pitch": 40.0, "haze": 8000.0}],
+	},
+	"survey_factory_city_works": {
+		"map": "factory_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(128, -340), "dist": 340.0, "yaw": 0.0}],
+	},
+	"survey_factory_city_roundhouse": {
+		"map": "factory_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(390, -195), "dist": 240.0, "yaw": 0.0}],
+	},
+	"survey_factory_city_station": {
+		"map": "factory_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-335, -30), "dist": 290.0, "yaw": 0.0}],
+	},
+	"survey_factory_city_town_hall": {
+		"map": "factory_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-25, -40), "dist": 260.0, "yaw": 0.0}],
+	},
+	"survey_factory_city_harbor": {
+		"map": "factory_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(310, 15), "dist": 320.0, "yaw": 0.0}],
+	},
+	"survey_factory_city_south": {
+		"map": "factory_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(180, 295), "dist": 340.0, "yaw": 0.0}],
+	},
+	"survey_factory_city_bridges": {
+		"map": "factory_city", "scene": "survey", "seed": 1, "daytime": "day", "weather": "clear", "game_camera": true,
+		"start_s": 0.5, "seconds": 1.0, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(-145, -185), "dist": 280.0, "yaw": 0.0}],
+	},
+	# Urban battle deployment & clash on factory_city (`data/battles/factory_city/urban_clash.toml`).
+	"factory_city_battle_oblique": {
+		"map": "factory_city", "battle": "factory_city/urban_clash", "seed": 42, "dof": "off",
+		"start_s": 2.0, "seconds": 1.0, "pre_roll_s": 1.5, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(0, 45), "dist": 1480.0, "yaw": 0.0, "pitch": 40.0, "haze": 8000.0}],
+	},
+	"factory_city_battle_center": {
+		"map": "factory_city", "battle": "factory_city/urban_clash", "seed": 42, "dof": "off",
+		"start_s": 2.0, "seconds": 1.0, "pre_roll_s": 1.5, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(12, -22), "dist": 200.0, "yaw": 0.0, "pitch": 42.0}],
+	},
+	"factory_city_battle_harbor": {
+		"map": "factory_city", "battle": "factory_city/urban_clash", "seed": 42, "dof": "off",
+		"start_s": 2.0, "seconds": 1.0, "pre_roll_s": 1.5, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(225, -5), "dist": 215.0, "yaw": 0.0, "pitch": 42.0}],
+	},
+	"factory_city_battle_clash": {
+		"map": "factory_city", "battle": "factory_city/urban_clash", "seed": 42, "dof": "off",
+		"start_s": 22.0, "seconds": 1.0, "pre_roll_s": 1.5, "stills": [0.5],
+		"camera": [{"t": 0.0, "at": Vector2(65, -25), "dist": 255.0, "yaw": 0.0, "pitch": 40.0}],
+	},
+	# --- Factory City Assault: Soviet city garrison vs. overwhelming German assault (2 Sturmtigers) ---
+	"fc_assault_01_soviet_city": {
+		"map": "factory_city", "scene": "factory_city_assault", "seed": 42, "daytime": "day", "weather": "clear",
+		"perspective": "wide", "dof": "off", "garrisons": FC_ASSAULT_GARRISONS,
+		"start_s": 1.0, "seconds": 9.0, "pre_roll_s": 1.0,
+		"stills": [1.0, 4.5, 8.0],
+		"camera": [
+			{"t": 0.0, "at": Vector2(-32, -52), "dist": 130.0, "yaw": -28.0, "pitch": 36.0, "fov": 48.0, "lift": 4.0},
+			{"t": 4.5, "at": Vector2(-46, -54), "dist": 95.0, "yaw": -10.0, "pitch": 27.0, "fov": 46.0, "lift": 3.0},
+			{"t": 9.0, "at": Vector2(-58, -56), "dist": 85.0, "yaw": 12.0, "pitch": 24.0, "fov": 45.0, "lift": 2.5},
+		],
+	},
+	"fc_assault_02_rathaus_clash": {
+		"map": "factory_city", "scene": "factory_city_assault", "seed": 42, "daytime": "day", "weather": "clear",
+		"perspective": "wide", "dof": "off", "garrisons": FC_ASSAULT_GARRISONS,
+		"start_s": 14.5, "seconds": 10.0, "pre_roll_s": 6.0,
+		"stills": [1.0, 3.2, 7.5],
+		"camera": [
+			{"t": 0.0, "at": Vector2(-70, -45), "dist": 84.0, "yaw": -16.0, "pitch": 34.0, "fov": 48.0, "lift": 3.0},
+			{"t": 4.5, "at": Vector2(-56, -38), "dist": 72.0, "yaw": 6.0, "pitch": 30.0, "fov": 46.0, "lift": 2.5},
+			{"t": 10.0, "at": Vector2(-46, -46), "dist": 78.0, "yaw": 26.0, "pitch": 30.0, "fov": 48.0, "lift": 3.0},
+		],
+	},
+	"fc_assault_03_sturmtiger_hall": {
+		"map": "factory_city", "scene": "factory_city_assault", "seed": 42, "daytime": "day", "weather": "clear",
+		"perspective": "wide", "dof": "off", "garrisons": FC_ASSAULT_GARRISONS,
+		"start_s": 21.5, "seconds": 9.0, "pre_roll_s": 6.0,
+		"stills": [1.0, 3.8, 7.0],
+		"camera": [
+			{"t": 0.0, "unit": [0, "de_sturmtiger", 0], "dist": 38.0, "yaw": -80.0, "pitch": 44.0, "fov": 46.0, "lift": 2.4},
+			{"t": 3.4, "at": Vector2(-62, -49), "dist": 60.0, "yaw": -78.0, "pitch": 34.0, "fov": 48.0, "lift": 3.2},
+			{"t": 9.0, "at": Vector2(-38, -50), "dist": 68.0, "yaw": -92.0, "pitch": 26.0, "fov": 48.0, "lift": 4.0},
+		],
+	},
+	"fc_assault_04_north_bridge_sturmtiger": {
+		"map": "factory_city", "scene": "factory_city_assault", "seed": 42, "daytime": "day", "weather": "clear",
+		"perspective": "wide", "dof": "off", "garrisons": FC_ASSAULT_GARRISONS,
+		"start_s": 25.0, "seconds": 11.0, "pre_roll_s": 7.0,
+		"stills": [1.0, 5.8, 9.5],
+		"camera": [
+			{"t": 0.0, "at": Vector2(-190, -234), "dist": 68.0, "yaw": -52.0, "pitch": 22.0, "fov": 48.0, "lift": 3.0},
+			{"t": 5.5, "at": Vector2(-152, -242), "dist": 62.0, "yaw": -28.0, "pitch": 21.0, "fov": 48.0, "lift": 3.0},
+			{"t": 11.0, "at": Vector2(-132, -238), "dist": 76.0, "yaw": 5.0, "pitch": 26.0, "fov": 48.0, "lift": 3.5},
+		],
+	},
+	"fc_assault_05_south_bridge_flank": {
+		"map": "factory_city", "scene": "factory_city_assault", "seed": 42, "daytime": "day", "weather": "clear",
+		"perspective": "wide", "dof": "off", "garrisons": FC_ASSAULT_GARRISONS,
+		"start_s": 18.0, "seconds": 10.0, "pre_roll_s": 6.0,
+		"stills": [1.0, 5.0, 9.0],
+		"camera": [
+			{"t": 0.0, "at": Vector2(-136, 132), "dist": 60.0, "yaw": -62.0, "pitch": 20.0, "fov": 46.0, "lift": 2.5},
+			{"t": 5.0, "at": Vector2(-102, 128), "dist": 72.0, "yaw": -32.0, "pitch": 24.0, "fov": 48.0, "lift": 3.0},
+			{"t": 10.0, "at": Vector2(-68, 124), "dist": 80.0, "yaw": -8.0, "pitch": 28.0, "fov": 48.0, "lift": 3.5},
+		],
+	},
+	"fc_assault_06_overwhelming_push": {
+		"map": "factory_city", "scene": "factory_city_assault", "seed": 42, "daytime": "day", "weather": "clear",
+		"perspective": "wide", "dof": "off", "garrisons": FC_ASSAULT_GARRISONS,
+		"start_s": 32.0, "seconds": 11.0, "pre_roll_s": 8.0,
+		"stills": [1.0, 5.5, 10.0],
+		"camera": [
+			{"t": 0.0, "at": Vector2(-68, -58), "dist": 155.0, "yaw": -28.0, "pitch": 36.0, "fov": 50.0, "lift": 4.0},
+			{"t": 5.5, "at": Vector2(-88, -110), "dist": 165.0, "yaw": 2.0, "pitch": 34.0, "fov": 50.0, "lift": 4.0},
+			{"t": 11.0, "at": Vector2(-120, -195), "dist": 175.0, "yaw": 24.0, "pitch": 36.0, "fov": 50.0, "lift": 4.0},
+		],
+	},
+	# --- Factory City Bridgeheads (9:16 Hollywood Short: 5 SU tanks + 5 ZiS-3 + MG nests vs 10 DE tanks + inf + mortars) ---
+	"survey_fc_bridges_scout": {
+		"map": "factory_city", "scene": "factory_city_bridges", "seed": 42, "daytime": "morning", "weather": "clear",
+		"aspect": "9:16", "perspective": "wide", "dof": "off",
+		"garrisons": FC_BRIDGES_GARRISONS, "smoke_barrages": FC_BRIDGES_SMOKE,
+		"start_s": 1.0, "seconds": 55.0, "pre_roll_s": 1.0,
+		"camera": [{"t": 0.0, "at": Vector2(-120, -120), "dist": 250.0, "yaw": 0.0, "pitch": 45.0}],
+	},
+	# Cut 1 (Hook, 4.0 s): Unobstructed ESE courtyard view right onto Soviet T-34-85 #0 behind B2 North Steel Arch —
+	# Tiger I destroys it at 20.25 s (t=0.65 s), then ammo cook-off blasts its turret sky-high at 22.75 s (t=3.15 s)!
+	"fc_bridges_01_hook_turret": {
+		"map": "factory_city", "scene": "factory_city_bridges", "seed": 42, "daytime": "morning", "weather": "clear",
+		"aspect": "9:16", "perspective": "wide", "dof": "off",
+		"garrisons": FC_BRIDGES_GARRISONS, "smoke_barrages": FC_BRIDGES_SMOKE,
+		"start_s": 19.6, "seconds": 4.0, "pre_roll_s": 10.0,
+		"stills": [0.7, 2.0, 3.2],
+		"camera": [
+			{"t": 0.0, "at": Vector2(-132, -225), "dist": 52.0, "yaw": 44.0, "pitch": 36.0, "lift": 2.2, "fov": 52.0},
+			{"t": 2.0, "at": Vector2(-128, -225), "dist": 46.0, "yaw": 58.0, "pitch": 33.0, "lift": 2.4, "fov": 50.0},
+			{"t": 4.0, "at": Vector2(-127, -225), "dist": 42.0, "yaw": 72.0, "pitch": 30.0, "lift": 2.8, "fov": 49.0},
+		],
+	},
+	# Cut 2 (Approach, 4.5 s): Front-lit golden sunrise dolly from the B2 bridge ramp looking straight west
+	# down the brick boulevard as German infantry columns, Tiger I & Panther G advance straight toward the lens!
+	"fc_bridges_02_column_march": {
+		"map": "factory_city", "scene": "factory_city_bridges", "seed": 42, "daytime": "morning", "weather": "clear",
+		"aspect": "9:16", "perspective": "wide", "dof": "off",
+		"garrisons": FC_BRIDGES_GARRISONS, "smoke_barrages": FC_BRIDGES_SMOKE,
+		"start_s": 4.0, "seconds": 4.5, "pre_roll_s": 4.0,
+		"stills": [0.8, 2.4, 3.8],
+		"camera": [
+			{"t": 0.0, "at": Vector2(-304, -216), "dist": 54.0, "yaw": 100.0, "pitch": 18.0, "lift": 1.6, "fov": 52.0},
+			{"t": 4.5, "at": Vector2(-288, -218), "dist": 42.0, "yaw": 95.0, "pitch": 16.0, "lift": 1.6, "fov": 50.0},
+		],
+	},
+	# Cut 3 (Defender POV, 4.5 s): Reverse angle behind Soviet camouflaged ZiS-3 #0, DZOT MG bunker & T-34-76
+	# on the B1 North Stone eastern bridgehead ambushing & destroying Pz IV H #0 right on the bridge (16.75 s).
+	"fc_bridges_03_soviet_ambush": {
+		"map": "factory_city", "scene": "factory_city_bridges", "seed": 42, "daytime": "morning", "weather": "clear",
+		"aspect": "9:16", "perspective": "wide", "dof": "off",
+		"garrisons": FC_BRIDGES_GARRISONS, "smoke_barrages": FC_BRIDGES_SMOKE,
+		"start_s": 13.8, "seconds": 4.5, "pre_roll_s": 8.0,
+		"stills": [0.9, 2.2, 3.1],
+		"camera": [
+			{"t": 0.0, "at": Vector2(-148, -434), "dist": 64.0, "yaw": 96.0, "pitch": 21.0, "lift": 1.8, "fov": 54.0},
+			{"t": 4.5, "at": Vector2(-156, -435), "dist": 60.0, "yaw": 88.0, "pitch": 21.0, "lift": 1.8, "fov": 52.0},
+		],
+	},
+	# Cut 4 (Steel Arch Breakthrough, 5.5 s): B5 South Steel Arch — Pz IV on the arch & Panther on the east bank
+	# destroy ZiS-3 #3 (24.5 s), DZOT MG bunker #3 (27.5 s) & Maxim nest (27.75 s) as grenadiers surge across.
+	"fc_bridges_04_b5_breach": {
+		"map": "factory_city", "scene": "factory_city_bridges", "seed": 42, "daytime": "morning", "weather": "clear",
+		"aspect": "9:16", "perspective": "wide", "dof": "off",
+		"garrisons": FC_BRIDGES_GARRISONS, "smoke_barrages": FC_BRIDGES_SMOKE,
+		"start_s": 23.2, "seconds": 5.5, "pre_roll_s": 8.0,
+		"stills": [1.3, 3.0, 4.5],
+		"camera": [
+			{"t": 0.0, "at": Vector2(-118, 132), "dist": 68.0, "yaw": -42.0, "pitch": 22.0, "lift": 2.2, "fov": 55.0},
+			{"t": 2.8, "at": Vector2(-102, 124), "dist": 65.0, "yaw": -24.0, "pitch": 22.0, "lift": 2.2, "fov": 54.0},
+			{"t": 5.5, "at": Vector2(-92, 118), "dist": 64.0, "yaw": -6.0, "pitch": 22.0, "lift": 2.2, "fov": 54.0},
+		],
+	},
+	# Cut 5 (B6 Stone Bridge Exchange, 4.0 s): Soviet ZiS-3 #4 blows up StuG III #1 right on B6 (24.75 s),
+	# then a German 81 mm mortar round directly destroys the ZiS-3 a quarter-second later (25.00 s)!
+	"fc_bridges_05_b6_duel": {
+		"map": "factory_city", "scene": "factory_city_bridges", "seed": 42, "daytime": "morning", "weather": "clear",
+		"aspect": "9:16", "perspective": "wide", "dof": "off",
+		"garrisons": FC_BRIDGES_GARRISONS, "smoke_barrages": FC_BRIDGES_SMOKE,
+		"start_s": 23.2, "seconds": 4.0, "pre_roll_s": 8.0,
+		"stills": [0.8, 1.7, 3.0],
+		"camera": [
+			{"t": 0.0, "at": Vector2(-104, 332), "dist": 62.0, "yaw": -14.0, "pitch": 24.0, "lift": 2.0, "fov": 55.0},
+			{"t": 4.0, "at": Vector2(-92, 331), "dist": 54.0, "yaw": 12.0, "pitch": 21.0, "lift": 2.0, "fov": 53.0},
+		],
+	},
+	# Cut 6 (Infantry Crossing & T-34-85 Counter-Kill, 4.8 s): Unobstructed view over the open canal —
+	# German grenadiers sprint across B5 Steel Arch past Pz IV while hidden Soviet T-34-85 #1 knocks out
+	# the breached Panther G (38.75 s) under 120 mm mortar fire.
+	"fc_bridges_06_b5_counterkill": {
+		"map": "factory_city", "scene": "factory_city_bridges", "seed": 42, "daytime": "morning", "weather": "clear",
+		"aspect": "9:16", "perspective": "wide", "dof": "off",
+		"garrisons": FC_BRIDGES_GARRISONS, "smoke_barrages": FC_BRIDGES_SMOKE,
+		"start_s": 36.2, "seconds": 4.8, "pre_roll_s": 10.0,
+		"stills": [0.8, 2.7, 4.0],
+		"camera": [
+			{"t": 0.0, "at": Vector2(-104, 130), "dist": 72.0, "yaw": -42.0, "pitch": 31.0, "lift": 2.0, "fov": 56.0},
+			{"t": 4.8, "at": Vector2(-68, 128), "dist": 66.0, "yaw": -22.0, "pitch": 26.0, "lift": 2.0, "fov": 55.0},
+		],
+	},
+	# Cut 7 (Grand Reveal, 5.8 s): Starts right on B3 Central Stone Bridge as IS-2 fires 122 mm (41.0 s) and
+	# German mortar destroys ZiS-3 #2 (41.5 s), then cranes up & back looking EAST across the glittering canal,
+	# Rathaus Clock Tower, B3 & B4 Harbor Pier bridges, cranes & sunlit industrial skyline (zero map edge!).
+	"fc_bridges_07_grand_reveal": {
+		"map": "factory_city", "scene": "factory_city_bridges", "seed": 42, "daytime": "morning", "weather": "clear",
+		"aspect": "9:16", "perspective": "wide", "dof": "off",
+		"garrisons": FC_BRIDGES_GARRISONS, "smoke_barrages": FC_BRIDGES_SMOKE,
+		"start_s": 39.8, "seconds": 5.8, "pre_roll_s": 10.0,
+		"stills": [1.5, 3.5, 5.2],
+		"camera": [
+			{"t": 0.0, "at": Vector2(-52, -155), "dist": 88.0, "yaw": -64.0, "pitch": 32.0, "lift": 2.5, "fov": 54.0},
+			{"t": 2.8, "at": Vector2(-46, -110), "dist": 195.0, "yaw": -72.0, "pitch": 40.0, "lift": 1.5, "fov": 54.0},
+			{"t": 5.8, "at": Vector2(-40, -65), "dist": 325.0, "yaw": -78.0, "pitch": 46.0, "lift": 0.0, "fov": 55.0, "haze": 1100.0},
+		],
 	},
 	# Prompt 137: the landmarks viewing map beside the template
 	# (`just city-landmarks-shots`).
@@ -3885,7 +4162,9 @@ static func start(sim_host: SimHost) -> bool:
 
 
 var _smoke_ordered := false
+var _smokes_done: Dictionary = {}
 var _garrison_ordered := false
+var _garrisons_done: Dictionary = {}
 
 
 func _ready() -> void:
@@ -3993,6 +4272,29 @@ func _process(_delta: float) -> void:
 			ids.append(int(str(node.name).trim_prefix("Unit")))
 		var at: Vector2 = spec[2]
 		host.barrage(ids, at.x, at.y, int(spec[3]), int(spec[4]), true)
+	var smokes: Array = _shot.get("smoke_barrages", [])
+	for si in range(smokes.size()):
+		if _smokes_done.has(si):
+			continue
+		var s: Array = smokes[si]
+		if tick < roundi(float(s[6]) * TICK_HZ):
+			continue
+		_smokes_done[si] = true
+		var nodes := _unit_nodes([s[0], s[1]])
+		var idx: int = int(s[2])
+		var ids := PackedInt64Array()
+		if idx >= 0:
+			if idx < nodes.size():
+				ids.append(int(str(nodes[idx].name).trim_prefix("Unit")))
+		else:
+			for node in nodes:
+				ids.append(int(str(node.name).trim_prefix("Unit")))
+		if not ids.is_empty():
+			var sat: Vector2 = s[3]
+			host.barrage(ids, sat.x, sat.y, int(s[4]), int(s[5]), true)
+			if _scout:
+				print("trailer-scout: %6.2f s smoke[%d] owner=%d %s#%d -> (%d, %d)" % [
+					float(tick) / TICK_HZ, si, int(s[0]), str(s[1]), idx, roundi(sat.x), roundi(sat.y)])
 	var gspec: Array = _shot.get("garrison", [])
 	if not gspec.is_empty() and not _garrison_ordered and tick >= roundi(float(gspec[3]) * TICK_HZ):
 		_garrison_ordered = true
@@ -4006,6 +4308,30 @@ func _process(_delta: float) -> void:
 			if _scout:
 				print("trailer-scout: %6.2f s garrison %d units -> building %d at (%d, %d)" % [
 					float(tick) / TICK_HZ, gids.size(), bidx, roundi(gat.x), roundi(gat.y)])
+	var garrisons: Array = _shot.get("garrisons", [])
+	for gi in range(garrisons.size()):
+		if _garrisons_done.has(gi):
+			continue
+		var g: Array = garrisons[gi]
+		if tick < roundi(float(g[4]) * TICK_HZ):
+			continue
+		_garrisons_done[gi] = true
+		var nodes := _unit_nodes([g[0], g[1]])
+		var idx: int = int(g[2])
+		var gids := PackedInt64Array()
+		if idx >= 0:
+			if idx < nodes.size():
+				gids.append(int(str(nodes[idx].name).trim_prefix("Unit")))
+		else:
+			for node in nodes:
+				gids.append(int(str(node.name).trim_prefix("Unit")))
+		var gat: Vector2 = g[3]
+		var bidx: int = host.building_at(gat.x, gat.y)
+		if bidx >= 0 and not gids.is_empty():
+			host.garrison_units(gids, bidx)
+			if _scout:
+				print("trailer-scout: %6.2f s garrison[%d] owner=%d %s#%d -> building %d at (%d, %d)" % [
+					float(tick) / TICK_HZ, gi, int(g[0]), str(g[1]), idx, bidx, roundi(gat.x), roundi(gat.y)])
 	if _scout:
 		_scout_step(tick)
 		return

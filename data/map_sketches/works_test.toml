@@ -1,0 +1,222 @@
+# Viewing & developer test map `works_test` (prompt 155, tag `test`):
+# 900 x 700 m showcase of all industrial models and the `[[factory]]`,
+# `[[train]]`, and `[[harbor]]` sketch compositions: a steel works with brick
+# chimneys, boiler house, pipe bridge, and works tower; a canal basin with
+# harbor quay, three portal cranes, cargo sheds, and a moored freighter; a
+# six-track freight rail yard with standing trains (box, hopper, flat, tank
+# wagons + locomotives) and crossing gaps; an explosive storage tank farm; a
+# silo group; a city hall with clock tower; and two brick perimeter blocks.
+name = "works_test"
+tags = ["test"]
+size_m = [900, 700]
+biome = "forest"
+look = "factory"
+weather = "clear"
+seed = 15501
+water_flow_deg = 90
+
+[[start]]
+player = 0
+team = 0
+position_m = [-360, 260]
+
+[[start]]
+player = 1
+team = 1
+position_m = [360, 260]
+
+[[supply]]
+name = "supply_works"
+position_m = [-200, -140]
+
+[[supply]]
+name = "supply_yard"
+position_m = [0, 80]
+
+[[supply]]
+name = "supply_harbor"
+position_m = [220, -160]
+
+[[marker]]
+name = "tank_farm"
+position_m = [260, 120]
+
+[[marker]]
+name = "yard_gap"
+position_m = [-20, 40]
+
+# Harbor basin along the north-east edge
+[[river]]
+width_m = 80
+deep = true
+points_m = [[40, -290], [220, -290], [460, -290]]
+
+# Main avenues linking starts, factory, yard, tank farm, and harbor
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-420, 260], [-360, 260], [0, 260], [360, 260], [420, 260]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-360, 260], [-360, -40], [-360, -260], [20, -260]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[360, 260], [360, 40], [360, -160], [60, -160]]
+
+[[road]]
+class = "road"
+width_m = 12
+points_m = [[-360, -40], [0, -40], [360, -40]]
+
+# 1. Steel works (`[[factory]]`) in the north-west
+[[factory]]
+kind = "steel"
+polygon_m = [[-320, -260], [-30, -260], [-30, -70], [-320, -70]]
+chimneys = 2
+damaged = 0.15
+ruins = 0.05
+
+# 2. Harbor quay (`[[harbor]]`) along the south bank of the basin
+[[harbor]]
+from_m = [70, -250]
+to_m = [390, -250]
+land_side = [0, 1]
+crane_spacing_m = 90
+sheds = true
+track = true
+freighter = true
+
+# 3. Six-track freight rail yard (`[[train]]`) across the middle
+[[train]]
+from_m = [-280, 10]
+to_m = [160, 10]
+wagons = ["box", "hopper", "flat", "box"]
+locomotive = true
+gap_every = 4
+
+[[train]]
+from_m = [-280, 32]
+to_m = [160, 32]
+wagons = ["tank", "tank", "flat", "box"]
+locomotive = false
+gap_every = 3
+
+[[train]]
+from_m = [-280, 54]
+to_m = [160, 54]
+wagons = ["hopper", "box", "hopper"]
+locomotive = true
+gap_every = 4
+
+# Empty track between trains (infantry & vehicle alley) + two shorter cuts
+[[train]]
+from_m = [-280, 104]
+to_m = [120, 104]
+wagons = ["flat", "box", "hopper"]
+locomotive = false
+gap_every = 3
+
+[[train]]
+from_m = [-280, 126]
+to_m = [120, 126]
+wagons = ["box", "box", "tank"]
+locomotive = true
+gap_every = 4
+
+[[train]]
+from_m = [-280, 148]
+to_m = [120, 148]
+wagons = ["hopper", "flat"]
+locomotive = false
+gap_every = 3
+
+# 4. Explosive storage tank farm (south-east of yard)
+[[building]]
+kind = "env_tank_storage"
+variant = "Intact"
+position_m = [230, 95]
+heading_deg = 0
+
+[[building]]
+kind = "env_tank_storage"
+variant = "Tall"
+position_m = [260, 95]
+heading_deg = 0
+
+[[building]]
+kind = "env_tank_storage"
+variant = "Small"
+position_m = [290, 95]
+heading_deg = 0
+
+[[building]]
+kind = "env_tank_storage"
+variant = "Intact"
+position_m = [245, 130]
+heading_deg = 0
+
+[[building]]
+kind = "env_tank_storage"
+variant = "Intact"
+position_m = [275, 130]
+heading_deg = 0
+
+# 5. Silo group, freight shed, roundhouse, vaulted station & city hall with clock tower
+[[building]]
+kind = "env_silo"
+variant = "Intact"
+position_m = [225, 185]
+heading_deg = 0
+
+[[building]]
+kind = "env_silo"
+variant = "Intact"
+position_m = [240, 185]
+heading_deg = 0
+
+[[building]]
+kind = "env_silo"
+variant = "Intact"
+position_m = [255, 185]
+heading_deg = 0
+
+[[building]]
+kind = "env_freight_shed"
+variant = "Intact"
+position_m = [-220, 190]
+heading_deg = 0
+
+[[building]]
+kind = "env_city_hall_tower"
+variant = "Intact"
+position_m = [-20, 200]
+heading_deg = 0
+
+# 6. Two brick worker-housing blocks
+[[building]]
+kind = "env_house_town"
+variant = "Intact"
+position_m = [-115, 195]
+heading_deg = 0
+
+[[building]]
+kind = "env_house_town"
+variant = "Damaged"
+position_m = [-95, 195]
+heading_deg = 0
+
+[[building]]
+kind = "env_house_town"
+variant = "Ruin"
+position_m = [75, 195]
+heading_deg = 0
+
+[[building]]
+kind = "env_house_town"
+variant = "Damaged"
+position_m = [95, 195]
+heading_deg = 0

@@ -41,6 +41,21 @@ const OBJECT_CLASSES: Array[Dictionary] = [
 	{"prefix": "env_block", "range": 0.0, "shadow": true},
 	{"prefix": "env_town_hall", "range": 0.0, "shadow": true},
 	{"prefix": "env_warehouse", "range": 0.0, "shadow": true},
+	{"prefix": "env_mole", "range": 0.0, "shadow": true},
+	{"prefix": "env_harbor_light", "range": 0.0, "shadow": true},
+	{"prefix": "env_boat_riviera", "range": 0.0, "shadow": true},
+	{"prefix": "env_casino", "range": 0.0, "shadow": true},
+	{"prefix": "env_grand_hotel", "range": 0.0, "shadow": true},
+	{"prefix": "env_cliff_museum", "range": 0.0, "shadow": true},
+	{"prefix": "env_stairs", "range": 0.0, "shadow": true},
+	{"prefix": "env_retaining_wall", "range": 0.0, "shadow": true},
+	{"prefix": "env_round_fort", "range": 0.0, "shadow": true},
+	{"prefix": "env_town_gate", "range": 0.0, "shadow": true},
+	{"prefix": "env_water_castle", "range": 0.0, "shadow": true},
+	{"prefix": "env_minster", "range": 0.0, "shadow": true},
+	{"prefix": "env_wall_tower", "range": 0.0, "shadow": true},
+	{"prefix": "env_river_mill", "range": 0.0, "shadow": true},
+	{"prefix": "env_river_steamer", "range": 0.0, "shadow": true},
 	# Prompt 202, group E: landmarks and the buildings of station and pit;
 	# scenery of camps, tracks and shores.
 	{"prefix": "env_palace", "range": 0.0, "shadow": true},
@@ -104,6 +119,7 @@ const OBJECT_CLASSES: Array[Dictionary] = [
 	# Prompt 202: vine rows make the vineyard, seen as far as field walls;
 	# their shadows draw the rows.
 	{"prefix": "env_bush_vine", "range": 900.0, "shadow": true},
+	{"prefix": "env_bush_urban", "range": 900.0, "shadow": true},
 	{"prefix": "env_wall", "range": 900.0, "shadow": true},
 	{"prefix": "env_fence", "range": 500.0, "shadow": false},
 	{"prefix": "env_hay", "range": 900.0, "shadow": true},
@@ -122,6 +138,30 @@ const OBJECT_CLASSES: Array[Dictionary] = [
 	{"prefix": "env_windmill", "range": 0.0, "shadow": true},
 	{"prefix": "env_farm_polder", "range": 0.0, "shadow": true},
 	{"prefix": "env_pump_house", "range": 0.0, "shadow": true},
+	# Prompt 155/156: industrial city landmarks, harbor cranes, freighter, silos, tanks and freight wagons.
+	{"prefix": "env_roundhouse", "range": 0.0, "shadow": true},
+	{"prefix": "env_works_tower", "range": 0.0, "shadow": true},
+	{"prefix": "env_factory_hall", "range": 0.0, "shadow": true},
+	{"prefix": "env_factory_boiler", "range": 0.0, "shadow": true},
+	{"prefix": "env_industrial_tower", "range": 0.0, "shadow": true},
+	{"prefix": "env_pipe_bridge", "range": 0.0, "shadow": true},
+	{"prefix": "env_harbor_shed", "range": 0.0, "shadow": true},
+	{"prefix": "env_freight_shed", "range": 0.0, "shadow": true},
+	{"prefix": "env_ruin_industrial_", "range": 0.0, "shadow": true},
+	{"prefix": "env_quonset_hut", "range": 0.0, "shadow": true},
+	{"prefix": "env_flag_camp", "range": 0.0, "shadow": true},
+	{"prefix": "env_harbor_cargo", "range": 800.0, "shadow": true},
+	{"prefix": "env_rubble_patch", "range": 1200.0, "shadow": true},
+	{"prefix": "env_chimney_brick", "range": 0.0, "shadow": true},
+	{"prefix": "env_city_hall_tower", "range": 0.0, "shadow": true},
+	{"prefix": "env_crane_harbor", "range": 0.0, "shadow": true},
+	{"prefix": "env_freighter", "range": 0.0, "shadow": true},
+	{"prefix": "env_silo", "range": 0.0, "shadow": true},
+	{"prefix": "env_tank_storage", "range": 0.0, "shadow": true},
+	{"prefix": "env_wagon_", "range": 0.0, "shadow": true},
+	{"prefix": "env_locomotive", "range": 0.0, "shadow": true},
+	{"prefix": "env_quay_wall", "range": 0.0, "shadow": true},
+	{"prefix": "env_rail_track", "range": 0.0, "shadow": false},
 	{"prefix": "fort_", "range": 700.0, "shadow": true},
 	{"prefix": "", "range": 300.0, "shadow": false},
 ]
@@ -135,7 +175,7 @@ const Windmill := preload("res://scenes/world/windmill.gd")
 ## usual): towers that fall (`world/tall_tower.gd`), the big wheel that
 ## turns (`world/big_wheel.gd`) and the windmill whose sails turn
 ## (`world/windmill.gd`, prompt 151).
-const TOWER_IDS: Array[String] = ["env_tower_iron", "env_clock_tower", "env_chimney_tall", "env_big_wheel",
+const TOWER_IDS: Array[String] = ["env_tower_iron", "env_clock_tower", "env_chimney_tall", "env_chimney_brick", "env_big_wheel",
 	"env_ruin_keep", "env_lookout_tower", "env_cathedral_tower", "env_windmill"]
 ## Crossings with a deck that are not `env_bridge*` (prompt 151): the model
 ## is lowered by its `deck_height_m` like a bridge's.
@@ -450,6 +490,13 @@ func set_biome(id: String) -> void:
 		if atmosphere != null and atmosphere.get("preset") != null else Color.WHITE
 	MeadowTufts.apply_palette(MeadowTufts.MATERIAL, biome, meadow_tint)
 	MeadowTufts.apply_palette(GroundScatter.MATERIAL, biome, meadow_tint)
+	_sync_tower_smoke()
+
+
+func _sync_tower_smoke() -> void:
+	for tower: Node3D in towers.values():
+		if tower.has_method(&"sync_smoke"):
+			tower.sync_smoke()
 
 
 ## Graphics quality of the scene (tall grass range and density).
@@ -473,6 +520,7 @@ func _check_tall_quality() -> void:
 				_free_deco(layer, square)
 	_last_deco_origin = Vector3.INF
 	_apply_tall_look()
+	_sync_tower_smoke()
 
 
 ## Tall grass (prompt 073): palette and distances on the plants' material
@@ -1193,7 +1241,7 @@ func _apply_look(node: GeometryInstance3D, tint := Color.WHITE) -> void:
 
 ## Objects that stand on the water level instead of the bed where they
 ## stand in water (prompt 122: timber piers; their piles reach below).
-const FLOATING_KINDS: Array[String] = ["env_pier_wood"]
+const FLOATING_KINDS: Array[String] = ["env_pier_wood", "env_freighter"]
 
 
 ## `buffer` (12 floats per instance, origin y at 7) with every instance in

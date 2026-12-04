@@ -1,0 +1,32 @@
+# Long dark red-brick European rail freight & workshop shed with loading platform (prompt 263).
+unit = "env_freight_shed"
+assembly = "env"
+
+[surface]
+brick = "red"
+stone = "sand"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "freight_shed"
+role = "intact"
+seed = 2632
+
+[[variant]]
+name = "Damaged"
+part = "freight_shed"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 2632
+
+[[variant]]
+name = "Ruin"
+part = "freight_shed"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 2632

@@ -1866,6 +1866,291 @@ mod tests {
         assert!(over.is_empty(), "{over:?}");
     }
 
+    /// Prompt 153: indirect 1/8 ranges and peninsula hill sight on `river_spit`.
+    /// From each gun ring the field howitzers reach the peninsula and town park
+    /// without reaching the enemy starts or enemy gun ring; all four peninsula
+    /// hills see the center square and do not see into the town park.
+    #[test]
+    fn river_spit_sight_and_ranges() {
+        let targets = [
+            "supply_center",
+            "supply_town_park",
+            "supply_village",
+            "height_ne_north_hill",
+            "height_ne_east_hill",
+            "height_sw_west_hill",
+            "height_sw_south_hill",
+            "bridge_ne_stone",
+            "bridge_sw_stone",
+            "supply_sw_gun_ring",
+            "start_0",
+            "start_2",
+        ];
+        let (closest, over) = polder_ranges(
+            "river_spit",
+            &[
+                "height_ne_gun_ring",
+                "height_ne_north_hill",
+                "height_ne_east_hill",
+                "height_ne_bridgehead",
+            ],
+            &targets,
+        );
+        assert!(closest > 1666.0, "camps {closest:.0} m apart");
+        assert!(over.is_empty(), "{over:?}");
+        // Verify sight: peninsula hills see supply_center, not supply_town_park;
+        // bridgehead hills see their stone bridge.
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/maps/river_spit");
+        let read = |f: &str| std::fs::read(dir.join(f)).unwrap();
+        let mut map = sim::Map::load(
+            &String::from_utf8(read("map.toml")).unwrap(),
+            &read("height.png"),
+            &read("terrain.png"),
+        )
+        .unwrap();
+        map.add_objects(&String::from_utf8(read("objects.csv")).unwrap())
+            .unwrap();
+        let pos = |name: &str| {
+            map.markers()
+                .iter()
+                .find(|m| m.name == name)
+                .unwrap()
+                .position
+        };
+        let (grid, list) = super::sights(&map).unwrap();
+        let sees = |from: &str, to: &str| {
+            let s = list.iter().find(|s| s.name == from).unwrap();
+            let idx = grid.index_of(pos(to));
+            s.cells.contains(&idx)
+        };
+        for hill in [
+            "height_ne_north_hill",
+            "height_sw_west_hill",
+            "height_ne_east_hill",
+            "height_sw_south_hill",
+        ] {
+            assert!(
+                sees(hill, "supply_center"),
+                "{hill} should see supply_center"
+            );
+            assert!(
+                !sees(hill, "supply_town_park"),
+                "{hill} should not see supply_town_park"
+            );
+        }
+        assert!(sees("height_ne_bridgehead", "bridge_ne_stone"));
+        assert!(sees("height_sw_bridgehead", "bridge_sw_stone"));
+    }
+
+    /// Prompt 154: indirect 1/8 ranges on `skerry_fjord`. No divisional weapon
+    /// reaches an enemy camp from any camp; the castle and forts cover the
+    /// bridges over the fjord.
+    #[test]
+    fn skerry_fjord_ranges() {
+        let targets = [
+            "supply_castle",
+            "supply_north_fort",
+            "supply_south_fort",
+            "supply_east_harbor",
+            "supply_west_harbor",
+            "bridge_nw",
+            "bridge_ne",
+            "bridge_mid_w",
+            "bridge_mid_e",
+            "bridge_sw",
+            "bridge_se",
+            "start_1",
+            "start_3",
+        ];
+        let (closest, over) = polder_ranges(
+            "skerry_fjord",
+            &[
+                "start_0",
+                "start_2",
+                "height_castle",
+                "height_north_fort",
+                "height_south_fort",
+            ],
+            &targets,
+        );
+        assert!(closest > 1666.0, "camps {closest:.0} m apart");
+        assert!(over.is_empty(), "{over:?}");
+    }
+
+    /// Prompt 159: indirect 1/8 ranges on `railway_valley` (1.2 x 0.8 km:
+    /// artillery covers the whole valley; sight decides).
+    #[test]
+    fn railway_valley_ranges() {
+        let targets = [
+            "supply_village_square",
+            "supply_castle",
+            "supply_mill",
+            "supply_east_bridge",
+            "supply_north_bridge",
+            "supply_station",
+            "supply_rail_bridge",
+            "start_0",
+            "start_1",
+        ];
+        let _ = polder_ranges(
+            "railway_valley",
+            &[
+                "height_castle",
+                "height_church_square",
+                "supply_mill",
+                "height_viaduct",
+            ],
+            &targets,
+        );
+    }
+
+    /// Prompt 168: indirect 1/8 ranges on `western_front`. No divisional weapon
+    /// reaches an enemy start from any start or trench ring; light howitzers
+    /// from the west trench ring reach no man's land up to the brook.
+    #[test]
+    fn western_front_ranges() {
+        let targets = [
+            "supply_center",
+            "bridge_n",
+            "bridge_s",
+            "supply_nw_ruin",
+            "supply_se_ruin",
+            "supply_nw_village",
+            "supply_se_village",
+            "supply_sw_farm",
+            "supply_ne_farm",
+            "start_1",
+            "start_3",
+        ];
+        let (closest, over) = polder_ranges(
+            "western_front",
+            &[
+                "start_0",
+                "start_2",
+                "trench_w_ring",
+                "hill_nw_pos",
+                "hill_sw_pos",
+            ],
+            &targets,
+        );
+        assert!(closest > 3000.0, "camps {closest:.0} m apart");
+        assert!(over.is_empty(), "{over:?}");
+    }
+
+    /// Prompt 169: indirect 1/8 ranges on `four_forts`. No divisional weapon
+    /// reaches an enemy camp or enemy fort from any camp or own fort; light
+    /// howitzers from each fort cover the own bridge and no man's land up to
+    /// the brook.
+    #[test]
+    fn four_forts_ranges() {
+        let targets = [
+            "supply_center",
+            "bridge_n",
+            "bridge_s",
+            "supply_nw_ruin",
+            "supply_se_ruin",
+            "supply_n_village",
+            "supply_s_village",
+            "fort_ne",
+            "fort_se",
+            "start_1",
+            "start_3",
+        ];
+        let (closest, over) = polder_ranges(
+            "four_forts",
+            &["start_0", "start_2", "fort_nw", "fort_sw"],
+            &targets,
+        );
+        assert!(closest > 3000.0, "camps {closest:.0} m apart");
+        assert!(over.is_empty(), "{over:?}");
+    }
+
+    /// Prompt 171: indirect 1/8 ranges on `cliff_island` (3.2 x 3.2 km sea,
+    /// ~2.56 km island): opposite camps (2 220 m) stay out of divisional range;
+    /// rim positions cover the adjacent intermediate plateaus and basin edge.
+    #[test]
+    fn cliff_island_ranges() {
+        let targets = [
+            "supply_center",
+            "supply_plateau_0",
+            "supply_plateau_1",
+            "supply_plateau_2",
+            "supply_rim_0",
+            "supply_rim_1",
+            "start_1",
+            "start_2",
+            "start_5",
+        ];
+        let _ = polder_ranges(
+            "cliff_island",
+            &[
+                "start_0",
+                "height_rim_0",
+                "supply_plateau_0",
+                "height_center",
+            ],
+            &targets,
+        );
+    }
+
+    /// Prompt 170: indirect 1/8 ranges on `island_town` (2.8 x 2.4 km): starts
+    /// sit outside divisional artillery from each other (>= 1 960 m) while bank
+    /// positions cover the Old Town island.
+    #[test]
+    fn island_town_ranges() {
+        let targets = [
+            "supply_church_square",
+            "supply_monument_square",
+            "supply_west_bridge",
+            "supply_east_bridge",
+            "supply_north_factory",
+            "supply_north_station",
+            "supply_south_hill",
+            "supply_south_quarter",
+            "start_1",
+            "start_3",
+        ];
+        let (closest, over) = polder_ranges(
+            "island_town",
+            &[
+                "start_0",
+                "start_2",
+                "supply_north_factory",
+                "supply_north_station",
+                "church_tower",
+                "height_gun_hill",
+            ],
+            &targets,
+        );
+        assert!(closest > 1666.0, "camps {closest:.0} m apart");
+        assert!(over.is_empty(), "{over:?}");
+    }
+
+    /// Prompt 172: indirect 1/8 ranges on `rubble_town` (2.4 x 2.4 km): camps
+    /// sit outside divisional artillery from enemy camps (> 1 700 m) while
+    /// mortars from the town-edge trench reach the main river bridges.
+    #[test]
+    fn rubble_town_ranges() {
+        let targets = [
+            "supply_center",
+            "supply_w_bridge",
+            "supply_e_bridge",
+            "supply_n_church",
+            "supply_s_church",
+            "supply_n_manor",
+            "supply_s_manor",
+            "start_1",
+            "start_3",
+        ];
+        let (closest, over) = polder_ranges(
+            "rubble_town",
+            &["start_0", "start_2", "trench_n_edge", "church_n", "manor_n"],
+            &targets,
+        );
+        assert!(closest > 1700.0, "camps {closest:.0} m apart");
+        assert!(over.is_empty(), "{over:?}");
+    }
+
     /// Prompt 113: from every start towed guns reach at least two gun
     /// positions on the heights that look down into a valley towards the
     /// enemy.

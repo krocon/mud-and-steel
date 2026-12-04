@@ -90,3 +90,24 @@ min_caliber_mm_x10 = 1500
 id = "env_bridge_wood"
 hp = 9000
 min_caliber_mm_x10 = 1500
+
+# Prompts 255/256: wide urban stone arch, harbor pier, steel girder & dock bridges.
+[[shelling.kind]]
+id = "env_bridge_stone_wide"
+hp = 55000
+min_caliber_mm_x10 = 1500
+
+[[shelling.kind]]
+id = "env_bridge_harbor_pier"
+hp = 70000
+min_caliber_mm_x10 = 1500
+
+[[shelling.kind]]
+id = "env_bridge_steel_girder"
+hp = 45000
+min_caliber_mm_x10 = 1000
+
+[[shelling.kind]]
+id = "env_bridge_dock"
+hp = 24000
+min_caliber_mm_x10 = 1000

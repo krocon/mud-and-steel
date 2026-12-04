@@ -1,0 +1,42 @@
+# Slender industrial brick signal/hose tower & open steel lattice hoist tower (prompt 259).
+unit = "env_industrial_tower"
+assembly = "env"
+
+[surface]
+brick = "red"
+stone = "sand"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "industrial_tower"
+role = "intact"
+style = "brick"
+seed = 2592
+
+[[variant]]
+name = "Gantry"
+part = "industrial_tower"
+role = "intact"
+style = "gantry"
+seed = 2594
+
+[[variant]]
+name = "Damaged"
+part = "industrial_tower"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+style = "brick"
+seed = 2592
+
+[[variant]]
+name = "Ruin"
+part = "industrial_tower"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+style = "brick"
+seed = 2592

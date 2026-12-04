@@ -1033,6 +1033,90 @@ capacity = 12
 exposure_pct = 10
 heavy_exposure_pct = 30
 
+[[building.kind]]
+id = "env_factory_hall"
+capacity = 24
+exposure_pct = 10
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_city_hall_tower"
+capacity = 24
+exposure_pct = 10
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_casino"
+capacity = 28
+exposure_pct = 10
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_grand_hotel"
+capacity = 28
+exposure_pct = 10
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_cliff_museum"
+capacity = 24
+exposure_pct = 10
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_round_fort"
+capacity = 32
+exposure_pct = 10
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_house_oriel"
+capacity = 14
+exposure_pct = 10
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_town_gate"
+capacity = 12
+exposure_pct = 10
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_water_castle"
+capacity = 16
+exposure_pct = 10
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_house_gable_stone"
+capacity = 20
+exposure_pct = 10
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_minster"
+capacity = 28
+exposure_pct = 10
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_river_mill"
+capacity = 24
+exposure_pct = 10
+heavy_exposure_pct = 25
+
+[[building.kind]]
+id = "env_roundhouse"
+capacity = 24
+exposure_pct = 12
+heavy_exposure_pct = 30
+
+[[building.kind]]
+id = "env_station_vault"
+capacity = 30
+exposure_pct = 12
+heavy_exposure_pct = 30
+
 [grenades]
 # Prompt 232: infantry fragmentation and smoke hand grenades.
 # Historical models per faction (docs/SOURCES.md): DE Stielhandgranate 24 /

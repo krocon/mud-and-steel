@@ -1,0 +1,39 @@
+# Tall urban staging-camp flagpole with waving single-color bunting banner (prompt 268).
+unit = "env_flag_camp"
+assembly = "env"
+
+[surface]
+stone = "sand"
+plaster = "yellow"
+
+[[variant]]
+name = "Red"
+part = "flag_camp"
+role = "intact"
+color_idx = 0
+center = "ground"
+seed = 2681
+
+[[variant]]
+name = "Blue"
+part = "flag_camp"
+role = "intact"
+color_idx = 1
+center = "ground"
+seed = 2682
+
+[[variant]]
+name = "Green"
+part = "flag_camp"
+role = "intact"
+color_idx = 2
+center = "ground"
+seed = 2683
+
+[[variant]]
+name = "Yellow"
+part = "flag_camp"
+role = "intact"
+color_idx = 3
+center = "ground"
+seed = 2684

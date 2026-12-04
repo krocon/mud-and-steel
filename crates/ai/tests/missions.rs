@@ -240,6 +240,15 @@ fn attack_target(
             (s.position - at).length() <= sim::Fixed::from_num(55)
                 && matches!(sim.route_of(s.id), Some(sim::RouteView::Idle))
         });
+    let stalled_vehicles = target_infantry
+        && squads.is_empty()
+        && !others.is_empty()
+        && others.iter().all(|&id| {
+            snapshot.units.iter().find(|u| u.id == id).is_some_and(|v| {
+                (v.position - at).length() > sim::Fixed::from_num(40)
+                    && matches!(sim.route_of(v.id), Some(sim::RouteView::Idle))
+            })
+        });
     if stalled_squads {
         out.push(Command::FormationMove {
             units: squads.iter().map(|u| u.id).collect(),
@@ -254,6 +263,14 @@ fn attack_target(
                 target,
             });
         }
+    } else if stalled_vehicles {
+        out.push(Command::FormationMove {
+            units: others,
+            target: at,
+            formation: Formation::Auto,
+            facing: None,
+            engage: Engage::Never,
+        });
     } else {
         out.push(Command::Attack { units, target });
     }

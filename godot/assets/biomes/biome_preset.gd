@@ -108,6 +108,10 @@ const LAYER_COUNT := 10
 ## much; 0 (every biome) leaves them as they are. Global shader parameter
 ## `env_roof_tint` of env.gdshader.
 @export var roof_tint := Color(0.0, 0.0, 0.0, 0.0)
+## Prompt 251: industrial urban ground look (smooth cobblestone streets with
+## pale stone curbstones & subtle wheel tracks, rubble courtyard micro-detail,
+## matte cinder rail ballast), 0..1. 0 leaves every other biome unchanged.
+@export_range(0.0, 1.0) var urban_ground := 0.0
 
 @export_group("Weather")
 @export_range(0.0, 2.0) var wind_strength := 0.25
@@ -159,3 +163,8 @@ const LAYER_COUNT := 10
 @export var water_absorb := Vector3(0.45, 0.85, 1.0)
 ## Meters of water after which 63 % of the blue light is absorbed.
 @export_range(0.1, 5.0) var water_clarity := 0.8
+## Width (m) of the pale shore band along the banks (prompt 250; default 7.0 m).
+@export_range(0.5, 12.0) var water_shore_width := 7.0
+## Prompt 250: subtle quay-wall waterline shadow and fine pale edge along steep
+## canal banks (0..1; 0 leaves every other biome unchanged).
+@export_range(0.0, 1.0) var water_quay_rim := 0.0

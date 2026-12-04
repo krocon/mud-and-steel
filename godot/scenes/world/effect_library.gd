@@ -34,6 +34,7 @@ const BURSTS: Array[String] = [
 const CONTINUOUS: Array[String] = [
 	"fire", "smoke_column", "wreck_collar", "dust_trail", "exhaust", "salvo_smoke",
 	"mud_clods", "snow_dust", "bow_spray", "wake_foam", "waterfall_mist",
+	"chimney_smoke_heavy", "chimney_smoke_light",
 ]
 
 ## Prompt 200: kinds drawn as clouds at medium and high quality, with
@@ -54,6 +55,8 @@ const CLOUDS := {
 	"impact_dust": Vector2(0.7, 1.2),
 	"muzzle_dust": Vector2(0.7, 1.2),
 	"exhaust": Vector2(0.7, 1.2),
+	"chimney_smoke_heavy": Vector2(0.7, 1.35),
+	"chimney_smoke_light": Vector2(0.7, 1.3),
 }
 
 const SHADER_PATHS: Dictionary[String, String] = {
@@ -658,6 +661,48 @@ static func _build_template(kind: String, soft: bool, wind: Vector2) -> Dictiona
 			pm.color_ramp = _ramp([
 				Color(0.008, 0.007, 0.007, 0), Color(0.010, 0.009, 0.009, 1.0), Color(0.020, 0.019, 0.018, 0.98),
 				Color(0.055, 0.052, 0.050, 0.58), Color(0.11, 0.105, 0.10, 0)], [0.0, 0.04, 0.52, 0.80, 1.0])
+			material = _material("billow", EffectTextures.billow(), 0.0, soft)
+		"chimney_smoke_heavy":
+			# Prompt 250: rich billowing dark charcoal coal smoke rising from tall
+			# factory smokestacks and drifting smoothly downwind (presentation only).
+			amount = 74
+			p.lifetime = 12.5
+			size = 11.2
+			p.visibility_aabb = AABB(Vector3(-160, -10, -160), Vector3(320, 170, 320))
+			_cone(pm, Vector3.UP, 14.0, 4.8, 6.8)
+			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+			pm.emission_sphere_radius = 1.6
+			pm.damping_min = 0.24
+			pm.damping_max = 0.35
+			pm.gravity = Vector3(0.0, 0.32, 0.0) + drift * 0.30
+			pm.scale_curve = _curve([Vector2(0, 0.90), Vector2(0.28, 1.95), Vector2(0.68, 3.15), Vector2(1, 3.95)])
+			pm.angular_velocity_min = -6.0
+			pm.angular_velocity_max = 6.0
+			_atlas(pm)
+			pm.color_ramp = _ramp([
+				Color(0.022, 0.024, 0.028, 0.0), Color(0.028, 0.030, 0.035, 0.99),
+				Color(0.064, 0.068, 0.075, 0.94), Color(0.145, 0.150, 0.160, 0.62),
+				Color(0.24, 0.245, 0.255, 0.0)], [0.0, 0.04, 0.42, 0.78, 1.0])
+			material = _material("billow", EffectTextures.billow(), 0.0, soft)
+		"chimney_smoke_light":
+			# Prompt 250: cohesive grey industrial smoke plume for medium brick chimneys.
+			amount = 42
+			p.lifetime = 9.5
+			size = 6.2
+			p.visibility_aabb = AABB(Vector3(-100, -10, -100), Vector3(200, 110, 200))
+			_cone(pm, Vector3.UP, 14.0, 3.2, 4.4)
+			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+			pm.emission_sphere_radius = 0.9
+			pm.damping_min = 0.28
+			pm.damping_max = 0.40
+			pm.gravity = Vector3(0.0, 0.26, 0.0) + drift * 0.25
+			pm.scale_curve = _curve([Vector2(0, 0.82), Vector2(0.32, 1.70), Vector2(0.72, 2.55), Vector2(1, 3.1)])
+			pm.angular_velocity_min = -7.0
+			pm.angular_velocity_max = 7.0
+			_atlas(pm)
+			pm.color_ramp = _ramp([
+				Color(0.18, 0.19, 0.20, 0.0), Color(0.22, 0.23, 0.245, 0.82),
+				Color(0.36, 0.37, 0.385, 0.48), Color(0.48, 0.49, 0.50, 0.0)], [0.0, 0.06, 0.54, 1.0])
 			material = _material("billow", EffectTextures.billow(), 0.0, soft)
 		"wreck_collar":
 			# Continuous bright-grey billowing lower collar right above a

@@ -10,7 +10,7 @@ use sim::Rng;
 
 // --- Prompt 124: point symmetry, trenches, wire, craters, marshes, camps ---
 
-/// How a symmetric map copies its north half (prompts 123, 124).
+/// How a symmetric map copies its source half (prompts 123, 124, 130, 153).
 #[derive(Clone, Copy)]
 pub(super) enum Mirror {
     /// Mirrored about the line y = axis (north against south).
@@ -20,25 +20,42 @@ pub(super) enum Mirror {
     /// Prompt 130: mirrored about the line x = axis (west against east);
     /// the west half is the source.
     West(f64),
+    /// Prompt 153: mirrored about the NW–SE diagonal y = x: `(x, y) -> (y, x)`.
+    /// The north-east half (`x > y`) is the source; requires a square map.
+    Diag,
 }
 
 impl Mirror {
-    /// The line between the two halves (y; x for [`Mirror::West`]).
+    /// The line between the two halves (y; x for [`Mirror::West`]; 0 for [`Mirror::Diag`]).
     pub(super) const fn axis(self) -> f64 {
         match self {
             Self::North(a) | Self::Point(_, a) | Self::West(a) => a,
+            Self::Diag => 0.0,
         }
     }
 
     /// True: the two halves are north and south (the line runs along x).
     pub(super) const fn across_y(self) -> bool {
-        !matches!(self, Self::West(_))
+        !matches!(self, Self::West(_) | Self::Diag)
     }
 
-    /// The coordinate of `p` across the line (compared with [`Self::axis`];
+    /// Name of the source half for generator summaries.
+    pub(super) const fn half_name(self) -> &'static str {
+        match self {
+            Self::North(_) | Self::Point(..) => "north",
+            Self::West(_) => "west",
+            Self::Diag => "north-east",
+        }
+    }
+
+    /// The signed coordinate of `p` across the line (compared with [`Self::axis`];
     /// the source half lies below it).
-    pub(super) const fn across(self, (x, y): (f64, f64)) -> f64 {
-        if self.across_y() { y } else { x }
+    pub(super) fn across(self, (x, y): (f64, f64)) -> f64 {
+        match self {
+            Self::North(_) | Self::Point(..) => y,
+            Self::West(_) => x,
+            Self::Diag => (y - x) * std::f64::consts::FRAC_1_SQRT_2,
+        }
     }
 
     /// The image of `p`.
@@ -47,11 +64,12 @@ impl Mirror {
             Self::North(a) => (x, 2.0 * a - y),
             Self::Point(cx, cy) => (2.0 * cx - x, 2.0 * cy - y),
             Self::West(a) => (2.0 * a - x, y),
+            Self::Diag => (y, x),
         }
     }
 }
 
-/// Copies the north half of a sample raster onto the south half (see
+/// Copies the source half of a sample raster onto the other half (see
 /// [`Mirror`]). Point symmetry: every sample south of the center line (and
 /// east of the center on it) takes the value of its image; the first row
 /// and column have no image and stay.
@@ -95,6 +113,15 @@ pub(super) fn mirror_raster<T: Copy>(raster: &mut [T], sx: usize, half: (f64, f6
                         continue;
                     }
                     raster[j * sx + i] = raster[sj as usize * sx + si as usize];
+                }
+            }
+        }
+        // Prompt 153: square map transposed across y = x (NE half i > j onto SW half i < j).
+        Mirror::Diag => {
+            let sy = raster.len() / sx;
+            for j in 0..sy {
+                for i in 0..j.min(sx) {
+                    raster[j * sx + i] = raster[i * sx + j];
                 }
             }
         }

@@ -1974,6 +1974,152 @@ Like every map with large woods the wood views stay under 60 FPS with
 shadows on "high" (shadows of the trees); the 4 km map itself is within
 the budget, so it was not shrunk (prompt 131, section 2).
 
+## Industrial test map `works_test` (prompt 155)
+
+`works_test` (0.9 km × 0.7 km viewing/test map, 451 × 351 samples, 481 objects
+across 27 industrial/urban kinds from `[[factory]]`, `[[train]]`, `[[harbor]]`)
+measured on 03.12.2026 (Apple Silicon, release build): `0.12 MB` files, `0.79 MB`
+in memory, decode + validate + hash `3.6 ms`, objects `7.6 ms`; tank-farm
+artillery bombardment simulation (400 ticks, `works_test_industrial_rules_and_determinism`)
+worst tick `0.17 ms` (well inside the 20 ms budget). [open: windowed Godot FPS
+benchmark]
+
+## Rubble town (prompt 172)
+
+`rubble_town` (2.4 km × 2.4 km sketch map, 1 201 × 1 201 samples, relief
+18.1 m; 5 907 objects including 302 ruined/damaged/intact town houses, 9
+bridges, 38 field works, 762 craters) measured on 03.12.2026 (Apple Silicon,
+release build).
+
+| What | Command | rubble_town | Budget |
+|---|---|---|---|
+| Loading and files | `just map-info rubble_town` | 1.39 MB files, 7.21 MB in memory, decode + validate + hash 35.5 ms, objects 18.1 ms | – |
+| Grid | `Sim::new` (`path-bench` "built in") | 164.2 ms | – |
+| Path search | `just path-bench rubble_town` (200 single orders) | 758 requests (724 found, 0 failed, 34 dropped), 36 663 nodes per request, all planned after 630 ticks (31.5 s); planning ticks mean 5.21 ms (p99 6.52, max 28.66 ms), all ticks mean 0.43 ms | 32 768 nodes per tick |
+| Stuck audit | `just stuck-audit --map=rubble_town` | 140 orders, 448 units, 446 arrived (0.7 % stuck on center bridge deck spawn) | – |
+| Generating | `just gen-sketch rubble_town` | ~1.4 s (release) | – |
+
+## Island town (prompt 170)
+
+`island_town` (2.8 km × 2.4 km sketch map, 1 401 × 1 201 samples, relief
+20.6 m; 4 098 objects including 166 island block houses, rail yard, factories,
+gun hill, 7 bridges, 20 field works) measured on 03.12.2026 (Apple Silicon,
+release build).
+
+| What | Command | island_town | Budget |
+|---|---|---|---|
+| Loading and files | `just map-info island_town` | 1.43 MB files, 8.41 MB in memory, decode + validate + hash 39.4 ms, objects 18.3 ms | – |
+| Grid | `Sim::new` (`path-bench` "built in") | 131.1 ms | – |
+| Path search | `just path-bench island_town` (200 single orders) | 470 requests (470 found, 0 failed, 0 dropped), 29 139 nodes per request, all planned after 352 ticks (17.6 s), 200/200 units moved; planning ticks mean 4.77 ms (p99 6.24, max 9.01 ms), all ticks mean 0.71 ms | 32 768 nodes per tick |
+| Stuck audit | `just stuck-audit --map=island_town` | 115 orders, 368 units, 364 arrived (0.9 % stuck, 0 vehicle stalls) | – |
+| Generating | `just gen-sketch island_town` | ~1.2 s (release) | – |
+
+## Cliff island (prompt 171)
+
+`cliff_island` (3.2 km × 3.2 km sea map, 1 601 × 1 601 samples, relief 67.6 m;
+13 stacked mesas, 18 ramps, 2 828 objects) measured on 03.12.2026 (Apple
+Silicon, release build).
+
+| What | Command | cliff_island | Budget |
+|---|---|---|---|
+| Loading and files | `just map-info cliff_island` | 1.25 MB files, 12.82 MB in memory, decode + validate + hash 54.4 ms, objects 24.2 ms | – |
+| Grid | `Sim::new` (`path-bench` "built in") | 123.3 ms | – |
+| Path search | `just path-bench cliff_island` (200 single orders) | 232 requests (232 found, 0 failed, 0 dropped), 66 190 nodes per request, all planned after 456 ticks (22.8 s), 200/200 units moved; planning ticks mean 4.39 ms (p99 5.49, max 8.04 ms), all ticks mean 0.80 ms | 32 768 nodes per tick |
+| Stuck audit | `just stuck-audit --map=cliff_island` | 95 orders, 304 units, 304 arrived (0.0 % stuck) | – |
+| Generating | `just gen-sketch cliff_island` | ~2.0 s (release) | – |
+
+Planning ticks stay well below 10 ms. [open: windowed Godot FPS benchmark]
+
+## Four forts (prompt 169)
+
+`four_forts` (4.0 km × 2.248 km sketch map, 2 001 × 1 125 samples, relief
+19.5 m; 8 716 objects including continuous anti-tank dragon's teeth rings on
+all four forts, 60 field works, 4 358 craters, 52 puddles) measured on
+03.12.2026 (Apple Silicon, release build).
+
+| What | Command | four_forts | Budget |
+|---|---|---|---|
+| Loading and files | `just map-info four_forts` | 2.12 MB files, 11.26 MB in memory, decode + validate + hash 54.4 ms, objects 23.0 ms | – |
+| Grid | `Sim::new` (`path-bench` "built in") | 266.5 ms | – |
+| Path search | `just path-bench four_forts` (200 single orders) | 1 031 requests (1 024 found, 0 failed, 7 dropped), 23 807 nodes per request, all planned after 550 ticks (27.5 s); planning ticks mean 4.84 ms (p99 6.28, max 7.97 ms), all ticks mean 0.52 ms | 32 768 nodes per tick |
+| Stuck audit | `just stuck-audit --map=four_forts` | 105 orders, 336 units, 336 arrived (0.0 % stuck) | – |
+| Generating | `just gen-sketch four_forts` | ~2.3 s (release) | – |
+
+Planning ticks stay well under 10 ms. [open: windowed Godot FPS benchmark]
+
+## Western front (prompt 168)
+
+`western_front` (4.0 km × 2.0 km sketch map, 2 001 × 1 001 samples, relief
+22.1 m; 7 281 objects, 88 field works, 12 020 craters, 60 puddles) measured on
+03.12.2026 (Apple Silicon, release build).
+
+| What | Command | western_front | Budget |
+|---|---|---|---|
+| Loading and files | `just map-info western_front` | 2.12 MB files, 10.02 MB in memory, decode + validate + hash 53.0 ms, objects 22.5 ms | – |
+| Grid | `Sim::new` (`path-bench` "built in") | 280.6 ms | – |
+| Path search | `just path-bench western_front` (200 single orders) | 592 requests (585 found, 0 failed, 7 dropped), 36 958 nodes per request, all planned after 472 ticks (23.6 s), all units idle after 12 659 ticks (633 s); planning ticks mean 5.15 ms (p99 6.11, max 7.41 ms), all ticks mean 0.93 ms | 32 768 nodes per tick |
+| Stuck audit | `just stuck-audit --map=western_front` | 105 orders, 336 units, 336 arrived (0.0 % stuck) | – |
+| Generating | `just gen-sketch western_front` | ~2.0 s (release) | – |
+
+Planning ticks stay comfortably below the 10 ms budget even with 12 020 shell
+craters and 88 trench/wire works. [open: windowed Godot FPS benchmark]
+
+## Model railway valley (prompt 159)
+
+`railway_valley` (1.2 km × 0.8 km sketch map, 601 × 401 samples, relief 152.6 m;
+1 648 objects: alpine town, hilltop castle, watermill, five bridges/viaduct, two
+mountain rail tunnels) measured on 03.12.2026 (Apple Silicon, release build).
+
+| What | Command | railway_valley | Budget |
+|---|---|---|---|
+| Loading and files | `just map-info railway_valley` | 0.27 MB files, 1.21 MB in memory, decode + validate + hash 8.9 ms, objects 9.0 ms | – |
+| Grid | `Sim::new` (`path-bench` "built in") | 48.4 ms | – |
+| Path search | `just path-bench railway_valley` (200 single orders) | 606 requests (599 found, 1 failed, 6 dropped), 9 309 nodes per request, all planned after 103 ticks (5.2 s), all units idle after 6 948 ticks (347 s); planning ticks mean 4.85 ms (p99 7.86, max 8.22 ms), all ticks mean 0.66 ms | 32 768 nodes per tick |
+| Stuck audit | `just stuck-audit --map=railway_valley` | 80 orders, 256 units, 256 arrived (0.0 % stuck) | – |
+| Generating | `just gen-sketch railway_valley` | <0.5 s (release) | – |
+
+Compact footprint (0.27 MB, 1 648 objects). [open: windowed Godot FPS benchmark
+and multi-zoom camera check under the viaduct and tunnels]
+
+## Skerry fjord (prompt 154)
+
+`skerry_fjord` (2.4 km × 2.4 km sketch map, 1 201 × 1 201 samples, relief
+150.4 m; 13 142 objects: conifer stands at 14.5 m spacing, 42 bridge segments
+across six long stone bridges, castle ruin, forts, harbors, skerries) measured
+on 03.12.2026 (Apple Silicon, release build).
+
+| What | Command | skerry_fjord | Budget |
+|---|---|---|---|
+| Loading and files | `just map-info skerry_fjord` | 1.55 MB files, 7.21 MB in memory, decode + validate + hash 37.9 ms, objects 20.0 ms | – |
+| Grid | `Sim::new` (`path-bench` "built in") | 106.2 ms | – |
+| Path search | `just path-bench skerry_fjord` (200 single orders) | 630 requests (all found, 0 failed), 29 265 nodes per request, all planned after 272 ticks (13.6 s), all 200 units idle after 13 421 ticks (671 s); planning ticks mean 4.43 ms (p99 5.49, max 6.86 ms), all ticks mean 0.78 ms | 32 768 nodes per tick |
+| Stuck audit | `just stuck-audit --map=skerry_fjord` | 100 orders, 320 units, 318 arrived (1.0 % orders, 0 vehicle stalls) | – |
+| Generating | `just gen-sketch skerry_fjord` | ~1.5 s (release) | – |
+
+31.2 % deep water + 2.7 % shallow water; opening conifer spacing from 8.5 m to
+14.5 m reduced object count from 39 008 to 13 142 while keeping wooded fjord
+flanks intact. [open: windowed Godot FPS benchmark `objects-bench` on
+`skerry_fjord`]
+
+## River spit (prompt 153)
+
+`river_spit` (2.0 km × 2.0 km sketch map, 1 001 × 1 001 samples, relief 15.7 m;
+3 826 objects: 171 NE-half / ~340 total buildings, ~1 930 trees, four bridges,
+dry-stone wall rings, hedges and fences) measured on 03.12.2026 (Apple Silicon,
+release build).
+
+| What | Command | river_spit | Budget |
+|---|---|---|---|
+| Loading and files | `just map-info river_spit` | 0.99 MB files, 5.01 MB in memory, decode + validate + hash 26.3 ms, objects 15.6 ms | – |
+| Grid | `Sim::new` (`path-bench` "built in") | 68.5 ms | – |
+| Path search | `just path-bench river_spit` (200 single orders) | 504 requests (all found, 0 failed), 17 417 nodes per request, all planned after 264 ticks (13.2 s), all 200 units idle after 8 981 ticks (449 s); planning ticks mean 4.53 ms (p99 5.97, max 7.07 ms), all ticks mean 0.65 ms | 32 768 nodes per tick |
+| Stuck audit | `just stuck-audit --map=river_spit` | 95 orders, 304 units, 303 arrived (1.1 % orders, 0 vehicle stalls) | – |
+| Generating | `just gen-sketch river_spit` | ~1 s (release) | – |
+
+Object count (3 826) and memory/load footprint match `omega_bend` (3 916 objects,
+0.95 MB, 24 ms decode, 64 ms grid) closely. [open: windowed Godot FPS benchmark
+`objects-bench` on `river_spit` to be recorded when run with display]
+
 ## Omega bend (prompt 130)
 
 `omega_bend` (2.0 km × 2.0 km sketch map, 1 001 × 1 001 samples, relief

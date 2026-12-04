@@ -1,0 +1,30 @@
+# Static WW2 European railway flatcar with timber and crate cargo (prompt 155/156).
+unit = "env_wagon_flat"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "freight_wagon"
+role = "intact"
+kind = "flat"
+seed = 1572
+
+[[variant]]
+name = "Damaged"
+part = "freight_wagon"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+kind = "flat"
+seed = 1572
+
+[[variant]]
+name = "Ruin"
+part = "freight_wagon"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+kind = "flat"
+seed = 1572

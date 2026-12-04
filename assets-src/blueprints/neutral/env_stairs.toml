@@ -1,0 +1,31 @@
+# Prompt 157. Stepped Mediterranean stone hillside staircase (blocks = large: infantry passes, vehicles blocked).
+unit = "env_stairs"
+assembly = "env"
+
+[surface]
+stone = "sand"
+roof = "clay"
+
+[[variant]]
+name = "Intact"
+part = "stairs"
+role = "intact"
+seed = 15760
+
+[[variant]]
+name = "Damaged"
+part = "stairs"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 15760
+
+[[variant]]
+name = "Ruin"
+part = "stairs"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 15760

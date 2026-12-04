@@ -144,7 +144,7 @@ pub(super) struct TypeCombat {
     /// `(sin, cos)` of the hull turn per tick (casemates).
     pub(super) hull_step: Option<(Fixed, Fixed)>,
     /// Cosine of half the casemate traverse; `None` = turret.
-    arc_cos: Option<Fixed>,
+    pub(super) arc_cos: Option<Fixed>,
     pub(super) weapons: Vec<WeaponRt>,
     pub(super) max_range: Fixed,
     /// Gravity in meters per tick².
@@ -1814,12 +1814,13 @@ impl Sim {
                     }
                 }
             }
+            let back = Vec2::new(-d.x, -d.y);
             // Prompt 196: bursts of automatic weapons throw men down.
             let automatic = self.types[p.shooter_type as usize]
                 .weapons
                 .get(usize::from(p.weapon))
                 .is_some_and(|w| w.weapon.rate_rpm >= self.combat_rules.fire.automatic_rpm);
-            self.near_miss(point.ground(), p.shooter, p.caliber_mm_x10, automatic);
+            self.near_miss(point.ground(), back, p.shooter, p.caliber_mm_x10, automatic);
             // Prompt 177: and near gun crews.
             if let Ok(k) = self.units.binary_search_by_key(&p.shooter, |u| u.id) {
                 let owner = self.units[k].owner;
@@ -1830,17 +1831,29 @@ impl Sim {
             self.note_fire(point.ground(), p.shooter, unit_hit.map(|(j, ..)| j));
             // Prompt 110: where the fire came from.
             let heavy = p.caliber_mm_x10 >= self.tactics.rules.suppression.heavy_caliber_mm_x10;
-            let back = Vec2::new(-d.x, -d.y);
             let hit_index = unit_hit.map(|(j, ..)| j);
             if let Some(j) = hit_index
                 && self.hostile_round(j, p.shooter)
             {
+                if self.units[j].squad.is_some() {
+                    self.record_squad_threat(j, back);
+                }
                 let level = if penetrated && damage > 0 {
                     alert::PENETRATED
                 } else {
                     alert::BOUNCED
                 };
                 self.report_fire(j, back, level, p.traveled, heavy);
+                if let Some(hit_face) = face {
+                    self.tank_under_fire(
+                        j,
+                        back,
+                        p.shooter,
+                        hit_face,
+                        penetrated && damage > 0,
+                        heavy,
+                    );
+                }
                 self.unarmed_under_fire(j, back);
             }
             self.report_near_misses(

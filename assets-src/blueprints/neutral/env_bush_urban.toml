@@ -1,0 +1,18 @@
+# Chunky low rubble & embankment urban shrub (prompt 257).
+unit = "env_bush_urban"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "bush_urban"
+lobes = 3
+cards = 26
+seed = 2578
+
+[[variant]]
+name = "Wide"
+part = "bush_urban"
+dims_m = [3.6, 2.4, 2.2]
+lobes = 4
+cards = 32
+seed = 2579

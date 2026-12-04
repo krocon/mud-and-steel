@@ -101,7 +101,7 @@ pub use sim::{
     WORLD_LIMIT_M, WoundView, column_spacing, formation_slots, formation_spacing, soldier_flags,
 };
 pub use strike::{StrikeBlock, StrikeEvent, StrikeOption, StrikeRules, StrikeView};
-pub use tactics::{EscortRules, TacticsRules};
+pub use tactics::{EscortRules, InfantryMotionRules, TacticsRules, TankMotionRules};
 pub use teams::Teams;
 pub use terrain::{TerrainError, TerrainRules};
 pub use transport::{TransportRules, TransportType};

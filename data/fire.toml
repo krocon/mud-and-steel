@@ -83,7 +83,7 @@ burn_hp_pct = 100
 smoke_radius_mm = 6000
 
 [[class]]
-ids = ["env_tree_deciduous", "env_tree_birch", "env_tree_olive", "env_tree_blossom"]
+ids = ["env_tree_deciduous", "env_tree_birch", "env_tree_olive", "env_tree_blossom", "env_tree_urban"]
 hit_pct = 15
 catch_pct = 25
 reach_mm = 6000
@@ -172,6 +172,10 @@ smoke_radius_mm = 12000
 ids = ["env_house_farm_brick", "env_house_stone", "env_town_hall",
        # Prompt 151: the pumping station (brick, timber floors and roof).
        "env_pump_house",
+       # Prompt 155/156/259/263/267: industrial brick buildings, sheds, townhouses and freight wagons.
+       "env_roundhouse", "env_station_vault", "env_factory_hall", "env_factory_boiler", "env_city_hall_tower",
+       "env_harbor_shed", "env_freight_shed", "env_ruin_industrial_a", "env_ruin_industrial_b", "env_ruin_industrial_c",
+       "env_wagon_box", "env_wagon_flat",
        # Prompt 120: Mediterranean houses (stone walls, timber floors and roof).
        "env_house_med_small", "env_house_med_two", "env_house_med_row", "env_house_med_row_corner",
        "env_house_med_casale", "env_barn_med", "env_town_hall_med",
@@ -244,7 +248,7 @@ blast_caliber_mm = 150
 fuse_ms = 6000
 
 [[class]]
-ids = ["env_dump_fuel"]
+ids = ["env_dump_fuel", "env_tank_storage", "env_wagon_tank"]
 hit_pct = 90
 catch_pct = 80
 reach_mm = 10000

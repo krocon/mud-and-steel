@@ -1,0 +1,27 @@
+# Static WW2 European steam freight/shunting locomotive with coal tender (prompt 253).
+unit = "env_locomotive"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "locomotive"
+role = "intact"
+seed = 2532
+
+[[variant]]
+name = "Damaged"
+part = "locomotive"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 2532
+
+[[variant]]
+name = "Ruin"
+part = "locomotive"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 2532

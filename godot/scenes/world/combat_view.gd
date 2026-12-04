@@ -345,7 +345,6 @@ func _draw_tracers() -> void:
 func _update_units(delta: float) -> void:
 	var ids := sim_host.unit_ids()
 	var alive := sim_host.unit_alive()
-	var facings := sim_host.unit_facing_yaws()
 	var aims := sim_host.unit_aim_yaws()
 	var turn := clampf(delta * TURRET_TURN_RATE, 0.0, 1.0)
 	for i in ids.size():
@@ -363,7 +362,7 @@ func _update_units(delta: float) -> void:
 			if not turret.has_meta(&"rest_yaw"):
 				turret.set_meta(&"rest_yaw", turret.rotation.y)
 			var cur_yaw := turret.rotation.y
-			var target := float(turret.get_meta(&"rest_yaw")) + wrapf(aims[i] - facings[i], -PI, PI)
+			var target := float(turret.get_meta(&"rest_yaw")) + wrapf(aims[i] - node.rotation.y, -PI, PI)
 			# Prompt 208: skip writing unchanged turret transforms at rest.
 			if absf(angle_difference(cur_yaw, target)) > 1e-4:
 				turret.rotation.y = lerp_angle(cur_yaw, target, turn)

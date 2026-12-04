@@ -1,0 +1,24 @@
+# Dense harbor quay & staging-camp cargo prop cluster (prompt 268).
+unit = "env_harbor_cargo"
+assembly = "env"
+
+[[variant]]
+name = "Crates"
+part = "harbor_cargo"
+role = "intact"
+variant = "crates"
+seed = 2686
+
+[[variant]]
+name = "Barrels"
+part = "harbor_cargo"
+role = "intact"
+variant = "barrels"
+seed = 2687
+
+[[variant]]
+name = "Timber"
+part = "harbor_cargo"
+role = "intact"
+variant = "timber"
+seed = 2688

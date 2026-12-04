@@ -139,6 +139,7 @@ The tags of every map (prompt 247):
 | `desert_village` | `multiplayer`, `mission` | start variant and tournaments (prompts 059, 182); two missions |
 | `dune_coast` | `multiplayer`, `mission` | geodata map, tournament (prompt 114); mission beach_landing |
 | `eastern_village_chaos` | `demo` | video scene of the eastern front village (prompt 242) |
+| `factory_city` | `demo` | asymmetric industrial city showcase after `fabrikstadt.webp`, no symmetry/balance required (prompt 156) |
 | `farms` | `multiplayer` | start variant and tournaments (prompts 056, 182) |
 | `harbor_city` | `multiplayer` | geodata map, tournament (prompt 081) |
 | `hedgerow_coast` | `multiplayer` | 12 players, west against east, tournament (prompt 147) |
@@ -157,6 +158,13 @@ The tags of every map (prompt 247):
 | `polder_large` | `multiplayer` | 12 players, tournament (prompt 152) |
 | `polder_medium` | `multiplayer` | 8 players, tournament (prompt 152) |
 | `polder_small` | `multiplayer` | 4 players, tournament (prompt 151) |
+| `railway_valley` | `multiplayer` | asymmetric village vs castle alpine valley, ring railway with two tunnels, swapped-sides tournament (prompt 159) |
+| `western_front` | `multiplayer` | point-symmetric 4 × 2 km positional front with trench rings, brook and 3 bridges, tournament (prompt 168) |
+| `four_forts` | `multiplayer` | point-symmetric 4 × 2.248 km summer map with four fortified hills, brook and 3 bridges, tournament (prompt 169) |
+| `cliff_island` | `multiplayer` | sixfold rotationally symmetric cliff island for 1v1/2v2/3v3/6-player FFA, 18 ramps, tournament (prompt 171) |
+| `island_town` | `multiplayer` | asymmetric North (factories/rail) vs South (gun hill/fields) old-town island with 7 bridges, tournament (prompt 170) |
+| `rubble_town` | `multiplayer` | point-symmetric late-winter ruined town on a Z-shaped river with 9 bridges, tournament (prompt 172) |
+| `works_test` | `test` | viewing/test map for industrial models and `[[factory]]`, `[[train]]`, `[[harbor]]` (prompt 155) |
 | `red_canyon` | `multiplayer` | 12 players, tournament (prompt 146) |
 | `rhine_bridge` | `multiplayer`, `mission` | geodata map, tournament (prompt 118); mission bridge_hold |
 | `river_city` | `demo` | 4 starts in teams, a lobby map since prompt 088 |
@@ -167,9 +175,11 @@ The tags of every map (prompt 247):
 | `river_fork_front` | `multiplayer` | deliberately not symmetric; side balance measured in a tournament (prompt 125) |
 | `river_front` | `multiplayer` | mirror-symmetric artillery duel, tournament (prompt 123) |
 | `river_land` | `multiplayer`, `mission` | 2 against 2 lobby map, tournaments of prompt 051; mission two_bridges |
+| `river_spit` | `multiplayer` | diagonally mirror-symmetric 2 against 2, tournament (prompt 153) |
 | `river_town` | `demo` | 4 starts in teams, a lobby map since prompt 088 |
 | `river_valley` | `demo` | 4 starts in teams, a lobby map since prompt 088 |
 | `rock_hills` | `demo` | shows the grown rock (prompt 074); no tournament or balance series uses it |
+| `skerry_fjord` | `multiplayer` | point-symmetric Nordic fjord 2 against 2, three island routes, tournament (prompt 154) |
 | `skirmish` | `multiplayer` | the default lobby map with a start variant and tournaments |
 | `snow_pass` | `multiplayer` | 12 players, tournament (prompt 150) |
 | `south_city_test` | `test` | viewing map of the southern buildings (prompt 144) |
@@ -2636,6 +2646,16 @@ sketch map twice and compares the files.
 | `polder_small` ("Polder (klein)", prompt 151) | a small Dutch polder land after the small map of a template sheet (below): a round island with a small town of gabled brick houses round its brick church, a ring canal round it and the main canal on the axis from edge to edge, dikes with tracks on both banks of the main canal and outside the ring, a cross dike before the west bridge; four crossings only (two stone bridges onto the island, the north lock and the south weir for up to 10 t); polders in strips with ditches and willows, a large open field north and south on each side, a polder farm, a windmill, a polder mill, a pumping station and a reed corner a side. Mirror-symmetric (`mirror = "west"`) | 1.0 × 1.0 km | forest, clear | team 0 west (players 0 north-west, 2 south-west), team 1 east (1, 3); 1v1 player 0 against 1 | church square, lock, weir, the two windmills |
 | `polder_medium` ("Polder (mittel)", prompt 152) | a Dutch polder land after the medium map of the template sheet of `polder_small` (below): a town on an island in the middle (a rounded octagon of about 560 m: brick church and market, 70 gabled houses in rows, stepped-gable houses along three ring lanes and the radial lanes, a quay), the ring canal (35 m), the main canal on the axis (40 m) and a cross canal per side (20 m) that part each side into a north and a south polder; fourteen crossings (four stone bridges and two timber bridges onto the island, two long stone bridges, the lock and the weir over the main canal, a stone and a timber bridge over each cross canal); inner dikes, field blocks of strips between ditches, an open field per polder, two villages, three polder farms and two windmills a side. Mirror-symmetric (`mirror = "west"`) | 2.0 × 2.0 km | forest, clear | team 0 west (even players), team 1 east (odd players), 4v4; 1v1 player 0 against 1, see below | market, the two main canal bridges, lock, weir, the four villages |
 | `polder_large` ("Polder (groß)", prompt 152) | a wide Dutch polder land after the large map of the same sheet: a fortress town in the middle (six bastions, earth ramparts of 6 m, a moat of 45 m, the west and east gates, four posterns for infantry; market and church, 158 gabled houses in rows, barracks), the main canal on the axis (45 m) with four long stone bridges, the works on both banks in the north and the lock works with a storage basin in the south, two cross canals per side (25 m) with a stone and a timber bridge each: three polders a side; the old dike line from north to south, sleeper dikes, field blocks, an open field per polder (the largest before the fortress), villages, ten polder farms, a row of three windmills. Mirror-symmetric (`mirror = "west"`) | 4.0 × 4.0 km | forest, clear | team 0 west (even players), team 1 east (odd players), 6v6; 4 × 3 and smaller lineups, see below | the fortress's market, the works, the lock works, per side the villages north, middle, south and the windmill row |
+| `factory_city` ("Fabrikstadt", prompt 156) | asymmetric demo showcase rebuilt 1:1 from `prompts/156-2d-karte.png` (16×16 plan, 64 m/cell) with look `factory` (`forest_factory.tres`) inspired by `docs/.vorlagen/fabrikstadt/fabrikstadt.webp`: Catmull-Rom-curved quay-walled north-west canal widening into the east harbor basin (moored freighter `env_freighter`, 9 portal cranes `env_crane_harbor`, quay warehouses, dock slip) and curved south-west canal; Catmull-Rom-curved street grid; eight canal bridges (six stone-arch bridges and two diagonal 60 m steel truss arches `Arch60`); 813 modular 3D rail track segments (`env_rail_track`) and 93 freight wagons (`env_wagon_*`) across all yards, station and roundhouse fan; north great factory (`env_works_tower`, brick factory halls, chimneys), east roundhouse (`env_roundhouse`), west vaulted station (`env_station_vault`), central town hall with clock tower (`env_city_hall_tower`) amid multi-building brick/ruin blocks, south factory, SE silo battery (`env_silo`), west and NE storage tanks (`env_tank_storage`), four sandy corner staging camps, and explicit tree clusters matching the 2D plan | 1.024 × 1.024 km | forest (factory), clear | 4 corner starts: team 0 north (players 0 NW, 2 NE), team 1 south (1 SE, 3 SW); `demo` tag | north works courtyard, Rathausplatz, east harbor south quay, south works yard |
+| `river_spit` ("Landzunge", prompt 153) | an own diagonally mirror-symmetric design (`mirror = "diag"`, `(x, y) -> (y, x)`, river exits west instead of south, no southern canal): a 50 m river hook bending round a central peninsula with four walled hills (8.5 m, dry-stone rings with two vehicle gaps each) around the center square; a south-east town around a fountain park with town hall, church, small blocks and two curved quarter-circle house rows facing the peninsula; farmland north-west of the river with a two-arm linear village meeting at a diagonal crossroads (church, inn, well), patchwork fields, hedges, two bridgehead walled hills and farms; corner estates and walled gun positions in the north-east and south-west; four bridges (two full-weight stone bridges from the peninsula tip, two 16 t load-limited wooden bridges from the camps) plus two shallow fords at the river knees | 2.0 × 2.0 km | forest, clear | team 0 south-west (players 0, 2), team 1 north-east (1, 3); 1v1 player 0 against 1 | center square, town park, village crossroads, both bridgehead hills, both gun rings |
+| `skerry_fjord` ("Schärenfjord", prompt 154) | a point-symmetric Nordic fjord map (`mirror = "point"` about `(1, 1)`, `sea = true`, look `vivid`) separating two rocky mainlands with snow-capped edge peaks (up to 147 m), waterfalls, coastal harbors with piers and cranes, and winding coastal roads with two exits per start; three two-bridge island routes cross the fjord via six 7-arch long stone bridges (`stone_long`, 42 segments): north fort island (walled fort, hamlet, sandy cove with hedgehogs and wire), middle island (point-symmetric ruined castle), and south fort island; two lighthouse islands reached only by infantry over boulder-blocked skerry shoals (`[[shoal]]` + `env_rock Large`) | 2.4 × 2.4 km | forest (vivid), clear | team 0 west (players 0 NW, 2 SW), team 1 east (1 SE, 3 NE); 1v1 NW against SE | middle castle ruin, north & south forts, west & east harbors, west & east lighthouse islands (infantry-only) |
+| `railway_valley` ("Modellbahntal", prompt 159) | a compact, deliberately asymmetric alpine valley (`look = "vivid"`, Village vs Castle): a turquoise river with three waterfalls feeds a deep mountain lake with an islet and pier; a half-timbered town with church, fountain square, blooming trees (`env_tree_blossom`) and railway station on the west bank faces a hilltop castle (with keep, bastions, east drive-in ramp and west infantry climb), watermill, east bridgehead hamlet and vineyard on the east bank; two stone road bridges and a ford cross the valley, encircled by a closed drivable **ring railway** with a stone-arch viaduct, a rail bridge, and two mountain rail tunnels (`5.5 × 5.0 m` clearance for tanks) | 1.2 × 0.8 km | forest (vivid), clear | team 0 west (players 0, 2), team 1 east (1, 3); 1v1 player 0 against 1 | village square, castle, watermill, east bridge, north bridge, station, rail bridge |
+| `western_front` ("Westfront", prompt 168) | a point-symmetric positional battlefield (`mirror = "point"` about `(1, 1)`, `look = "mud"`, `weather = "fog"`) after `docs/.vorlagen/westfront/`: a winding 22 m brook in an S-curve with three stone bridges, two swampy fords, and marshy inner bends parts a churned, shell-pocked no man's land (12 020 craters, 4 846 with water, shattered trees, ruined church and farmsteads); each side defends its camp and two hill positions behind zigzag trench rings, barbed wire, gun casemates, MG pillboxes, and a forward bunker line, with ≥12 m (middle ≥14 m) vehicle gates on all three routes plus flank church villages, farmsteads, fields, and corner woods | 4.0 × 2.0 km | forest (mud), fog | team 0 west (players 0, 2), team 1 east (1, 3); 1v1 player 0 against 1 | center bridge, camps, hill positions, flank villages, flank farmsteads, no-man's-land ruins (11 total) |
+| `four_forts` ("Vier Werke", prompt 169) | a point-symmetric summer battlefield (`mirror = "point"` about `(1, 1)`, `clear`) after `docs/.vorlagen/vierwerke/img.webp` (no red crosses): lush green fields, bright yellow grain/rape patches, and intact villages frame four fortified hill works (12 m earth bastions with concrete gun casemate, disarmed battery cupola proxy, MG bunkers, zigzag trench ring, wire, and continuous dragon's teeth rings open to vehicles only to the rear); a looser, greener cratered no man's land with blooming trees and ruins flanks a winding 22 m brook with three stone bridges and two swampy fords | 4.0 × 2.248 km | forest, clear | team 0 west (players 0, 2), team 1 east (1, 3); 1v1 player 0 against 1 | center bridge, camps, all four fort courtyards, flank villages, no-man's-land ruins (11 total) |
+| `cliff_island` ("Felseninsel", prompt 171) | a sixfold rotationally symmetric fortress island (~2.56 km diameter in a 3.2 × 3.2 km sea, `look = "vivid"`, sheer coastal cliffs with no landings) after `docs/.vorlagen/felseninsel/img.webp`: three stacked `[[mesa]]` tiers — a 60 m outer rim with six camps, rim outposts, and a 12 m ring road stepping down via 12 wide vehicle ramps onto six 40 m ruined stone-circle plateaus, and via 6 radial ramps into a green 25 m central basin with six ponds and a hilltop castle ruin (36 m) | 3.2 × 3.2 km | forest (vivid), clear | 6 starts around the 60 m rim (`0/2/4` vs `1/3/5` for 3v3; `0` vs `1` opposite for 1v1; `0,2` vs `1,3` for 2v2; 6-player FFA) | central castle ruin, 6 stone-circle plateaus, 6 rim outposts (13 total) |
+| `island_town` ("Inselstadt", prompt 170) | a deliberately asymmetric, parity-balanced urban map after `docs/.vorlagen/inselstadt/img.webp` (red flag omitted): a dense ~1.16 × 0.76 km old town (~166 block houses: ~50 % Intact, ~33 % Damaged, ~17 % Ruin; central church, monument fountain square, town hall `env_city_hall_tower`) fills an island encircled by a deep 54 m river ring with seven bridges (`stone_long`, zero fords); North holds factories, vaulted station, rail yard, water towers, and bank bunkers; South holds a fortified gun hill (`fort_coast_gun` + casemate + pillboxes), bank trenches, warehouses, houses, and summer farmland | 2.8 × 2.4 km | forest, clear | team 0 north (players 0 NW, 2 NE), team 1 south (1 SE, 3 SW); 1v1 player 0 against 1 | church square, monument square, west & east bridges, north factory & station, south gun hill & quarter, NW & SE suburbs (10 total) |
+| `rubble_town` ("Trümmerstadt", prompt 172) | a point-symmetric late-winter urban battlefield (`mirror = "point"` about `(1, 1)`, `look = "mud"`, `weather = "overcast"`, no snow) after `docs/.vorlagen/truemmerstadt/img.webp`: a heavily ruined ~1.2 × 1.1 km town (302 houses: 38.4 % Damaged, 25.8 % Ruin; church & monument plaza, manor house, brick factory quarter, fountain park) straddles a deep Z-shaped river with three main stone road bridges (`stone_long`, zero fords) and six side-arm bridges (four full-weight stone, two 16 t wooden), framed by perimeter trench lines, round MG bunkers, hedgehogs, fields, and conifer woods | 2.4 × 2.4 km | forest (mud), overcast | team 0 north (players 0 NW, 2 NE), team 1 south (1 SE, 3 SW); 1v1 player 0 against 1 | center bridge, west & east main bridges, church & manor squares, factories, rear outposts (11 total) |
+| `works_test` (prompt 155) | viewing and test map (`tags = ["test"]`) exercising the industrial building kit (`tools/blender/kit/industrial.py`) and the `[[factory]]` (`steel`/`machine`/`chemical`/`mill`), `[[train]]` (locomotive + `box`/`flat`/`hopper`/`tank` wagons with crossing gaps on `env_rail_track`), and `[[harbor]]` (quay wall, portal cranes, quay track, cargo sheds, moored freighter) sketch tables, alongside an explosive storage tank farm, silo battery, freight shed, city hall with clock tower, and brick blocks | 0.9 × 0.7 km | forest (factory), clear | player 0 west, player 1 east | works, yard, harbor |
 | `city_quarter` (prompt 134) | a viewing map of the city houses after the house types of `docs/.vorlagen/eisenturm/`: about 740 m of town inside a ring boulevard, fifteen perimeter blocks from `[[city_quarter]]` between a street grid of 120 × 240 m, a diagonal avenue from the palace terrace over the paved square to the quadrangle and a slanted street (acute corners with wedge houses), a curved palace (`[[palace]]`, two pieces per wing) in the north-west, a quadrangle (`[[quad]]` 110 × 170 m) in the south-east; 12 % of the houses damaged, 6 % ruins. Tests and benchmarks do not depend on it | 0.9 × 0.9 km | forest, clear | player 0 south, player 1 north | square, palace terrace, quadrangle |
 
 #### Mirror-symmetric maps (prompt 123)
@@ -3347,6 +3367,132 @@ from the side, the hill, the top, a ramp, a ridge, the mountains, the lake,
 the station; beside the drawing if it is there). AI and frame rate:
 [AI.md](AI.md#the-pit-hill-prompt-129),
 [PERFORMANCE.md](PERFORMANCE.md#pit-hill-prompt-129).
+
+#### `rubble_town` ("Trümmerstadt", prompt 172)
+
+A **point-symmetric** 2.4 × 2.4 km late-winter urban battlefield (`mirror = "point"` about `(1, 1)`, `biome = "forest"`, `look = "mud"`, `weather = "overcast"`, `tags = ["multiplayer"]`) scaled from `docs/.vorlagen/truemmerstadt/img.webp`:
+
+- **Z-shaped river & nine bridges (zero fords):** deep 46 m main river crossed by three full-weight `stone_long` road bridges (`(-280, -68)`, `(1, 1)`, `(282, 70)`); deep 26 m NW/SE side arms each crossed by two full-weight stone bridges and one 16 t wooden bridge (`bridge_nw_wood` / `bridge_se_wood`, for light forces and infantry). Blowing any single bridge keeps all starts connected to all 11 supply points; blowing all three main bridges isolates North from South (test `rubble_town_bridges_and_damage`).
+- **Ruined town & perimeter defenses:** 302 town houses (108 Intact, 116 Damaged [38.4 %], 78 Ruin [25.8 %]) on ≥14 m main avenues, church & monument square, manor house, NE/SW factory quarters, fountain parks, 762 shell craters, and town-edge zigzag trench lines with round MG pillboxes and hedgehogs.
+- **Indirect 1/8 ranges** (`test map_sight::rubble_town_ranges`): closest enemy starts `1 769 m` (0/30 divisional weapons); mortars from `trench_n_edge` cover the main bridges (`591–666 m`, 17/30) without reaching enemy starts (`1 700–1 734 m`, 0/30).
+
+Checks: `just map-check rubble_town` (0/0), `just map-reach rubble_town` (95.4 % vehicles, 100.0 % single component, exact meter-for-meter symmetry), `just stuck-audit --map=rubble_town` (446/448 = 0.7 %), tests `rubble_town_is_point_symmetric`, `rubble_town_bridges_and_damage`, `map_sight::rubble_town_ranges`. AI and performance: `docs/AI.md`, `docs/PERFORMANCE.md`.
+
+#### `island_town` ("Inselstadt", prompt 170)
+
+A deliberately **asymmetric**, parity-balanced 2.8 × 2.4 km urban map (`biome = "forest"`, `weather = "clear"`, `tags = ["multiplayer"]`) rectified from the oblique view `docs/.vorlagen/inselstadt/img.webp` (red flag omitted per `docs/SOURCES.md`):
+
+- **Island & seven bridges (zero fords):** deep 54 m river ring enclosing a ~1.16 × 0.76 km old town (~166 block houses: ~50 % Intact, ~33 % Damaged, ~17 % Ruin; church, monument fountain square, town hall) linked to the banks by seven `stone_long` bridges (NW, N, NE rail/road, E, SE, S, W — all drivable & individually blowable). Blowing any single bridge keeps every start connected to both island squares; blowing all seven isolates the island completely (test `island_town_bridges_parity_and_balance`).
+- **North vs South parity:** North holds factories, vaulted railway station, rail yard with 3D tracks & freight wagons, water towers, and bank trenches/bunkers; South holds the SW fortified gun hill (`fort_coast_gun` + casemate + pillboxes), bank trenches, warehouses/houses, and summer farmland. Team Panzer IV path sum to both island squares: North `6 000 m` vs South `5 899 m` (**1.71 % diff**, target ≤ 5 %).
+- **Indirect 1/8 ranges** (`test map_sight::island_town_ranges`): closest enemy starts `1 879 m` (0/30 divisional weapons); bank positions (`supply_north_factory`, `supply_north_station`, `height_gun_hill`) cover the Old Town island (`751–916 m`, 12–16/30) without reaching enemy starts (`1 559–2 087 m`).
+
+Checks: `just map-check island_town` (0/0), `just map-reach island_town` (96.9 % vehicles, 100.0 % single component), `just stuck-audit --map=island_town` (364/368 = 0.9 %, 0 vehicle stalls), tests `island_town_bridges_parity_and_balance`, `map_sight::island_town_ranges`. AI and performance: `docs/AI.md`, `docs/PERFORMANCE.md`.
+
+#### `cliff_island` ("Felseninsel", prompt 171)
+
+A **sixfold rotationally symmetric** circular fortress island (~2.56 km diameter inside a `3.2 × 3.2 km` sea, `sea = true`, `biome = "forest"`, `look = "vivid"`, `weather = "clear"`, `tags = ["multiplayer"]`) designed from `docs/.vorlagen/felseninsel/img.webp` for 1v1, 2v2, 3v3, and 6-player FFA:
+
+- **Three stacked `[[mesa]]` elevation tiers:** sheer coastal cliffs rise from deep water (`-3.1 m`, no landings) to a `25 m` green central basin (six ponds, inner ring track, `36 m` hilltop castle ruin); six `40 m` intermediate plateaus (`over = true`) carry ruined stone circles (`env_rock` + `env_wall_stone`); a continuous `60 m` outer rim (`6` overlapping `over = true` arc mesas) carries the six camps, rim outposts, and a `12 m` ring road.
+- **18 wide vehicle ramps & 6-fold fairness:** 12 ramps (`477 m`) descend from the 60 m rim onto the six 40 m plateaus and 6 radial ramps (`200 m`) descend into the 25 m basin, all drivable by 57 t Tiger tanks (`test cliff_island_sixfold_fairness_and_ramps`). Across all 6 starts, vehicle path lengths agree within **1.97 %** to `supply_center`, **0.91 %** to the nearest plateau, and **0.21 %** to the nearest rim outpost (target ≤ 3 %).
+- **Sight & indirect 1/8 ranges** (`just map-sight cliff_island`, `test map_sight::cliff_island_ranges`): all six plateaus see an identical `7.9 ha` (`106 m` mean, `159–160 m` max); rim overlooks (`60–62 m`) see `13.7–15.0 ha` with `3.0–4.3 ha` ≥20 m below; opposite starts (`2 220 m`) and 2nd-neighbor starts (`1 922 m`) lie outside divisional artillery (`0/30`), while adjacent starts (`1 110 m`) sit at light/medium howitzer range (`9/30`).
+
+Checks: `just map-check cliff_island` passes (0 errors, 0 warnings); `just map-reach cliff_island`: 84.2 % of land open to vehicles (95.7 % in main component), all 6 starts and 13 supply points on `main`; `just stuck-audit --map=cliff_island`: 95 orders, 304/304 arrived (**0.0 % stuck**); tests `cliff_island_sixfold_fairness_and_ramps`, `map_sight::cliff_island_ranges`, and `sketch_maps_are_the_same_every_time`. AI and performance: `docs/AI.md`, `docs/PERFORMANCE.md`.
+
+#### `four_forts` ("Vier Werke", prompt 169)
+
+A **point-symmetric** 4.0 × 2.248 km (nearest 4 m path-grid multiple to 4.0 × 2.25 km) green summer battlefield (`mirror = "point"` about `(1, 1)`, `biome = "forest"`, `weather = "clear"`, `tags = ["multiplayer"]`) after `docs/.vorlagen/vierwerke/img.webp` (all red crosses omitted per `docs/SOURCES.md`):
+
+- **Four fortified hill works:** NW/SE `(∓1160, ∓670)` and SW/NE `(∓1170, ±345)` earth hills (`r = 215 m`, `h = 12 m`) crowned with `fort_casemate_gun`, `fort_battery_concrete` (`Disarmed` cupola proxy), four `fort_bunker_mg`, a C-shaped zigzag trench ring, barbed wire, and a continuous anti-tank `fort_dragon_teeth` line (`blocks = "large"`) open to vehicles **only to the rear** while infantry passes freely through the works (test `four_forts_bridges_forts_and_lanes`).
+- **Brook, bridges & greener no man's land:** winding 22 m S-curve brook with three stone bridges (`(-48, -680)`, `(1, 1)`, `(50, 682)`) and two swampy fords (`(112, -340)`, `(-110, 342)`); blowing any single bridge keeps all starts connected to all 11 supply points, and blowing all three still leaves the fords open. Looser shell craters (`4 358`, `1 444` with water), white blooming trees (`env_tree_blossom`), ruined church & farmsteads, intact flank villages, and bright yellow grain/green pasture fields.
+- **Indirect 1/8 ranges** (`test map_sight::four_forts_ranges`): closest camps `3 302 m` (0/30 divisional weapons); from `fort_nw` / `fort_sw` mortars and light howitzers cover the own bridge and no man's land up to the brook (`bridge_n` `1 112 m` [9/30], `supply_center` `1 220–1 341 m` [7–9/30]), while enemy forts (`2 355–2 682 m`, 0/30) and enemy starts (`2 822–2 992 m`, 0/30) stay strictly out of range.
+
+Checks: `just map-check four_forts` passes (0 errors, 0 warnings); `just map-reach four_forts`: 95.6 % open to vehicles (100.0 % in main component), exact meter-for-meter symmetry (`supply_center` `1 985 / 1 995 m`, fort courtyards `583 / 415 m`); `just stuck-audit --map=four_forts`: 105 orders, 336/336 arrived (0.0 % stuck); tests `four_forts_is_point_symmetric`, `four_forts_bridges_forts_and_lanes`, `map_sight::four_forts_ranges`, and `sketch_maps_are_the_same_every_time`. AI and performance: `docs/AI.md`, `docs/PERFORMANCE.md`.
+
+#### `western_front` ("Westfront", prompt 168)
+
+A **point-symmetric** 4.0 × 2.0 km positional battlefield (`mirror = "point"` about `(1, 1)`, `biome = "forest"`, `look = "mud"`, `weather = "fog"`, `tags = ["multiplayer"]`) designed from `docs/.vorlagen/westfront/img.png` (layout) and `westfront_beschreibung.md` (dimensions and rules, correcting the SVG's missing brook, rigid trench grid, and undersized villages):
+
+- **Brook & crossings:** winding 22 m S-curve brook straight north–south at all three stone bridges (`(-60, -610)`, `(1, 1)`, `(62, 612)`) plus two swampy fords (`(110, -310)`, `(-108, 312)`) and 60 marsh puddles. Blowing any single stone bridge keeps every start connected to all 11 supply points; blowing all three still leaves the two swampy fords open for vehicles (test `western_front_bridges_fords_and_lanes`).
+- **Trench rings & vehicle gates:** zigzag trench rings (`[[trench]]`), barbed wire (`[[wire]]`), gun casemates (`fort_casemate_gun`), MG bunkers (`fort_bunker_mg`), and forward bunker lines surround each side's camp and two fortified hills while maintaining wide clear vehicle lanes through the rings (measured north `112 m`, middle `156 m`, south `96 m`, well above the ≥12 / ≥14 m floor).
+- **No man's land & flanks:** 12 020 craters (4 846 with water), shattered trees, and ruined church/farmstead cover break sightlines (mean `140–163 m`, max `248–253 m`, zero points see enemy approaches); intact/damaged flank church villages (`NW`/`SE`), farmsteads (`SW`/`NE`), fields, and corner woods frame the flanks.
+- **Indirect 1/8 ranges** (`test map_sight::western_front_ranges`): closest camps `3 202 m` (0/30 divisional weapons); from `trench_w_ring` light howitzers and mortars cover no man's land up to the brook (`supply_nw_ruin` `809 m` [13/30], `bridge_n` `1 218 m` [9/30], `supply_center` `1 245 m` [9/30]) while enemy starts remain out of range (`2 823–2 874 m`, 0/30).
+
+Checks: `just map-check western_front` passes (0 errors, 0 warnings); `just map-reach western_front`: 92.0 % open to vehicles (100.0 % in main component), exact meter-for-meter symmetry (`supply_center` `1 890 m` from starts 0 & 1, `1 900 m` from starts 2 & 3); `just stuck-audit --map=western_front`: 105 orders, 336 units, **336 arrived (0.0 % stuck)**; tests `western_front_is_point_symmetric`, `western_front_bridges_fords_and_lanes`, `map_sight::western_front_ranges`, and `sketch_maps_are_the_same_every_time`. AI and performance: `docs/AI.md`, `docs/PERFORMANCE.md`.
+
+#### `railway_valley` ("Modellbahntal", prompt 159)
+
+A compact, deliberately **asymmetric** alpine valley (`1.2 × 0.8 km`, `biome = "forest"`, `look = "vivid"`, `weather = "clear"`, `tags = ["multiplayer"]`, Village vs Castle) after `docs/.vorlagen/modellbahntal/modellbahntal.webp`: 1:1 building and bridge sizes packed tightly into a dramatic model-railway basin surrounded by rocky rims and a closed **ring railway**.
+
+- **Water & bridges:** turquoise river with three waterfalls (upper fall, mill stream fall, lake outflow fall) feeding a deep mountain lake with an islet and boat pier; crossed by two stone road bridges (`bridge_north`, `bridge_east`), one vehicle ford (`ford_mill`), a drivable stone-arch viaduct (`height_viaduct`), and a south-east rail bridge (`supply_rail_bridge`).
+- **Ring railway & tunnels:** closed 3 256 m loop encircling the entire valley via the NW viaduct, east mountain rail tunnel (`350 m`), SE rail bridge, and west mountain rail tunnel (`330 m`, both with `5.5 × 5.0 m` clearance for Panzer IV and steep rock ridges above the bores). Blowing any single bridge or collapsing either tunnel leaves every start connected to every supply point (test `railway_valley_ring_bridges_tunnels_and_balance`).
+- **Village vs Castle:** West holds the half-timbered town (`env_house_timber*`, church, fountain square, pink `env_tree_blossom` trees, station); East holds the hilltop castle (`+22 m`, keep, bastions, east drive-in ramp, west infantry climb `env_climb_steps`), watermill, east bridgehead hamlet with sandbag cover, farm and vineyard.
+
+**Team drive-time balance** (Panzer IV sum from each start to all 7 supply points, test `railway_valley_ring_bridges_tunnels_and_balance`):
+
+| Team / Start | Sum to all 7 supply points | Team sum | Difference |
+|---|---|---|---|
+| Team 0 West — Start 0 / Start 2 | 554 s / 577 s | 1 131 s | **8.7 %** (target ≤ 15 %) |
+| Team 1 East — Start 1 / Start 3 | 494 s / 546 s | 1 040 s | |
+
+**Sight & indirect 1/8 ranges** (`just map-sight railway_valley`, test `map_sight::railway_valley_ranges`): on `1.2 × 0.8 km` indirect weapons reach nearly the entire valley (`height_castle` → `supply_village_square` 573 m [19/30], `supply_mill` 238 m [26/30], `supply_station` 800 m [13/30]; `height_church_square` → `supply_castle` 573 m [19/30], `supply_east_bridge` 336 m [24/30]); sight decides (`supply_east_bridge` 18.1 ha, `supply_station` 15.0 ha, `supply_mill` 14.9 ha, `supply_village_square` 11.3 ha).
+
+Checks: `just map-check railway_valley` passes (0 errors, 0 warnings); `just map-reach railway_valley`: 82.3 % open to vehicles (99.6 % in main component), every start & supply point reachable both with tunnels open and with both tunnels collapsed; `just stuck-audit --map=railway_valley`: 80 orders, 256 units, **256 arrived (0.0 % stuck)**; tests `railway_valley_ring_bridges_tunnels_and_balance`, `map_sight::railway_valley_ranges`, and `sketch_maps_are_the_same_every_time`. AI and performance: `docs/AI.md`, `docs/PERFORMANCE.md`.
+
+#### `skerry_fjord` ("Schärenfjord", prompt 154)
+
+A **point-symmetric** Nordic fjord map (`mirror = "point"` about `(1, 1)`, `sea = true`, look `vivid`, `tags = ["multiplayer"]`) redesigned for playable 2v2 / 1v1 balance from `docs/.vorlagen/schaerenfjord/schaerenfjord.webp`: instead of one-sided bridges and isolated camps, a deep fjord separates two rocky mainlands linked by **three two-bridge island routes** plus **infantry-only skerry shoals**.
+
+- **Size** 2.4 × 2.4 km, biome `forest` (`look = "vivid"`), clear, relief `-3.1 .. 147.3 m` (snow-capped impassable edge peaks `[[hill]] kind = "peak"`, four coastal waterfalls, rocky skerries).
+- **Three routes & six long stone bridges** (`stone_long`, 7 arches each = 42 segments): north route over North Fort Island (`(-400, -651)` & `(240, -771)`), middle route over the Middle Castle Island (`(-330, -21)` & `(332, 23)`), and south route over South Fort Island (`(-238, 773)` & `(402, 653)`). Blowing any single bridge keeps both mainlands connected over the other two routes; blowing all six blocks vehicles while infantry still crosses to the castle and opposite mainland over the skerry shoals.
+- **Infantry-only lighthouse islands:** `supply_island_east_light (600, -180)` and `supply_island_west_light (-598, 182)` stand on skerry shoals closed to all vehicles (even 57 t Tiger) by dense uncrushable `env_rock Large` boulder lines (`on_water = true`), leaving them exclusively for infantry.
+
+**Three-route Tiger drive times** NW Start 0 → SE Start 1 (test `skerry_fjord_bridges_shoals_and_drive_times`, spread 5.7 %, well within the 30 % target):
+
+| Route | Islands & bridges | Tiger (`de_tiger1_e`) time |
+|---|---|---|
+| North route | `bridge_nw` → North Fort Island → `bridge_ne` | 296 s |
+| Middle route | `bridge_mid_w` → Middle Castle Island → `bridge_mid_e` | 280 s |
+| South route | `bridge_sw` → South Fort Island → `bridge_se` | 295 s |
+
+**Sight** (`just map-sight skerry_fjord`): castle rims `height_castle_w` / `height_castle_e` see `10.1–10.5 ha` and directly observe `bridge_mid_w` / `bridge_mid_e`; fort rims `height_north_fort_s` / `height_south_fort_n` see `10.2 ha` (looking 20+ m down onto the fjord); coastal cliffs `height_nw_cliff` / `height_se_cliff` see `18.3–18.4 ha` and cover `bridge_nw` / `bridge_se`; lighthouse islands see `17.2–17.4 ha` over the fjord.
+
+**Indirect 1/8 ranges** (`map_sight::skerry_fjord_ranges`; closest enemy camps 1 857 m, **0 of 30** divisional weapons reach that far):
+
+| From | Target, distance | Reached by (of 30) |
+|---|---|---|
+| `start_0` (NW) | `bridge_nw` 600 m, `supply_north_fort` 871 m, `bridge_mid_w` 1 101 m, `supply_castle` 1 324 m, `start_3` 1 857 m, `start_1` 2 648 m | 17, 12, 9, 9, enemy camps **0** |
+| `height_castle` | `bridge_mid_w/e` 332 m, `supply_north/south_fort` 726 m, `bridge_nw/se` 765 m, `bridge_ne/sw` 808 m, harbors 939 m | 24, 16, 15, 13, 12 |
+| `height_north_fort` | `bridge_ne` 324 m, `bridge_nw` 327 m, `supply_castle` 726 m, `bridge_mid_w` 742 m, `bridge_mid_e` 850 m, `start_1` 1 949 m | 25, 24, 16, 16, 13, 0 |
+
+Checks: `just map-check skerry_fjord` passes (0 errors; 2 expected vehicle warnings for the two infantry-only lighthouse islands); `just map-reach skerry_fjord`: 82.8 % of land open to vehicles (97.4 % in main component), both lighthouse islands strictly infantry-only; tests `skerry_fjord_is_point_symmetric`, `skerry_fjord_bridges_shoals_and_drive_times`, `map_sight::skerry_fjord_ranges`, and `sketch_maps_are_the_same_every_time`; `just stuck-audit --map=skerry_fjord`: 100 orders, 320 units, 318 arrived (0 vehicle stalls, 1.0 % orders). AI and performance: `docs/AI.md`, `docs/PERFORMANCE.md`.
+
+#### `river_spit` ("Landzunge", prompt 153)
+
+An **own design** inspired by the river-hook topology of `docs/.vorlagen/landzunge/landzunge.webp` (not in the repository); it diverges deliberately from the template by exiting the river west instead of south, enforcing strict NW–SE diagonal mirror symmetry (`mirror = "diag"`, `(x, y) -> (y, x)`), omitting the southern canal and all commercial-game markings, and laying out its own settlements and supply points.
+
+- **Size** 2.0 × 2.0 km, biome `forest`, weather clear, `tags = ["multiplayer"]`, `mirror = "diag"` (exact transpose of all 1 001 × 1 001 height/terrain samples, 500 × 500 path cells, bridges, and objects from the NE source half `x > y` onto the SW half `x < y`; landmarks centered on `x = y` with heading 135°/315° are their own images).
+- **River and crossings:** 50 m river hook from `(300, -1000)` around the east knee `(700, -180)` and diagonal apex `(-300, -300)` to `(-1000, 300)`. Four bridges and two fords separate the outer land from the north-west farmland: two full-weight stone bridges at `(101, -260)` (NS) and `(-260, 101)` (WE) from the peninsula tip; two 16 t load-limited wooden bridges at `(350, -699)` (WE) and `(-699, 350)` (NS) for light forces and infantry; two shallow fords (`30 %` speed) at the river knees `(680, -99)` and `(-99, 680)`.
+- **Three routes:** across the central peninsula (four 8.5 m walled hills at `(25, -160)`, `(185, -35)` and mirrored around the center square `(60, 60)`), through the south-east town (two curved quarter-circle house rows facing the peninsula, small blocks, fountain park `(620, 620)`, town hall, church), or through the north-west farmland (two-arm linear village meeting at `(-450, -450)`, patchwork fields, farms, bridgehead walled hills `(260, -320)` / `(-320, 260)`). Corner estates at `(800, -800)` / `(-800, 800)` and walled gun positions at `(880, -460)` / `(-460, 880)`.
+
+**Drive times** from Start 1 (NE) / Start 0 (SW) (test `river_spit_bridges_fords_and_drive_times`):
+
+| Destination | Light tank (`de_pz2_c`, 8.9 t) | Heavy tank (`de_tiger1_e`, 57 t) | Notes |
+|---|---|---|---|
+| `supply_center` | 153 s | 135 s | Peninsula route (both use main road) |
+| `supply_town_park` | 143 s | 126 s | South-east town route (no water) |
+| `supply_village` | 131 s | 215 s | Light tank uses the 16 t wooden bridge directly; heavy tank detours via the stone bridge (+84 s) |
+
+**Sight** (`just map-sight river_spit`, test `map_sight::river_spit_sight_and_ranges`): all four peninsula hills (`6.6–6.8 ha` each) see `supply_center` (`16.3 ha`) and do not see into `supply_town_park` (`7.4 ha`, screened by the curved house rows); both bridgehead hills (`8.0 ha` each) see their stone bridge directly; gun rings see `3.6 ha` locally and see nothing of the enemy half.
+
+**Indirect 1/8 ranges** (`map_sight::river_spit_sight_and_ranges`; closest enemy camps 1 909 m, 0 of 30 divisional weapons reach that far):
+
+| From | Target, distance | Reached by (of 30) |
+|---|---|---|
+| `height_ne_gun_ring` | `bridge_ne_stone` 804 m, `height_ne_east_hill` 815 m, `height_ne_north_hill` 906 m, `supply_center` 971 m, `supply_town_park` 1 111 m, `supply_village` 1 330 m, `supply_sw_gun_ring` 1 895 m, `start_0` 1 964 m, `start_2` 1 926 m | peninsula & north bridge 9–13, town park & village 9, enemy starts & gun ring **0** |
+| `height_ne_north_hill` | `bridge_ne_stone` 126 m, `supply_center` 223 m, `bridge_sw_stone` 386 m, `supply_village` 557 m, `supply_town_park` 981 m, enemy starts 1 090–1 101 m | 27, 27, 22, 19, 12, 9–11 |
+| `height_ne_bridgehead` | `bridge_ne_stone` 170 m, `supply_center` 429 m, `supply_village` 722 m, `supply_town_park` 1 007 m, enemy starts 1 373–1 374 m | 27, 22, 17, 12, 7 |
+
+Checks: `just map-check river_spit` passes (0 errors, 0 warnings); `just map-reach river_spit`: 94.6 % of land open to vehicles (100.0 % in main component), every start and supply point reachable for vehicles and infantry, exact meter-for-meter symmetry between Team 0 and Team 1; tests `river_spit_is_mirror_symmetric`, `river_spit_bridges_fords_and_drive_times` (blowing wooden bridges affects light tanks only; blowing all four bridges keeps farmland reachable via both fords), `map_sight::river_spit_sight_and_ranges`, and `sketch_maps_are_the_same_every_time`. `just stuck-audit --map=river_spit`: 95 orders, 304 units, 303 arrived (0 vehicle stalls, 1 infantry unit stopped beside another unit). AI and performance: `docs/AI.md`, `docs/PERFORMANCE.md`.
 
 #### `omega_bend` ("Omegaschleife", prompt 130)
 
@@ -6106,6 +6252,165 @@ headless): opening 0.3 s / 1.9 s, a raise dab of 20 m with terrain redraw
 0.6 ms / 12 ms, the end of a stroke 25 ms / 0.53 s. Smooth on maps up to
 1 km; on 4 km maps a stroke ends with a noticeable pause (rebuilding only
 the touched object chunks would remove it).
+
+#### `factory_city` ("Fabrikstadt", prompt 156)
+
+Asymmetric `demo` showcase map (1.024 × 1.024 km, `forest`, `look = "factory"`, `clear`,
+`tags = ["demo"]`) rebuilt 1:1 from the 16×16 architectural 2D plan `prompts/156-2d-karte.png`
+(64 m per plan square A–P / 1–16) with lighting, palette and surface tuning inspired by
+`docs/.vorlagen/fabrikstadt/fabrikstadt.webp` (`godot/assets/biomes/forest_factory.tres`,
+`EnvLook.LOOK["factory"]`). Generated from `data/map_sketches/factory_city.toml` via
+`just gen-sketch factory_city` (written by `build/factory_city/design.py`).
+
+- **Waterways, curved roads and bridges:** Catmull-Rom-smoothed quay-walled north-west canal
+  widening into the east harbor basin (114 m wide) plus a south-east dock slip and a curving
+  south-west canal; every road in the network is Catmull-Rom-smoothed to match the exact curves
+  and hairpins of `prompts/156-2d-karte.png`. Eight crossings: six `stone_long` stone-arch
+  bridges (path-grid aligned until Prompts 255/256 add wide diagonal bridge models) and two
+  diagonal 12 m-wide 60 m steel truss arches (`env_bridge_steel_arch` `Arch60`,
+  `heading_deg = 76` and `77`).
+- **3D railway tracks, freight wagons & landmarks (`tools/blender/kit/industrial.py`):**
+  813 modular standard-gauge 3D track segments (`env_rail_track`, `Intact` 10 m / `Short` 5 m,
+  `blocks = "none"`, MultiMesh-instanced) with 93 static freight wagons (`env_wagon_box`,
+  `env_wagon_hopper`, `env_wagon_flat`) along all diagonal yards, station approaches, NW wharf,
+  harbor quays and the radiating roundhouse fan; North Great Factory (`env_works_tower`,
+  `env_factory_hall`, `env_chimney_tall`, `env_chimney_brick`), East semicircular locomotive
+  roundhouse with turntable (`env_roundhouse`), West vaulted brick-and-iron train station hall
+  (`env_station_vault`), East Harbor (`env_freighter` floating on petrol-teal water, 9
+  `env_crane_harbor`, quay warehouses), central Town Hall with clock tower
+  (`env_city_hall_tower`) on Rathausplatz amid multi-building brick/ruin city blocks, South
+  Factory with twin brick stacks, SE silo battery (`env_silo`), West and NE cylindrical
+  storage tank farms (`env_tank_storage`, explosive), four sandy corner staging camps, and
+  explicit tree groves matching every green cluster on the 2D plan.
+- **Verification & follow-up asset prompts:** `just map-check factory_city` passes (0 errors,
+  0 warnings); visual comparison shots via `just factory-city-shots` (`compare_plan.png`
+  against `prompts/156-2d-karte.png`, `compare_oblique.png` against `fabrikstadt.webp`).
+  Per-asset fidelity prompts for every building, bridge, tree, quay, rail and ground surface
+  live in `prompts/250`–`prompts/268`.
+
+### `rock_harbor_test` (prompt 157)
+
+Developer viewing and rules test map (`tags = ["test"]`, 900 × 700 m, `mediterranean`,
+`sea = true`, `data/map_sketches/rock_harbor_test.toml`, `just gen-sketch rock_harbor_test`)
+showcasing the 1944 Riviera coastal building set (`tools/blender/kit/riviera.py`: `env_mole`,
+`env_harbor_light`, `env_boat_riviera`, `env_casino`, `env_grand_hotel`, `env_cliff_museum`,
+`env_stairs`, `env_retaining_wall`) alongside the existing palazzo, fortress, Mediterranean
+old-town, and quay pieces:
+
+- **60 m Sea Rock:** topped by the Prince's Palace assembly (`env_fortress_gate` with open
+  vehicle gateway, `env_palazzo_wing`, `env_fortress_tower`, `env_fortress_chapel`, breachable
+  `env_fortress_wall` curtain walls resisting <75 mm fire, harbor-facing `env_castle_bastion`),
+  narrow Mediterranean old-town alleys, and `env_cliff_museum` (`embed = 14 m`) anchored into
+  the southern sea cliff. Accessed by a 560 m 10.7% vehicle ramp from the north/west and an
+  east-side infantry-only stairway (`env_stairs`, `blocks = "large"`).
+- **Harbor Basin & Eastern Terrace:** quay walls (`env_quay_wall`), harbor cranes/sheds/cargo,
+  two breakwater moles (`env_mole`) with lighthouses (`env_harbor_light`), 1944 wooden boats
+  (`env_boat_riviera`), and an 18 m eastern terrace holding `env_casino`, `env_grand_hotel`,
+  villas, and `env_retaining_wall` (`H3`/`H6`/`H9`).
+- **Verification:** `just map-check rock_harbor_test` 0 errors / 0 warnings; `just map-reach`
+  75.1% vehicles & infantry (99.9% main component, all 18 markers in `main`);
+  `rock_harbor_test_riviera_rules` confirms infantry climbs `env_stairs` in 38 cells vs 229
+  cells for Panzer IV via the vehicle ramp, direct tank passage through `env_fortress_gate`
+  (22 cells), harbor basin impassable, and bit-exact 300-tick bombardment replay
+  (`0xdc38bdb4a7d142a8`, worst tick 0.14–0.21 ms).
+
+### `falls_test` & `old_town_test` (prompt 160)
+
+Developer viewing and rules test maps (`tags = ["test"]`, `forest`, `look = "vivid"`,
+`data/map_sketches/{falls_test,old_town_test}.toml`) showcasing the stepped river elevation
+profile (`levels_m`), multi-channel waterfall ledge, `[[vineyard]]` composition
+(`crates/mapgen/src/gen_sketch/industrial.rs`), and the 1944 High Rhine building set
+(`tools/blender/kit/rhine_town.py`: `env_round_fort`, `env_house_oriel`, `env_town_gate`,
+`env_water_castle`, `env_wall_tower`, `env_river_mill`, `env_river_steamer`):
+
+- **`falls_test` (900 × 700 m):** 24 m upper river plateau dropping **19.7 m** across a
+  150 m multi-channel rock ledge (`[[waterfall]]` markers + `env_rock_outcrop` crags) into a
+  260 m deep plunge basin, upstream `[[rapids]]`, `stone_long` upstream bridge, cliff castle,
+  `env_water_castle` on a basin rock, `env_river_mill`, `env_river_steamer`, and hillside
+  `[[vineyard]]`. `just map-check` 0/0 (`0x3b65de7bbdd06d5d`), `map-reach` 84.8% / 95.9% main.
+- **`old_town_test` (700 × 600 m):** `env_round_fort` (50 m circular fortress ring) on a 20 m
+  vineyard hill (`[[vineyard]]` with `env_bush_vine` 15% cover), flanking curtain walls,
+  seamless `env_house_oriel` lanes, drivable `env_town_gate` (`blocks = "none"`), `env_wall_tower`,
+  town church, fountain square, river weir with stepped water profile, mill, and steamer.
+  `just map-check` 0/0 (`0x7c22b16671b4ce38`), `map-reach` 91.8% / **100.0% single component**.
+- **Verification:** `falls_and_old_town_rules` confirms the 19.7 m drop, impassable falls/rapids/basin
+  forcing detour over the upstream bridge, direct tank passage through `env_town_gate` (26 cells),
+  occupiable fort/houses/castle/mill, vineyard cover, and bit-exact 300-tick replay
+  (`0x0ca835ed32c3c794`, worst tick 0.10–0.11 ms).
+
+### `princes_rock` (prompt 158)
+
+Real-geodata Riviera coastal map modeled after **Monaco around 1944** (`tags = ["multiplayer"]`,
+3.6 × 2.4 km, rotated `x_axis_bearing_deg = 42`, `mediterranean`, `look = "vivid"`,
+`assets-src/geo/princes_rock/site.json`, `just gen-geo princes_rock`, 6 players 3v3 West vs
+East across Coastal, High, and Middle Corniche tiers; also 2v2 and 1v1):
+
+- **1944 Coastline & Building Filter:** post-1945 reclaimed land (Fontvieille SW of the Rock,
+  outer Larvotto sea fill) restored to open Mediterranean sea via `flood_polygons_m`; post-1945
+  high-rises excluded (`drop_from_year = 1945`, height-capped Mediterranean district classes:
+  old town 3–5, harbor 3–5, casino 4–6, slopes 2–3); 1 563 OSM buildings, 34 hand-placed
+  Riviera landmarks (Prince's Palace assembly, Cathedral, Old Town Hall, `env_cliff_museum`,
+  harbor quays, twin `env_mole` + `env_harbor_light`, 1944 `env_boat_riviera`, `env_casino`,
+  `env_grand_hotel`, `env_retaining_wall`, `env_stairs`), 11 583 trees (314 palms, 2 338
+  olives), 78.2 km kept roads, 18 564 total objects, heights −6.0 .. 550.75 m.
+- **Railway Cut (Rule 148):** rule 148 enforces strictly one passable layer per cell, so the
+  coastal railway under the built-up Casino quarter is kept as an open cut rather than a
+  two-layer tunnel.
+- **Verification & Balance:** `just gen-geo-check princes_rock` bit-exact; `just map-check`
+  0 errors / 0 warnings (`0x06abd4e46d1b715a`); `just map-reach` 56.3% vehicles & infantry
+  (2.9% infantry-only, 81.4% main component; all 6 starts and 9 supply points reachable by
+  vehicles & infantry; 1v1 Coastal sum 19 741 m vs 19 249 m = **2.5% parity**); `stuck-audit`
+  **240/240 (0.0% stuck)**; `path-bench` 392/392 found, planning mean **4.38 ms**, all ticks
+  mean **0.587 ms**; `ai-tournament` (`hard vs hard`, `battle`, alternating sides): 1v1
+  40%/45% (decided 47/53%), 2v2 50%/37% (decided 57/43%), 3v3 **41%/41% (50/50%)**.
+
+### `timber_town` (prompt 162)
+
+Real-geodata river-town map modeled after **Hameln on the Weser around 1944**
+(`tags = ["multiplayer"]`, 2.4 × 2.0 km, North-up, `forest`, `look = "vivid"`,
+`assets-src/geo/timber_town/site.json`, `just gen-geo timber_town`, 4 players 2v2 North vs
+South across both riverbanks; also 1v1):
+
+- **1944 Town, River & Bridges:** circular timber-framed old town inside the tree-lined
+  Wallstraßen ring boulevards (331 old-town buildings of 1 630 total, `drop_from_year = 1945`),
+  12 hand-placed landmarks (`env_minster` on the riverfront, 2× `env_house_gable_stone` Weser
+  Renaissance hall houses on Market Square, `env_church_large`, `env_fountain`, 2×
+  `env_wall_tower`, `env_river_mill` beside the weir, 2× `env_river_steamer`,
+  `env_station_building`, west hill `env_lookout_tower`), Weser river with Werder island and
+  stepped weir profile (`water_profile`), two blowable long bridges (240 m stone
+  `muensterbruecke` & 364 m steel `rail_bridge_south`), 3 620 trees, 6 532 total objects,
+  heights −4.5 .. 149.4 m.
+- **Verification & Balance:** `just gen-geo-check timber_town` bit-exact; `just map-check`
+  0 errors / 0 warnings (`0x8214a5700eefe5a1`); `just map-reach` 87.7% vehicles & infantry
+  (99.6% main / 99.8% infantry; all 4 starts, 8 supply points, and 9 landmarks in `main`;
+  2v2 parity **2.3%**, 1v1 parity **2.0%**); `stuck-audit` **368/368 (0.0% stuck)**;
+  `path-bench` 557/557 found, planning mean **4.80 ms**, all ticks mean **0.629 ms**;
+  `ai-tournament` (`hard vs hard`, `battle`, alternating sides): 1v1 **50%/50%** (10–10,
+  0 timeouts, `0xa21011d1689f49b6`), 2v2 50%/37% (decided 57/43%, `0x07550b7dd58ce61a`).
+
+### `falls_town` (prompt 161)
+
+Real-geodata High Rhine valley map modeled after **Schaffhausen & the Rhine Falls around 1944**
+(`tags = ["multiplayer"]`, 4.0 × 3.0 km, rotated `x_axis_bearing_deg = 50`, `forest`,
+`look = "vivid"`, `assets-src/geo/falls_town/site.json`, `just gen-geo falls_town`, 6 players
+3v3 West vs East across both riverbanks; also 2v2 and 1v1):
+
+- **1944 River Profile, Waterfall & Four Showpieces:** High Rhine S-loop with stepped
+  `water_profile` dropping 20 m across the three-channel waterfall ledge (`waterfall_{1,2,3}`
+  + central `env_rock_outcrop` crags) into the deep plunge basin; 100 postwar footprints
+  excluded (`drop_from_year = 1945`); 1 378 OSM buildings (366 old-town oriel/timber houses),
+  23 hand-placed landmarks (Cliff Castle, `env_water_castle`, `env_round_fort` on vineyard
+  hill, 2× `env_town_gate`, `env_minster`, `env_church_large`, `env_fountain`, `env_wall_tower`,
+  2× `env_river_mill`, 2× `env_river_steamer`, `env_station_building`, side-valley factories),
+  three blowable long stone bridges (`stadtbruecke` 150 m, `mid_bridge` 270 m,
+  `falls_rail_bridge` 180 m), 38 847 trees, 46 501 total objects, heights −4.8 .. 224.4 m.
+- **Verification & Balance:** `just gen-geo-check falls_town` bit-exact; `just map-check`
+  0 errors / 0 warnings (`0xdeaea4a33b7009b2`); `just map-reach` 81.1% vehicles & infantry
+  (98.9% main / 99.3% infantry; all 6 starts and 10 supply points in `main`; 1v1 parity
+  **0.24%**, 3v3 parity **3.9%**); `stuck-audit` **368/368 (0.0% stuck)**; `path-bench`
+  310/310 found, planning mean **4.96 ms**, all ticks mean **0.720 ms**; `ai-tournament`
+  (`hard vs hard`, `battle`, alternating sides): 1v1 **45%/45% (50/50%)**, 2v2 **37%/37%
+  (50/50%)**, 3v3 **50%/33% (60/40%)**.
 
 ## Presentation
 

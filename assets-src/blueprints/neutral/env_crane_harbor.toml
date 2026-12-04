@@ -1,0 +1,44 @@
+# Ochre-yellow steel portal jib crane & heavy South-Quay box gantry crane (prompts 156, 264).
+unit = "env_crane_harbor"
+assembly = "env"
+
+[surface]
+plaster = "yellow"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "crane_harbor"
+role = "intact"
+variant = "jib"
+center = "ground"
+seed = 1566
+
+[[variant]]
+name = "Gantry"
+part = "crane_harbor"
+role = "intact"
+variant = "gantry"
+dims_m = [22.0, 16.0, 22.0]
+center = "ground"
+seed = 2641
+
+[[variant]]
+name = "Damaged"
+part = "crane_harbor"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+variant = "jib"
+seed = 1566
+
+[[variant]]
+name = "Ruin"
+part = "crane_harbor"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+variant = "jib"
+seed = 1566

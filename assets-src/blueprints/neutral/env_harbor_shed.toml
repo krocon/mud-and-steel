@@ -1,0 +1,43 @@
+# Broad single-storey harbor quay cargo shed with corrugated zinc roof & skylights (prompt 263).
+unit = "env_harbor_shed"
+assembly = "env"
+
+[surface]
+plaster = "cream"
+stone = "sand"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "harbor_shed"
+role = "intact"
+compact = false
+seed = 2631
+
+[[variant]]
+name = "Compact"
+part = "harbor_shed"
+role = "intact"
+compact = true
+dims_m = [30.0, 18.0, 10.5]
+seed = 2633
+
+[[variant]]
+name = "Damaged"
+part = "harbor_shed"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+compact = false
+seed = 2631
+
+[[variant]]
+name = "Ruin"
+part = "harbor_shed"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+compact = false
+seed = 2631

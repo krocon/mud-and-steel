@@ -36,10 +36,12 @@ mod grenades;
 mod ground_info;
 mod indirect;
 mod infantry;
+mod infantry_motion;
 mod knockdown;
 mod logistics;
 mod march;
 mod mission;
+mod motion;
 mod orders;
 mod overrun;
 mod positions;
@@ -327,6 +329,9 @@ struct Unit {
     /// The men serving a gun (prompt 177); empty for other units.
     #[serde(default)]
     crew: crew::Crew,
+    /// Tracked vehicle kinematics and defensive maneuvers.
+    #[serde(default)]
+    motion: motion::Motion,
 }
 
 impl Unit {
@@ -538,7 +543,7 @@ struct MoveScratch {
     caps: Vec<Option<Fixed>>,
     blocked: Vec<usize>,
     stalled: Vec<(usize, Vec2)>,
-    driven: Vec<(usize, Fixed)>,
+    driven: Vec<(usize, Fixed, bool)>,
 }
 
 /// The deterministic simulation.
@@ -1009,6 +1014,7 @@ impl Sim {
         self.update_alerts();
         self.aim_and_fire();
         self.update_drills();
+        self.update_tank_defense();
         self.update_tactics();
         self.update_grenades();
         self.fire_indirect();
@@ -1655,9 +1661,32 @@ impl Sim {
                 unit.speed_pct = (unit.speed_pct * pct / 100).max(1);
             }
             let cap = scratch.caps.get(index).copied().flatten();
+            let tracked = self.tactics.tank_motion.enabled
+                && unit.squad.is_none()
+                && motion::is_tracked_armor(&self.unit_types[profile]);
             let moved = if grid.class_of(profile) == crate::path::SizeClass::Boat {
                 // Boats (prompt 119) drive on the water, not on the ground.
                 boats::move_boat(unit, push, (&self.map, grid), profile)
+            } else if tracked {
+                match unit.route {
+                    Route::Following { .. } => motion::move_tracked_unit(
+                        unit,
+                        self.unit_types[profile].mass_kg,
+                        (push, cap),
+                        &self.map,
+                        ground,
+                        &self.tactics.tank_motion,
+                        keep_clear,
+                    ),
+                    // Keep rolling momentum across 1-tick path replans/retargets.
+                    Route::Waiting(_) => Moved::Ok,
+                    Route::None => {
+                        if !unit.motion.reversing() {
+                            unit.motion.halt();
+                        }
+                        Moved::Ok
+                    }
+                }
             } else {
                 move_unit(unit, (push, cap), &self.map, ground, keep_clear)
             };
@@ -1668,20 +1697,31 @@ impl Sim {
             match moved {
                 Moved::Blocked => scratch.blocked.push(index),
                 Moved::Stalled(at) => scratch.stalled.push((index, at)),
-                Moved::Ok => {}
+                Moved::Ok | Moved::Turning => {}
             }
-            // The hull points where the unit drove.
+            // The hull points where the unit drove (tracked armor steers its
+            // hull smoothly inside `move_tracked_unit` instead of snapping).
             let step = unit.position - from;
             let length = step.length();
             if length > Fixed::ZERO {
-                unit.facing = Vec2::new(step.x / length, step.y / length);
-                scratch.driven.push((index, length));
+                if !tracked {
+                    unit.facing = Vec2::new(step.x / length, step.y / length);
+                }
+                scratch.driven.push((index, length, true));
+            }
+        }
+        // Standing combat tanks slowly reversing under fire (front toward enemy).
+        if self.tactics.tank_motion.reverse_enabled {
+            for index in 0..self.units.len() {
+                if let Some(rev_len) = self.step_tank_reverse(index, &mut scratch.near) {
+                    scratch.driven.push((index, rev_len, false));
+                }
             }
         }
         self.overrun.driven.clear();
-        for &(index, length) in &scratch.driven {
+        for &(index, length, forward) in &scratch.driven {
             self.burn_fuel(index, length);
-            if self.units[index].squad.is_none() {
+            if forward && self.units[index].squad.is_none() {
                 self.overrun.driven.push((index as u32, length));
             }
         }
@@ -1724,6 +1764,7 @@ impl Sim {
         self.drop_transport_tasks(command);
         self.drop_work_jobs(command);
         self.drop_drills(command);
+        self.drop_tank_reverse(command);
         self.drop_crossing_jobs(command);
         self.drop_boat_orders(command);
         self.apply_command(command);
@@ -1888,9 +1929,17 @@ impl Sim {
             }
             Command::Stop { units } => {
                 for index in self.owned_indices(command.player, units) {
+                    let was_entering = self.units[index]
+                        .squad
+                        .as_ref()
+                        .is_some_and(|s| s.enter.is_some());
                     stop(&mut self.units[index]);
+                    self.units[index].motion.halt();
                     self.units[index].combat.attack = None;
                     self.cancel_enter(index);
+                    if was_entering {
+                        self.note_left_building(index, None);
+                    }
                     self.cancel_indirect(index);
                 }
             }
@@ -2300,6 +2349,7 @@ impl Sim {
         self.hash_logistics(&mut h);
         self.hash_drills(&mut h);
         self.hash_alerts(&mut h);
+        self.hash_motions(&mut h);
         // Clear weather by day changes nothing and is left out, so matches
         // without weather keep their hashes (prompt 040).
         if !self.weather.is_default() {
@@ -2791,6 +2841,8 @@ const FILE_WIDTH_M: i32 = 4;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Moved {
     Ok,
+    /// Pivoting hull in place before driving forward (does not stall).
+    Turning,
     /// The way to the next waypoint is blocked (impassable terrain, the map
     /// edge or a grade too steep): the unit did not move.
     Blocked,
@@ -3088,6 +3140,7 @@ fn new_unit(n: &NewUnit<'_>) -> Unit {
         progress: progress::Progress::default(),
         under_fire: discipline::UnderFire::default(),
         crew: crew::Crew::new(n.unit_type.combat.gun_crew),
+        motion: motion::Motion::default(),
     }
 }
 

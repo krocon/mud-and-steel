@@ -1,0 +1,195 @@
+# Map sketch of `falls_test` (prompt 160): developer test map for the broad
+# High Rhine river with elevation profile (`levels_m`), upstream rapids, a 20 m
+# multi-channel waterfall with central crags, a 290 m deep plunge basin, narrow
+# downstream gorge, upstream stone bridge, cliff castle above the falls,
+# `env_water_castle` on a basin rock, `env_river_mill`, and `env_river_steamer`.
+# Generated with `just gen-sketch falls_test` (docs/MAPS.md).
+name = "falls_test"
+tags = ["test"]
+size_m = [900, 700]
+biome = "forest"
+look = "vivid"
+weather = "clear"
+seed = 16001
+
+[[start]]
+player = 0
+team = 0
+position_m = [330, -245]
+
+[[start]]
+player = 1
+team = 1
+position_m = [330, 245]
+
+[[marker]]
+name = "falls"
+position_m = [5, 0]
+
+[[marker]]
+name = "rapids"
+position_m = [145, -15]
+
+[[marker]]
+name = "basin"
+position_m = [-135, 10]
+
+[[marker]]
+name = "bridge"
+position_m = [285, -35]
+
+[[marker]]
+name = "cliff_castle"
+position_m = [35, 185]
+
+[[marker]]
+name = "water_castle"
+position_m = [-155, -165]
+
+[[marker]]
+name = "mill"
+position_m = [-55, -185]
+
+# --- Upper River Plateau (24 m above lower basin) ----------------------------
+
+[[mesa]]
+name = "upper_plateau"
+height_m = 24.0
+rough_m = 1.5
+ramp_width_m = 18.0
+polygon_m = [
+  [12, -350], [450, -350], [450, 350], [12, 350]
+]
+# Gentle north & south bank road ramps descending from upper plateau to lower basin
+ramp_paths_m = [
+  [[-140, -245], [-60, -245], [20, -245], [100, -245]],
+  [[-140, 245], [-60, 245], [20, 245], [100, 245]]
+]
+
+# --- Broad High Rhine River with 20 m Waterfall Drop & Deep Plunge Basin -----
+
+[[river]]
+width_m = 110
+points_m = [
+  [460, -40], [340, -35], [220, -25], [110, -10],
+  [24, 0], [-6, 0],
+  [-85, 8], [-170, 14], [-270, 35], [-360, 65], [-460, 95]
+]
+widths_m = [82, 80, 95, 130, 145, 165, 250, 260, 150, 110, 100]
+levels_m = [21.5, 21.2, 20.8, 20.2, 19.6, 0.8, 0.6, 0.5, 0.4, 0.2, 0.0]
+valley_m = 26
+deep = true
+
+# Multi-channel waterfall markers across the 150 m rock ledge (Godot draws whitewater, spray & sound)
+[[waterfall]]
+top_m = [24, -46]
+foot_m = [-8, -46]
+
+[[waterfall]]
+top_m = [24, 0]
+foot_m = [-8, 0]
+
+[[waterfall]]
+top_m = [24, 46]
+foot_m = [-8, 46]
+
+# Upstream rocky rapids leading into the falls
+[[rapids]]
+points_m = [[210, -24], [115, -10], [35, -2]]
+width_m = 75
+count = 28
+
+# --- Upstream Stone Bridge & Bank Roads --------------------------------------
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-380, -245], [-140, -245], [100, -245], [285, -245], [380, -245]]
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[-380, 245], [-140, 245], [100, 245], [285, 245], [380, 245]]
+
+[[crossing]]
+kind = "stone_long"
+position_m = [285, -32]
+heading_deg = 0
+
+[[road]]
+class = "road"
+width_m = 14
+points_m = [[285, -245], [285, -35], [285, 245]]
+
+# --- Central Waterfall Crags, Cliff Castle, Water Castle, Mill & Steamer -----
+
+# Two massive limestone rock crags dividing the plunging water
+[[building]]
+kind = "env_rock_outcrop"
+variant = "Block"
+position_m = [8, -24]
+heading_deg = 15
+on_water = true
+
+[[building]]
+kind = "env_rock_outcrop"
+variant = "Layered"
+position_m = [8, 24]
+heading_deg = 195
+on_water = true
+
+# Cliff Castle overlooking the falls on the southern rock ledge
+[[building]]
+kind = "env_fortress_gate"
+position_m = [55, 195]
+heading_deg = 0
+
+[[building]]
+kind = "env_fortress_hall"
+position_m = [35, 155]
+heading_deg = 90
+
+[[building]]
+kind = "env_fortress_tower"
+position_m = [10, 175]
+heading_deg = 0
+
+[[building]]
+kind = "env_fortress_wall"
+position_m = [12, 145]
+heading_deg = 90
+
+# Compact Water Castle (`env_water_castle`) on a rock at the north rim of the basin
+[[building]]
+kind = "env_water_castle"
+position_m = [-155, -135]
+heading_deg = 180
+on_water = true
+
+# Water-powered River Mill & Steamer moored at the lower landing
+[[building]]
+kind = "env_river_mill"
+position_m = [-55, -170]
+heading_deg = 90
+
+[[building]]
+kind = "env_river_steamer"
+position_m = [-235, -90]
+heading_deg = 70
+on_water = true
+
+# --- Hillside Vineyard & Forest Backdrop -------------------------------------
+
+[[vineyard]]
+polygon_m = [[110, -205], [235, -205], [235, -125], [110, -125]]
+heading_deg = 0
+row_gap_m = 5.0
+hut_m = [215, -185]
+
+[[wood]]
+polygon_m = [[-430, 175], [-160, 175], [-160, 330], [-430, 330]]
+spacing_m = 10
+
+[[wood]]
+polygon_m = [[-430, -330], [-210, -330], [-210, -175], [-430, -175]]
+spacing_m = 10

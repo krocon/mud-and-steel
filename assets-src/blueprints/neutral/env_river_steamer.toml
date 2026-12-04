@@ -1,0 +1,12 @@
+# Prompt 162. Period 1944 river paddle steamer moored at landing; floating scenery.
+unit = "env_river_steamer"
+assembly = "env"
+
+[surface]
+stone = "grey"
+roof = "clay"
+
+[[variant]]
+name = "Intact"
+part = "river_steamer"
+seed = 15860

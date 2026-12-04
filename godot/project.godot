@@ -226,6 +226,14 @@ env_autumn={
 "type": "float",
 "value": 0.0
 }
+env_urban_foliage={
+"type": "float",
+"value": 0.0
+}
+water_time={
+"type": "float",
+"value": 0.0
+}
 
 [importer_defaults]
 

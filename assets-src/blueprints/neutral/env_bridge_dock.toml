@@ -1,0 +1,18 @@
+# Short rugged industrial dock-slip iron-and-timber bridge (prompt 256, O10):
+# 32 x 10.5 m, riveted dark iron Pony-truss sides, timber deck, dressed-stone quay heads.
+unit = "env_bridge_dock"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "bridge_dock"
+deck = 3.1
+
+[[variant]]
+name = "IntactDown"
+part = "bridge_dock"
+deck = 3.1
+damage_of = "Intact"
+fit = false
+role = "collapsed"
+collapsed = true

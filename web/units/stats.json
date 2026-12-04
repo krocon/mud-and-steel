@@ -2037,6 +2037,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -2045,7 +2046,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -2297,6 +2299,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -2305,7 +2308,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -2805,6 +2809,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -2813,7 +2818,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -3892,6 +3898,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -3900,7 +3907,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -4169,6 +4177,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -4177,7 +4186,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -5568,6 +5578,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -5576,7 +5587,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -5960,6 +5972,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -5968,7 +5981,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -6652,6 +6666,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -6660,7 +6675,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -6846,6 +6862,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -6854,7 +6871,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -7106,6 +7124,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -7114,7 +7133,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -7366,6 +7386,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -7374,7 +7395,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -8800,6 +8822,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -8808,7 +8831,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -9556,6 +9580,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -9564,7 +9589,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -9816,6 +9842,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -9824,7 +9851,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -10076,6 +10104,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -10084,7 +10113,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -10715,6 +10745,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -10723,7 +10754,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -12104,6 +12136,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -12112,7 +12145,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -12364,6 +12398,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -12372,7 +12407,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -12624,6 +12660,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -12632,7 +12669,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -12884,6 +12922,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -12892,7 +12931,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -13144,6 +13184,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -13152,7 +13193,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -13404,6 +13446,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -13412,7 +13455,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -13664,6 +13708,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -13672,7 +13717,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -13924,6 +13970,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -13932,7 +13979,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -14184,6 +14232,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -14192,7 +14241,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -14444,6 +14494,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -14452,7 +14503,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -14704,6 +14756,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -14712,7 +14765,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -14964,6 +15018,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -14972,7 +15027,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -15224,6 +15280,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -15232,7 +15289,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -15484,6 +15542,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -15492,7 +15551,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -15744,6 +15804,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -15752,7 +15813,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -16004,6 +16066,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -16012,7 +16075,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -17001,6 +17065,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -17009,7 +17074,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -17261,6 +17327,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -17269,7 +17336,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -17521,6 +17589,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -17529,7 +17598,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -17781,6 +17851,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -17789,7 +17860,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -18041,6 +18113,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -18049,7 +18122,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -18301,6 +18375,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -18309,7 +18384,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -18561,6 +18637,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -18569,7 +18646,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -18892,6 +18970,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -18900,7 +18979,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -19105,6 +19185,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -19113,7 +19194,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -21037,6 +21119,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -21045,7 +21128,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -21297,6 +21381,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -21305,7 +21390,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -21557,6 +21643,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -21565,7 +21652,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -22575,6 +22663,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -22583,7 +22672,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -24013,6 +24103,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -24021,7 +24112,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -24899,6 +24991,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -24907,7 +25000,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -25159,6 +25253,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -25167,7 +25262,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -25419,6 +25515,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -25427,7 +25524,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -25679,6 +25777,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -25687,7 +25786,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -25939,6 +26039,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -25947,7 +26048,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -26199,6 +26301,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -26207,7 +26310,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -26459,6 +26563,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -26467,7 +26572,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -26719,6 +26825,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -26727,7 +26834,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -26979,6 +27087,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -26987,7 +27096,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -27239,6 +27349,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -27247,7 +27358,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -27628,6 +27740,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -27636,7 +27749,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -27888,6 +28002,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -27896,7 +28011,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -28147,6 +28263,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -28155,7 +28272,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -29460,6 +29578,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -29468,7 +29587,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -29720,6 +29840,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -29728,7 +29849,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -29980,6 +30102,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -29988,7 +30111,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -30240,6 +30364,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -30248,7 +30373,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -30500,6 +30626,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -30508,7 +30635,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -30760,6 +30888,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -30768,7 +30897,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -31439,6 +31569,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -31447,7 +31578,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -34700,6 +34832,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -34708,7 +34841,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -34960,6 +35094,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -34968,7 +35103,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -35220,6 +35356,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -35228,7 +35365,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -35480,6 +35618,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -35488,7 +35627,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -35739,6 +35879,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -35747,7 +35888,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -36483,6 +36625,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -36491,7 +36634,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -38263,6 +38407,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -38271,7 +38416,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -38523,6 +38669,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -38531,7 +38678,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -38783,6 +38931,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -38791,7 +38940,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -39306,6 +39456,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -39314,7 +39465,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -39829,6 +39981,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -39837,7 +39990,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -40352,6 +40506,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -40360,7 +40515,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -40627,6 +40783,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -40635,7 +40792,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -40887,6 +41045,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -40895,7 +41054,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -41147,6 +41307,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -41155,7 +41316,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -41407,6 +41569,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -41415,7 +41578,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -41667,6 +41831,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -41675,7 +41840,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -41927,6 +42093,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -41935,7 +42102,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -42187,6 +42355,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -42195,7 +42364,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -42447,6 +42617,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -42455,7 +42626,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -42707,6 +42879,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -42715,7 +42888,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -43102,6 +43276,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -43110,7 +43285,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -43229,6 +43405,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -43237,7 +43414,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -45802,6 +45980,388 @@
         "min_caliber_mm": 20
       }
     },
+    "env_roundhouse": {
+      "id": "env_roundhouse",
+      "category": "env_building",
+      "object": {
+        "hp": 7000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_station_vault": {
+      "id": "env_station_vault",
+      "category": "env_building",
+      "object": {
+        "hp": 7000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_works_tower": {
+      "id": "env_works_tower",
+      "category": "env_building",
+      "object": {
+        "hp": 9000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_factory_hall": {
+      "id": "env_factory_hall",
+      "category": "env_building",
+      "object": {
+        "hp": 7000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_chimney_brick": {
+      "id": "env_chimney_brick",
+      "category": "env_building",
+      "object": {
+        "hp": 4500,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_city_hall_tower": {
+      "id": "env_city_hall_tower",
+      "category": "env_building",
+      "object": {
+        "hp": 7000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_crane_harbor": {
+      "id": "env_crane_harbor",
+      "category": "env_building",
+      "object": {
+        "hp": 2200,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_freighter": {
+      "id": "env_freighter",
+      "category": "env_building",
+      "object": {
+        "hp": 8000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_silo": {
+      "id": "env_silo",
+      "category": "env_building",
+      "object": {
+        "hp": 9000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_tank_storage": {
+      "id": "env_tank_storage",
+      "category": "env_building",
+      "object": {
+        "hp": 2200,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_wagon_box": {
+      "id": "env_wagon_box",
+      "category": "env_prop",
+      "object": {
+        "hp": 1200,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_wagon_hopper": {
+      "id": "env_wagon_hopper",
+      "category": "env_prop",
+      "object": {
+        "hp": 1200,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_wagon_flat": {
+      "id": "env_wagon_flat",
+      "category": "env_prop",
+      "object": {
+        "hp": 1200,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_rail_track": {
+      "id": "env_rail_track",
+      "category": "env_prop"
+    },
+    "env_quay_wall": {
+      "id": "env_quay_wall",
+      "category": "env_prop"
+    },
+    "env_wagon_tank": {
+      "id": "env_wagon_tank",
+      "category": "env_prop",
+      "object": {
+        "hp": 1200,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_locomotive": {
+      "id": "env_locomotive",
+      "category": "env_prop",
+      "object": {
+        "hp": 2600,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_bridge_stone_wide": {
+      "id": "env_bridge_stone_wide",
+      "category": "env_bridge"
+    },
+    "env_bridge_harbor_pier": {
+      "id": "env_bridge_harbor_pier",
+      "category": "env_bridge"
+    },
+    "env_bridge_steel_girder": {
+      "id": "env_bridge_steel_girder",
+      "category": "env_bridge"
+    },
+    "env_bridge_dock": {
+      "id": "env_bridge_dock",
+      "category": "env_bridge"
+    },
+    "env_tree_urban": {
+      "id": "env_tree_urban",
+      "category": "env_tree",
+      "object": {
+        "hp": 400,
+        "min_caliber_mm": 20,
+        "crush_min_mass_kg": 18000
+      }
+    },
+    "env_bush_urban": {
+      "id": "env_bush_urban",
+      "category": "env_bush"
+    },
+    "env_pipe_bridge": {
+      "id": "env_pipe_bridge",
+      "category": "env_building",
+      "object": {
+        "hp": 2400,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_factory_boiler": {
+      "id": "env_factory_boiler",
+      "category": "env_building",
+      "object": {
+        "hp": 7000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_industrial_tower": {
+      "id": "env_industrial_tower",
+      "category": "env_building",
+      "object": {
+        "hp": 4500,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_harbor_shed": {
+      "id": "env_harbor_shed",
+      "category": "env_building",
+      "object": {
+        "hp": 7000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_freight_shed": {
+      "id": "env_freight_shed",
+      "category": "env_building",
+      "object": {
+        "hp": 7000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_ruin_industrial_a": {
+      "id": "env_ruin_industrial_a",
+      "category": "env_building",
+      "object": {
+        "hp": 4500,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_ruin_industrial_b": {
+      "id": "env_ruin_industrial_b",
+      "category": "env_building",
+      "object": {
+        "hp": 4500,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_ruin_industrial_c": {
+      "id": "env_ruin_industrial_c",
+      "category": "env_building",
+      "object": {
+        "hp": 4500,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_flag_camp": {
+      "id": "env_flag_camp",
+      "category": "env_prop"
+    },
+    "env_quonset_hut": {
+      "id": "env_quonset_hut",
+      "category": "env_building",
+      "object": {
+        "hp": 1800,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_harbor_cargo": {
+      "id": "env_harbor_cargo",
+      "category": "env_prop",
+      "object": {
+        "hp": 600,
+        "min_caliber_mm": 20,
+        "crush_min_mass_kg": 18000
+      }
+    },
+    "env_rubble_patch": {
+      "id": "env_rubble_patch",
+      "category": "env_prop"
+    },
+    "env_mole": {
+      "id": "env_mole",
+      "category": "env_building",
+      "object": {
+        "hp": 12000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_harbor_light": {
+      "id": "env_harbor_light",
+      "category": "env_building",
+      "object": {
+        "hp": 4000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_boat_riviera": {
+      "id": "env_boat_riviera",
+      "category": "env_prop",
+      "object": {
+        "hp": 700,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_casino": {
+      "id": "env_casino",
+      "category": "env_building",
+      "object": {
+        "hp": 7500,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_grand_hotel": {
+      "id": "env_grand_hotel",
+      "category": "env_building",
+      "object": {
+        "hp": 7000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_cliff_museum": {
+      "id": "env_cliff_museum",
+      "category": "env_building",
+      "object": {
+        "hp": 8500,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_stairs": {
+      "id": "env_stairs",
+      "category": "env_prop",
+      "object": {
+        "hp": 3500,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_retaining_wall": {
+      "id": "env_retaining_wall",
+      "category": "env_prop",
+      "object": {
+        "hp": 9000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_round_fort": {
+      "id": "env_round_fort",
+      "category": "env_building",
+      "object": {
+        "hp": 16000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_house_oriel": {
+      "id": "env_house_oriel",
+      "category": "env_building",
+      "object": {
+        "hp": 2800,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_town_gate": {
+      "id": "env_town_gate",
+      "category": "env_building",
+      "object": {
+        "hp": 7000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_water_castle": {
+      "id": "env_water_castle",
+      "category": "env_building",
+      "object": {
+        "hp": 6500,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_house_gable_stone": {
+      "id": "env_house_gable_stone",
+      "category": "env_building",
+      "object": {
+        "hp": 4500,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_minster": {
+      "id": "env_minster",
+      "category": "env_building",
+      "object": {
+        "hp": 11000,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_wall_tower": {
+      "id": "env_wall_tower",
+      "category": "env_building",
+      "object": {
+        "hp": 6500,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_river_mill": {
+      "id": "env_river_mill",
+      "category": "env_building",
+      "object": {
+        "hp": 5500,
+        "min_caliber_mm": 20
+      }
+    },
+    "env_river_steamer": {
+      "id": "env_river_steamer",
+      "category": "env_prop",
+      "object": {
+        "hp": 1400,
+        "min_caliber_mm": 20
+      }
+    },
     "uk_inf_rifle_squad": {
       "id": "uk_inf_rifle_squad",
       "category": "inf_rifle",
@@ -47963,6 +48523,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -47971,7 +48532,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -48250,6 +48812,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -48258,7 +48821,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -48537,6 +49101,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -48545,7 +49110,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -48824,6 +49390,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -48832,7 +49399,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -49111,6 +49679,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -49119,7 +49688,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -49397,6 +49967,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -49405,7 +49976,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {
@@ -50222,6 +50794,7 @@
           "env_tree_cypress",
           "env_tree_olive",
           "env_tree_blossom",
+          "env_tree_urban",
           "env_wall_stone",
           "env_fence_wood",
           "env_fence_picket",
@@ -50230,7 +50803,8 @@
           "env_wall_field",
           "env_sunflowers",
           "env_railing_iron",
-          "env_kiosk"
+          "env_kiosk",
+          "env_harbor_cargo"
         ]
       },
       "protection": {

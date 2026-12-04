@@ -23,7 +23,7 @@ or not.
 |---|---|
 | W A S D, arrow keys *(rebindable)*, mouse at the screen edge | Pan |
 | Mouse wheel, trackpad pinch | Zoom (towards the cursor; towards the screen center while the camera follows a unit). A short line in the upper middle shows the zoom: "Zoom 150 %" (100 % = the view a match starts with, more = closer) |
-| Shift + mouse wheel | Zoom in steps: 25, 50, 75, 100, 150, 200, 300, 400 % and the two limits (one step per notch; on a Mac the sideways wheel that Shift makes of a mouse wheel counts too) |
+| Shift + mouse wheel | Zoom in steps: 4, 8, 10, 25, 50, 75, 100, 150, 200, 300, 400 % and the limits (one step per notch; on a Mac the sideways wheel that Shift makes of a mouse wheel counts too) |
 | Middle mouse drag, Option/Alt + mouse move, two-finger trackpad pan | Grab the map |
 | Q / E *(rebindable)* | Turn by 45° |
 | N *(rebindable)* | Face north |

@@ -1,0 +1,38 @@
+# Modular 3D dressed-stone canal and harbor quay wall (prompt 252): 5.6 m wide,
+# anchored at its -X inland bank edge while its +X vertical dressed-stone wall
+# extends ~2 m past the nominal waterline and 4.5 m deep, completely erasing
+# every 2 m diagonal terrain stair-step along curved canals and harbor quays.
+unit = "env_quay_wall"
+assembly = "env"
+
+[surface]
+stone = "grey"
+
+[[variant]]
+name = "Intact"
+part = "quay_wall"
+variant = "plain"
+embed = 4.5
+seed = 2520
+
+[[variant]]
+name = "Short"
+part = "quay_wall"
+variant = "plain"
+dims_m = [6.0, 5.6, 0.72]
+embed = 4.5
+seed = 2521
+
+[[variant]]
+name = "Pier"
+part = "quay_wall"
+variant = "pier"
+embed = 4.5
+seed = 2522
+
+[[variant]]
+name = "Stairs"
+part = "quay_wall"
+variant = "stairs"
+embed = 4.5
+seed = 2523

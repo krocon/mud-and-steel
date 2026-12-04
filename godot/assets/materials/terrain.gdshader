@@ -109,6 +109,10 @@ uniform vec2 scree_grade = vec2(0.42, 0.62);
 // Colored strata (prompt 146, the red rock look `canyon`): rock bands
 // alternate with this color multiplier, `a` = how much (0: none).
 uniform vec4 strata_tint = vec4(0.0);
+// Prompt 251: industrial urban ground shader (curved cobblestone streets with
+// pale stone curbstones & worn driving lanes, dusty rubble courtyards, concrete
+// quay slabs, matte cinder rail ballast), 0 = off (every other biome untouched).
+uniform float urban_ground = 0.0;
 // Height (m) above which snow lies (mountains), and its fade.
 uniform float snow_line = 1000000.0;
 uniform float snow_line_fade = 25.0;
@@ -182,6 +186,13 @@ vec2 rotate(vec2 p, float a) {
 	return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
 }
 
+// Deterministic world-space 2D hash for urban cobblestone/slab micro-variation (prompt 251).
+float urban_hash2(vec2 q) {
+	vec3 p3 = fract(vec3(q.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
+
 void fragment() {
 	CLOUD_FRAGMENT(0.35)
 	cloud_share = cloud_sun(world_pos);
@@ -193,10 +204,20 @@ void fragment() {
 	// Reduce warp on roads and tracks (prompt 205) so straight/diagonal
 	// streets stay clean without ±1.6 m macro wobble.
 	vec2 base_uv = ((p + half_size) / cell + 0.5) / texel;
+	if (urban_ground > 0.001 && has_water && PROJECTION_MATRIX[3][3] < 0.5) {
+		// Prevent coarse terrain LOD triangles across steep quay walls from poking above the
+		// LOD-0 canal water surface (eliminates black shoreline triangles at mid/far zoom).
+		float deep_here = texture(splat1_tex, base_uv).a;
+		float w_level = texture(water_tex, base_uv).r;
+		if (deep_here > 0.5 && w_level > -9000.0 && world_pos.y > w_level - 0.12) {
+			discard;
+		}
+	}
 	vec2 warp = (vec2(macro_near.a, macro_far.g) - 0.5) * 1.6;
 	vec4 s0_raw = texture(splat0_tex, base_uv);
 	float road_track_raw = clamp((s0_raw.g + s0_raw.b) * 2.0, 0.0, 1.0);
-	vec2 data_uv = ((p + half_size) / cell + 0.5 + warp * mix(1.0, 0.25, road_track_raw)) / texel;
+	float road_warp_k = mix(0.25, 0.03, urban_ground * clamp(s0_raw.b * 3.0, 0.0, 1.0));
+	vec2 data_uv = ((p + half_size) / cell + 0.5 + warp * mix(1.0, road_warp_k, road_track_raw)) / texel;
 
 	vec2 nxz = texture(normal_tex, base_uv).rg * 2.0 - 1.0;
 	vec3 base_n = normalize(vec3(nxz.x, sqrt(max(1.0 - dot(nxz, nxz), 0.0)), nxz.y));
@@ -408,6 +429,135 @@ void fragment() {
 		float fine = texture(macro_tex, p / 7.0 + 0.53).b;
 		field_rows = field_apply(p, fields.rgb, texture(field_tex, base_uv).a, macro_far, macro_near, fine, px,
 			albedo, detail, rough);
+	}
+
+	// Prompt 251: industrial urban ground surfaces (only when `urban_ground > 0.0`,
+	// leaving every other biome untouched). All pattern coordinates use world-space
+	// `p` exclusively; pixel footprint `px` only fades detail weights (prompt 071).
+	if (urban_ground > 0.001) {
+		float px = max(length(dpdx), length(dpdy));
+		vec2 du = vec2(0.55, 0.0) / texel;
+		vec2 dv = vec2(0.0, 0.55) / texel;
+		float r_c = texture(splat0_tex, base_uv).b;
+		float r_px = texture(splat0_tex, base_uv + du).b;
+		float r_mx = texture(splat0_tex, base_uv - du).b;
+		float r_pz = texture(splat0_tex, base_uv + dv).b;
+		float r_mz = texture(splat0_tex, base_uv - dv).b;
+		float rw = (r_c * 2.0 + r_px + r_mx + r_pz + r_mz) / 6.0;
+		vec2 r_grad = vec2(r_px - r_mx, r_pz - r_mz);
+		float r_grad_len = length(r_grad);
+		vec2 r_out = r_grad_len > 1e-4 ? (-r_grad / r_grad_len) : vec2(0.0);
+
+		// 1. Weathered cool stone-grey European urban courtyard, cobble & rubble floor (`SAND`, layer 3).
+		float yard = smoothstep(0.16, 0.62, w[3]) * (1.0 - smoothstep(0.24, 0.48, rw)) * urban_ground;
+		if (yard > 0.001) {
+			vec4 fine_m = texture(macro_tex, p / 10.5 + vec2(0.17, 0.43));
+			vec4 fine_s = texture(macro_tex, p / 3.4 + vec2(0.61, 0.19));
+			// Cool slate-ash stone base (B > G > R cancels warm sun so urban fill reads grey, never brown!).
+			vec3 base_yard = vec3(0.122, 0.136, 0.154) * mix(0.72, 1.28, macro_far.r) * mix(0.78, 1.22, macro_near.g);
+			// Organic pale weathered limestone/mortar rubble drifts, dark clinker crumbs, soot & dark moss.
+			float mortar = smoothstep(0.46, 0.78, macro_near.r * 0.46 + fine_m.b * 0.34 + fine_s.r * 0.20);
+			float brick_dust = smoothstep(0.60, 0.86, fine_m.r * 0.55 + fine_s.g * 0.45);
+			float soot = smoothstep(0.50, 0.82, macro_near.b * 0.48 + fine_m.g * 0.32 + macro_far.g * 0.20);
+			float weed = smoothstep(0.72, 0.90, macro_near.g * 0.55 + fine_s.b * 0.45) * (1.0 - mortar);
+			float grit_vis = smoothstep(0.48, 0.07, px);
+			float grit = urban_hash2(floor(p / 0.36));
+			base_yard = mix(base_yard, vec3(0.242, 0.258, 0.280), mortar * 0.62);
+			base_yard = mix(base_yard, vec3(0.190, 0.108, 0.088), brick_dust * 0.32);
+			base_yard = mix(base_yard, vec3(0.074, 0.112, 0.052), weed * 0.42);
+			base_yard *= mix(1.0, 0.52, soot * 0.78);
+			base_yard *= mix(1.0, 0.78 + 0.44 * grit, grit_vis * 0.65);
+			// Smooth organic rubble normal perturbation from fine_s (zero square block artifacts!).
+			vec3 rubble_n = vec3((fine_s.r - 0.5) * 0.54, 0.0, (fine_s.g - 0.5) * 0.54) * smoothstep(1.4, 0.16, px);
+			albedo = mix(albedo, mix(albedo * 0.50, base_yard, 0.94), yard);
+			detail = mix(detail, detail * 0.36 + rubble_n, yard);
+			rough = mix(rough, 0.95, yard);
+		}
+
+		// 2. Deep oily charcoal-slate crushed-stone rail ballast (`MUD`, layer 4) under yards & roundhouse.
+		float ballast = smoothstep(0.10, 0.52, w[4]) * (1.0 - smoothstep(0.28, 0.54, rw)) * urban_ground;
+		if (ballast > 0.001) {
+			vec4 fine_b = texture(macro_tex, p / 7.5 + vec2(0.31, 0.57));
+			float grit_vis = smoothstep(0.50, 0.08, px);
+			float grit = urban_hash2(floor(p / 0.32));
+			vec3 cinder = vec3(0.082, 0.092, 0.106) * mix(0.74, 1.26, macro_near.g) * mix(1.0, 0.76 + 0.48 * grit, grit_vis * 0.70);
+			float pale_gravel = smoothstep(0.56, 0.84, fine_b.r * 0.6 + macro_near.r * 0.4);
+			float rail_weed = smoothstep(0.68, 0.90, fine_b.g * 0.55 + macro_near.b * 0.45);
+			cinder = mix(cinder, vec3(0.165, 0.180, 0.200), pale_gravel * 0.40);
+			cinder = mix(cinder, vec3(0.068, 0.102, 0.048), rail_weed * 0.34);
+			albedo = mix(albedo, cinder, ballast * 0.95);
+			detail *= mix(1.0, 0.65, ballast);
+			rough = mix(rough, 0.96, ballast);
+		}
+
+		// 3. Weathered dark gravel & wheel-rutted staging yards in the 4 corner camps (`TRACK`, layer 1).
+		float camp = smoothstep(0.18, 0.62, w[1]) * (1.0 - smoothstep(0.28, 0.54, rw)) * urban_ground;
+		if (camp > 0.001) {
+			vec4 fine_c = texture(macro_tex, p / 9.0 + vec2(0.41, 0.13));
+			vec3 earth_pad = vec3(0.132, 0.144, 0.160) * mix(0.78, 1.22, macro_near.r) * mix(0.86, 1.14, macro_far.r);
+			float tire_rut = smoothstep(0.46, 0.78, macro_near.b * 0.6 + fine_c.g * 0.4);
+			float tuft = smoothstep(0.64, 0.88, fine_c.b * 0.6 + macro_near.g * 0.4);
+			earth_pad *= mix(1.0, 0.66, tire_rut * 0.76);
+			earth_pad = mix(earth_pad, vec3(0.075, 0.114, 0.052), tuft * 0.48);
+			albedo = mix(albedo, mix(albedo * 0.45, earth_pad, 0.90), camp);
+			detail *= mix(1.0, 0.55, camp);
+			rough = mix(rough, 0.93, camp);
+		}
+
+		// 4. Weathered granite-cobble streets + pale stone sidewalks + gritty dock-stone quays (`ROAD`, layer 2).
+		float road_mask = smoothstep(0.20, 0.34, rw) * urban_ground;
+		if (road_mask > 0.001) {
+			float curb_outer = smoothstep(0.20, 0.28, rw) * (1.0 - smoothstep(0.30, 0.38, rw));
+			float curb_band = smoothstep(0.26, 0.34, rw) * (1.0 - smoothstep(0.47, 0.56, rw));
+			float gutter = smoothstep(0.48, 0.55, rw) * (1.0 - smoothstep(0.57, 0.66, rw));
+			float pave = smoothstep(0.50, 0.60, rw);
+			float plaza = smoothstep(0.93, 0.992, rw);
+			vec4 fine_q = texture(macro_tex, p / 13.0 + vec2(0.23, 0.71));
+			// Cool weathered European asphalt & granite-cobble grey (blue counter-tint cancels warm sun -> zero beige!).
+			vec3 road_col = vec3(0.165, 0.186, 0.214) * mix(0.82, 1.18, macro_near.g) * mix(0.88, 1.12, macro_far.r);
+			// World-space staggered cobblestone micro-pattern (0.42 x 0.28 m), smoothly faded with px.
+			float cobble_vis = smoothstep(0.36, 0.06, px);
+			if (cobble_vis > 0.001) {
+				float row_i = floor(p.y / 0.28);
+				vec2 cp = vec2(p.x / 0.42 + 0.5 * mod(row_i, 2.0), p.y / 0.28);
+				vec2 cf = abs(fract(cp) - 0.5);
+				float joint = smoothstep(0.40, 0.49, max(cf.x, cf.y));
+				float stone_v = urban_hash2(floor(cp));
+				road_col *= mix(1.0, (0.84 + 0.32 * stone_v) * (1.0 - 0.30 * joint), cobble_vis * (1.0 - plaza * 0.55));
+			}
+			// Curve-following twin wheel-wear driving tracks & pale-grey center lane hint on streets.
+			float lane = smoothstep(0.56, 0.72, rw) * (1.0 - smoothstep(0.84, 0.96, rw)) * (1.0 - plaza);
+			float center_mark = smoothstep(0.94, 0.985, rw) * (1.0 - plaza);
+			road_col *= mix(1.0, 0.76, lane * 0.88);
+			road_col = mix(road_col, vec3(0.30, 0.33, 0.37), center_mark * 0.36);
+			// Gritty weathered soot-stained stone slabs, oil puddles & dock wear on quays & plazas!
+			if (plaza > 0.001) {
+				float dock_grime = smoothstep(0.40, 0.80, fine_q.r * 0.52 + macro_near.b * 0.48);
+				float dock_light = smoothstep(0.58, 0.86, fine_q.g * 0.55 + macro_near.r * 0.45);
+				float oil_stain = smoothstep(0.62, 0.88, fine_q.b * 0.55 + macro_far.g * 0.45);
+				vec3 plaza_col = vec3(0.188, 0.208, 0.234) * mix(0.82, 1.18, macro_near.g) * mix(1.06, 0.62, dock_grime * 0.84);
+				plaza_col = mix(plaza_col, vec3(0.285, 0.308, 0.338), dock_light * 0.34);
+				plaza_col *= mix(1.0, 0.65, oil_stain * 0.60);
+				float slab_vis = smoothstep(2.4, 0.28, px);
+				if (slab_vis > 0.001) {
+					vec2 sf = abs(fract(p / 4.2) - 0.5);
+					float s_joint = smoothstep(0.460, 0.498, max(sf.x, sf.y));
+					float s_tone = urban_hash2(floor(p / 4.2));
+					plaza_col *= mix(1.0, (0.86 + 0.28 * s_tone) * (1.0 - 0.34 * s_joint), slab_vis);
+				}
+				road_col = mix(road_col, plaza_col, plaza);
+			}
+			// Crisp weathered granite sidewalk/curbstone band framing every curved street!
+			vec3 curb_col = vec3(0.275, 0.298, 0.328) * mix(0.88, 1.12, macro_near.r);
+			vec3 surface_col = mix(albedo, road_col, pave * 0.90);
+			surface_col = mix(surface_col, curb_col, curb_band * 0.82);
+			surface_col *= 1.0 - 0.16 * curb_outer - 0.18 * gutter;
+			albedo = mix(albedo, surface_col, road_mask);
+			// Crisp normal bevel at the curbstone edge (sunlit highlight / crisp gutter shadow).
+			vec3 curb_n = vec3(r_out.x, 0.0, r_out.y) * (curb_outer - gutter * 0.85) * 0.38 * smoothstep(2.2, 0.40, px);
+			detail = mix(detail, detail * 0.52 + curb_n, road_mask);
+			rough = mix(rough, mix(0.86, 0.74, lane), road_mask);
+		}
 	}
 
 	// Rock walls (mountains): strata, bands of lighter and darker rock.

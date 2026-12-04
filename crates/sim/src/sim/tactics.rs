@@ -64,10 +64,20 @@ pub(super) struct TacticsRt {
     /// Prompt 234: minimum retreat lock duration in ticks.
     #[serde(default)]
     pub(super) retreat_lock: u32,
+    /// `[tank_motion]` in ticks and game units (off in older saved games).
+    #[serde(default)]
+    pub(super) tank_motion: super::motion::TankMotionRt,
+    /// `[infantry_motion]` in ticks and game units (off in older saved games).
+    #[serde(default)]
+    pub(super) infantry_motion: super::infantry_motion::InfantryMotionRt,
 }
 
 /// Ticks of `ms` real milliseconds at `tick_hz` with the time factor
 /// `(num, den)` (as `sim/infantry.rs`).
+pub(super) fn ticks_of(ms: u32, tick_hz: u32, (num, den): (u32, u32)) -> u32 {
+    ticks(ms, tick_hz, (num, den))
+}
+
 fn ticks(ms: u32, tick_hz: u32, (num, den): (u32, u32)) -> u32 {
     let (num, den) = if num == 0 || den == 0 {
         (1, 1)
@@ -128,6 +138,19 @@ impl TacticsRt {
                     .map_or((1, 1), |t| t.combat.time_ratio);
                 ticks(ms, tick_hz, general)
             }),
+            tank_motion: super::motion::TankMotionRt::new(&rules.tank_motion, tick_hz, |ms| {
+                let general = unit_types
+                    .iter()
+                    .find(|t| t.combat.is_infantry())
+                    .or_else(|| unit_types.first())
+                    .map_or((1, 1), |t| t.combat.time_ratio);
+                ticks(ms, tick_hz, general)
+            }),
+            infantry_motion: super::infantry_motion::InfantryMotionRt::new(
+                &rules.infantry_motion,
+                tick_hz,
+                t,
+            ),
             rules,
         }
     }
@@ -305,6 +328,23 @@ pub(super) struct Tactics {
     /// Ticks remaining before other orders may cancel the retreat.
     #[serde(default)]
     pub(super) retreat_lock: u32,
+    /// Direction toward incoming enemy fire (unit length; valid while `threat_ticks > 0`).
+    #[serde(default)]
+    pub(super) threat_dir: Vec2,
+    #[serde(default)]
+    pub(super) threat_ticks: u32,
+    /// Cooldown (ticks) before another automatic wall-cover route detour.
+    #[serde(default)]
+    pub(super) detour_cooldown: u32,
+    /// Cooldown (ticks) before automatically taking shelter inside a building.
+    #[serde(default)]
+    pub(super) shelter_cooldown: u32,
+    /// Last building left by a player order (never immediately re-entered).
+    #[serde(default)]
+    pub(super) left_building: Option<u32>,
+    /// Active wall object the squad is hugging while moving under fire.
+    #[serde(default)]
+    pub(super) wall_cover: Option<u32>,
 }
 
 impl Tactics {
@@ -364,6 +404,21 @@ impl Tactics {
                     h.write_i64(p.y.to_bits());
                 }
             }
+        }
+        if self.threat_ticks > 0
+            || self.detour_cooldown > 0
+            || self.shelter_cooldown > 0
+            || self.left_building.is_some()
+            || self.wall_cover.is_some()
+        {
+            h.write_u8(0xa5);
+            h.write_i64(self.threat_dir.x.to_bits());
+            h.write_i64(self.threat_dir.y.to_bits());
+            h.write_u32(self.threat_ticks);
+            h.write_u32(self.detour_cooldown);
+            h.write_u32(self.shelter_cooldown);
+            h.write_u32(self.left_building.unwrap_or(u32::MAX));
+            h.write_u32(self.wall_cover.unwrap_or(u32::MAX));
         }
     }
 
@@ -480,6 +535,16 @@ pub(super) fn auto_stance(squad: &Squad, moving: bool, wanted: Stance) -> Stance
         return wanted;
     }
     let t = &squad.tactics;
+    // Dashing into a nearby building for shelter: sprint upright into the
+    // doorway instead of crawling prone outside the walls.
+    if squad.enter.is_some() {
+        return Stance::Stand;
+    }
+    // Actively scrambling behind/along a sheltered house wall under fire:
+    // crouch-jog behind the wall instead of stalling prone in the street.
+    if moving && t.wall_cover.is_some() {
+        return Stance::Kneel;
+    }
     if t.pinned {
         return Stance::Prone;
     }
@@ -622,6 +687,14 @@ impl Sim {
             }
             self.track_target(i);
             self.blind_fire_step(i);
+            // Under heavy/sustained fire, dash into a nearby safe building if available.
+            if self.try_auto_shelter(i) {
+                continue;
+            }
+            // Under fire on the move, bend the route behind or along a nearby house wall;
+            // standing under fire, re-orient cover spots away from the incoming threat.
+            self.try_wall_detour(i);
+            self.orient_standing_cover_to_fire(i);
             // The whole squad charges in the last stretch (prompt 196):
             // no bounds.
             let assault = self.assaulting(i);
@@ -637,18 +710,46 @@ impl Sim {
                     }
                 }
             }
-            // Suppression slows the squad down (crawling is slow enough).
+            // Suppression slows the squad down (crawling is slow enough;
+            // squads actively dashing into a building doorway keep sprinting).
+            let dashing_to_shelter = self.units[i]
+                .squad
+                .as_ref()
+                .is_some_and(|s| s.enter.is_some());
+            let shelter_sprint = dashing_to_shelter
+                && self.tactics.infantry_motion.shelter_enabled
+                && self.squad_under_fire(i);
+            let hugging_wall = self.units[i]
+                .squad
+                .as_ref()
+                .is_some_and(|s| s.tactics.wall_cover.is_some());
             let points = self.units[i]
                 .squad
                 .as_ref()
                 .filter(|s| s.stance != Stance::Prone)
                 .map_or(0, |s| s.tactics.points());
+            let sprint_pct = self.tactics.rules.retreat.speed_pct.max(135);
             let unit = &mut self.units[i];
-            if points > 0 && unit.speed_pct > 0 {
-                let pct = self.tactics.rules.suppression.speed_factor_pct(points);
+            if !dashing_to_shelter && points > 0 && unit.speed_pct > 0 {
+                let mut pct = self.tactics.rules.suppression.speed_factor_pct(points);
+                if hugging_wall {
+                    pct = pct.max(75);
+                }
                 unit.speed_pct = (unit.speed_pct * pct / 100).max(1);
             }
+            // Scrambling into or along a sheltered house wall under fire: keep a
+            // brisk crouch-jog instead of crawling slowly across the open street.
+            if hugging_wall && unit.speed_pct > 0 && matches!(unit.route, Route::Following { .. }) {
+                unit.speed_pct = unit.speed_pct.max(100);
+            }
             self.rush_step(i);
+            if shelter_sprint && self.units[i].speed_pct > 0 {
+                let unit = &mut self.units[i];
+                unit.speed_pct = unit.speed_pct.max(sprint_pct);
+                if let Some(s) = &mut unit.squad {
+                    s.tactics.running = true;
+                }
+            }
             self.halt_while_down(i);
         }
     }
@@ -794,6 +895,18 @@ impl Sim {
         }
         t.contact = t.contact.saturating_sub(1);
         t.blind_now = false;
+        t.threat_ticks = t.threat_ticks.saturating_sub(1);
+        if t.threat_ticks == 0 {
+            t.threat_dir = Vec2::ZERO;
+        }
+        t.detour_cooldown = t.detour_cooldown.saturating_sub(1);
+        t.shelter_cooldown = t.shelter_cooldown.saturating_sub(1);
+        if t.shelter_cooldown == 0 {
+            t.left_building = None;
+        }
+        if squad.suppressed == 0 && t.suppression == 0 {
+            t.wall_cover = None;
+        }
         if !t.jammed.is_empty() {
             for j in &mut t.jammed {
                 *j = j.saturating_sub(1);
@@ -877,6 +990,7 @@ impl Sim {
         let unit = &self.units[i];
         let squad = unit.squad.as_ref()?;
         if squad.garrison.is_some()
+            || squad.enter.is_some()
             || unit.combat.fire_mode == FireMode::HoldFire
             || unit.combat.attack.is_some()
             || unit.route == Route::None
@@ -891,6 +1005,17 @@ impl Sim {
         }
         let teams = self.team_count(i);
         if unit.drill.advancing() {
+            // Explicit attack-move (`Engage::All`) bounds from the start;
+            // normal right-click (`Engage::Infantry`) marches smoothly in
+            // column while no enemy is in sight and not under fire.
+            if self.tactics.infantry_motion.enabled
+                && !unit.drill.cautious_advance()
+                && squad.tactics.contact == 0
+                && !self.squad_under_fire(i)
+                && !self.squad_sees_enemy(i)
+            {
+                return None;
+            }
             // Single teams on attack-move halt to fight (prompt 046).
             return (teams == 2).then_some(2);
         }
@@ -1103,11 +1228,12 @@ impl Sim {
 
     /// Adds `points` of suppression to squad `j` (blasts of shells and
     /// bombs; rounds and hits go through [`TacticsRt::near_miss`] and
-    /// [`TacticsRt::hit`]).
-    pub(super) fn suppress_blast(&mut self, j: usize) {
+    /// [`TacticsRt::hit`]) and remembers the blast direction.
+    pub(super) fn suppress_blast(&mut self, j: usize, blast_pos: Vec2) {
         if let Some(s) = &mut self.units[j].squad {
             self.tactics.blast(s);
         }
+        self.record_squad_blast_threat(j, blast_pos);
     }
 
     /// Tactical state of a squad (`None` for vehicles and unknown ids).

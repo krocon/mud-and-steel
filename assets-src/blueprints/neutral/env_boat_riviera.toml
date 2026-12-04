@@ -1,0 +1,31 @@
+# Prompt 157. Period 1944 Mediterranean wooden boats (Fishing, Launch, Sail, Beached); scenery.
+unit = "env_boat_riviera"
+assembly = "env"
+
+[surface]
+stone = "sand"
+roof = "clay"
+
+[[variant]]
+name = "Fishing"
+part = "boat_riviera"
+boat_style = "fishing"
+seed = 15720
+
+[[variant]]
+name = "Launch"
+part = "boat_riviera"
+boat_style = "launch"
+seed = 15721
+
+[[variant]]
+name = "Sail"
+part = "boat_riviera"
+boat_style = "sail"
+seed = 15722
+
+[[variant]]
+name = "Beached"
+part = "boat_riviera"
+boat_style = "beached"
+seed = 15723

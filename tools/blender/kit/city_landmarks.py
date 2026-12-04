@@ -341,8 +341,15 @@ def chimney_tall(model, name, p, box):
     mb.cylinder((0, 0, base_top + 0.6), (0, 0, crown), rad(base_top + 0.6), r1, seg=20, mat="Stone", cap0=False,
                 cap1=False, smooth=True)
     for zb in range(int(base_top) + 12, int(crown) - 4, 14):
-        mb.cylinder((0, 0, zb), (0, 0, zb + 0.7), rad(zb) + 0.14, rad(zb + 0.7) + 0.14, seg=20, mat="Stone",
+        mb.style(kind=3)
+        mb.cylinder((0, 0, zb), (0, 0, zb + 0.55), rad(zb) + 0.14, rad(zb + 0.55) + 0.14, seg=20, mat="Metal",
                     smooth=True)
+    # Prompt 258: dark soot-blackened upper collar leading into the corbelled crown.
+    soot_z = crown - min(8.5, (crown - base_top) * 0.14)
+    mb.style(kind=3)
+    mb.cylinder((0, 0, soot_z), (0, 0, crown), rad(soot_z) + 0.05, r1 + 0.05, seg=20, mat="Metal",
+                cap0=False, cap1=False, smooth=True)
+    mb.style(kind=3)
     mb.cylinder((0, 0, crown), (0, 0, crown + 1.2), r1, r1 + 0.5, seg=20, mat="Stone", cap0=False, cap1=False)
     mb.cylinder((0, 0, crown + 1.2), (0, 0, H), r1 + 0.5, r1 + 0.45, seg=20, mat="Stone", cap0=False, cap1=False)
     # the soot-black inside and the rim
@@ -364,14 +371,15 @@ def chimney_tall(model, name, p, box):
         _cut(mb, first, zcut, (-0.15, 0.22))
         _holes(mb, r, rings, 5, base_top + 6, base_top + 26, size=(1.4, 1.8))
         for k in range(5):
-            _rubble(deb, r, S * 1.5 + r.uniform(0, 4), r.uniform(-S, S), 3.0, 3.0, 2.0, n=1, mat="Stone")
+            a = 2 * math.pi * k / 5
+            _rubble(deb, r, math.cos(a) * S * 0.55, math.sin(a) * S * 0.55, 2.2, 2.2, 1.8, n=1, mat="Stone")
     else:
         zcut = H * 0.25
         _cut(mb, first, zcut, (0.2, 0.1))
         _holes(mb, r, faces, 3, 2.0, base_top - 2.5, size=(1.6, 2.0))
         for k in range(7):
             a = 2 * math.pi * k / 7
-            _rubble(deb, r, math.cos(a) * S * 1.3, math.sin(a) * S * 1.3, 3.2, 3.2, 3.0, n=1, mat="Stone")
+            _rubble(deb, r, math.cos(a) * S * 0.58, math.sin(a) * S * 0.58, 2.2, 2.2, 2.4, n=1, mat="Stone")
 
 
 # -- big wheel ---------------------------------------------------------------------------

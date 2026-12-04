@@ -181,6 +181,9 @@ fn t34_hits_on_tiger(x: i32, y: i32) -> Vec<(Face, bool)> {
             (P1, "de_tiger1_e", 0, 0, HOLD),
         ],
     );
+    // Static armor-plate formula check: keep the Tiger's hull fixed instead
+    // of letting `[tank_motion]` angle its front armor toward the T-34.
+    sim.set_tank_motion_rules(sim::TankMotionRules::OFF);
     let events = run_until_destroyed(&mut sim, UnitId(1), 400);
     events
         .iter()

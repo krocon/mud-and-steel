@@ -1195,17 +1195,19 @@ impl Sim {
             .collect();
         let ids: Vec<UnitId> = self.crossings.camo.keys().copied().collect();
         for id in ids {
-            let alive = self
-                .crossing_index(id)
-                .map(|i| (self.units[i].alive(), self.units[i].position));
-            let Some((true, position)) = alive else {
+            let alive = self.crossing_index(id).map(|i| {
+                let u = &self.units[i];
+                let turning = u.motion.pivoting || u.motion.yaw_rate != Fixed::ZERO;
+                (u.alive(), u.position, turning)
+            });
+            let Some((true, position, turning)) = alive else {
                 self.crossings.camo.remove(&id);
                 continue;
             };
             let Some(c) = self.crossings.camo.get_mut(&id) else {
                 continue;
             };
-            if position == c.last {
+            if position == c.last && !turning {
                 c.setup = c.setup.saturating_sub(1);
                 c.still = c.still.saturating_add(1);
             } else {

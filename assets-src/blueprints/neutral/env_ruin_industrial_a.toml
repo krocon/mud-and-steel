@@ -1,0 +1,41 @@
+# Red-brick Gründerzeit industrial townhouse & dramatic jagged 2-3 storey ruin (prompt 267).
+unit = "env_ruin_industrial_a"
+assembly = "env"
+
+[surface]
+brick = "red"
+stone = "sand"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "ruin_industrial"
+role = "intact"
+style = "risalit"
+wall_mat = "Stone"
+wall_kind = 3
+seed = 2671
+
+[[variant]]
+name = "Damaged"
+part = "ruin_industrial"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+style = "risalit"
+wall_mat = "Stone"
+wall_kind = 3
+seed = 2671
+
+[[variant]]
+name = "Ruin"
+part = "ruin_industrial"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+style = "risalit"
+wall_mat = "Stone"
+wall_kind = 3
+seed = 2671

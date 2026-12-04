@@ -375,6 +375,12 @@ func _layout_test(test: Node, main: Node3D, hud: Control, tanks: Array[int]) -> 
 	test._check(cam.zoom_percent() == 75, "two zoom steps out from 150 %% give %d %%" % cam.zoom_percent())
 	await test._frames(2)
 	test._check(hud.zoom_toast.shown_text.contains("75"), "zoom percentage not shown: '%s'" % hud.zoom_toast.shown_text)
+	for expected_pct: int in [50, 25, 10, 8, 4]:
+		cam.step_zoom(-1, Vector2.ZERO)
+		test._check(cam.zoom_percent() == expected_pct, "zoom step out gave %d %%, expected %d %%" % [cam.zoom_percent(), expected_pct])
+	for expected_pct: int in [8, 10, 25, 50, 75]:
+		cam.step_zoom(1, Vector2.ZERO)
+		test._check(cam.zoom_percent() == expected_pct, "zoom step in gave %d %%, expected %d %%" % [cam.zoom_percent(), expected_pct])
 	main.close_view.toggle()
 	test._check(main.close_view.active and cam.target_distance <= 30.0 and cam.target_tilt < 0.0,
 		"close view: distance %.0f, tilt %.2f" % [cam.target_distance, cam.target_tilt])

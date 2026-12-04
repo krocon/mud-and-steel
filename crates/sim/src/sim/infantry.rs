@@ -64,6 +64,15 @@ pub(super) struct Soldier {
     /// Ticks after getting up before he throws himself down again.
     #[serde(default)]
     pub(super) up: u32,
+    /// Current movement speed (m/tick) for smooth individual acceleration.
+    #[serde(default)]
+    pub(super) speed: Fixed,
+    /// Staggered startup delay (ticks) when stepping off from standstill.
+    #[serde(default)]
+    pub(super) lag: u8,
+    /// Whether this soldier was actively moving on the previous tick.
+    #[serde(default)]
+    pub(super) was_moving: bool,
 }
 
 impl Soldier {
@@ -104,7 +113,7 @@ pub(super) struct Squad {
     /// Where the squad entered its building; it leaves there.
     door: Vec2,
     /// Building to enter on arrival.
-    enter: Option<u32>,
+    pub(super) enter: Option<u32>,
     /// Round robin over living soldiers for muzzles.
     pub(super) turn: u32,
     /// Squad position for which the cover spots were chosen.
@@ -112,6 +121,10 @@ pub(super) struct Squad {
     /// Fire teams, suppression, blind fire, jams (prompt 047).
     #[serde(default)]
     pub(super) tactics: super::tactics::Tactics,
+    /// Recorded breadcrumb trail along the squad's traversed route so marching
+    /// columns bend smoothly around corners.
+    #[serde(default)]
+    pub(super) trail: Vec<Vec2>,
 }
 
 impl Squad {
@@ -181,6 +194,12 @@ impl Squad {
                 h.write_u32(s.down);
                 h.write_u32(s.up);
             }
+            if s.speed > Fixed::ZERO || s.lag > 0 || s.was_moving {
+                h.write_u8(0xa1);
+                h.write_i64(s.speed.to_bits());
+                h.write_u8(s.lag);
+                h.write_u8(u8::from(s.was_moving));
+            }
         }
         h.write_u8(self.stance.index() as u8);
         h.write_u8(match self.order {
@@ -203,6 +222,14 @@ impl Squad {
             }
         }
         self.tactics.hash_into(h);
+        if !self.trail.is_empty() {
+            h.write_u8(0xa2);
+            h.write_u64(self.trail.len() as u64);
+            for p in &self.trail {
+                h.write_i64(p.x.to_bits());
+                h.write_i64(p.y.to_bits());
+            }
+        }
     }
 }
 
@@ -547,6 +574,9 @@ impl Sim {
                     wound: super::care::Wound::default(),
                     down: 0,
                     up: 0,
+                    speed: Fixed::ZERO,
+                    lag: 0,
+                    was_moving: false,
                 }
             })
             .collect();
@@ -562,6 +592,7 @@ impl Sim {
             turn: 0,
             spots_at: None,
             tactics: super::tactics::Tactics::default(),
+            trail: Vec::new(),
         }))
     }
 
@@ -756,6 +787,11 @@ impl Sim {
     /// Takes unit `i` out of its building (to where it entered), and drops
     /// a pending order to enter one.
     pub(super) fn leave_building(&mut self, i: usize) {
+        let old_garrison = self.units[i].squad.as_ref().and_then(|s| s.garrison);
+        let was_entering = self.units[i]
+            .squad
+            .as_ref()
+            .is_some_and(|s| s.enter.is_some());
         let map = &self.map;
         let unit = &mut self.units[i];
         let Some(s) = &mut unit.squad else {
@@ -763,6 +799,9 @@ impl Sim {
         };
         s.enter = None;
         if s.garrison.take().is_none() {
+            if was_entering {
+                self.note_left_building(i, None);
+            }
             return;
         }
         let door = s.door;
@@ -771,12 +810,17 @@ impl Sim {
             soldier.height = map.height_at(door);
             soldier.spot = None;
             soldier.cover = None;
+            soldier.speed = Fixed::ZERO;
+            soldier.lag = 0;
+            soldier.was_moving = false;
         }
         s.spots_at = None;
+        s.trail.clear();
         unit.position = door;
         unit.height = map.height_at(door);
         unit.elevation_mm = 0;
         unit.vision_dirty = true;
+        self.note_left_building(i, old_garrison);
     }
 
     /// Puts every soldier of squad `i` at `at`, out of cover (mounting and
@@ -895,6 +939,7 @@ impl Sim {
                     self.choose_spots(i);
                 }
             }
+            self.update_squad_trail(i);
             self.follow_places(i, standing);
         }
     }
@@ -1025,12 +1070,15 @@ impl Sim {
                 continue;
             }
             buffer.clear();
-            spots_behind(
+            let grid_ref = &self.paths.grid;
+            let map_ref = &self.map;
+            super::infantry_motion::spots_behind_passable(
                 object,
                 kinds[kind_index].shape,
                 facing,
                 gap,
                 spacing,
+                |p| map_ref.contains(p) && grid_ref.passable_for(profile, p),
                 &mut buffer,
             );
             spots.extend(buffer.iter().map(|&p| (p, Some(o))));
@@ -1184,9 +1232,38 @@ impl Sim {
             }
             None => Vec::new(),
         };
+        // Moving under fire near a sheltered wall: press single-file along it.
+        let wall_hug = if files.is_empty() {
+            self.wall_hug_places(i)
+        } else {
+            None
+        };
+        let wall_obj = wall_hug.as_ref().map(|&(_, obj)| obj);
+        let wall_places = wall_hug.map(|(pts, _)| pts).unwrap_or_default();
+        // Marching with no enemy in sight: single-file or staggered 2-file column.
+        let column_places = if files.is_empty() && wall_places.is_empty() {
+            self.march_column_places(i).unwrap_or_default()
+        } else {
+            Vec::new()
+        };
+        let motion_rt = self.tactics.infantry_motion;
+        let tick = self.tick;
+        let unit_id = self.units[i].id.0;
+        let lining_up = self.transport_busy(self.units[i].id);
+        let prev_positions: Vec<(Vec2, bool)> = self.units[i]
+            .squad
+            .as_ref()
+            .expect("checked")
+            .soldiers
+            .iter()
+            .map(|s| (s.position, s.alive()))
+            .collect();
         let squad = self.units[i].squad.as_mut().expect("checked");
         if squad.garrison.is_some() {
             return;
+        }
+        if let Some(obj) = wall_obj {
+            squad.tactics.wall_cover = Some(obj);
         }
         let (bound, pinned, retreating) = (
             squad.tactics.bound,
@@ -1196,9 +1273,18 @@ impl Sim {
         let n = squad.soldiers.len();
         let mut living = 0;
         for (k, (soldier, &(f, r))) in squad.soldiers.iter_mut().zip(&ty.places).enumerate() {
+            let living_rank = living;
             let file_place = soldier
                 .alive()
-                .then(|| files.get(living).copied())
+                .then(|| files.get(living_rank).copied())
+                .flatten();
+            let wall_place = soldier
+                .alive()
+                .then(|| wall_places.get(living_rank).copied())
+                .flatten();
+            let col_place = soldier
+                .alive()
+                .then(|| column_places.get(living_rank).copied())
                 .flatten();
             living += usize::from(soldier.alive());
             let follow = if retreating {
@@ -1209,6 +1295,9 @@ impl Sim {
             // Knocked-down soldiers lie where the blast threw them; the
             // wounded and their helpers are placed by `sim/care.rs`.
             if !soldier.alive() || soldier.knocked > 0 || soldier.wound.held {
+                soldier.speed = Fixed::ZERO;
+                soldier.lag = 0;
+                soldier.was_moving = false;
                 continue;
             }
             // Out of the lane of a vehicle that is about to run him over
@@ -1219,22 +1308,40 @@ impl Sim {
                     soldier.position = next;
                     soldier.height = map.height_at(next);
                 }
+                soldier.lag = 0;
+                soldier.was_moving = true;
                 continue;
             }
             // Down under close fire (prompt 196): he lies where he is,
             // unless the squad has gone on too far.
             if soldier.down > 0 {
                 if (soldier.position - center).length() <= hold_limit {
+                    soldier.speed = Fixed::ZERO;
+                    soldier.was_moving = false;
                     continue;
                 }
                 soldier.down = 0;
             }
             let place = center + facing.scale(f) + right.scale(r);
-            // Fire teams (prompt 047).
-            let wanted = match follow {
-                Follow::Hold if (soldier.position - center).length() <= hold_limit => continue,
+            let mut in_column_or_wall = false;
+            let bound_settling = matches!(follow, Follow::Line { spot: true, .. });
+            // Fire teams (prompt 047), escort files, wall-hugging and march columns.
+            let mut wanted = match follow {
+                Follow::Hold if (soldier.position - center).length() <= hold_limit => {
+                    soldier.speed = Fixed::ZERO;
+                    soldier.was_moving = false;
+                    continue;
+                }
                 Follow::Formation { standing: false } if file_place.is_some() => {
                     file_place.unwrap_or(place)
+                }
+                Follow::Formation { standing: false } if wall_place.is_some() => {
+                    in_column_or_wall = true;
+                    wall_place.unwrap_or(place)
+                }
+                Follow::Formation { standing: false } if col_place.is_some() => {
+                    in_column_or_wall = true;
+                    col_place.unwrap_or(place)
                 }
                 Follow::Hold | Follow::Formation { standing: false } => place,
                 Follow::Formation { standing: true } => soldier.spot.unwrap_or(place),
@@ -1247,20 +1354,194 @@ impl Sim {
                     _ => center + facing.scale(forward) + right.scale(side),
                 },
             };
-            let wanted = if ok(wanted) { wanted } else { center };
+            // Organic deterministic drift so soldiers do not march in a rigid grid
+            // (skipped while tightly shadowing a tank hull in escort files or
+            // settling into a bounding overwatch line).
+            if motion_rt.enabled
+                && file_place.is_none()
+                && !bound_settling
+                && !retreating
+                && !lining_up
+                && soldier.spot.is_none()
+                && motion_rt.jitter > Fixed::ZERO
+            {
+                let jitter = if wall_place.is_some() {
+                    motion_rt.jitter / 2
+                } else if in_column_or_wall {
+                    motion_rt.jitter * 3 / 4
+                } else {
+                    motion_rt.jitter
+                };
+                let (of, ol) =
+                    super::infantry_motion::organic_offset(unit_id, k, tick, !standing, jitter);
+                let shifted = wanted + facing.scale(of) + right.scale(ol);
+                if (shifted - center).length() <= hold_limit {
+                    wanted = shifted;
+                }
+            }
+            // Smart passable projection: step back toward center instead of
+            // collapsing straight onto `center` and stacking soldiers.
+            let wanted = if ok(wanted) {
+                wanted
+            } else if motion_rt.enabled {
+                let mut found = center;
+                for frac in [3, 2, 1] {
+                    let probe = center + (wanted - center).scale(Fixed::from_num(frac) / 4);
+                    if ok(probe) {
+                        found = probe;
+                        break;
+                    }
+                }
+                found
+            } else {
+                center
+            };
+            // Personal-space repulsion between living comrades of the same squad
+            // (skipped inside tight tank-escort files and settled cover spots).
+            let wanted = if motion_rt.enabled
+                && file_place.is_none()
+                && motion_rt.personal_space > Fixed::ZERO
+                && !lining_up
+                && !soldier.at_spot()
+            {
+                let mut push = Vec2::ZERO;
+                let ps = motion_rt.personal_space;
+                let cur = prev_positions[k].0;
+                for (other_k, &(other_p, other_alive)) in prev_positions.iter().enumerate() {
+                    if other_k == k || !other_alive {
+                        continue;
+                    }
+                    let d = cur - other_p;
+                    if d.x.abs() >= ps || d.y.abs() >= ps {
+                        continue;
+                    }
+                    let dist = d.length();
+                    if dist >= ps {
+                        continue;
+                    }
+                    let away = if dist == Fixed::ZERO {
+                        if k < other_k {
+                            right
+                        } else {
+                            Vec2::ZERO - right
+                        }
+                    } else {
+                        Vec2::new(d.x / dist, d.y / dist)
+                    };
+                    let w = (ps - dist) / ps;
+                    push = push + away.scale(w * (ps / 2));
+                }
+                if push != Vec2::ZERO {
+                    let nudged = wanted + push;
+                    if ok(nudged) && (nudged - center).length() <= hold_limit {
+                        nudged
+                    } else {
+                        wanted
+                    }
+                } else {
+                    wanted
+                }
+            } else {
+                wanted
+            };
             let delta = wanted - soldier.position;
             let distance = delta.length();
-            if distance == Fixed::ZERO {
+            let snap_eps = Fixed::from_num(5) / 100;
+            if distance == Fixed::ZERO || (motion_rt.enabled && distance <= snap_eps) {
+                if distance > Fixed::ZERO && (ok(wanted) || !ok(soldier.position)) {
+                    soldier.position = wanted;
+                    soldier.height = map.height_at(wanted);
+                }
+                soldier.speed = Fixed::ZERO;
+                soldier.lag = 0;
+                soldier.was_moving = false;
                 continue;
             }
-            let next = if distance <= speed {
+            if !motion_rt.enabled || file_place.is_some() || retreating || lining_up {
+                let next = if distance <= speed {
+                    wanted
+                } else {
+                    soldier.position
+                        + Vec2::new(delta.x / distance, delta.y / distance).scale(speed)
+                };
+                if ok(next) || !ok(soldier.position) {
+                    soldier.position = next;
+                    soldier.height = map.height_at(next);
+                }
+                soldier.speed = speed.min(distance);
+                soldier.lag = 0;
+                soldier.was_moving = true;
+                continue;
+            }
+            // Staggered start lag when stepping off from rest.
+            if !soldier.was_moving
+                && soldier.lag == 0
+                && !standing
+                && distance > Fixed::from_num(35) / 100
+            {
+                let delay = super::infantry_motion::start_lag_for(
+                    unit_id,
+                    k,
+                    living_rank,
+                    motion_rt.start_lag_ticks,
+                );
+                if delay > 0 {
+                    soldier.lag = delay;
+                    soldier.was_moving = true;
+                }
+            }
+            if soldier.lag > 0 {
+                soldier.lag -= 1;
+                soldier.speed = Fixed::ZERO;
+                continue;
+            }
+            // Individual pace spread; lagging soldiers catch up briskly.
+            let mut pace_pct =
+                super::infantry_motion::pace_factor_pct(unit_id, k, motion_rt.pace_var_pct);
+            if distance > Fixed::from_num(25) / 10 && pace_pct < 100 {
+                pace_pct = 100;
+            }
+            let max_step = speed * Fixed::from_num(pace_pct) / 100;
+            let desired = if standing && distance < Fixed::ONE {
+                (max_step * distance).max(Fixed::from_num(3) / 100)
+            } else {
+                max_step
+            };
+            let accel = motion_rt.soldier_accel.max(Fixed::from_bits(1));
+            if soldier.speed < desired {
+                soldier.speed = (soldier.speed + accel).min(desired);
+            } else {
+                soldier.speed = (soldier.speed - accel * 2).max(desired);
+            }
+            let step_len = soldier.speed.min(distance);
+            let dir = Vec2::new(delta.x / distance, delta.y / distance);
+            let direct = if distance <= step_len {
                 wanted
             } else {
-                soldier.position + Vec2::new(delta.x / distance, delta.y / distance).scale(speed)
+                soldier.position + dir.scale(step_len)
             };
-            if ok(next) || !ok(soldier.position) {
+            let next = if ok(direct) || !ok(soldier.position) {
+                Some(direct)
+            } else {
+                // Smooth obstacle sliding around building corners.
+                let step = dir.scale(step_len);
+                let slide_x = soldier.position + Vec2::new(step.x, Fixed::ZERO);
+                let slide_y = soldier.position + Vec2::new(Fixed::ZERO, step.y);
+                let [a1, a2] = super::angled(dir);
+                let candidates = [
+                    (step.x.abs() * 4 >= step_len).then_some(slide_x),
+                    (step.y.abs() * 4 >= step_len).then_some(slide_y),
+                    Some(soldier.position + a1.scale(step_len)),
+                    Some(soldier.position + a2.scale(step_len)),
+                ];
+                candidates.into_iter().flatten().find(|&p| ok(p))
+            };
+            if let Some(next) = next {
                 soldier.position = next;
                 soldier.height = map.height_at(next);
+                soldier.was_moving = true;
+            } else {
+                soldier.speed = Fixed::ZERO;
             }
         }
     }
@@ -1272,6 +1553,7 @@ impl Sim {
     pub(super) fn near_miss(
         &mut self,
         point: Vec2,
+        back: Vec2,
         shooter: UnitId,
         caliber_mm_x10: u32,
         automatic: bool,
@@ -1309,6 +1591,12 @@ impl Sim {
             self.hit_the_dirt(point, burst, Some((owner, &aimed)));
         }
         let radius = mm(self.infantry.rules.stance.near_miss_mm);
+        let threat_dir = crate::formation::normalized(back);
+        let threat_ticks = if self.tactics.infantry_motion.enabled {
+            self.tactics.infantry_motion.threat_remember
+        } else {
+            0
+        };
         for unit in &mut self.units {
             if self.teams.allied(unit.owner, owner) || !unit.alive() {
                 continue;
@@ -1334,6 +1622,12 @@ impl Sim {
                     .experience
                     .suppression_ticks(veterancy, ty.suppressed_ticks);
                 self.tactics.near_miss(s, caliber_mm_x10);
+                if threat_ticks > 0
+                    && let Some(dir) = threat_dir
+                {
+                    s.tactics.threat_dir = dir;
+                    s.tactics.threat_ticks = threat_ticks;
+                }
             }
         }
     }
@@ -1389,6 +1683,8 @@ impl Sim {
             if !moving
                 || squad.order != StanceOrder::Auto
                 || squad.garrison.is_some()
+                || squad.enter.is_some()
+                || squad.tactics.wall_cover.is_some()
                 || squad.stance == Stance::Prone
                 || squad.tactics.assault
                 || squad.tactics.retreating

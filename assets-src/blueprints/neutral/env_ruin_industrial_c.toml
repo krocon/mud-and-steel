@@ -1,0 +1,41 @@
+# Dark-brick & grey-stone industrial townhouse & dramatic jagged ruin (prompt 267).
+unit = "env_ruin_industrial_c"
+assembly = "env"
+
+[surface]
+brick = "dark"
+stone = "grey"
+roof = "slate"
+
+[[variant]]
+name = "Intact"
+part = "ruin_industrial"
+role = "intact"
+style = "stepped"
+wall_mat = "Stone"
+wall_kind = 3
+seed = 2673
+
+[[variant]]
+name = "Damaged"
+part = "ruin_industrial"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+style = "stepped"
+wall_mat = "Stone"
+wall_kind = 3
+seed = 2673
+
+[[variant]]
+name = "Ruin"
+part = "ruin_industrial"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+style = "stepped"
+wall_mat = "Stone"
+wall_kind = 3
+seed = 2673

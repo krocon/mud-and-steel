@@ -92,12 +92,28 @@ impl Drill {
     pub(super) const fn advancing(&self) -> bool {
         matches!(self.task, Some(Task::Advance { .. }))
     }
+
+    /// Explicit attack-move (`Engage::All`): bounds from the start even before
+    /// sighting an enemy. Normal right-click (`Engage::Infantry`) marches in
+    /// column until an enemy is in sight or fire is taken.
+    pub(super) const fn cautious_advance(&self) -> bool {
+        matches!(self.task, Some(Task::Advance { cautious: true, .. }))
+    }
+}
+
+const fn default_true() -> bool {
+    true
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 enum Task {
     /// Attack-move to `slot`; `halted` while fighting on the way.
-    Advance { slot: Vec2, halted: bool },
+    Advance {
+        slot: Vec2,
+        halted: bool,
+        #[serde(default = "default_true")]
+        cautious: bool,
+    },
     /// Hold the circle around `center`, standing at `home` facing `facing`.
     Secure {
         center: Vec2,
@@ -229,6 +245,7 @@ impl Sim {
             drill.task = fights.then_some(Task::Advance {
                 slot,
                 halted: false,
+                cautious: engage == Engage::All,
             });
             drill.march = march.map_or(0, |id| id.wrapping_add(1).max(1));
             drill.escort = None;
@@ -500,7 +517,11 @@ impl Sim {
                 continue;
             }
             match self.units[i].drill.task {
-                Some(Task::Advance { slot, halted }) => self.advance(i, slot, halted),
+                Some(Task::Advance {
+                    slot,
+                    halted,
+                    cautious,
+                }) => self.advance(i, slot, halted, cautious),
                 Some(Task::Secure {
                     center,
                     radius,
@@ -513,7 +534,7 @@ impl Sim {
         }
     }
 
-    fn advance(&mut self, i: usize, slot: Vec2, halted: bool) {
+    fn advance(&mut self, i: usize, slot: Vec2, halted: bool, cautious: bool) {
         // Prompt 047: squads of two fire teams bound on instead of halting;
         // mortar teams halt only for targets of their mortar. Squads behind
         // a tank stay with it (prompt 198).
@@ -527,7 +548,11 @@ impl Sim {
             if unit.route != Route::None || unit.target.is_some() {
                 stop(unit);
             }
-            Some(Task::Advance { slot, halted: true })
+            Some(Task::Advance {
+                slot,
+                halted: true,
+                cautious,
+            })
         } else if halted {
             let id = self.paths.request(
                 (&self.map, &self.terrain),
@@ -542,12 +567,17 @@ impl Sim {
             Some(Task::Advance {
                 slot,
                 halted: false,
+                cautious,
             })
         } else if unit.route == Route::None && unit.target.is_none() {
             // Arrived (or gave up on the way).
             None
         } else {
-            Some(Task::Advance { slot, halted })
+            Some(Task::Advance {
+                slot,
+                halted,
+                cautious,
+            })
         };
         unit.drill.task = task;
     }
@@ -672,7 +702,7 @@ impl Sim {
     pub fn drill_view(&self, id: UnitId) -> Option<DrillView> {
         let index = self.units.binary_search_by_key(&id, |u| u.id).ok()?;
         match self.units[index].drill.task? {
-            Task::Advance { slot, halted } => Some(DrillView::Advance(slot, halted)),
+            Task::Advance { slot, halted, .. } => Some(DrillView::Advance(slot, halted)),
             Task::Secure { center, radius, .. } => Some(DrillView::Secure(center, radius)),
         }
     }
@@ -744,10 +774,17 @@ impl Sim {
             }
             match unit.drill.task {
                 None => h.write_u8(0),
-                Some(Task::Advance { slot, halted }) => {
+                Some(Task::Advance {
+                    slot,
+                    halted,
+                    cautious,
+                }) => {
                     h.write_u8(1);
                     write(h, slot);
                     h.write_u8(u8::from(halted));
+                    if !cautious {
+                        h.write_u8(0xc0);
+                    }
                 }
                 Some(Task::Secure {
                     center,

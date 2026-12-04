@@ -159,14 +159,14 @@ slow_max_ticks = 60
 # [provisional]
 [[class]]
 ids = ["env_tree_deciduous", "env_tree_conifer", "env_tree_birch", "env_tree_palm", "env_tree_stone_pine",
-    "env_tree_cypress", "env_tree_olive", "env_tree_blossom"]
+    "env_tree_cypress", "env_tree_olive", "env_tree_blossom", "env_tree_urban"]
 hp = 400
 damaged_pct = 40
 remains = "fallen"
 blast = true
 damaged_clear = true
 damaged_height_pct = 50
-crush_variants = { BirchYoung = 18000, SpruceYoung = 18000, OakYoung = 40000, Willow = 40000, Birch = 40000, Palm = 40000, PalmShort = 40000, PalmLeaning = 40000, StonePineYoung = 40000, CypressShort = 40000, OliveYoung = 18000 }
+crush_variants = { BirchYoung = 18000, SpruceYoung = 18000, OakYoung = 40000, Willow = 40000, Birch = 40000, Palm = 40000, PalmShort = 40000, PalmLeaning = 40000, StonePineYoung = 40000, CypressShort = 40000, OliveYoung = 18000, Courtyard = 40000, Poplar = 18000 }
 stand_radius_mm = 10000
 stand_min_objects = 6
 
@@ -1365,5 +1365,284 @@ damaged_pct = 50
 remains = "ruin"
 ruin_blocks = "large"
 ruin_height_pct = 40
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+# Prompt 155/156/258/259: industrial buildings, harbor landmarks and static railway wagons.
+[[class]]
+ids = ["env_roundhouse", "env_station_vault", "env_factory_hall", "env_factory_boiler", "env_city_hall_tower",
+       "env_harbor_shed", "env_freight_shed"]
+hp = 7000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_ruin_industrial_a", "env_ruin_industrial_b", "env_ruin_industrial_c"]
+hp = 4500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 55
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_quonset_hut"]
+hp = 1800
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_harbor_cargo"]
+hp = 600
+damaged_pct = 0
+remains = "gone"
+crush_min_mass_kg = 18000
+
+[[class]]
+ids = ["env_industrial_tower"]
+hp = 4500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_pipe_bridge"]
+hp = 2400
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 30
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_works_tower", "env_silo"]
+hp = 9000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_chimney_brick"]
+hp = 4500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+fall_step_deg = 45
+debris = { width_mm = 14000, height_mm = 2500, infantry_speed_pct = 33, cover_pct = 40, soldier_damage = 60, vehicle_damage = 600 }
+
+[[class]]
+ids = ["env_crane_harbor", "env_tank_storage"]
+hp = 2200
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 25
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_freighter"]
+hp = 8000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "none"
+ruin_height_pct = 45
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_wagon_box", "env_wagon_hopper", "env_wagon_flat", "env_wagon_tank"]
+hp = 1200
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_locomotive"]
+hp = 2600
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 40
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_mole"]
+hp = 12000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "none"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_harbor_light"]
+hp = 4000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_casino"]
+hp = 7500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_grand_hotel"]
+hp = 7000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_cliff_museum"]
+hp = 8500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_stairs"]
+hp = 3500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "large"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_retaining_wall"]
+hp = 9000
+damaged_pct = 50
+remains = "gone"
+
+[[class]]
+ids = ["env_boat_riviera"]
+hp = 700
+damaged_pct = 50
+remains = "gone"
+
+[[class]]
+ids = ["env_river_steamer"]
+hp = 1400
+damaged_pct = 50
+remains = "gone"
+
+[[class]]
+ids = ["env_round_fort"]
+hp = 16000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_house_oriel"]
+hp = 2800
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_town_gate"]
+hp = 7000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_water_castle"]
+hp = 6500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_house_gable_stone"]
+hp = 4500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_minster"]
+hp = 11000
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_wall_tower"]
+hp = 6500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 35
+damaged_variant = "Damaged"
+ruin_variant = "Ruin"
+
+[[class]]
+ids = ["env_river_mill"]
+hp = 5500
+damaged_pct = 50
+remains = "ruin"
+ruin_blocks = "all"
+ruin_height_pct = 35
 damaged_variant = "Damaged"
 ruin_variant = "Ruin"

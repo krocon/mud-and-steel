@@ -1,0 +1,943 @@
+# Map sketch of `river_spit` ("Landzunge", prompt 153): an own design
+# inspired by the river-hook topology (river exits west instead of south,
+# strict NW-SE diagonal mirror symmetry `(x, y) -> (y, x)`, no southern
+# canal, own settlements and supply points).
+#
+# Layout (2.0 x 2.0 km, forest, clear, 2v2 / 1v1):
+#   - River hook (50 m wide) from north edge (300, -1000) around the east knee
+#     (700, -175), back across the peninsula tip (-300, -300) and south knee
+#     (-175, 700) to the west edge (-1000, 300).
+#   - Outer land SE of the river: NE & SW team camps, SE town around the park
+#     fountain (620, 620), and the central peninsula with four fortified hills
+#     around the center square (60, 60).
+#   - Farmland NW of the river: reachable only over two stone bridges (north &
+#     west, full weight), two load-limited wooden bridges (16 t, light forces),
+#     and two shallow fords at the river knees (30 % speed).
+#   - Mirror-symmetric across the NW-SE diagonal y = x (`mirror = "diag"`):
+#     the NE half (x > y) is the source, mirrored onto the SW half (x < y).
+#
+# Generated with `just gen-sketch river_spit` (docs/MAPS.md).
+
+name = "river_spit"
+size_m = [2000, 2000]
+biome = "forest"
+weather = "clear"
+seed = 153
+mirror = "diag"
+tags = ["multiplayer"]
+water_flow_deg = 225
+
+# --- River -------------------------------------------------------------------
+# Full symmetric polyline crossing the diagonal at (-300, -300). Runs straight
+# N-S across the wood bridge (350, -700) and east ford (680, -100), and W-E
+# across the stone bridge (100, -260).
+[[river]]
+width_m = 50
+points_m = [
+  [300, -1020],
+  [310, -920],
+  [330, -840],
+  [350, -760],
+  [350, -700],
+  [350, -640],
+  [385, -560],
+  [455, -490],
+  [545, -420],
+  [620, -340],
+  [675, -255],
+  [700, -180],
+  [688, -135],
+  [680, -100],
+  [672, -65],
+  [630, -40],
+  [550, -40],
+  [450, -65],
+  [350, -110],
+  [260, -175],
+  [190, -230],
+  [145, -260],
+  [100, -260],
+  [45, -260],
+  [-20, -285],
+  [-100, -325],
+  [-185, -340],
+  [-255, -330],
+  [-300, -300],
+  [-330, -255],
+  [-340, -185],
+  [-325, -100],
+  [-285, -20],
+  [-260, 45],
+  [-260, 100],
+  [-260, 145],
+  [-230, 190],
+  [-175, 260],
+  [-110, 350],
+  [-65, 450],
+  [-40, 550],
+  [-40, 630],
+  [-65, 672],
+  [-100, 680],
+  [-135, 688],
+  [-180, 700],
+  [-255, 675],
+  [-340, 620],
+  [-420, 545],
+  [-490, 455],
+  [-560, 385],
+  [-640, 350],
+  [-700, 350],
+  [-760, 350],
+  [-840, 330],
+  [-920, 310],
+  [-1020, 300],
+]
+
+# --- Crossings (NE half only; mirrored across y = x) -------------------------
+# North stone bridge: peninsula tip -> farmland (100 t, all vehicles).
+[[crossing]]
+kind = "stone"
+position_m = [100, -260]
+axis = "ns"
+
+# NE wooden bridge: NE camp -> farmland (16 t limit; light vehicles & infantry).
+[[crossing]]
+kind = "wood"
+position_m = [350, -700]
+axis = "we"
+
+# East-knee ford: shallow water (30 % speed for vehicles & infantry).
+[[crossing]]
+kind = "ford"
+position_m = [680, -100]
+axis = "we"
+
+# --- Hills (NE half; mirrored across y = x) ----------------------------------
+# Two peninsula fortified hills (mirror to (-160, 25) and (-35, 185)).
+[[hill]]
+center_m = [25, -160]
+radius_m = 66
+height_m = 8.5
+
+[[hill]]
+center_m = [185, -35]
+radius_m = 66
+height_m = 8.5
+
+# Bridgehead hill covering the north stone bridge (mirrors to (-320, 260)).
+[[hill]]
+center_m = [260, -320]
+radius_m = 72
+height_m = 8.5
+
+# Camp gun-position hill in the NE corner (mirrors to (-460, 880)).
+[[hill]]
+center_m = [880, -460]
+radius_m = 86
+height_m = 9.0
+
+# Gentle farmland swell north of the village.
+[[hill]]
+center_m = [-180, -680]
+radius_m = 150
+height_m = 5.5
+
+# Gentle rise behind the NE camp estate.
+[[hill]]
+center_m = [860, -860]
+radius_m = 130
+height_m = 4.5
+
+# --- Paved squares -----------------------------------------------------------
+# Center square on the peninsula (symmetric on y = x).
+[[square]]
+polygon_m = [[15, 60], [60, 15], [105, 60], [60, 105]]
+
+# Village crossroad plaza in the farmland (symmetric on y = x).
+[[square]]
+polygon_m = [[-485, -450], [-450, -485], [-415, -450], [-450, -415]]
+
+# SE town park plaza around the fountain (symmetric on y = x).
+[[square]]
+polygon_m = [[585, 620], [620, 585], [655, 620], [620, 655]]
+
+# --- Roads and tracks --------------------------------------------------------
+# Main diagonal axis: SE town -> center square -> peninsula fork (stops before
+# the town hall at (535, 535) and branches around it into the park plaza).
+[[road]]
+class = "road"
+width_m = 9
+points_m = [
+  [485, 485],
+  [330, 330],
+  [190, 190],
+  [60, 60],
+  [0, 0],
+]
+
+# Symmetric bypass around town hall (535, 535) and fountain (620, 620) to outer SE road.
+[[road]]
+class = "road"
+width_m = 8
+points_m = [
+  [485, 485],
+  [545, 500],
+  [605, 555],
+  [655, 610],
+  [715, 675],
+  [770, 725],
+]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [
+  [485, 485],
+  [500, 545],
+  [555, 605],
+  [610, 655],
+  [675, 715],
+  [725, 770],
+]
+
+# Peninsula fork from (0, 0) to north stone bridge (101, -260) and mirrored.
+[[road]]
+class = "road"
+width_m = 8
+points_m = [
+  [0, 0],
+  [40, -65],
+  [90, -140],
+  [101, -205],
+  [101, -260],
+]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [
+  [0, 0],
+  [-65, 40],
+  [-140, 90],
+  [-205, 101],
+  [-260, 101],
+]
+
+# Country road from NE camp along the east edge into the SE town park (and mirrored).
+[[road]]
+class = "road"
+width_m = 9
+points_m = [
+  [710, -650],
+  [785, -520],
+  [805, -350],
+  [820, -170],
+  [815, 20],
+  [800, 210],
+  [770, 390],
+  [715, 520],
+  [655, 610],
+  [610, 655],
+  [520, 715],
+  [390, 770],
+  [210, 800],
+  [20, 815],
+  [-170, 820],
+  [-350, 805],
+  [-520, 785],
+  [-650, 710],
+]
+
+# Connector from NE start 1 (540, -810) to camp road and estate.
+[[road]]
+class = "road"
+width_m = 8
+points_m = [
+  [540, -810],
+  [640, -760],
+  [710, -650],
+]
+
+[[road]]
+class = "track"
+width_m = 6
+points_m = [
+  [710, -650],
+  [745, -720],
+  [775, -775],
+]
+
+# NE town approach: east road -> peninsula center square (between hills and town).
+[[road]]
+class = "road"
+width_m = 8
+points_m = [
+  [815, 20],
+  [690, 60],
+  [540, 100],
+  [390, 105],
+  [270, 85],
+  [160, 75],
+  [60, 60],
+]
+
+# Inner curved ring street inside the SE town (between the two curved house arcs, R ~ 505 m).
+[[road]]
+class = "road"
+width_m = 8
+points_m = [
+  [505, 30],
+  [495, 110],
+  [465, 200],
+  [420, 285],
+  [357, 357],
+  [285, 420],
+  [200, 465],
+  [110, 495],
+  [30, 505],
+]
+
+# Cross-streets forming a small-block grid inside the NE half of the SE town.
+[[road]]
+class = "road"
+width_m = 8
+points_m = [
+  [800, 210],
+  [680, 290],
+  [570, 390],
+  [485, 485],
+]
+
+[[road]]
+class = "road"
+width_m = 8
+points_m = [
+  [770, 390],
+  [690, 460],
+  [605, 555],
+]
+
+[[road]]
+class = "road"
+width_m = 7
+points_m = [
+  [635, 105],
+  [635, 240],
+  [635, 390],
+  [635, 515],
+]
+
+[[road]]
+class = "road"
+width_m = 7
+points_m = [
+  [725, 130],
+  [725, 290],
+  [725, 465],
+]
+
+# Outer SE bypass along the back of the town (runs behind the church at (725, 725)).
+[[road]]
+class = "road"
+width_m = 8
+points_m = [
+  [800, 210],
+  [870, 380],
+  [880, 560],
+  [830, 725],
+  [770, 725],
+  [725, 770],
+  [725, 830],
+  [560, 880],
+  [380, 870],
+  [210, 800],
+]
+
+# Track from NE camp to the wooden bridge (350, -699).
+[[road]]
+class = "track"
+width_m = 6
+points_m = [
+  [540, -810],
+  [465, -745],
+  [405, -699],
+  [350, -699],
+]
+
+# Track from NE east road to the east-knee ford (680, -99) and into farmland.
+[[road]]
+class = "track"
+width_m = 6
+points_m = [
+  [820, -170],
+  [760, -110],
+  [680, -99],
+  [590, -115],
+  [480, -180],
+  [370, -255],
+  [260, -320],
+]
+
+# Track from NE camp road up to the gun position (880, -460).
+[[road]]
+class = "track"
+width_m = 6
+points_m = [
+  [785, -520],
+  [835, -490],
+  [880, -460],
+  [845, -415],
+  [805, -350],
+]
+
+# Tracks through the two NE peninsula hills (each cuts two wide gaps in the stone ring:
+# one facing the center square (60, 60), one facing the stone bridge / outer flank).
+[[road]]
+class = "track"
+width_m = 6
+points_m = [
+  [60, 60],
+  [42, -55],
+  [25, -160],
+  [68, -210],
+  [101, -225],
+]
+
+[[road]]
+class = "track"
+width_m = 6
+points_m = [
+  [60, 60],
+  [125, 10],
+  [185, -35],
+  [255, -90],
+]
+
+# Farmland road: wooden bridge (350, -699) -> north farm -> village north arm -> crossroad (-450, -450)
+# and mirrored arm back to west wood bridge.
+[[road]]
+class = "road"
+width_m = 7
+points_m = [
+  [350, -699],
+  [240, -700],
+  [100, -710],
+  [-100, -715],
+  [-280, -735],
+  [-415, -755],
+  [-450, -680],
+  [-450, -560],
+  [-450, -450],
+  [-560, -450],
+  [-680, -450],
+  [-755, -415],
+  [-735, -280],
+  [-715, -100],
+  [-710, 100],
+  [-700, 240],
+  [-699, 350],
+]
+
+# Farmland road: village crossroad (-450, -450) -> north stone bridge (101, -260) -> bridgehead hill (260, -320) -> wood bridge.
+[[road]]
+class = "road"
+width_m = 7
+points_m = [
+  [-450, -450],
+  [-330, -445],
+  [-180, -430],
+  [-30, -395],
+  [65, -345],
+  [101, -305],
+  [101, -260],
+]
+
+[[road]]
+class = "track"
+width_m = 6
+points_m = [
+  [101, -315],
+  [185, -315],
+  [260, -320],
+  [295, -430],
+  [275, -570],
+  [240, -700],
+]
+
+# Track to NW corner farm (-750, -750).
+[[road]]
+class = "track"
+width_m = 6
+points_m = [
+  [-450, -680],
+  [-570, -740],
+  [-710, -755],
+  [-750, -750],
+  [-755, -710],
+  [-740, -570],
+  [-680, -450],
+]
+
+# --- Clear lanes through stone rings so heavy tanks & sightlines pass cleanly -
+[[lane]]
+width_m = 16
+points_m = [[42, -55], [25, -160], [68, -210]]
+
+[[lane]]
+width_m = 16
+points_m = [[125, 10], [185, -35], [255, -90]]
+
+[[lane]]
+width_m = 16
+points_m = [[185, -315], [260, -320], [315, -280]]
+
+[[lane]]
+width_m = 16
+points_m = [[820, -495], [880, -460], [835, -405]]
+
+# --- Stone wall rings on the fortified hills ---------------------------------
+[[ring]]
+kinds = ["env_wall_stone"]
+center_m = [25, -160]
+radius_m = [22, 22]
+count = 46
+
+[[ring]]
+kinds = ["env_wall_stone"]
+center_m = [185, -35]
+radius_m = [22, 22]
+count = 46
+
+[[ring]]
+kinds = ["env_wall_stone"]
+center_m = [260, -320]
+radius_m = [23, 23]
+count = 48
+
+[[ring]]
+kinds = ["env_wall_stone"]
+center_m = [880, -460]
+radius_m = [26, 26]
+count = 54
+
+# --- Fortified hill interiors & landmarks ------------------------------------
+# Peninsula hills: sandbag position + small stone shelter offset out of sightlines.
+[[building]]
+kind = "fort_sandbag_position"
+variant = "Position"
+position_m = [38, -172]
+heading_deg = 45
+
+[[building]]
+kind = "env_house_stone"
+position_m = [8, -170]
+heading_deg = 225
+
+[[building]]
+kind = "fort_sandbag_position"
+variant = "Position"
+position_m = [172, -48]
+heading_deg = 315
+
+[[building]]
+kind = "env_house_stone"
+position_m = [196, -20]
+heading_deg = 135
+
+# Bridgehead hill: sandbag position overlooking the north stone bridge.
+[[building]]
+kind = "fort_sandbag_position"
+variant = "Position"
+position_m = [252, -304]
+heading_deg = 225
+
+# Gun position in the NE stone ring facing the peninsula.
+[[building]]
+kind = "fort_sandbag_position"
+variant = "Position"
+position_m = [868, -448]
+heading_deg = 225
+
+[[building]]
+kind = "env_gun_parked"
+variant = "Ready"
+position_m = [892, -472]
+heading_deg = 225
+
+# --- NE camp corner estate around (800, -800) --------------------------------
+[[building]]
+kind = "env_hall_concrete"
+position_m = [825, -835]
+heading_deg = 225
+
+[[building]]
+kind = "env_warehouse"
+position_m = [875, -770]
+heading_deg = 225
+
+[[building]]
+kind = "env_house_farm_brick"
+position_m = [760, -830]
+heading_deg = 135
+
+[[building]]
+kind = "env_barn"
+position_m = [780, -880]
+heading_deg = 135
+
+[[building]]
+kind = "env_shed_wood"
+position_m = [820, -740]
+heading_deg = 225
+
+# --- Farmland village at (-450, -450) & farms --------------------------------
+# Diagonal landmarks at the crossroad (symmetric on y = x, heading 135 / 315).
+[[building]]
+kind = "env_well_shadoof"
+position_m = [-450, -450]
+heading_deg = 135
+on_paved = true
+
+[[building]]
+kind = "env_church"
+position_m = [-492, -492]
+heading_deg = 135
+
+# Inn on the NE corner of the crossroad (mirrors to SW corner).
+[[building]]
+kind = "env_house_stone"
+position_m = [-415, -482]
+heading_deg = 225
+
+# North arm of the linear village (x ~ -450, y = -770..-490; 7 houses both sides).
+[[row]]
+from_m = [-426, -740]
+to_m = [-426, -520]
+gap_m = 22
+kinds = ["env_house_farm", "env_house_farm_brick", "env_barn", "env_house_stone"]
+
+[[row]]
+from_m = [-476, -730]
+to_m = [-476, -535]
+gap_m = 28
+kinds = ["env_house_farm_brick", "env_house_farm", "env_shed_wood"]
+
+# Farmland farmsteads: (-100, -700) in NE half + (-750, -750) on the diagonal.
+[[farm]]
+center_m = [-100, -700]
+house = "env_house_farm"
+
+[[building]]
+kind = "env_warehouse"
+position_m = [-68, -685]
+heading_deg = 180
+
+[[farm]]
+center_m = [-715, -765]
+house = "env_house_farm_brick"
+
+[[building]]
+kind = "env_barn"
+position_m = [-765, -765]
+heading_deg = 135
+
+# --- Farmland patchwork fields -----------------------------------------------
+[[patchwork]]
+polygon_m = [
+  [-380, -960],
+  [260, -960],
+  [290, -740],
+  [260, -640],
+  [440, -470],
+  [580, -310],
+  [615, -135],
+  [540, -105],
+  [360, -170],
+  [210, -295],
+  [120, -365],
+  [-120, -395],
+  [-380, -420],
+]
+axis = [0.97, 0.24]
+size_m = [145, 105]
+kinds = ["grain", "green", "ploughed"]
+meadow = 0.20
+
+[[patchwork]]
+polygon_m = [
+  [-950, -950],
+  [-515, -950],
+  [-515, -520],
+  [-740, -740],
+]
+axis = [0.85, 0.53]
+size_m = [135, 100]
+kinds = ["grain", "green", "ploughed"]
+meadow = 0.22
+
+# Field hedges & fences in the farmland (NE half; mirrored across y = x).
+[[hedge]]
+points_m = [[-360, -600], [-140, -560], [60, -520], [210, -500]]
+
+[[hedge]]
+points_m = [[-350, -830], [-160, -810], [40, -790]]
+
+[[fence]]
+points_m = [[-20, -640], [160, -610], [310, -560]]
+
+[[fence]]
+points_m = [[-640, -860], [-540, -760]]
+
+# --- SE Town around park fountain (620, 620) ---------------------------------
+# Park fountain, town hall and church on the diagonal (own mirror images).
+[[building]]
+kind = "env_fountain"
+position_m = [620, 620]
+heading_deg = 135
+on_paved = true
+
+[[building]]
+kind = "env_town_hall"
+position_m = [535, 535]
+heading_deg = 135
+
+[[building]]
+kind = "env_church"
+position_m = [725, 725]
+heading_deg = 315
+
+# Inner curved house row facing the peninsula (R ~ 450 m, NE half -> mirrored to full quarter-circle).
+[[row]]
+from_m = [445, 75]
+to_m = [422, 160]
+gap_m = 4
+kinds = ["env_house_town", "env_house_stepped_brick", "env_house_farm_brick"]
+
+[[row]]
+from_m = [408, 195]
+to_m = [372, 260]
+gap_m = 4
+kinds = ["env_house_stepped_brick", "env_house_town", "env_house_stone"]
+
+[[row]]
+from_m = [354, 282]
+to_m = [334, 304]
+gap_m = 4
+kinds = ["env_house_town", "env_house_stepped_brick"]
+
+# Outer curved house row (R ~ 560 m, NE half -> mirrored to full quarter-circle).
+[[row]]
+from_m = [555, 85]
+to_m = [530, 180]
+gap_m = 4
+kinds = ["env_house_town", "env_house_farm_brick", "env_house_stepped_brick"]
+
+[[row]]
+from_m = [512, 225]
+to_m = [465, 310]
+gap_m = 4
+kinds = ["env_house_stepped_brick", "env_house_town", "env_house_town"]
+
+[[row]]
+from_m = [445, 345]
+to_m = [412, 382]
+gap_m = 4
+kinds = ["env_house_town", "env_house_farm_brick"]
+
+# Town streets & small blocks behind the curved rows in the NE half (mirrored across y = x).
+[[town]]
+polygon_m = [
+  [520, 105],
+  [860, 105],
+  [860, 710],
+  [520, 520],
+]
+setback_m = 4
+gap_m = 5
+kinds = ["env_house_town", "env_house_stepped_brick", "env_house_farm_brick", "env_town_house_arcade", "env_house_stone"]
+
+# Gardens in the park around (620, 620) (NE half; mirrored to SW half).
+[[garden]]
+polygon_m = [[575, 560], [655, 560], [655, 580], [595, 580]]
+
+# --- Woods and tree clusters (NE half; mirrored across y = x) ----------------
+# Small farmland wood north of the village.
+[[wood]]
+kind = "mixed"
+spacing_m = 7.5
+polygon_m = [
+  [-240, -930],
+  [-60, -945],
+  [-30, -830],
+  [-170, -810],
+  [-260, -860],
+]
+
+# Farmland copse near the east bend.
+[[wood]]
+kind = "deciduous"
+spacing_m = 7.5
+polygon_m = [
+  [410, -400],
+  [530, -350],
+  [555, -245],
+  [455, -230],
+  [380, -320],
+]
+
+# Outer-bend tree screen east of the river bend (between east road and town edge).
+[[wood]]
+kind = "mixed"
+spacing_m = 8.0
+polygon_m = [
+  [660, -15],
+  [770, -15],
+  [765, 85],
+  [640, 80],
+]
+
+# Park trees around the SE town park (NE side, mirrored to SW side).
+[[scatter]]
+kind = "deciduous"
+spacing_m = 14.0
+polygon_m = [
+  [560, 550],
+  [690, 550],
+  [690, 660],
+  [630, 600],
+]
+
+# Scattered trees along the NE river bank and behind the NE camp.
+[[scatter]]
+kind = "mixed"
+spacing_m = 16.0
+polygon_m = [
+  [420, -960],
+  [960, -960],
+  [960, -560],
+  [850, -560],
+  [750, -860],
+  [430, -860],
+]
+
+# Scattered trees on the SE outskirts behind the town.
+[[scatter]]
+kind = "mixed"
+spacing_m = 16.0
+polygon_m = [
+  [855, 100],
+  [965, 100],
+  [965, 940],
+  [835, 820],
+  [875, 520],
+]
+
+# --- Starts (4 players, 2v2; Team 0 SW, Team 1 NE) ---------------------------
+[[start]]
+player = 0
+team = 0
+position_m = [-810, 540]
+
+[[start]]
+player = 1
+team = 1
+position_m = [540, -810]
+
+[[start]]
+player = 2
+team = 0
+position_m = [-650, 710]
+
+[[start]]
+player = 3
+team = 1
+position_m = [710, -650]
+
+# --- Supply points (7) -------------------------------------------------------
+[[supply]]
+name = "supply_center"
+position_m = [60, 60]
+flat_m = 36
+
+[[supply]]
+name = "supply_town_park"
+position_m = [620, 620]
+flat_m = 36
+
+[[supply]]
+name = "supply_village"
+position_m = [-450, -450]
+flat_m = 28
+
+[[supply]]
+name = "supply_ne_bridgehead"
+position_m = [260, -320]
+
+[[supply]]
+name = "supply_sw_bridgehead"
+position_m = [-320, 260]
+
+[[supply]]
+name = "supply_ne_gun_ring"
+position_m = [880, -460]
+
+[[supply]]
+name = "supply_sw_gun_ring"
+position_m = [-460, 880]
+
+# --- Sight & tactical markers (symmetric pairs) ------------------------------
+[[marker]]
+name = "height_ne_north_hill"
+position_m = [25, -160]
+
+[[marker]]
+name = "height_sw_west_hill"
+position_m = [-160, 25]
+
+[[marker]]
+name = "height_ne_east_hill"
+position_m = [185, -35]
+
+[[marker]]
+name = "height_sw_south_hill"
+position_m = [-35, 185]
+
+[[marker]]
+name = "height_ne_bridgehead"
+position_m = [260, -320]
+
+[[marker]]
+name = "height_sw_bridgehead"
+position_m = [-320, 260]
+
+[[marker]]
+name = "height_ne_gun_ring"
+position_m = [880, -460]
+
+[[marker]]
+name = "height_sw_gun_ring"
+position_m = [-460, 880]
+
+[[marker]]
+name = "bridge_ne_stone"
+position_m = [101, -260]
+
+[[marker]]
+name = "bridge_sw_stone"
+position_m = [-260, 101]
+
+[[marker]]
+name = "bridge_ne_wood"
+position_m = [350, -699]
+
+[[marker]]
+name = "bridge_sw_wood"
+position_m = [-699, 350]
+
+[[marker]]
+name = "ford_ne_knee"
+position_m = [680, -99]
+
+[[marker]]
+name = "ford_sw_knee"
+position_m = [-99, 680]

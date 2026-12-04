@@ -167,10 +167,14 @@ pub enum Look {
     /// reddish sand, grey-green scrub and turquoise water (the
     /// `red_canyon` map).
     Canyon,
+    /// Prompt 156: warm late-afternoon industrial city look after
+    /// `fabrikstadt.webp`: dusty sandstone courtyards, pale curved streets,
+    /// dark cinder rail ballast, warm olive foliage and petrol-teal canals.
+    Factory,
 }
 
 impl Look {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 9] = [
         Self::Plain,
         Self::Vivid,
         Self::Mud,
@@ -179,6 +183,7 @@ impl Look {
         Self::Front,
         Self::Autumn,
         Self::Canyon,
+        Self::Factory,
     ];
 
     /// The name used in `map.toml` and for the preset variant (`""` for
@@ -193,6 +198,7 @@ impl Look {
             Self::Front => "front",
             Self::Autumn => "autumn",
             Self::Canyon => "canyon",
+            Self::Factory => "factory",
         }
     }
 }
@@ -731,9 +737,12 @@ impl Map {
             if !self.contains(start) || !self.contains(end) {
                 return Err(err("deck reaches beyond the map"));
             }
-            // Points every quarter cell along the axis, except the last half
-            // cell at both ends (those cells may lie on the banks).
-            let inner = (b.half_length - cell / 2).max(Fixed::ZERO);
+            // Points every quarter cell along the axis, except the outer bank
+            // margin at both ends: a cell containing a point `p` has its center
+            // within `cell / 2` along both X and Y, so along a rotated axis its
+            // projection can shift by up to `(|fx| + |fy|) * cell / 2`.
+            let end_margin = (b.forward.x.abs() + b.forward.y.abs()) * (cell / 2);
+            let inner = (b.half_length - end_margin).max(Fixed::ZERO);
             let (a, z) = (
                 b.center - b.forward.scale(inner),
                 b.center + b.forward.scale(inner),
@@ -742,7 +751,7 @@ impl Map {
             for k in 0..=steps {
                 let p = a + (z - a).scale(Fixed::from_num(k) / Fixed::from_num(steps));
                 let c = Vec2::new(center_of(p.x, origin.x), center_of(p.y, origin.y));
-                if !b.covers(c) {
+                if !b.covers(c) && !self.bridges.iter().any(|other| other.covers(c)) {
                     return Err(err(&format!(
                         "the path cell at ({}, {}) on its axis has its center off the deck; \
                          align the axis with the 4 m path grid",

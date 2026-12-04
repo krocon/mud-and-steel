@@ -19,6 +19,8 @@ const LOOK: Dictionary[String, Dictionary] = {
 	# Prompt 120: darker, leathery evergreen leaves, a little summer dryness
 	# (no dust: it would turn plaster into the desert's mud brick).
 	"mediterranean": {"foliage": Color(0.22, 0.31, 0.12), "dry": 0.12, "snow": 0.0, "dust": 0.0},
+	# Prompt 156/250/257: rich late-summer deep emerald-olive urban trees and subtle masonry dust for factory_city.
+	"factory": {"foliage": Color(0.145, 0.255, 0.088), "dry": 0.05, "snow": 0.0, "dust": 0.04},
 }
 const NEUTRAL_PAINT := Color(0.33, 0.35, 0.32)
 ## Bend of the whole plant in the wind per catalog id (prompt 086,
@@ -27,7 +29,7 @@ const NEUTRAL_PAINT := Color(0.33, 0.35, 0.32)
 ## (bushes and hedges sway only with their branches).
 const BEND: Dictionary[String, float] = {
 	"env_tree_deciduous": 1.0, "env_tree_conifer": 0.6, "env_tree_birch": 1.35,
-	"env_tree_palm": 1.15,
+	"env_tree_palm": 1.15, "env_tree_urban": 0.9,
 	# Prompt 120: the umbrella pine and the olive are stiff, the cypress
 	# column sways a little.
 	"env_tree_stone_pine": 0.5, "env_tree_cypress": 0.8, "env_tree_olive": 0.5,
@@ -80,6 +82,7 @@ static func apply_global(biome: String, autumn := -1.0) -> void:
 	RenderingServer.global_shader_parameter_set(&"env_snow", float(look.snow))
 	RenderingServer.global_shader_parameter_set(&"env_dust", float(look.dust))
 	RenderingServer.global_shader_parameter_set(&"env_autumn", current_autumn)
+	RenderingServer.global_shader_parameter_set(&"env_urban_foliage", 1.0 if key == "factory" else 0.0)
 
 
 ## Active global `env_snow` value, falling back to `current_look` under the

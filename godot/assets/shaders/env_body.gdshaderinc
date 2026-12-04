@@ -339,6 +339,11 @@ void fragment() {
 					srf = rf;
 				}
 			}
+			if (env_urban_foliage > 0.001 && kind == 2) {
+				// Weathered industrial zinc-grey corrugated harbor sheds (never bright white).
+				albedo *= mix(vec3(1.0), vec3(0.56, 0.60, 0.65), env_urban_foliage);
+				rough = mix(rough, 0.44, env_urban_foliage * 0.5);
+			}
 		}
 	} else if (slot == 2) {  // Rubber
 		albedo = vec3(0.05);
@@ -369,6 +374,13 @@ void fragment() {
 			// Tent canvas (prompt 202): olive drab, far darker than hessian.
 			albedo = vec3(0.115, 0.125, 0.07) * (0.85 + 0.3 * grain) * (0.9 + 0.2 * big);
 		}
+		if (UV.x > 199.5) {
+			// Camp flag bunting cloth (prompt 268): UV.x 200.05..200.90 Red, 201.. Blue, 202.. Green, 203.. Yellow.
+			int fc = int(floor(UV.x - 200.0));
+			vec3 fcol[4] = {vec3(0.76, 0.09, 0.07), vec3(0.09, 0.28, 0.72),
+				vec3(0.13, 0.50, 0.15), vec3(0.92, 0.74, 0.08)};
+			albedo = fcol[clamp(fc, 0, 3)] * (0.90 + 0.20 * grain);
+		}
 		rough = 0.97;
 	} else if (slot == 5) {  // Glass
 		// A dielectric (prompt 203): no metal, a strong mirror reflection.
@@ -379,6 +391,17 @@ void fragment() {
 			albedo = cross_window(UV, v_world, rough, spec);
 		} else if (UV.x > 101.5) {
 			albedo = sash_window(UV, v_world, rough, spec);
+		} else if (env_urban_foliage > 0.001 && v_rest_normal.y > 0.22) {
+			// Luminous silvery-blue industrial glass vault & skylight roof panes for factory_city
+			// with crisp steel glazing mullions (0 on all other biomes).
+			vec2 gp = fract(p.xz / vec2(2.4, 2.4));
+			float mullion = step(0.91, max(gp.x, gp.y));
+			vec3 sky_pane = mix(vec3(0.28, 0.40, 0.50), vec3(0.50, 0.60, 0.68), smoothstep(0.25, 0.95, v_rest_normal.y));
+			sky_pane *= (0.88 + 0.24 * grain);
+			albedo = mix(albedo, mix(sky_pane, vec3(0.11, 0.13, 0.15), mullion * 0.82), env_urban_foliage);
+			rough = mix(rough, mix(0.08, 0.45, mullion), env_urban_foliage);
+			metal = mix(metal, mix(0.24, 0.55, mullion), env_urban_foliage);
+			spec = mix(spec, 0.92, env_urban_foliage);
 		}
 	} else if (slot == 10) {  // Bark: oak, birch, palm, pine
 		// Y is up the trunk (prompt 203): furrows run up, rings and the marks
@@ -424,6 +447,11 @@ void fragment() {
 			// bricks fade with the pixel either way (prompt 203).
 			float joint;
 			albedo = surface_brickwork(uv, surface_brick_color(env_surface_a.z, brick), mod(env_surface_a.w, 10.0), joint);
+			if (env_urban_foliage > 0.001 && env_surface_a.z < 2.5) {
+				// Deep, sooty Victorian industrial clinker red brick (never bright salmon/orange).
+				float brick_var = 0.86 + 0.24 * fract(v_seed * 13.7);
+				albedo *= mix(vec3(1.0), vec3(0.92, 0.44, 0.34) * brick_var, env_urban_foliage);
+			}
 			// recessed mortar joints (prompt 186), gone before they flicker
 			bump_h = -0.006 * joint * roof_fine(max(fwidth(uv.x), fwidth(uv.y)), 0.075);
 		} else if (kind == 1) {
@@ -440,6 +468,10 @@ void fragment() {
 			vec3 face = stone < 0.5 ? vec3(0.66, 0.62, 0.54) : stone < 1.5 ? vec3(0.72, 0.55, 0.30)
 				: stone < 2.5 ? vec3(0.76, 0.73, 0.66) : vec3(0.52, 0.52, 0.50);
 			albedo = mix(stone < 0.5 ? vec3(0.45, 0.43, 0.40) : face * 0.68, face * tone, m);
+			if (env_urban_foliage > 0.001) {
+				// Weathered cool European granite/limestone on bridges, quays, church & trims.
+				albedo *= mix(vec3(1.0), vec3(0.76, 0.80, 0.86), env_urban_foliage);
+			}
 			bump_h = -0.008 * (1.0 - m) * k;
 		} else if (kind == 2) {
 			// Concrete: joints of the formwork every 62.5 cm up the wall (Y
@@ -447,13 +479,18 @@ void fragment() {
 			float side = 1.0 - smoothstep(0.5, 0.8, abs(wn.y));
 			float lines = aa_line(abs(fract(p.y * 1.6 + 0.5) - 0.5), 0.02) * side;
 			albedo = vec3(0.58, 0.58, 0.55) * (0.85 + 0.25 * big) * (1.0 - lines * 0.15);
+			if (env_urban_foliage > 0.001) {
+				albedo *= mix(vec3(1.0), vec3(0.74, 0.78, 0.83), env_urban_foliage);
+			}
 			bump_h = -0.004 * lines;
 		} else {
 			albedo = mix(vec3(0.42, 0.41, 0.38), vec3(0.55, 0.52, 0.46), big) * (0.85 + 0.3 * grain);
 			albedo = mix(albedo, vec3(0.25, 0.32, 0.18), smoothstep(0.65, 0.8, fbm3(p * 3.0)) * (1.0 - env_dry) * 0.6 * max(wn.y, 0.0));
 		}
 		// Ground-contact damp/shadow darkening at the foot of plinths and stone walls (prompt 219).
-		albedo *= mix(0.68, 1.0, smoothstep(0.0, 0.85, vc.b * 4.0));
+		float foot_dark = mix(0.68, 0.48, env_urban_foliage);
+		float foot_h = mix(0.85, 1.45, env_urban_foliage);
+		albedo *= mix(foot_dark, 1.0, smoothstep(0.0, foot_h, vc.b * 4.0));
 		rough = 0.93;
 	} else if (slot == 13) {  // Plaster: lime, adobe, whitewash, ochre
 		vec3 c[4] = {vec3(0.80, 0.77, 0.69), vec3(0.62, 0.48, 0.33), vec3(0.90, 0.89, 0.85), vec3(0.76, 0.60, 0.36)};
@@ -475,9 +512,13 @@ void fragment() {
 			base = mix(base, plaster_mud(fract(v_seed * 7.13)), clamp(env_dust / 0.45, 0.0, 1.0));
 		}
 		albedo = base * (0.88 + 0.16 * big) * (0.95 + 0.1 * grain);
+		if (env_urban_foliage > 0.001) {
+			// Patinate bright cream plaster into weathered war-worn European stone/ochre grey.
+			albedo *= mix(vec3(1.0), vec3(0.72, 0.74, 0.76), env_urban_foliage);
+		}
 		// grime rising from the ground
 		float h = vc.b * 4.0;
-		albedo *= mix(0.72, 1.0, smoothstep(0.0, 1.2 + 0.6 * big, h));
+		albedo *= mix(mix(0.72, 0.54, env_urban_foliage), 1.0, smoothstep(0.0, mix(1.2, 1.8, env_urban_foliage) + 0.6 * big, h));
 		if (UV.x > 99.5) {
 			albedo = wall_stain(albedo, UV, p);
 		}
@@ -516,7 +557,13 @@ void fragment() {
 		rough = 0.95;
 	} else if (slot == 14) {  // Ground: earth, spoil, mud, sand
 		vec3 c[4] = {vec3(0.33, 0.26, 0.18), vec3(0.42, 0.34, 0.24), vec3(0.22, 0.18, 0.13), vec3(0.66, 0.58, 0.42)};
-		albedo = c[kind] * (0.8 + 0.4 * big) * (0.9 + 0.2 * grain);
+		if (env_urban_foliage > 0.001) {
+			// Cool weathered cobblestone/asphalt bridge roadways (kind 0) & grey masonry rubble mounds (1-3).
+			vec3 uc[4] = {vec3(0.185, 0.205, 0.232), vec3(0.235, 0.250, 0.270), vec3(0.100, 0.108, 0.120), vec3(0.260, 0.275, 0.295)};
+			albedo = mix(c[kind], uc[kind], env_urban_foliage) * (0.8 + 0.4 * big) * (0.9 + 0.2 * grain);
+		} else {
+			albedo = c[kind] * (0.8 + 0.4 * big) * (0.9 + 0.2 * grain);
+		}
 		albedo = mix(albedo, vec3(0.56, 0.48, 0.34), env_dry * 0.5);
 		rough = 1.0;
 	} else if (slot == 16) {  // Rock: bedrock, scree (prompts 074, 243)
@@ -572,6 +619,19 @@ void fragment() {
 			vec3 lw = vec3(0.3, 0.55, 0.15);
 			float l = dot(albedo, lw) / max(dot(env_roof_tint.rgb, lw), 1e-3);
 			albedo = mix(albedo, env_roof_tint.rgb * l, env_roof_tint.a);
+		}
+		if (env_urban_foliage > 0.001 && tiled) {
+			// Weathered metallic zinc & pewter-slate roof sheen matching fabrikstadt.webp:
+			// varied neutral silver-grey per building with crisp standing-seam ribs and patina.
+			float rl = dot(albedo, vec3(0.3, 0.55, 0.15));
+			float rv = 0.80 + 0.38 * fract(v_seed * 17.3);
+			float patina = 0.86 + 0.28 * fbm3(p * 0.45);
+			float seam_rib = 0.88 + 0.20 * (abs(fract(rf.uv.x * 1.45) - 0.5) * 2.0) * roof_fine(rf.fw, 0.69);
+			vec3 silver_slate = vec3(0.30, 0.32, 0.35) * rv * patina * mix(0.58, 1.46, clamp(rl * 3.0, 0.0, 1.0)) * seam_rib;
+			albedo = mix(albedo, silver_slate, 0.66 * env_urban_foliage);
+			rough = mix(rough, 0.32, env_urban_foliage);
+			metal = mix(metal, 0.46, env_urban_foliage);
+			spec = mix(spec, 0.78, env_urban_foliage);
 		}
 	}
 	// edge wear (bevel strips) brightens a little, desert dust, snow on top faces

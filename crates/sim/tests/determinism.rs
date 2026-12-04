@@ -19,6 +19,11 @@ fn different_seed_gives_different_hash() {
     );
 }
 
+/// Realistic tracked armor kinematics and defensive maneuvers (`[tank_motion]`
+/// in `data/tactics.toml`, `sim/motion.rs`): heavy mass-scaled startup inertia,
+/// damped hull steering without wobbling, turning front armor toward anti-armor
+/// fire and slow tactical reverse under fire. The demo battle is decided at
+/// tick 792 by player 0 (was 625); before `0x0a9e_2c68_02b3_d888`.
 /// Prompt 231: faster infantry movement speed (`[speed] infantry = 7/2`,
 /// `infantry_heavy = 5/2` in `data/scale.toml`, `[rush] speed_pct = 155` in
 /// `data/tactics.toml`, `[stance.prone] speed_pct = 15` in `data/infantry.toml`,
@@ -514,7 +519,38 @@ fn different_seed_gives_different_hash() {
 /// them: every unit ends on the same position with the same target, and
 /// with the old rule files the new code gives the old hash; before
 /// `0xfa7d_77f7_9e5f_a6bd`).
-const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0x60c5_d63a_5970_0649;
+/// Prompt 155/156: the industrial city buildings and landmarks (roundhouse,
+/// vaulted station hall, works tower, factory hall, brick chimney, town hall
+/// with clock tower, harbor crane, freighter, silo battery, storage tank,
+/// freight wagons and 60 m steel arch bridge `Arch60`) extend the hashed
+/// object, destruction, fire, vision and infantry rules (demo uses none of
+/// them: every unit ends where it did; before `0x60c5_d63a_5970_0649`).
+/// Prompt 252/253: the modular quay wall (`env_quay_wall`), rail track
+/// crossings/buffers/switches (`env_rail_track`), yellow boxcar (`Yellow`),
+/// explosive fuel tank car (`env_wagon_tank`) and steam locomotive
+/// (`env_locomotive`) extend the hashed object, destruction, fire and vision
+/// rules (demo uses none of them: every unit ends where it did; before
+/// `0xe08b_ed06_4660_4dff`).
+/// Prompts 254-268 (Fabrikstadt Waves 2-4): urban canal bridges
+/// (`env_bridge_stone_wide`, `env_bridge_harbor_pier`, `env_bridge_steel_girder`,
+/// `env_bridge_dock`), urban trees/bushes (`env_tree_urban`, `env_bush_urban`),
+/// industrial works (`env_pipe_bridge`, `env_factory_boiler`,
+/// `env_industrial_tower`), harbor/rail sheds (`env_harbor_shed`,
+/// `env_freight_shed`), gantry crane & tank variants (`env_crane_harbor:Gantry`,
+/// `env_tank_storage:Small/Tall`), industrial ruin townhouses
+/// (`env_ruin_industrial_a/b/c`) and camp/harbor props (`env_flag_camp`,
+/// `env_quonset_hut`, `env_harbor_cargo`) extend the hashed object, crossing,
+/// destruction, fire and vision rules (demo uses none of them: every unit ends
+/// where it did; before `0xe80e_8878_a06c_bd46`).
+/// Prompts 157, 160 & 162 (Riviera, High Rhine & Weser coastal/town buildings):
+/// 17 new neutral building kinds (`env_mole`, `env_harbor_light`,
+/// `env_boat_riviera`, `env_casino`, `env_grand_hotel`, `env_cliff_museum`,
+/// `env_stairs`, `env_retaining_wall`, `env_round_fort`, `env_house_oriel`,
+/// `env_town_gate`, `env_water_castle`, `env_house_gable_stone`, `env_minster`,
+/// `env_wall_tower`, `env_river_mill`, `env_river_steamer`) extend the hashed
+/// object, destruction, vision and infantry rules (demo uses none of them;
+/// before `0x78a9_750b_9c6b_b608`).
+const GOLDEN_HASH_SEED_42_TICKS_1000: u64 = 0x667d_8984_d3bc_61d5;
 
 #[test]
 fn golden_hash() {
@@ -573,16 +609,17 @@ fn demo_is_a_battle() {
 /// shared waypoints, direct steps stay on passable cells) at tick 436.
 /// Since prompt 174 (slots along the way, no crossing ways) at tick 1519,
 /// since prompt 188 (target choice by score) at tick 715, since prompt 231
-/// (`[speed] infantry = 7/2`) at tick 625.
+/// (`[speed] infantry = 7/2`) at tick 625, and with `[tank_motion]` tracked
+/// armor inertia and defensive front-facing at tick 792.
 #[test]
 fn demo_battle_is_decided() {
     let end = run_demo(42, 1900);
     let outcome = end.outcome().expect("the demo battle is decided");
     assert_eq!(outcome.winner, Some(sim::PlayerId(0)));
-    assert_eq!(outcome.tick, 625);
+    assert_eq!(outcome.tick, 792);
     assert_eq!(end.alive_units(sim::PlayerId(1)), 0);
     assert_eq!(
         end.standings()[1].defeat,
-        Some((sim::DefeatReason::Eliminated, 625))
+        Some((sim::DefeatReason::Eliminated, 792))
     );
 }

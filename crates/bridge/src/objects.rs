@@ -163,6 +163,17 @@ pub(crate) fn object_height(map: &Map, object: &MapObject, shape: Shape, kind_id
     if kind_id == "env_viaduct_arch" {
         return ground(map, x, z);
     }
+    // Prompt 252: a quay wall's +X (right) face overhangs the 3.5 m canal drop
+    // with a 4.5 m embedded masonry wall; anchor it to its -X (inland bank)
+    // edge so water-side corners never drag the wall down into the canal bed.
+    if kind_id == "env_quay_wall" {
+        if let Shape::Box { half_width, .. } = shape {
+            let (_, rt) = object.axes();
+            let hw = f(half_width);
+            return ground(map, x - f(rt.x) * hw, z - f(rt.y) * hw);
+        }
+        return ground(map, x, z);
+    }
     let shape = match shape {
         // The tower's feet (prompt 135): the lowest ground under the square.
         feet @ Shape::Feet { .. } => feet.outline(),
@@ -775,5 +786,46 @@ mod tests {
         assert!((edge_scale(0.0) - 0.4).abs() < 1e-6);
         assert!((edge_scale(1.0) - 1.0).abs() < 1e-6);
         assert!(edge_scale(0.5) > 0.4 && edge_scale(0.5) < 1.0);
+    }
+
+    #[test]
+    fn quay_wall_anchors_to_inland_bank_edge_not_canal_bed() {
+        // Canal drop along x >= 0: land on x < 0 sits at +2.0 m, canal bed on x >= 0 at -1.5 m.
+        let (sx, sy) = (21u32, 21u32);
+        let mut heights = vec![2000i32; (sx * sy) as usize];
+        for j in 0..sy {
+            for i in 10..sx {
+                heights[(j * sx + i) as usize] = -1500;
+            }
+        }
+        let layout = MapLayout {
+            name: "quay_test".into(),
+            samples_x: sx,
+            samples_y: sy,
+            cell_size_mm: 2000,
+            starts: Vec::new(),
+            markers: Vec::new(),
+        };
+        let map = Map::from_rasters(layout, heights, vec![0u8; (sx * sy) as usize]).unwrap();
+        // Quay wall heading North (0 deg): +X right faces East (+x, canal), -X faces West (-x, bank).
+        let obj = MapObject {
+            kind: 0,
+            position: Vec2::from_millimeters(-1000, 0),
+            heading_deg: 0,
+        };
+        let shape = Shape::Box {
+            half_length: Fixed::from_num(6),
+            half_width: Fixed::from_num(2.8),
+        };
+        let h_quay = object_height(&map, &obj, shape, "env_quay_wall");
+        let h_generic = object_height(&map, &obj, shape, "env_warehouse");
+        assert!(
+            (h_quay - 2.0).abs() < 1e-4,
+            "expected bank height 2.0, got {h_quay}"
+        );
+        assert!(
+            h_generic < 0.0,
+            "generic box should drop to lowest corner, got {h_generic}"
+        );
     }
 }

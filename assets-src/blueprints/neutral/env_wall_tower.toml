@@ -1,0 +1,31 @@
+# Prompt 162. Circular medieval stone town-wall tower with conical roof.
+unit = "env_wall_tower"
+assembly = "env"
+
+[surface]
+stone = "grey"
+roof = "clay"
+
+[[variant]]
+name = "Intact"
+part = "wall_tower"
+role = "intact"
+seed = 15840
+
+[[variant]]
+name = "Damaged"
+part = "wall_tower"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 15840
+
+[[variant]]
+name = "Ruin"
+part = "wall_tower"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 15840

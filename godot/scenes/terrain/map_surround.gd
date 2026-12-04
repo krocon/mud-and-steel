@@ -51,6 +51,11 @@ const BIOME_TREES: Dictionary[String, Array] = {
 		["env_tree_deciduous", "Beech", 0.32],
 		["env_tree_conifer", "Spruce", 0.10],
 	],
+	"factory": [
+		["env_tree_deciduous", "Oak", 0.62],
+		["env_tree_deciduous", "Beech", 0.30],
+		["env_tree_conifer", "Spruce", 0.08],
+	],
 	"forest_autumn": [
 		["env_tree_deciduous", "Oak", 0.50],
 		["env_tree_deciduous", "Beech", 0.35],
@@ -202,6 +207,7 @@ func apply_biome(preset: Resource) -> void:
 		_water_material.set_shader_parameter("shallow_color", preset.water_shallow)
 		_water_material.set_shader_parameter("deep_color", preset.water_deep)
 		_water_material.set_shader_parameter("shore_color", preset.water_shore)
+		_water_material.set_shader_parameter("quay_rim", preset.water_quay_rim)
 	if trees_dirty and _trees_root != null:
 		_build_trees()
 	elif _trees_root != null:

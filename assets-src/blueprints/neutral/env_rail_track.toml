@@ -1,0 +1,46 @@
+# Modular European standard-gauge (1435 mm) railway track system (prompts 156, 253):
+# straight track, short curve piece, flush road level crossing, steel buffer stop
+# and left/right turnout switches. Pure scenery (`blocks = "none"`).
+unit = "env_rail_track"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "rail_track"
+kind = "straight"
+seed = 1
+
+[[variant]]
+name = "Short"
+part = "rail_track"
+kind = "straight"
+dims_m = [5.0, 2.8, 0.24]
+seed = 2
+
+[[variant]]
+name = "Crossing"
+part = "rail_track"
+kind = "crossing"
+dims_m = [10.0, 2.8, 0.24]
+seed = 3
+
+[[variant]]
+name = "Buffer"
+part = "rail_track"
+kind = "buffer"
+dims_m = [3.5, 2.8, 1.35]
+seed = 4
+
+[[variant]]
+name = "SwitchL"
+part = "rail_track"
+kind = "switch_l"
+dims_m = [10.0, 4.2, 0.24]
+seed = 5
+
+[[variant]]
+name = "SwitchR"
+part = "rail_track"
+kind = "switch_r"
+dims_m = [10.0, 4.2, 0.24]
+seed = 6

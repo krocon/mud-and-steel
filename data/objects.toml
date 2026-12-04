@@ -98,6 +98,19 @@ radius_mm = 400
 [object.variant.OliveYoung]
 radius_mm = 200
 
+# Prompt 257: sculpted urban park, courtyard and canal-bank trees.
+[[object]]
+id = "env_tree_urban"
+variants = ["Linden", "Courtyard", "Poplar", "Bare"]
+blocks = "large"
+radius_mm = 400
+
+[object.variant.Courtyard]
+radius_mm = 300
+
+[object.variant.Poplar]
+radius_mm = 250
+
 [[object]]
 id = "env_tree_stump"
 variants = ["Broken", "Sawn"]
@@ -121,6 +134,13 @@ id = "env_bush_macchia"
 variants = ["Holm", "Strawberry", "Broom"]
 blocks = "none"
 radius_mm = 1400
+
+# Prompt 257: chunky urban rubble & embankment shrubs (stop nobody, like env_bush).
+[[object]]
+id = "env_bush_urban"
+variants = ["Intact", "Wide"]
+blocks = "none"
+radius_mm = 1100
 
 # Prompt 202: prickly pear, agave and vine rows stop nobody, like the
 # macchia [provisional].
@@ -667,7 +687,7 @@ length_mm = 16000
 
 [[object]]
 id = "env_bridge_stone"
-variants = ["Arch1", "Arch2", "Arch3", "ArchHigh"]
+variants = ["Arch1", "Arch2", "Arch3", "ArchHigh", "ArchHighWide"]
 blocks = "none"
 deck = { width_mm = 5100, max_load_kg = 100000, terrain = 2 }
 
@@ -679,6 +699,13 @@ length_mm = 30000
 [object.variant.ArchHigh]
 length_mm = 20000
 
+# Prompt 156: two-lane high stone arch (20 m long, 12 m wide, 11.1 m roadway)
+# so city and harbor canal bridges can cross at arbitrary diagonal headings.
+[object.variant.ArchHighWide]
+length_mm = 20000
+width_mm = 12000
+deck_width_mm = 11100
+
 # Long steel bridges (prompt 115): a main arch and approach spans that are
 # chained end to end on one axis; their deck heights run over the whole
 # chain (docs/MAPS.md, "Bridges"). Two lanes and footways (12 m between the
@@ -688,13 +715,17 @@ length_mm = 20000
 # [provisional]).
 [[object]]
 id = "env_bridge_steel_arch"
-variants = ["Arch244", "Arch120"]
+variants = ["Arch244", "Arch120", "Arch60"]
 blocks = "none"
 deck = { width_mm = 12000, max_load_kg = 100000, terrain = 2, see_through = true, railing_cover_pct = 50 }
 
 [object.variant.Arch120]
 length_mm = 120000
 width_mm = 23800
+
+[object.variant.Arch60]
+length_mm = 60000
+width_mm = 15000
 
 [[object]]
 id = "env_bridge_steel_approach"
@@ -704,6 +735,37 @@ deck = { width_mm = 12000, max_load_kg = 100000, terrain = 2, see_through = true
 
 [object.variant.Span30]
 length_mm = 30000
+
+# Prompt 255: monumental wide 3-arch European dressed-stone urban canal bridge (diagonal capable).
+[[object]]
+id = "env_bridge_stone_wide"
+variants = ["Span56", "Span44"]
+blocks = "none"
+deck = { width_mm = 11000, max_load_kg = 100000, terrain = 2, railing_cover_pct = 50 }
+
+[object.variant.Span44]
+length_mm = 44000
+
+# Prompt 256: long 6-bay monumental harbor pier bridge (J9-L7).
+[[object]]
+id = "env_bridge_harbor_pier"
+variants = ["Intact"]
+blocks = "none"
+deck = { width_mm = 12000, max_load_kg = 100000, terrain = 2, railing_cover_pct = 50 }
+
+# Prompt 256: flat riveted patinated steel deck-arch / plate-girder canal bridge (G15).
+[[object]]
+id = "env_bridge_steel_girder"
+variants = ["Intact"]
+blocks = "none"
+deck = { width_mm = 10500, max_load_kg = 100000, terrain = 2, see_through = true, railing_cover_pct = 40 }
+
+# Prompt 256: short rugged industrial dock-slip iron-and-timber service bridge (O10).
+[[object]]
+id = "env_bridge_dock"
+variants = ["Intact"]
+blocks = "none"
+deck = { width_mm = 9500, max_load_kg = 100000, terrain = 2, see_through = true, railing_cover_pct = 40 }
 
 # --- Props -------------------------------------------------------------------------
 
@@ -1736,3 +1798,276 @@ variants = ["Span28"]
 blocks = "none"
 width_mm = 3400
 deck = { width_mm = 3000, max_load_kg = 10000, terrain = 2, massive = true }
+
+# --- Industrial city buildings and landmarks (prompts 155, 156) ---------------------
+
+[[object]]
+id = "env_roundhouse"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_station_vault"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_works_tower"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_factory_hall"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_chimney_brick"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_city_hall_tower"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_crane_harbor"
+variants = ["Intact", "Gantry", "Damaged", "Ruin"]
+blocks = "large"
+
+[object.variant.Gantry]
+length_mm = 22000
+width_mm = 16000
+height_mm = 22000
+
+# Moored freighter in deep harbor water: scenery only, blocks nothing.
+[[object]]
+id = "env_freighter"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "none"
+
+[[object]]
+id = "env_silo"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_tank_storage"
+variants = ["Intact", "Small", "Tall", "Damaged", "Ruin"]
+blocks = "all"
+
+[object.variant.Small]
+length_mm = 12000
+width_mm = 12000
+height_mm = 10500
+
+[object.variant.Tall]
+length_mm = 18000
+width_mm = 18000
+height_mm = 16500
+
+# Freight wagons block vehicles (large); infantry pass between couplings and take cover.
+[[object]]
+id = "env_wagon_box"
+variants = ["Intact", "Yellow", "Damaged", "Ruin"]
+blocks = "large"
+
+[[object]]
+id = "env_wagon_hopper"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "large"
+
+[[object]]
+id = "env_wagon_flat"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "large"
+
+[[object]]
+id = "env_wagon_tank"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "large"
+
+[[object]]
+id = "env_locomotive"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_rail_track"
+variants = ["Intact", "Short", "Crossing", "Buffer", "SwitchL", "SwitchR"]
+blocks = "none"
+
+[object.variant.Short]
+length_mm = 5000
+
+[object.variant.Buffer]
+length_mm = 3500
+height_mm = 1350
+
+[object.variant.SwitchL]
+width_mm = 4200
+
+[object.variant.SwitchR]
+width_mm = 4200
+
+# Prompt 252: modular dressed-stone canal & harbor quay walls (scenery masking bank steps).
+[[object]]
+id = "env_quay_wall"
+variants = ["Intact", "Short", "Pier", "Stairs"]
+blocks = "none"
+
+[object.variant.Short]
+length_mm = 6000
+
+# Prompt 258/259: elevated factory pipe bridges (vehicles drive underneath), South Works boiler houses and slender towers.
+[[object]]
+id = "env_pipe_bridge"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "none"
+
+[[object]]
+id = "env_factory_boiler"
+variants = ["Intact", "Single", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_industrial_tower"
+variants = ["Intact", "Gantry", "Damaged", "Ruin"]
+blocks = "all"
+
+# Prompt 263/267/268: harbor sheds, rail freight sheds, jagged industrial ruin townhouses & camp/quay props.
+[[object]]
+id = "env_harbor_shed"
+variants = ["Intact", "Compact", "Damaged", "Ruin"]
+blocks = "all"
+
+[object.variant.Compact]
+length_mm = 30000
+width_mm = 18000
+height_mm = 10500
+
+[[object]]
+id = "env_freight_shed"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_ruin_industrial_a"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_ruin_industrial_b"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_ruin_industrial_c"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_flag_camp"
+variants = ["Red", "Blue", "Green", "Yellow"]
+blocks = "none"
+
+[[object]]
+id = "env_quonset_hut"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_harbor_cargo"
+variants = ["Crates", "Barrels", "Timber"]
+blocks = "large"
+
+[[object]]
+id = "env_rubble_patch"
+variants = ["Brick", "Ochre", "Charred"]
+blocks = "none"
+
+[[object]]
+id = "env_mole"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "none"
+
+[[object]]
+id = "env_harbor_light"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_boat_riviera"
+variants = ["Fishing", "Launch", "Sail", "Beached"]
+blocks = "none"
+
+[[object]]
+id = "env_casino"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_grand_hotel"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_cliff_museum"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_stairs"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "large"
+
+[[object]]
+id = "env_retaining_wall"
+variants = ["H3", "H6", "H9"]
+blocks = "all"
+
+[[object]]
+id = "env_round_fort"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_house_oriel"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_town_gate"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "none"
+
+[[object]]
+id = "env_water_castle"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_house_gable_stone"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_minster"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_wall_tower"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_river_mill"
+variants = ["Intact", "Damaged", "Ruin"]
+blocks = "all"
+
+[[object]]
+id = "env_river_steamer"
+variants = ["Intact"]
+blocks = "none"

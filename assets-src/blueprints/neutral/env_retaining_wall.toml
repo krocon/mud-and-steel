@@ -1,0 +1,28 @@
+# Prompt 157. Battered dressed-stone terrace retaining wall with road parapet (H3/H6/H9).
+unit = "env_retaining_wall"
+assembly = "env"
+
+[surface]
+stone = "sand"
+roof = "clay"
+
+[[variant]]
+name = "H3"
+part = "retaining_wall"
+dims_m = [20.0, 2.4, 3.0]
+embed = 1.5
+seed = 15770
+
+[[variant]]
+name = "H6"
+part = "retaining_wall"
+dims_m = [20.0, 2.4, 6.0]
+embed = 2.0
+seed = 15771
+
+[[variant]]
+name = "H9"
+part = "retaining_wall"
+dims_m = [20.0, 2.4, 9.0]
+embed = 2.5
+seed = 15772

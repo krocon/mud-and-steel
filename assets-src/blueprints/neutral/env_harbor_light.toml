@@ -1,0 +1,32 @@
+# Prompt 157. Cylindrical masonry harbor mole light with glazed lantern and verdigris copper dome.
+unit = "env_harbor_light"
+assembly = "env"
+
+[surface]
+stone = "sand"
+roof = "clay"
+copper = true
+
+[[variant]]
+name = "Intact"
+part = "harbor_light"
+role = "intact"
+seed = 15710
+
+[[variant]]
+name = "Damaged"
+part = "harbor_light"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 15710
+
+[[variant]]
+name = "Ruin"
+part = "harbor_light"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 15710

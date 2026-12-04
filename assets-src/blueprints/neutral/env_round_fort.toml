@@ -1,0 +1,31 @@
+# Prompt 160. Circular stone hilltop fortress ring (~50 m diameter) with watchtower; strong occupiable position.
+unit = "env_round_fort"
+assembly = "env"
+
+[surface]
+stone = "grey"
+roof = "clay"
+
+[[variant]]
+name = "Intact"
+part = "round_fort"
+role = "intact"
+seed = 15780
+
+[[variant]]
+name = "Damaged"
+part = "round_fort"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 15780
+
+[[variant]]
+name = "Ruin"
+part = "round_fort"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 15780

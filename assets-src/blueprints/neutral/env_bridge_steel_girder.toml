@@ -1,0 +1,18 @@
+# Flat riveted industrial steel deck-arch / plate-girder canal bridge (prompt 256, G15):
+# 52 x 11.5 m, patinated steel under-arch ribs, plate-girder sides, ashlar abutments.
+unit = "env_bridge_steel_girder"
+assembly = "env"
+
+[[variant]]
+name = "Intact"
+part = "bridge_steel_girder"
+deck = 4.5
+
+[[variant]]
+name = "IntactDown"
+part = "bridge_steel_girder"
+deck = 4.5
+damage_of = "Intact"
+fit = false
+role = "collapsed"
+collapsed = true

@@ -6,7 +6,8 @@
 //! geometry lives in GDScript.
 
 use super::craters::nearest_sample;
-use super::infantry::{distance_to_shape, mm, right_of, spots_behind};
+use super::infantry::{distance_to_shape, mm, right_of};
+use super::infantry_motion::spots_behind_passable;
 use super::{RejectReason, Sim, within_world};
 use crate::command::{PlayerId, UnitId};
 use crate::formation::{Engage, Formation};
@@ -252,12 +253,15 @@ impl Sim {
                 continue;
             }
             buffer.clear();
-            spots_behind(
+            let grid_ref = &self.paths.grid;
+            let map_ref = &self.map;
+            spots_behind_passable(
                 object,
                 kinds[kind_index].shape,
                 facing,
                 gap,
                 spacing,
+                |p| map_ref.contains(p) && grid_ref.passable_for(profile, p),
                 &mut buffer,
             );
             spots.extend(buffer.iter().map(|&p| (p, SpotKind::Object(o))));
@@ -357,7 +361,17 @@ impl Sim {
             // Face away from our own side (looking over the obstacle from `from`).
             let facing = normalized(object.position - from).unwrap_or(u.facing);
             buf.clear();
-            spots_behind(object, shape, facing, gap, spacing, &mut buf);
+            let grid_ref = &self.paths.grid;
+            let map_ref = &self.map;
+            spots_behind_passable(
+                object,
+                shape,
+                facing,
+                gap,
+                spacing,
+                |p| map_ref.contains(p) && grid_ref.passable_for(profile, p),
+                &mut buf,
+            );
             for &p in &buf {
                 consider(p, facing, grade);
             }

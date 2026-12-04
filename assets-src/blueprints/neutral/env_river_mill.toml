@@ -1,0 +1,31 @@
+# Prompt 162. Multi-storey river mill beside a weir; occupiable.
+unit = "env_river_mill"
+assembly = "env"
+
+[surface]
+stone = "grey"
+roof = "clay"
+
+[[variant]]
+name = "Intact"
+part = "river_mill"
+role = "intact"
+seed = 15850
+
+[[variant]]
+name = "Damaged"
+part = "river_mill"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 15850
+
+[[variant]]
+name = "Ruin"
+part = "river_mill"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 15850

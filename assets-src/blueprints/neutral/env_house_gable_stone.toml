@@ -1,0 +1,31 @@
+# Prompt 162. Weser Renaissance stone hall house with stepped gable and dormers; occupiable.
+unit = "env_house_gable_stone"
+assembly = "env"
+
+[surface]
+stone = "sand"
+roof = "clay"
+
+[[variant]]
+name = "Intact"
+part = "house_gable_stone"
+role = "intact"
+seed = 15820
+
+[[variant]]
+name = "Damaged"
+part = "house_gable_stone"
+role = "damaged"
+damage_of = "Intact"
+fit = false
+damage = 1
+seed = 15820
+
+[[variant]]
+name = "Ruin"
+part = "house_gable_stone"
+role = "ruin"
+damage_of = "Intact"
+fit = false
+damage = 2
+seed = 15820

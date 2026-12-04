@@ -162,6 +162,143 @@ pub struct TacticsRules {
     /// Prompt 234; missing in saved games from before (then off).
     #[serde(default)]
     pub retreat: RetreatRules,
+    /// Tracked armored vehicle kinematics and defensive maneuvers; missing
+    /// in saved games from before (then off).
+    #[serde(default)]
+    pub tank_motion: TankMotionRules,
+    /// Realistic infantry march columns, wall-hugging, automatic building
+    /// shelter and individual soldier kinematics; missing in older saves.
+    #[serde(default)]
+    pub infantry_motion: InfantryMotionRules,
+}
+
+/// Realistic infantry march columns, wall cover under fire, automatic shelter
+/// and organic individual soldier locomotion (`[infantry_motion]` in
+/// `data/tactics.toml`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct InfantryMotionRules {
+    pub enabled: u32,
+    pub two_files_from: u32,
+    pub column_row_mm: u32,
+    pub single_file_mm: u32,
+    pub column_file_mm: u32,
+    pub column_stagger_mm: u32,
+    pub trail_step_mm: u32,
+    pub enemy_alert_mm: u32,
+    pub threat_remember_ms: u32,
+    pub wall_search_mm: u32,
+    pub wall_min_height_mm: u32,
+    pub wall_gap_mm: u32,
+    pub detour_max_extra_mm: u32,
+    pub detour_cooldown_ms: u32,
+    pub shelter_enabled: u32,
+    pub shelter_radius_mm: u32,
+    pub shelter_moving_suppression: u32,
+    pub shelter_standing_suppression: u32,
+    pub shelter_cooldown_ms: u32,
+    pub personal_space_mm: u32,
+    pub jitter_mm: u32,
+    pub pace_var_pct: u32,
+    pub start_lag_ms: u32,
+    pub soldier_accel_mm_per_s2: u32,
+}
+
+impl InfantryMotionRules {
+    /// Off (saved games from before `[infantry_motion]`).
+    pub const OFF: Self = Self {
+        enabled: 0,
+        two_files_from: 5,
+        column_row_mm: 2000,
+        single_file_mm: 1600,
+        column_file_mm: 1300,
+        column_stagger_mm: 650,
+        trail_step_mm: 1500,
+        enemy_alert_mm: 160_000,
+        threat_remember_ms: 14_000,
+        wall_search_mm: 16_000,
+        wall_min_height_mm: 1000,
+        wall_gap_mm: 850,
+        detour_max_extra_mm: 18_000,
+        detour_cooldown_ms: 10_000,
+        shelter_enabled: 0,
+        shelter_radius_mm: 20_000,
+        shelter_moving_suppression: 45,
+        shelter_standing_suppression: 25,
+        shelter_cooldown_ms: 15_000,
+        personal_space_mm: 950,
+        jitter_mm: 300,
+        pace_var_pct: 8,
+        start_lag_ms: 360,
+        soldier_accel_mm_per_s2: 9000,
+    };
+}
+
+impl Default for InfantryMotionRules {
+    fn default() -> Self {
+        Self::OFF
+    }
+}
+
+/// Tracked armored vehicle kinematics and defensive maneuvers
+/// (`[tank_motion]` in `data/tactics.toml`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TankMotionRules {
+    pub enabled: u32,
+    pub accel_mm_per_s2: u32,
+    pub ref_mass_kg: u32,
+    pub min_accel_mm_per_s2: u32,
+    pub max_accel_mm_per_s2: u32,
+    pub start_accel_pct: u32,
+    pub decel_mm_per_s2: u32,
+    pub turn_deg_per_s: u32,
+    pub min_turn_deg_per_s: u32,
+    pub max_turn_deg_per_s: u32,
+    pub turn_accel_deg_per_s2: u32,
+    pub deadzone_deg_x10: u32,
+    pub pivot_enter_deg: u32,
+    pub pivot_exit_deg: u32,
+    pub turn_min_speed_pct: u32,
+    pub defend_align_deg: u32,
+    pub reverse_enabled: u32,
+    pub reverse_speed_pct: u32,
+    pub reverse_distance_mm: u32,
+    pub reverse_cooldown_ms: u32,
+    pub reverse_max_angle_deg: u32,
+}
+
+impl TankMotionRules {
+    /// Off (saved games from before `[tank_motion]`).
+    pub const OFF: Self = Self {
+        enabled: 0,
+        accel_mm_per_s2: 1400,
+        ref_mass_kg: 25_000,
+        min_accel_mm_per_s2: 750,
+        max_accel_mm_per_s2: 2400,
+        start_accel_pct: 45,
+        decel_mm_per_s2: 4000,
+        turn_deg_per_s: 38,
+        min_turn_deg_per_s: 22,
+        max_turn_deg_per_s: 55,
+        turn_accel_deg_per_s2: 120,
+        deadzone_deg_x10: 15,
+        pivot_enter_deg: 42,
+        pivot_exit_deg: 22,
+        turn_min_speed_pct: 40,
+        defend_align_deg: 12,
+        reverse_enabled: 0,
+        reverse_speed_pct: 30,
+        reverse_distance_mm: 14_000,
+        reverse_cooldown_ms: 18_000,
+        reverse_max_angle_deg: 50,
+    };
+}
+
+impl Default for TankMotionRules {
+    fn default() -> Self {
+        Self::OFF
+    }
 }
 
 /// Infantry retreat order (prompt 234, `[retreat]` in `data/tactics.toml`).
@@ -558,6 +695,203 @@ impl TacticsRules {
         check("retreat.fallback_mm", q.fallback_mm, 10_000, 1_000_000)?;
         check("retreat.lock_ms", q.lock_ms, 0, 600_000)?;
         check("retreat.recover_pct", q.recover_pct, 100, 500)?;
+        let tm = &rules.tank_motion;
+        check("tank_motion.enabled", tm.enabled, 0, 1)?;
+        check(
+            "tank_motion.accel_mm_per_s2",
+            tm.accel_mm_per_s2,
+            100,
+            50_000,
+        )?;
+        check("tank_motion.ref_mass_kg", tm.ref_mass_kg, 1_000, 200_000)?;
+        check(
+            "tank_motion.min_accel_mm_per_s2",
+            tm.min_accel_mm_per_s2,
+            100,
+            50_000,
+        )?;
+        check(
+            "tank_motion.max_accel_mm_per_s2",
+            tm.max_accel_mm_per_s2,
+            tm.min_accel_mm_per_s2,
+            50_000,
+        )?;
+        check("tank_motion.start_accel_pct", tm.start_accel_pct, 10, 100)?;
+        check(
+            "tank_motion.decel_mm_per_s2",
+            tm.decel_mm_per_s2,
+            100,
+            50_000,
+        )?;
+        check("tank_motion.turn_deg_per_s", tm.turn_deg_per_s, 5, 360)?;
+        check(
+            "tank_motion.min_turn_deg_per_s",
+            tm.min_turn_deg_per_s,
+            5,
+            360,
+        )?;
+        check(
+            "tank_motion.max_turn_deg_per_s",
+            tm.max_turn_deg_per_s,
+            tm.min_turn_deg_per_s,
+            360,
+        )?;
+        check(
+            "tank_motion.turn_accel_deg_per_s2",
+            tm.turn_accel_deg_per_s2,
+            10,
+            3600,
+        )?;
+        check("tank_motion.deadzone_deg_x10", tm.deadzone_deg_x10, 0, 100)?;
+        check("tank_motion.pivot_enter_deg", tm.pivot_enter_deg, 10, 170)?;
+        check(
+            "tank_motion.pivot_exit_deg",
+            tm.pivot_exit_deg,
+            5,
+            tm.pivot_enter_deg,
+        )?;
+        check(
+            "tank_motion.turn_min_speed_pct",
+            tm.turn_min_speed_pct,
+            1,
+            100,
+        )?;
+        check("tank_motion.defend_align_deg", tm.defend_align_deg, 0, 90)?;
+        check("tank_motion.reverse_enabled", tm.reverse_enabled, 0, 1)?;
+        check(
+            "tank_motion.reverse_speed_pct",
+            tm.reverse_speed_pct,
+            5,
+            100,
+        )?;
+        check(
+            "tank_motion.reverse_distance_mm",
+            tm.reverse_distance_mm,
+            0,
+            100_000,
+        )?;
+        check(
+            "tank_motion.reverse_cooldown_ms",
+            tm.reverse_cooldown_ms,
+            0,
+            600_000,
+        )?;
+        check(
+            "tank_motion.reverse_max_angle_deg",
+            tm.reverse_max_angle_deg,
+            5,
+            180,
+        )?;
+        let im = &rules.infantry_motion;
+        check("infantry_motion.enabled", im.enabled, 0, 1)?;
+        check("infantry_motion.two_files_from", im.two_files_from, 2, 30)?;
+        check(
+            "infantry_motion.column_row_mm",
+            im.column_row_mm,
+            500,
+            10_000,
+        )?;
+        check(
+            "infantry_motion.single_file_mm",
+            im.single_file_mm,
+            500,
+            10_000,
+        )?;
+        check(
+            "infantry_motion.column_file_mm",
+            im.column_file_mm,
+            400,
+            6_000,
+        )?;
+        check(
+            "infantry_motion.column_stagger_mm",
+            im.column_stagger_mm,
+            0,
+            im.column_row_mm,
+        )?;
+        check(
+            "infantry_motion.trail_step_mm",
+            im.trail_step_mm,
+            300,
+            10_000,
+        )?;
+        check(
+            "infantry_motion.enemy_alert_mm",
+            im.enemy_alert_mm,
+            0,
+            1_000_000,
+        )?;
+        check(
+            "infantry_motion.threat_remember_ms",
+            im.threat_remember_ms,
+            0,
+            600_000,
+        )?;
+        check(
+            "infantry_motion.wall_search_mm",
+            im.wall_search_mm,
+            0,
+            60_000,
+        )?;
+        check(
+            "infantry_motion.wall_min_height_mm",
+            im.wall_min_height_mm,
+            200,
+            10_000,
+        )?;
+        check("infantry_motion.wall_gap_mm", im.wall_gap_mm, 200, 4_000)?;
+        check(
+            "infantry_motion.detour_max_extra_mm",
+            im.detour_max_extra_mm,
+            0,
+            100_000,
+        )?;
+        check(
+            "infantry_motion.detour_cooldown_ms",
+            im.detour_cooldown_ms,
+            0,
+            600_000,
+        )?;
+        check("infantry_motion.shelter_enabled", im.shelter_enabled, 0, 1)?;
+        check(
+            "infantry_motion.shelter_radius_mm",
+            im.shelter_radius_mm,
+            0,
+            100_000,
+        )?;
+        check(
+            "infantry_motion.shelter_moving_suppression",
+            im.shelter_moving_suppression,
+            1,
+            MAX_SUPPRESSION,
+        )?;
+        check(
+            "infantry_motion.shelter_standing_suppression",
+            im.shelter_standing_suppression,
+            1,
+            MAX_SUPPRESSION,
+        )?;
+        check(
+            "infantry_motion.shelter_cooldown_ms",
+            im.shelter_cooldown_ms,
+            0,
+            600_000,
+        )?;
+        check(
+            "infantry_motion.personal_space_mm",
+            im.personal_space_mm,
+            0,
+            3_000,
+        )?;
+        check("infantry_motion.jitter_mm", im.jitter_mm, 0, 1_500)?;
+        check("infantry_motion.pace_var_pct", im.pace_var_pct, 0, 35)?;
+        check("infantry_motion.start_lag_ms", im.start_lag_ms, 0, 5_000)?;
+        check(
+            "infantry_motion.soldier_accel_mm_per_s2",
+            im.soldier_accel_mm_per_s2,
+            500,
+            100_000,
+        )?;
         Ok(rules)
     }
 
@@ -700,6 +1034,63 @@ impl TacticsRules {
                 q.fallback_mm,
                 q.lock_ms,
                 q.recover_pct,
+            ] {
+                h.write_u32(v);
+            }
+        }
+        let tm = &self.tank_motion;
+        if tm.enabled == 1 {
+            for v in [
+                tm.accel_mm_per_s2,
+                tm.ref_mass_kg,
+                tm.min_accel_mm_per_s2,
+                tm.max_accel_mm_per_s2,
+                tm.start_accel_pct,
+                tm.decel_mm_per_s2,
+                tm.turn_deg_per_s,
+                tm.min_turn_deg_per_s,
+                tm.max_turn_deg_per_s,
+                tm.turn_accel_deg_per_s2,
+                tm.deadzone_deg_x10,
+                tm.pivot_enter_deg,
+                tm.pivot_exit_deg,
+                tm.turn_min_speed_pct,
+                tm.defend_align_deg,
+                tm.reverse_enabled,
+                tm.reverse_speed_pct,
+                tm.reverse_distance_mm,
+                tm.reverse_cooldown_ms,
+                tm.reverse_max_angle_deg,
+            ] {
+                h.write_u32(v);
+            }
+        }
+        let im = &self.infantry_motion;
+        if im.enabled == 1 {
+            for v in [
+                im.two_files_from,
+                im.column_row_mm,
+                im.single_file_mm,
+                im.column_file_mm,
+                im.column_stagger_mm,
+                im.trail_step_mm,
+                im.enemy_alert_mm,
+                im.threat_remember_ms,
+                im.wall_search_mm,
+                im.wall_min_height_mm,
+                im.wall_gap_mm,
+                im.detour_max_extra_mm,
+                im.detour_cooldown_ms,
+                im.shelter_enabled,
+                im.shelter_radius_mm,
+                im.shelter_moving_suppression,
+                im.shelter_standing_suppression,
+                im.shelter_cooldown_ms,
+                im.personal_space_mm,
+                im.jitter_mm,
+                im.pace_var_pct,
+                im.start_lag_ms,
+                im.soldier_accel_mm_per_s2,
             ] {
                 h.write_u32(v);
             }

@@ -1,0 +1,29 @@
+# Sculpted lumpy European urban trees (prompt 257): multi-lobe linden park tree,
+# compact street/canal courtyard broadleaf, slender upright poplar accent & bare stage.
+unit = "env_tree_urban"
+assembly = "env"
+
+[[variant]]
+name = "Linden"
+part = "tree_urban"
+shape = "linden"
+seed = 2570
+
+[[variant]]
+name = "Courtyard"
+part = "tree_urban"
+shape = "courtyard"
+dims_m = [7.6, 7.6, 9.5]
+seed = 2571
+
+[[variant]]
+name = "Poplar"
+part = "tree_urban"
+shape = "poplar"
+dims_m = [4.6, 4.6, 14.0]
+seed = 2572
+
+[[variant]]
+name = "Bare"
+part = "tree_bare"
+seed = 2573

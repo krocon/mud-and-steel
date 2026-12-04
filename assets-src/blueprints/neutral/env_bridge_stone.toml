@@ -26,3 +26,11 @@ name = "ArchHigh"
 part = "bridge_stone"
 size = [1.0, 1.0, 1.5]
 arches = 1
+
+# Prompt 156: two-lane high arch (20 m long, 12 m wide, 11.1 m roadway) for
+# diagonal city and harbor canal bridges.
+[[variant]]
+name = "ArchHighWide"
+part = "bridge_stone"
+size = [1.0, 2.0, 1.5]
+arches = 1
